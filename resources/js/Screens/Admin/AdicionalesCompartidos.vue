@@ -169,6 +169,7 @@ function limpiar() { busqueda.value = ''; estado.value = ''; modalidad.value = '
                     <ul class="shared-service-links">
                         <li v-for="(dependency, index) in detalle.dependencies" :key="'r-' + index"><a :href="'/admin/servicios/' + dependency.service_id + '/editar?config=preguntas'">{{ dependency.service_name }}</a><p>{{ dependency.question }} · {{ dependency.label }} · {{ cantidadConNombre(dependency.quantity, 'unidad', 'unidades') }}</p></li>
                         <li v-for="(dependency, index) in detalle.quantity_dependencies" :key="'q-' + index"><a :href="'/admin/servicios/' + dependency.service_id + '/editar?config=preguntas'">{{ dependency.service_name }}</a><p>Cantidad definida por {{ dependency.question }}.</p></li>
+                        <li v-for="dependency in detalle.combined_dependencies" :key="'c-' + dependency.id"><a :href="'/admin/servicios/' + dependency.service_id + '/editar?config=estimacion'">{{ dependency.service_name }}</a><p>Regla combinada: {{ dependency.nombre }}</p></li>
                         <li v-for="(dependency, index) in detalle.alternative_dependencies" :key="'a-' + index"><a :href="'/admin/servicios/' + dependency.service_id + '/editar?config=preguntas'">{{ dependency.service_name }}</a><p>Asociación heredada: {{ dependency.question }} · {{ dependency.label }}</p></li>
                     </ul>
                 </template>

@@ -29,7 +29,7 @@ final class VisibilidadPreguntas
     }
 
     /** Comprueba operadores compatibles sobre valores de opciones, sin confiar en etiquetas visibles. */
-    private function coincide(?array $origen, array $destino, array $respuestas): bool
+    public function coincide(?array $origen, array $destino, array $respuestas): bool
     {
         if (!$origen || !($origen['active'] ?? false) || !array_key_exists($origen['id'], $respuestas)) return false;
         $valor = $respuestas[$origen['id']];

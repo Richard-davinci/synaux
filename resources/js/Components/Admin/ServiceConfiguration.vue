@@ -9,6 +9,7 @@ import S from '../UI/StatusBadge.vue';
 import AppIcon from '../UI/AppIcon.vue';
 import ImportesServicio from './ImportesServicio.vue';
 import SimuladorEstimacion from './SimuladorEstimacion.vue';
+import ReglasEconomicasCombinadas from './ReglasEconomicasCombinadas.vue';
 import {datosDeImportes, prepararImporte} from './preciosServicio';
 import {tipoAdicional, cantidadConNombre, modosCobroAdicionales} from '../../support/presentacionAdicionales';
 import {modalidadesPrecio, ayudaCotizacion} from '../../support/modalidadesPrecio';
@@ -404,7 +405,8 @@ function vincularCompartido() {
 }
 
 const reglasDependientes = id => reglasDelConcepto(id).filter(regla => regla.active);
-const otrosVinculos = id => components.value.find(c => Number(c.id) === Number(id))?.alternative_dependency_count ?? 0;
+const gruposDependientes = id => Number(components.value.find(c => Number(c.id) === Number(id))?.combined_dependency_count ?? 0);
+const otrosVinculos = id => Number(components.value.find(c => Number(c.id) === Number(id))?.alternative_dependency_count ?? 0) + gruposDependientes(id);
 // El vínculo queda inactivo para preservar la referencia que podrían usar los snapshots históricos.
 function desvincularCompartido(concepto) {
     if (reglasDependientes(concepto.id).length || quantityQuestionsFor(concepto.id).length || otrosVinculos(concepto.id)) return;
@@ -546,6 +548,7 @@ function importe(precio) {
                        @click="edit('reglas', regla)">Editar</B>
                 </article>
             </v-card>
+            <ReglasEconomicasCombinadas :service="service" :questions="questions" :components="components" :administration="administration"/>
             <SimuladorEstimacion :service="service" :questions="questions"/>
         </template>
 
@@ -602,7 +605,7 @@ function importe(precio) {
                         <p v-if="concepto.component_kind === 'shared' && (reglasDependientes(concepto.id).length || quantityQuestionsFor(concepto.id).length || otrosVinculos(concepto.id))" class="aviso-dependencias">
                             Para desvincular, retirale {{ cantidadConNombre(reglasDependientes(concepto.id).length, 'regla activa', 'reglas activas') }} y
                             {{ cantidadConNombre(quantityQuestionsFor(concepto.id).length, 'pregunta de cantidad', 'preguntas de cantidad') }} en Preguntas.
-                            <span v-if="otrosVinculos(concepto.id)">También tiene {{ cantidadConNombre(otrosVinculos(concepto.id), 'asociación heredada', 'asociaciones heredadas') }}; revisalas en el catálogo central.</span>
+                            <span v-if="otrosVinculos(concepto.id)">También tiene {{ cantidadConNombre(otrosVinculos(concepto.id), 'dependencia adicional', 'dependencias adicionales') }}; revisalas en el catálogo central.</span>
                         </p>
                         <p v-if="concepto.is_default">Incluido en el precio base · cantidad inicial {{ concepto.default_quantity }}</p>
                         <p v-for="pregunta in quantityQuestionsFor(concepto.id)" :key="pregunta.id">Cantidad definida por «{{ pregunta.question }}».</p>

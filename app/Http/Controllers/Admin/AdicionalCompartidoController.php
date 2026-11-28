@@ -122,9 +122,10 @@ class AdicionalCompartidoController extends Controller
             $cantidades = DB::table('estimator_questions')->where('quantity_component_id', $vinculo->id)->where('active', 1)->count();
             $referenciasAlternativas = Schema::hasTable('option_components')
                 ? DB::table('option_components')->where('service_component_id', $vinculo->id)->count() : 0;
-            if ($reglas + $cantidades + $referenciasAlternativas > 0) {
+            $combinadas = Schema::hasTable('reglas_combinadas') ? DB::table('reglas_combinadas')->where('service_component_id', $vinculo->id)->where('active', 1)->count() : 0;
+            if ($reglas + $cantidades + $referenciasAlternativas + $combinadas > 0) {
                 throw ValidationException::withMessages(['shared_component_id' =>
-                    "No se puede desvincular: tiene $reglas reglas, $cantidades preguntas de cantidad y $referenciasAlternativas asociaciones adicionales. Retirá esas referencias primero."]);
+                    "No se puede desvincular: tiene $combinadas reglas combinadas, $reglas reglas individuales, $cantidades preguntas de cantidad y $referenciasAlternativas asociaciones adicionales. Retirá esas referencias primero."]);
             }
             DB::table('service_components')->where('id', $vinculo->id)->update(['active' => false]);
         }, 3);

@@ -13,7 +13,7 @@ class ServiceCatalog
 {
     public const FEATURED_LIMIT = 3;
 
-    public function __construct(private CotizacionCcl $cotizacion, private VisibilidadPreguntas $visibilidad)
+    public function __construct(private CotizacionCcl $cotizacion, private VisibilidadPreguntas $visibilidad, private ReglasCombinadas $combinadas)
     {
     }
 
@@ -287,6 +287,12 @@ class ServiceCatalog
                 $unidadesPorRegla[$rule->service_component_id] = ($unidadesPorRegla[$rule->service_component_id] ?? 0) + (float)$rule->quantity;
             }
         }
+        // Cada grupo satisfecho aporta sus unidades una sola vez, cualquiera sea la cantidad de condiciones verdaderas.
+        $gruposActivados = $this->combinadas->activadas($service['database_id'], $questions, $answers);
+        foreach ($gruposActivados as $grupo) {
+            $id = $grupo['component_id'];
+            if ($components->has($id)) $unidadesPorRegla[$id] = ($unidadesPorRegla[$id] ?? 0) + $grupo['quantity'];
+        }
         $tarifaAplicada = $service['estimation_mode'] === 'automatic' ? $tariff : null;
         $baseDisponible = $tarifaAplicada !== null && $base !== null;
         if ($preciosSegmento->isNotEmpty() || ($base && $this->baseTecnica($base))) {
@@ -317,6 +323,9 @@ class ServiceCatalog
                 : $precios->get($id));
             $available = $available && $price !== null;
             $items[] = ['component_id' => $id, 'shared_component_id' => $concepto->shared_component_id ?? null,
+                // La instantánea explica la activación sin releer reglas mutables al consultar el historial.
+                'reglas_activadas' => array_values(array_filter($gruposActivados, fn($g) => (int)$g['component_id'] === (int)$id)),
+                'reglas_individuales' => $rules->where('service_component_id', $id)->map(fn($r) => ['id' => $r->id, 'option_id' => $r->estimator_option_id, 'quantity' => (float)$r->quantity])->values()->all(),
                 'modalidad_precio' => $modalidad,
                 'motivo_revision' => $modalidad === ModalidadPrecio::COTIZACION ? 'a_cotizar' : ($price === null ? 'precio_faltante' : null),
                 'component_kind' => ($concepto->shared_component_id ?? null) ? 'shared' : 'specific',

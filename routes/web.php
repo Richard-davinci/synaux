@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CatalogConfigurationController;
 use App\Http\Controllers\Admin\AdicionalCompartidoController;
 use App\Http\Controllers\Admin\DirectorioUsuariosController;
 use App\Http\Controllers\Admin\OrganizacionController;
+use App\Http\Controllers\Admin\ReglaCombinadaController;
 use App\Http\Controllers\Admin\SimuladorEstimacionesController;
 use App\Http\Controllers\Admin\TariffController;
 use App\Http\Controllers\AuthController;
@@ -146,6 +147,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/adicionales-compartidos', fn(Request $r, EspacioTrabajoController $c) => $c->show($r, 'admin', 'adicionales-compartidos'));
         Route::get('/admin/servicios/{service}/editar', [EspacioTrabajoController::class, 'editService'])->whereNumber('service');
         // La vista previa está separada de los recorridos comerciales y solo la opera Administración.
+        // Las reglas combinadas son configuración administrativa local, independiente de la visibilidad.
+        Route::post('/admin/servicios/{service}/reglas-combinadas', [ReglaCombinadaController::class, 'save'])->whereNumber('service')->middleware('throttle:60,1');
         Route::post('/admin/servicios/{service}/simular', [SimuladorEstimacionesController::class, 'preview'])
             ->whereNumber('service')->middleware('throttle:30,1');
         foreach (['gestion', 'admin'] as $area) {

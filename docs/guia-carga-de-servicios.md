@@ -152,3 +152,7 @@ En el servicio, **Agregar concepto** crea un específico; **Vincular compartido*
 Las preguntas binarias se muestran como **Sí/No**. Sus dos opciones e identificadores se conservan y no se pueden quitar, reemplazar ni convertir mediante el formulario o una petición manipulada. Sí y No siguen admitiendo varios adicionales. El selector indica el origen y modo en sus opciones, muestra el importe una sola vez y permite retirar chips. Sin conceptos disponibles se muestra una sola explicación por formulario.
 
 El simulador presenta el subtotal parcial con la misma jerarquía del total completo: importe en USD, equivalente ARS y cantidad de conceptos a cotizar en líneas separadas. El precio sigue siendo calculado exclusivamente por el servidor. Ver [informe y capturas de 6.3.1](informe-etapa-6-3-1.md).
+
+## Reglas combinadas — bloque A de 6.4
+
+En Estimación → Agregar regla combinada, elegir nombre, concepto activo, unidades, Todas (AND) o Al menos una (OR) y entre 2 y 20 condiciones. Cada condición usa una pregunta de selección propia o general, un operador compatible y una respuesta activa. Guardar o editar no convierte las vinculaciones simples de Preguntas. La advertencia de redundancia informa otras activaciones del mismo concepto: revisar si se busca acumular o cobrar una vez. No se puede retirar una opción utilizada por una regla activa; desactivar la regla primero. Requiere la migración 000800, pendiente en base de trabajo.

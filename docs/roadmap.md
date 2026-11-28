@@ -91,3 +91,7 @@ Revisión visual realizada en 8010 con base y cuentas aisladas: creación y edic
 - Commit de cierre: `fix: estabilizar interfaces y controles de etapa 6.3.1` (incluye este documento).
 
 [Informe detallado, archivos y evidencias](informe-etapa-6-3-1.md).
+
+## Etapa 6.4 en desarrollo
+
+Bloque A: reglas AND/OR implementadas con snapshots y validación de IDs; migración 000800 pendiente de autorización en base de trabajo. Bloque B: porcentajes sobre base por segmento, en desarrollo. No se inició etapa 7. Ver [informe 6.4](informe-etapa-6-4.md).

@@ -10,6 +10,7 @@ use App\Services\Catalog\TipoCliente;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -375,6 +376,19 @@ class CatalogConfigurationController extends Controller
     // Evita que una edición deje referencias activas hacia opciones, tipos u órdenes que ya no existen.
     private function validarPreguntaReferenciada(object $anterior, array $datos, ?array $opcionesEditadas): void
     {
+        // Las referencias económicas activas también conservan preguntas, tipos y opciones; sus snapshots son independientes.
+        if (Schema::hasTable('condiciones_regla')) {
+            $economicas = DB::table('condiciones_regla as c')->join('reglas_combinadas as r', 'r.id', '=', 'c.regla_combinada_id')
+                ->where('c.question_id', $anterior->id)->where('r.active', 1)->get();
+            foreach ($economicas as $condicion) {
+                $compatible = $datos['input_type'] === 'single_choice' ? in_array($condicion->operador, ['equals', 'not_equals'], true)
+                    : ($datos['input_type'] === 'multiple_choice' && in_array($condicion->operador, ['contains', 'not_contains'], true));
+                $opcion = DB::table('estimator_options')->find($condicion->option_id);
+                $conserva = $opcionesEditadas !== null ? collect($opcionesEditadas)->contains(fn($o) => (int)($o['id'] ?? 0) === (int)$condicion->option_id)
+                    : ($opcion && in_array($opcion->label, array_map('trim', explode("\n", $datos['options_text'] ?? '')), true));
+                if (!$datos['active'] || !$compatible || !$conserva) throw ValidationException::withMessages(['options' => 'Esta pregunta participa en reglas combinadas activas. Conservá su tipo y respuestas o desactivá primero esas reglas.']);
+            }
+        }
         $dependientes = DB::table('estimator_questions')->where('visibility_question_id', $anterior->id)->get();
         if ($dependientes->isEmpty()) return;
         if (empty($datos['active'])) {

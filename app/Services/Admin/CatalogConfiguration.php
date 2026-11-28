@@ -39,6 +39,7 @@ class CatalogConfiguration
                 ->select('c.*', 's.name as shared_name', 's.description as shared_description', 's.unit_code as shared_unit_code',
                     's.modo_cobro as shared_modo_cobro', 's.active as shared_active')
                 ->get()->map(fn($c) => [...((array)$c), 'component_kind' => $c->shared_component_id ? 'shared' : 'specific',
+                    'combined_dependency_count' => Schema::hasTable('reglas_combinadas') ? DB::table('reglas_combinadas')->where('service_component_id', $c->id)->where('active', 1)->count() : 0,
                     'alternative_dependency_count' => DB::table('option_components')->where('service_component_id', $c->id)->count(),
                     'modalidad_precio' => ModalidadPrecio::resolver($c, $modalidades),
                     'name' => $c->shared_name ?? $c->name, 'description' => $c->shared_description ?? $c->description,
@@ -52,7 +53,8 @@ class CatalogConfiguration
                 'linked_services' => DB::table('service_components as c')->join('services as v', 'v.id', '=', 'c.service_id')
                     ->where('c.shared_component_id', $c->id)->where('c.active', 1)
                     ->orderBy('v.name')->get(['c.id as service_component_id', 'c.service_id', 'v.name as service_name']),
-                'dependency_count' => DB::table('estimation_rules as r')->join('service_components as c', 'c.id', '=', 'r.service_component_id')
+                'combined_dependencies' => Schema::hasTable('reglas_combinadas') ? DB::table('reglas_combinadas as r')->join('service_components as c', 'c.id', '=', 'r.service_component_id')->join('services as v', 'v.id', '=', 'c.service_id')->where('c.shared_component_id', $c->id)->where('r.active', 1)->get(['r.id', 'r.nombre', 'c.service_id', 'v.name as service_name']) : collect(),
+                'dependency_count' => (Schema::hasTable('reglas_combinadas') ? DB::table('reglas_combinadas as r')->join('service_components as c', 'c.id', '=', 'r.service_component_id')->where('c.shared_component_id', $c->id)->where('r.active', 1)->count() : 0) + DB::table('estimation_rules as r')->join('service_components as c', 'c.id', '=', 'r.service_component_id')
                     ->where('c.shared_component_id', $c->id)->where('r.active', 1)->count()
                     + DB::table('estimator_questions as q')->join('service_components as c', 'c.id', '=', 'q.quantity_component_id')
                         ->where('c.shared_component_id', $c->id)->where('q.active', 1)->count()
@@ -80,6 +82,10 @@ class CatalogConfiguration
                     ->where('c.shared_component_id', $c->id)->get(['c.service_id', 'v.name as service_name', 'q.question', 'o.label']),
             ]) : collect(),
             'sharedComponentsReady' => $hayCompartidos,
+            // Los grupos se leen solo cuando el esquema nuevo está disponible; las reglas simples siguen intactas.
+            'combinedRulesReady' => Schema::hasTable('reglas_combinadas'),
+            'combinedRules' => Schema::hasTable('reglas_combinadas') ? DB::table('reglas_combinadas')->orderBy('id')->get()
+                ->map(fn($r) => [...(array)$r, 'condiciones' => DB::table('condiciones_regla')->where('regla_combinada_id', $r->id)->orderBy('id')->get()]) : collect(),
             'priceModesReady' => Schema::hasTable('modalidades_precio_adicionales'),
             'questions' => DB::table('estimator_questions')->orderBy('sort_order')->get()->map(fn($q) => [...((array)$q), 'options' => DB::table('estimator_options')->where('question_id', $q->id)->orderBy('sort_order')->get()]),
             // Tarifarios y servicios reutilizan las opciones de la pregunta global de tipo de cliente.

@@ -71,6 +71,7 @@ final class SimuladorEstimacionesController extends Controller
                 $respuesta = $respuestas->get($pregunta['id']);
                 if ($respuesta) $activadores[] = $pregunta['question'] . ' · cantidad ' . $respuesta['label'];
             }
+            $activadores = [...$activadores, ...array_map(fn($g) => 'Regla combinada: ' . $g['nombre'] . ' (' . strtoupper($g['combinador']) . ')', $item['reglas_activadas'] ?? [])];
             return [...$item, 'activado_por' => array_values(array_unique($activadores))];
         })->values();
         $adicionalesMin = $renglones->sum(fn($item) => $item['subtotal_min'] ?? 0);

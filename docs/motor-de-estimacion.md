@@ -138,3 +138,7 @@ No se modificó `ServiceCatalog::calculate`, los modos de cobro ni los snapshots
 En un presupuesto formal, `DocumentoPresupuesto.vue` diferencia visualmente ausencia de importes y cero explícito. Cuando ningún renglón tiene precio muestra **Sin importes definidos**; si solo algunos tienen importe usa **Subtotal valorado**. Esto no valora conceptos pendientes, convierte monedas ni modifica el total validado por Laravel. El documento de estimación conserva sus propias etiquetas y referencias.
 
 Evidencia, controles operativos y límites en el [informe 6.3.1](informe-etapa-6-3-1.md).
+
+## Reglas económicas combinadas — bloque A de 6.4
+
+reglas_combinadas y condiciones_regla conservan las reglas individuales existentes. Cada grupo pertenece a un servicio y a un adaptador local de concepto. AND exige todas, OR al menos una; se reutilizan equals/not_equals para selección única y contains/not_contains para múltiple. Ausente u oculta no satisface ninguna condición negativa. Se combinan únicamente preguntas con opciones estables. Cada grupo cumplido aporta sus unidades una vez; ServiceCatalog aplica el modo vigente del concepto. Las reglas y condiciones activadas se capturan dentro de cada ítem y participan en la huella de revisión. Migración 000800 pendiente en base de trabajo.

@@ -18,3 +18,5 @@ Cada cambio debe actualizar los documentos afectados y el roadmap, con fecha, ve
 - [Informe de etapa 6.3](informe-etapa-6-3.md): conceptos a cotizar, pruebas, migraciones y capturas.
 
 - [Informe de etapa 6.3.1](informe-etapa-6-3-1.md): estabilización visual, protección Sí/No, migración aplicada, pruebas y capturas responsive.
+
+- [Informe de etapa 6.4](informe-etapa-6-4.md): reglas combinadas y porcentajes; implementación por bloques.
