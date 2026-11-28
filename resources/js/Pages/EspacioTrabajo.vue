@@ -30,6 +30,7 @@ import NewRequest from '../Screens/Solicitudes/NuevaSolicitud.vue';
 import ManagementOverview from '../Screens/Management/ResumenGestion.vue';
 import ManagementRecords from '../Screens/Management/RegistrosGestion.vue';
 import AdminTariffs from '../Screens/Admin/Tariffs.vue';
+import AdicionalesCompartidos from '../Screens/Admin/AdicionalesCompartidos.vue';
 import DirectorioUsuarios from '../Screens/Admin/DirectorioUsuarios.vue';
 import FichaUsuario from '../Screens/Admin/FichaUsuario.vue';
 import AdminConfigurationPreview from '../Screens/Admin/ConfigurationPreview.vue';
@@ -90,6 +91,7 @@ const component = computed(() => {
     if (screen === 'estimacion') return SavedEstimate;
     if (screen === 'admin') {
         if (section === 'tarifario') return AdminTariffs;
+        if (section === 'adicionales-compartidos') return AdicionalesCompartidos;
         if (section === 'usuarios') return DirectorioUsuarios;
         if (preview && ['preguntas', 'componentes', 'reglas'].includes(section)) return AdminConfigurationPreview;
         const path = page.url.split('?')[0];

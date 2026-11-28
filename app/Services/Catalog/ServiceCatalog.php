@@ -4,6 +4,7 @@ namespace App\Services\Catalog;
 
 use App\Services\Tariffs\CotizacionCcl;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -82,13 +83,20 @@ class ServiceCatalog
             : null;
         $bases = DB::table('service_prices')->where('tariff_version_id', $tariff->id)->get()->keyBy('service_id');
         $prices = DB::table('component_prices')->where('tariff_version_id', $tariff->id)->get()->keyBy('service_component_id');
+        $sharedPrices = Schema::hasTable('shared_component_prices')
+            ? DB::table('shared_component_prices')->where('tariff_version_id', $tariff->id)->get()->keyBy('shared_component_id') : collect();
         $segmentPrices = DB::table('service_segment_prices as p')
             ->join('estimator_options as o', 'o.id', '=', 'p.estimator_option_id')
             ->join('estimator_questions as q', 'q.id', '=', 'o.question_id')
             ->where('p.tariff_version_id', $tariff->id)->orderBy('o.sort_order')
             ->select('p.*', 'o.label', 'o.clave_segmento', 'o.active as opcion_activa', 'q.active as pregunta_activa', 'q.clave_sistema')
             ->get()->groupBy('service_id');
-        $components = DB::table('service_components')->where('active', 1)->get()->groupBy('service_id');
+        $components = Schema::hasColumn('service_components', 'shared_component_id')
+            ? DB::table('service_components as c')->leftJoin('shared_components as s', 's.id', '=', 'c.shared_component_id')
+                ->where('c.active', 1)->where(fn($query) => $query->whereNull('c.shared_component_id')->orWhere('s.active', 1))
+                ->select('c.*', 's.name as shared_name', 's.unit_code as shared_unit_code', 's.modo_cobro as shared_modo_cobro')
+                ->get()->groupBy('service_id')
+            : DB::table('service_components')->where('active', 1)->get()->groupBy('service_id');
         $references = [];
         foreach (($services ?? $this->services()) as $service) {
             // Un servicio que hoy se cotiza a medida conserva sus versiones para pedidos previos.
@@ -104,7 +112,8 @@ class ServiceCatalog
                 : $parts;
             // Un adicional opcional sin importe se cotiza si se elige. Los incluidos sí afectan la referencia pública.
             $incluidos = $partsForPrice->where('is_default', 1);
-            if (!$base || $incluidos->contains(fn($part) => !$prices->has($part->id))) {
+            if (!$base || $incluidos->contains(fn($part) => ($part->shared_component_id ?? null)
+                    ? !$sharedPrices->has($part->shared_component_id) : !$prices->has($part->id))) {
                 continue;
             }
             // Un precio base técnico o variantes deshabilitadas no se publican como una oferta de cero.
@@ -113,9 +122,10 @@ class ServiceCatalog
             $min = $configuredSegments->isEmpty() ? (float)$base->price_min : 0.0;
             $max = $configuredSegments->isEmpty() ? (float)$base->price_max : 0.0;
             foreach ($incluidos as $part) {
-                $cantidad = $this->modoCobro($part)->unidades((float)$part->default_quantity, [], 0);
-                $min += round($prices[$part->id]->price_min * $cantidad, 2);
-                $max += round($prices[$part->id]->price_max * $cantidad, 2);
+                $cantidad = $this->modoCobro($this->componenteEfectivo($part))->unidades((float)$part->default_quantity, [], 0);
+                $precio = ($part->shared_component_id ?? null) ? $sharedPrices[$part->shared_component_id] : $prices[$part->id];
+                $min += round($precio->price_min * $cantidad, 2);
+                $max += round($precio->price_max * $cantidad, 2);
             }
             // Cada variante tiene su propio importe; las reglas antiguas solo sirven como respaldo histórico.
             $segments = $configuredSegments->map(fn($price) => [
@@ -249,10 +259,17 @@ class ServiceCatalog
             ->where('service_id', $service['database_id'])->get()->keyBy('estimator_option_id') : collect();
         $segmentPrice = $preciosSegmento->get($opcionGlobal);
 
-        $components = DB::table('service_components')->where('service_id', $service['database_id'])->where('active', 1)
-            // El concepto de segmentos solo se usa para tarifarios heredados; las nuevas versiones guardan importes directos.
-            ->when($preciosSegmento->isNotEmpty(), fn($query) => $query->where('slug', '!=', TipoCliente::CONCEPTO_HEREDADO))
-            ->get()->keyBy('id');
+        $components = Schema::hasColumn('service_components', 'shared_component_id')
+            ? DB::table('service_components as c')->leftJoin('shared_components as s', 's.id', '=', 'c.shared_component_id')
+                ->where('c.service_id', $service['database_id'])->where('c.active', 1)
+                ->where(fn($query) => $query->whereNull('c.shared_component_id')->orWhere('s.active', 1))
+                // El concepto de segmentos solo se usa para tarifarios heredados; las nuevas versiones guardan importes directos.
+                ->when($preciosSegmento->isNotEmpty(), fn($query) => $query->where('c.slug', '!=', TipoCliente::CONCEPTO_HEREDADO))
+                ->select('c.*', 's.name as shared_name', 's.unit_code as shared_unit_code', 's.modo_cobro as shared_modo_cobro')
+                ->get()->keyBy('id')
+            : DB::table('service_components')->where('service_id', $service['database_id'])->where('active', 1)
+                ->when($preciosSegmento->isNotEmpty(), fn($query) => $query->where('slug', '!=', TipoCliente::CONCEPTO_HEREDADO))
+                ->get()->keyBy('id');
         $rules = DB::table('estimation_rules')->whereIn('estimator_option_id', $selected)->where('active', 1)->get();
         // Una tarifa antigua puede tener reglas locales y generales. Solo se aplica una al concepto de segmento.
         $componenteHeredado = $components->firstWhere('slug', TipoCliente::CONCEPTO_HEREDADO);
@@ -275,19 +292,28 @@ class ServiceCatalog
         $baseMin = $baseDisponible ? ($segmentPrice?->price_min ?? $base->price_min) : null;
         $baseMax = $baseDisponible ? ($segmentPrice?->price_max ?? $base->price_max) : null;
         $precios = $tarifaAplicada ? DB::table('component_prices')->where('tariff_version_id', $tarifaAplicada->id)
-            ->whereIn('service_component_id', $components->keys())->get()->keyBy('service_component_id') : collect();
+            ->whereIn('service_component_id', $components->filter(fn($component) => !($component->shared_component_id ?? null))->keys())
+            ->get()->keyBy('service_component_id') : collect();
+        $preciosCompartidos = $tarifaAplicada && Schema::hasTable('shared_component_prices') ? DB::table('shared_component_prices')->where('tariff_version_id', $tarifaAplicada->id)
+            ->whereIn('shared_component_id', $components->pluck('shared_component_id')->filter()->unique())
+            ->get()->keyBy('shared_component_id') : collect();
         $available = !$incomplete && $baseDisponible;
         $items = [];
         foreach ($components as $id => $concepto) {
-            $modo = $this->modoCobro($concepto);
+            $conceptoEfectivo = $this->componenteEfectivo($concepto);
+            $modo = $this->modoCobro($conceptoEfectivo);
             $quantity = $modo->unidades($concepto->is_default ? (float)$concepto->default_quantity : 0,
                 $cantidadesIngresadas[$id] ?? [], $unidadesPorRegla[$id] ?? 0);
             if ($quantity <= 0) continue;
 
-            $price = $precios->get($id);
+            $price = ($concepto->shared_component_id ?? null)
+                ? $preciosCompartidos->get($concepto->shared_component_id)
+                : $precios->get($id);
             $available = $available && $price !== null;
-            $items[] = ['component_id' => $id, 'name' => $concepto->name, 'slug' => $concepto->slug,
-                'unit' => $concepto->unit_code, 'modo_cobro' => $modo->value, 'quantity' => $quantity,
+            $items[] = ['component_id' => $id, 'shared_component_id' => $concepto->shared_component_id ?? null,
+                'component_kind' => ($concepto->shared_component_id ?? null) ? 'shared' : 'specific',
+                'name' => $conceptoEfectivo->name, 'slug' => $concepto->slug,
+                'unit' => $conceptoEfectivo->unit_code, 'modo_cobro' => $modo->value, 'quantity' => $quantity,
                 'min' => $price?->price_min, 'max' => $price?->price_max,
                 'subtotal_min' => $price ? round($price->price_min * $quantity, 2) : null,
                 'subtotal_max' => $price ? round($price->price_max * $quantity, 2) : null];
@@ -316,6 +342,17 @@ class ServiceCatalog
     {
         return $concepto->slug === TipoCliente::CONCEPTO_HEREDADO
             ? ModoCobro::Heredado : (ModoCobro::tryFrom($concepto->modo_cobro ?? '') ?? ModoCobro::Heredado);
+    }
+
+    // Las reglas siguen apuntando al vínculo local; la identidad central aporta nombre, unidad y modo de cobro.
+    private function componenteEfectivo(object $componente): object
+    {
+        if (!($componente->shared_component_id ?? null)) return $componente;
+
+        $componente->name = $componente->shared_name ?? $componente->name;
+        $componente->unit_code = $componente->shared_unit_code ?? $componente->unit_code;
+        $componente->modo_cobro = $componente->shared_modo_cobro ?? $componente->modo_cobro;
+        return $componente;
     }
 
     // Los importes comerciales de las variantes viven en su tabla. Esta fila común es solo un respaldo técnico.

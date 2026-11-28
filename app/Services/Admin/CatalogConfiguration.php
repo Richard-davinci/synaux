@@ -6,6 +6,7 @@ use App\Services\Catalog\ServiceCatalog;
 use App\Services\Tariffs\CotizacionCcl;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CatalogConfiguration
 {
@@ -17,6 +18,8 @@ class CatalogConfiguration
     public function data(): array
     {
         $vigente = $this->precios->vigente();
+        $hayCompartidos = Schema::hasTable('shared_components') && Schema::hasTable('shared_component_prices')
+            && Schema::hasColumn('service_components', 'shared_component_id');
 
         return [
             'featuredServiceIds' => array_column($this->catalog->featuredServices(), 'database_id'),
@@ -29,17 +32,59 @@ class CatalogConfiguration
                 'excluded_items' => json_decode($s->excluded_items ?? '[]', true),
                 'updated_at' => $s->updated_at ? Carbon::parse($s->updated_at, 'UTC')->toISOString() : null,
             ]),
-            'components' => DB::table('service_components')->get(),
+            // Los registros locales actúan como vínculos y conservan los IDs que usan las reglas existentes.
+            'components' => $hayCompartidos ? DB::table('service_components as c')->leftJoin('shared_components as s', 's.id', '=', 'c.shared_component_id')
+                ->select('c.*', 's.name as shared_name', 's.description as shared_description', 's.unit_code as shared_unit_code',
+                    's.modo_cobro as shared_modo_cobro', 's.active as shared_active')
+                ->get()->map(fn($c) => [...((array)$c), 'component_kind' => $c->shared_component_id ? 'shared' : 'specific',
+                    'name' => $c->shared_name ?? $c->name, 'description' => $c->shared_description ?? $c->description,
+                    'unit_code' => $c->shared_unit_code ?? $c->unit_code, 'modo_cobro' => $c->shared_modo_cobro ?? $c->modo_cobro,
+                    'active' => $c->shared_component_id ? (bool)$c->active && (bool)$c->shared_active : (bool)$c->active])
+                : DB::table('service_components')->get()->map(fn($c) => [...((array)$c), 'component_kind' => 'specific']),
+            'sharedComponents' => $hayCompartidos ? DB::table('shared_components as s')->leftJoin('shared_component_prices as p', function ($join) use ($vigente) {
+                $join->on('p.shared_component_id', '=', 's.id')->where('p.tariff_version_id', '=', $vigente?->id ?? 0);
+            })->select('s.*', 'p.price_min', 'p.price_max')->orderBy('s.name')->get()->map(fn($c) => [
+                ...((array)$c), 'linked_services' => DB::table('service_components as c')->join('services as v', 'v.id', '=', 'c.service_id')
+                    ->where('c.shared_component_id', $c->id)->where('c.active', 1)
+                    ->orderBy('v.name')->get(['c.id as service_component_id', 'c.service_id', 'v.name as service_name']),
+                'dependency_count' => DB::table('estimation_rules as r')->join('service_components as c', 'c.id', '=', 'r.service_component_id')
+                    ->where('c.shared_component_id', $c->id)->where('r.active', 1)->count()
+                    + DB::table('estimator_questions as q')->join('service_components as c', 'c.id', '=', 'q.quantity_component_id')
+                        ->where('c.shared_component_id', $c->id)->where('q.active', 1)->count()
+                    + DB::table('option_components as o')->join('service_components as c', 'c.id', '=', 'o.service_component_id')
+                        ->where('c.shared_component_id', $c->id)->count(),
+                // Detalla los usos locales para poder corregir dependencias sin modificar otros servicios.
+                'dependencies' => DB::table('estimation_rules as r')
+                    ->join('service_components as c', 'c.id', '=', 'r.service_component_id')
+                    ->join('services as v', 'v.id', '=', 'c.service_id')
+                    ->join('estimator_options as o', 'o.id', '=', 'r.estimator_option_id')
+                    ->join('estimator_questions as q', 'q.id', '=', 'o.question_id')
+                    ->where('c.shared_component_id', $c->id)->where('r.active', 1)
+                    ->get(['c.service_id', 'v.name as service_name', 'q.question', 'o.label', 'r.quantity']),
+                'quantity_dependencies' => DB::table('estimator_questions as q')
+                    ->join('service_components as c', 'c.id', '=', 'q.quantity_component_id')
+                    ->join('services as v', 'v.id', '=', 'c.service_id')
+                    ->where('c.shared_component_id', $c->id)->where('q.active', 1)
+                    ->get(['c.service_id', 'v.name as service_name', 'q.question']),
+            ]) : collect(),
+            'sharedComponentsReady' => $hayCompartidos,
             'questions' => DB::table('estimator_questions')->orderBy('sort_order')->get()->map(fn($q) => [...((array)$q), 'options' => DB::table('estimator_options')->where('question_id', $q->id)->orderBy('sort_order')->get()]),
             // Tarifarios y servicios reutilizan las opciones de la pregunta global de tipo de cliente.
             'clientSegments' => $this->precios->segmentos(),
             'currentCcl' => $this->cotizacion->vigente($vigente),
-            'rules' => DB::table('estimation_rules as r')->join('estimator_options as o', 'o.id', '=', 'r.estimator_option_id')->join('service_components as c', 'c.id', '=', 'r.service_component_id')->select('r.*', 'o.label', 'c.name')->get(),
+            'rules' => DB::table('estimation_rules as r')->join('estimator_options as o', 'o.id', '=', 'r.estimator_option_id')
+                ->join('service_components as c', 'c.id', '=', 'r.service_component_id')
+                ->when($hayCompartidos, fn($query) => $query->leftJoin('shared_components as s', 's.id', '=', 'c.shared_component_id')
+                    ->addSelect(DB::raw('COALESCE(s.name, c.name) as name'), 'c.shared_component_id'),
+                    fn($query) => $query->addSelect('c.name as name'))
+                ->addSelect('r.*', 'o.label')->get(),
             // La ficha recibe los precios publicados para editar; las versiones anteriores quedan en el servidor.
             'currentTariff' => $vigente ? [
                 ...((array) $vigente),
                 'services' => DB::table('service_prices')->where('tariff_version_id', $vigente->id)->get(),
                 'components' => DB::table('component_prices')->where('tariff_version_id', $vigente->id)->get(),
+                'sharedComponents' => Schema::hasTable('shared_component_prices')
+                    ? DB::table('shared_component_prices')->where('tariff_version_id', $vigente->id)->get() : collect(),
                 'segments' => DB::table('service_segment_prices')->where('tariff_version_id', $vigente->id)->get(),
             ] : null,
         ];

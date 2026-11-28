@@ -1,6 +1,6 @@
 # Roles y capacidades en synaux
 
-**Actualizado:** 27 de noviembre de 2026
+**Actualizado:** 28 de noviembre de 2026
 
 **Alcance:** permisos que existen hoy para la organización principal de synaux. Esta referencia describe el comportamiento real de las rutas y validaciones, no permisos futuros.
 
@@ -53,7 +53,9 @@ Desde **Administración** puede:
 
 ### 2. Mantener los precios
 
-- Crear versiones propias del tarifario en USD, registrar el CCL manual y cargar precios por Particular, PyME y Empresa.
+- Cargar precios por tipo de cliente desde cada servicio y publicar versiones.
+- Administrar identidades y precios compartidos desde Adicionales compartidos (6.2 pendiente de migración local).
+- Consultar y aplicar CCL de venta o ingresarlo manualmente en Cotización CCL.
 - Cargar rangos cuando el importe varía y componentes adicionales cuando se activan por reglas del servicio.
 - Consultar el equivalente en ARS calculado con el CCL guardado en esa versión.
 - Ajustar precios publicando una versión nueva; las tarifas históricas no se reescriben.
@@ -100,3 +102,7 @@ Además de Administración, el administrador puede:
 - [Guía de carga de servicios](guia-carga-de-servicios.md): procedimiento, campos y configuración del estimador.
 - [Reglas del ciclo de proyecto](reglas-del-ciclo-de-proyecto.md): aceptación, pagos, asignación, inicio, checklist y cierre.
 - [Etapa 2 · Plataforma de empresas y profesionales](etapa-dos-plataforma.md): alcance futuro de los muros, catálogos por proveedor y oportunidades.
+
+## Estimación y permisos
+
+El simulador requiere Administración y permite probar servicios sin publicar. El estimador comercial rechaza cuentas internas: usar cuenta cliente de pruebas. Los compartidos y sus vínculos exigen Administración. Ver [Motor](motor-de-estimacion.md) y [Guía del cliente](guia-del-cliente.md).

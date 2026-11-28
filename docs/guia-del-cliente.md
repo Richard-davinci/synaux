@@ -1,0 +1,30 @@
+# Guía del cliente
+
+Actualizado: 28 de noviembre de 2026.
+
+## Catálogo y estimación — implementado
+
+1. Abrí `/plataforma`, filtrá servicios y consultá su ficha en `/servicios/{slug}`.
+2. Revisá prestaciones incluidas, exclusiones y condiciones. Elegí tu tipo de cliente y moneda de visualización; el equivalente en pesos muestra el CCL aplicado.
+3. Iniciá la estimación. En Servicios, respondé las preguntas activas. Las condicionales aparecen cuando corresponde; cambiar una respuesta elimina el impacto de las preguntas ocultas.
+4. Podés agregar otros servicios con sus preguntas. Heredan el tipo de cliente principal.
+5. La previsualización se actualiza consultando al servidor. Si faltan respuestas o precios muestra pendientes y, cuando existe, subtotal conocido parcial. Un faltante no significa un adicional gratis.
+6. Continuá a Proyecto y completá título, descripción, habilidades, presupuesto orientativo y plazo deseado cuando corresponda.
+7. En Confirmar y enviar, revisá nombre, correo y demás datos de contacto, incluido CUIT cuando se requiera en el formulario. Ingresá o creá una cuenta para guardar o enviar.
+8. Guardar en Estimaciones conserva una preparación. Solicitar presupuesto envía la solicitud a Gestión. Si cambió la tarifa o el CCL, revisá el importe actualizado antes de continuar.
+
+La estimación orienta; Gestión confirma el precio y alcance mediante presupuesto formal. Una ficha a medida requiere revisión profesional. Los conceptos compartidos se presentan al cliente como conceptos del servicio, sin obligarlo a configurar su origen administrativo.
+
+## Solicitud y presupuesto — implementado
+
+En Mi espacio podés consultar tus estimaciones y solicitudes. Gestión revisa el pedido, prepara y envía una versión del presupuesto. Revisá alcance, importe, moneda, vigencia, plazo, plan de pago y condiciones. Podés descargar PDF y consultar versiones conservadas.
+
+Solo se acepta la versión vigente enviada. Para rechazar indicá el motivo y confirmá. Una aceptación crea un único proyecto pendiente ligado a esa versión y conserva sus condiciones; no significa que el trabajo ya haya comenzado.
+
+## Pagos y proyectos — implementado/parcial
+
+Si el plan incluye seña, presentá el comprobante privado por transferencia desde el proyecto. Gestión confirma acreditación o pide corrección; enviar comprobante no equivale a pago confirmado. El proyecto comienza cuando tiene responsable y la seña confirmada, si corresponde.
+
+Consultá estado, fechas, tareas, avance, notas y próximos pasos. Con checklist el porcentaje deriva de tareas completadas. El estado de pago se informa por separado del avance. La entrega formal con revisión y conformidad del cliente sigue pendiente; el estado Completado no representa por sí solo ese circuito.
+
+Ver [Reglas del proyecto](reglas-del-ciclo-de-proyecto.md), [Roles](roles-y-capacidades.md) y [Roadmap](roadmap.md). Los muros y catálogos multiempresa pertenecen al alcance académico futuro.

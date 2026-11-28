@@ -8,6 +8,7 @@ use App\Services\Tariffs\CotizacionCcl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -89,6 +90,11 @@ class TariffController extends Controller
         if ($data['currency_code'] === 'USD' && empty($data['ccl_rate'])) {
             throw ValidationException::withMessages(['ccl_rate' => 'Ingresá la cotización CCL usada para convertir a pesos.']);
         }
+        // El endpoint histórico tampoco acepta precios locales para vínculos compartidos.
+        if (Schema::hasColumn('service_components', 'shared_component_id') && DB::table('service_components')
+            ->whereIn('id', array_column($data['components'], 'id'))->whereNotNull('shared_component_id')->exists()) {
+            throw ValidationException::withMessages(['components' => 'Los precios compartidos se administran en su catálogo central.']);
+        }
         foreach (['services', 'components', 'segments'] as $type) {
             foreach ($data[$type] as $index => $price) {
                 if (isset($price['min']) !== isset($price['max'])) {
@@ -115,7 +121,9 @@ class TariffController extends Controller
         if ($data['active']) {
             $automatic = $automaticServiceIds;
             $required = DB::table('service_components')->whereIn('service_id', $automatic)->where('active', 1)->where('is_default', 1)
-                ->where('slug', '!=', 'segmento-tarifario-2026-11')->pluck('id');
+                ->where('slug', '!=', 'segmento-tarifario-2026-11')
+                ->when(Schema::hasColumn('service_components', 'shared_component_id'), fn($query) => $query->whereNull('shared_component_id'))
+                ->pluck('id');
             $componentesCompletos = collect($data['components'])->filter(fn($precio) => isset($precio['min'], $precio['max']))->pluck('id');
             if ($automatic->diff(array_column($data['services'], 'id'))->isNotEmpty() || $required->diff($componentesCompletos)->isNotEmpty()) {
                 throw ValidationException::withMessages(['active' => 'Completá la base y los conceptos incluidos por defecto antes de activar.']);
@@ -132,10 +140,28 @@ class TariffController extends Controller
             if ($validOptionIds->isNotEmpty() && $missingSegments) {
                 throw ValidationException::withMessages(['segments' => 'Completá el precio de cada tipo de cliente para todos los servicios automáticos.']);
             }
+            if (Schema::hasTable('shared_component_prices') && Schema::hasColumn('service_components', 'shared_component_id')) {
+                $versionVigente = $catalogo->vigente()?->id;
+                $compartidosRequeridos = DB::table('service_components as c')
+                    ->join('shared_components as s', 's.id', '=', 'c.shared_component_id')
+                    ->whereIn('c.service_id', $automatic)->where('c.active', 1)->where('c.is_default', 1)->where('s.active', 1)
+                    ->distinct()->pluck('c.shared_component_id');
+                $compartidosCargados = $versionVigente
+                    ? DB::table('shared_component_prices')->where('tariff_version_id', $versionVigente)->pluck('shared_component_id') : collect();
+                if ($compartidosRequeridos->diff($compartidosCargados)->isNotEmpty()) {
+                    throw ValidationException::withMessages(['active' => 'Completá los precios centrales de los adicionales compartidos incluidos por defecto antes de activar.']);
+                }
+            }
         }
         DB::transaction(function () use ($data, $catalogo) {
             // El acceso anterior comparte el bloqueo con la edición por servicio y el CCL.
             $catalogo->bloquearVersiones();
+            $versionAnterior = $catalogo->vigente();
+            if ($versionAnterior && Schema::hasTable('shared_component_prices')
+                && DB::table('shared_component_prices')->where('tariff_version_id', $versionAnterior->id)->exists()
+                && $versionAnterior->currency_code !== $data['currency_code']) {
+                throw ValidationException::withMessages(['currency_code' => 'Los adicionales compartidos tienen precios en la moneda vigente. Actualizá su referencia central antes de cambiar la moneda del tarifario.']);
+            }
             // Cada publicación crea una versión; no se editan los valores que originaron cálculos anteriores.
             if ($data['active']) {
                 // Solo una versión queda vigente; los precios previos permanecen intactos para el historial.
@@ -146,6 +172,14 @@ class TariffController extends Controller
                 'ccl_rate_at' => isset($data['ccl_rate']) ? now() : null,
                 'effective_from' => now(), 'active' => $data['active'], 'created_at' => now(),
             ]);
+            // Las versiones completas conservan el precio central vigente sin generar filas por cada servicio vinculado.
+            if ($versionAnterior && Schema::hasTable('shared_component_prices')) {
+                $compartidos = DB::table('shared_component_prices')->where('tariff_version_id', $versionAnterior->id)
+                    ->selectRaw('? as tariff_version_id', [$id])->addSelect(['shared_component_id', 'price_min', 'price_max']);
+                DB::table('shared_component_prices')->insertUsing(
+                    ['tariff_version_id', 'shared_component_id', 'price_min', 'price_max'], $compartidos,
+                );
+            }
             foreach (['services' => ['service_prices', 'service_id'], 'components' => ['component_prices', 'service_component_id']] as $type => [$table, $key]) {
                 foreach ($data[$type] as $price) {
                     // Las versiones en preparación conservan solo las filas con importes cargados.

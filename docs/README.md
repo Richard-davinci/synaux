@@ -1,0 +1,16 @@
+# Documentación de synaux
+
+Actualizado: 28 de noviembre de 2026.
+
+Esta documentación describe el código vigente. Las funcionalidades sujetas a migración o decisión se identifican expresamente.
+
+- [Carga de servicios](guia-carga-de-servicios.md): pasos de Administración, precios, preguntas, adicionales y publicación.
+- [Motor de estimación](motor-de-estimacion.md): arquitectura, cálculo, endpoints y snapshots.
+- [Guía del cliente](guia-del-cliente.md): catálogo, estimaciones, solicitudes, presupuestos, pagos y proyectos.
+- [Roles y capacidades](roles-y-capacidades.md): permisos actuales y separación de áreas.
+- [Reglas del ciclo de proyecto](reglas-del-ciclo-de-proyecto.md): aceptación, responsable, pagos, avance y cierre.
+- [Etapa académica dos](etapa-dos-plataforma.md): planificación multiempresa y marketplace.
+- [Roadmap](roadmap.md): etapas técnicas, deuda, migraciones, verificaciones y checklist.
+- [Informe de etapa 6.2](informe-etapa-6-2.md): decisiones, evidencias y límites de la implementación.
+
+Cada cambio debe actualizar los documentos afectados y el roadmap, con fecha, verificaciones y commit. No publicar configuraciones privadas ni convertir datos ilustrativos en precios comerciales.

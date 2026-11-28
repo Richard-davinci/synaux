@@ -136,8 +136,14 @@ class CatalogConfigurationController extends Controller
                 'options' => 'array|min:1|max:100', 'options.*.id' => 'nullable|integer',
                 'options.*.label' => 'required|string|max:255|distinct:ignore_case',
                 'options.*.component_ids' => 'present|array|max:100',
-                'options.*.component_ids.*' => 'required|integer|distinct|exists:service_components,id',
+                'options.*.component_ids.*' => 'required|integer|exists:service_components,id',
             ])['options'];
+            // El mismo concepto puede aparecer en respuestas diferentes; solo se prohíbe repetirlo dentro de una respuesta.
+            foreach ($opcionesEditadas as $indice => $opcion) {
+                if (count($opcion['component_ids']) !== count(array_unique(array_map('intval', $opcion['component_ids'])))) {
+                    throw ValidationException::withMessages(["options.$indice.component_ids" => 'No repitas un adicional dentro de la misma respuesta.']);
+                }
+            }
         }
         // Cada rótulo de sistema viaja con su ID actual, independientemente de su posición o del texto anterior.
         $etiquetasSegmentos = $resource === 'preguntas' ? $request->validate([
@@ -190,6 +196,10 @@ class CatalogConfigurationController extends Controller
                 if (!$id && $data['estimation_mode'] === 'automatic') $data['active'] = false;
             }
             if ($resource === 'componentes') {
+                // Un vínculo compartido se administra desde su identidad central; este formulario solo edita específicos.
+                if ($anterior && ($anterior->shared_component_id ?? null)) {
+                    throw ValidationException::withMessages(['name' => 'Editá este adicional desde Adicionales compartidos.']);
+                }
                 $duplicate = DB::table($table)->where('service_id', $data['service_id'])->where('slug', $data['slug'])->when($id, fn($q) => $q->where('id', '!=', $id))->exists();
                 if ($duplicate) {
                     throw ValidationException::withMessages(['slug' => 'Este identificador ya existe para el servicio.']);

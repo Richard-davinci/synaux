@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivacionCuentaController;
 use App\Http\Controllers\Admin\CatalogConfigurationController;
+use App\Http\Controllers\Admin\AdicionalCompartidoController;
 use App\Http\Controllers\Admin\DirectorioUsuariosController;
 use App\Http\Controllers\Admin\OrganizacionController;
 use App\Http\Controllers\Admin\SimuladorEstimacionesController;
@@ -141,6 +142,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/etapa-2', fn() => Inertia::render('RevisionEtapaDos'))->name('stage-two');
         // El asistente usa una página propia y conserva el permiso real del grupo administrativo.
         Route::get('/admin/servicios/nuevo', fn(Request $r, EspacioTrabajoController $c) => $c->show($r, 'admin', 'servicios'));
+        // El catálogo de adicionales compartidos administra una sola identidad y su precio versionado.
+        Route::get('/admin/adicionales-compartidos', fn(Request $r, EspacioTrabajoController $c) => $c->show($r, 'admin', 'adicionales-compartidos'));
         Route::get('/admin/servicios/{service}/editar', [EspacioTrabajoController::class, 'editService'])->whereNumber('service');
         // La vista previa está separada de los recorridos comerciales y solo la opera Administración.
         Route::post('/admin/servicios/{service}/simular', [SimuladorEstimacionesController::class, 'preview'])
@@ -151,6 +154,12 @@ Route::middleware('auth')->group(function () {
         // Los precios publican versiones del tarifario; el resto configura el catálogo.
         Route::middleware('throttle:30,1')->group(function () {
             Route::post('/admin/servicios/{service}/precios', [TariffController::class, 'guardarServicio'])->whereNumber('service');
+            Route::post('/admin/adicionales-compartidos', [AdicionalCompartidoController::class, 'save']);
+            Route::post('/admin/adicionales-compartidos/{shared}/precio', [AdicionalCompartidoController::class, 'savePrice'])->whereNumber('shared');
+            Route::post('/admin/servicios/{service}/adicionales-compartidos/{shared}', [AdicionalCompartidoController::class, 'link'])
+                ->whereNumber(['service', 'shared']);
+            Route::delete('/admin/servicios/{service}/adicionales-compartidos/{shared}', [AdicionalCompartidoController::class, 'unlink'])
+                ->whereNumber(['service', 'shared']);
             Route::get('/admin/tarifario/ccl', [TariffController::class, 'consultarCcl']);
             Route::post('/admin/tarifario/ccl', [TariffController::class, 'actualizarCcl']);
             Route::post('/admin/guardar/tarifario', [TariffController::class, 'store']);

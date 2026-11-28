@@ -1,6 +1,6 @@
 # Guía para cargar y configurar servicios
 
-**Actualizado:** 27 de noviembre de 2026
+**Actualizado:** 28 de noviembre de 2026
 
 **Alcance:** procedimiento de Administración y comportamiento real del catálogo y el estimador en synaux.
 
@@ -47,48 +47,48 @@ En **Administración → Servicios → Nuevo servicio**, completar:
 - **Descripción completa:** objetivo, alcance y límites.
 - **Entregables:** uno por línea; se muestran en la ficha pública.
 - **Modalidad de estimación:**
-  - **Cotización profesional:** el cliente explica lo que necesita y Gestión define el importe en un presupuesto formal.
-  - **Estimación automática:** el resultado depende de una base tarifaria y, cuando corresponda, de respuestas y componentes configurados.
+  - **Solicitar presupuesto a medida:** el cliente explica lo que necesita y Gestión define el importe en un presupuesto formal.
+  - **Mostrar precio orientativo:** el resultado depende de una base tarifaria y, cuando corresponda, de respuestas y componentes configurados.
 - **Mostrar en el catálogo:** los servicios nuevos empiezan desactivados; conviene publicarlos después de revisar preguntas y precios.
 
-Guardar la ficha conduce a la configuración de preguntas. La ficha puede guardarse antes de tener precios. Si se activa un servicio automático sin cobertura suficiente, la oferta puede mostrarse, pero el estimador lo deriva a revisión profesional en vez de dar un precio automático.
+Guardar una ficha automática nueva abre Precios y adicionales y la mantiene sin publicar hasta completar precios. La modalidad profesional abre Preguntas. El servidor rechaza publicar servicios automáticos sin cobertura económica suficiente.
 
-### 3. Configurar preguntas
+### 3. Las cuatro pestañas
 
-En la pestaña **Preguntas**, elegir entre una pregunta propia del servicio o una pregunta general reutilizable en todos los servicios.
+1. **Información y alcance:** ficha, prestaciones incluidas, no incluidas, condiciones y publicación. Las exclusiones son aclaraciones comerciales y no generan cobros por sí mismas.
+2. **Precios y adicionales:** precios base por Particular, PyME y Empresa; adicionales específicos y vínculos a compartidos.
+3. **Preguntas:** configuración propia, general y del sistema, con asociaciones económicas por respuesta.
+4. **Estimación:** explicación de composición, reglas existentes y simulador sobre configuración guardada.
 
-Cada pregunta incluye:
+### 4. Configurar conceptos y preguntas
 
-- Texto de la pregunta.
-- Tipo de respuesta: **una opción**, **varias opciones**, **cantidad** o **texto libre**.
-- Orden de aparición, obligatoriedad y estado activo.
-- Para preguntas de opción, una respuesta por línea.
-- Para una pregunta numérica propia del servicio, se puede vincular la cantidad a un concepto de precio.
+En Precios y adicionales, elegir Agregar concepto y completar nombre, identificador, descripción, unidad, modo y cantidad inicial si está incluido por defecto. Reutilizar concepto copia un específico independiente, sin compartir precios ni reglas.
 
-Las preguntas de opción activan reglas. Las preguntas generales no deben controlar un concepto exclusivo de un servicio. Desactivar una pregunta conserva el historial. Al editar sus opciones, las que se mantienen conservan su identidad; al cambiar un texto, hay que revisar las reglas asociadas.
+En Preguntas, cada respuesta puede seleccionar cero, uno o varios conceptos con chips removibles. Hay selección única, múltiple, Sí/No, cantidad y texto libre. Sí/No crea dos opciones estables; no convierte preguntas anteriores. Cantidad puede vincular un concepto propio y admite valores mayores que cero y hasta 10000. Texto libre registra información sin activar reglas económicas.
 
-### 4. Definir conceptos y reglas
+Configurar orden, obligatoriedad y estado. Una condición opcional referencia una pregunta anterior del mismo servicio o general y una opción estable. Las respuestas ocultas se excluyen de validación y cálculo. Se permiten igualdad/desigualdad e inclusión/exclusión; no condiciones combinadas ni ciclos.
 
-En la pestaña **Estimación**:
+La pregunta del sistema se reconoce por clave_sistema=tipo_cliente y sus opciones por clave_segmento (particular, pyme, empresa). Editar textos no cambia la base elegida. Conservar IDs y opciones. Las preguntas generales se comparten; sus relaciones económicas se editan por servicio.
 
-- Crear un **concepto** por unidad de trabajo que pueda variar el precio, por ejemplo, una sección adicional o una asistencia.
-- Definir nombre, identificador único dentro del servicio, descripción y unidad.
-- Marcarlo **incluido por defecto** si forma parte de todas las estimaciones; indicar la cantidad inicial.
-- Si depende de una respuesta, crear una **regla** que vincule la opción con el concepto y la cantidad que suma.
-- Para una cantidad escrita por el cliente, vincular la pregunta numérica con el concepto correspondiente.
-- Comprobar que cada regla conecte una opción y un concepto del mismo servicio. No dejar conceptos activos sin una razón: se muestran como incluidos, condicionales o pendientes de configuración.
+### 5. Cargar precios y CCL
 
-La aplicación permite copiar una pregunta o concepto de otro servicio como plantilla. La copia queda asociada al servicio nuevo, pero sus reglas y precios deben configurarse aparte.
+Desde Precios y adicionales → Editar precios, cargar importes en USD por tipo de cliente y por específico. Elegir fijo o rango. Guardar publica una versión nueva conservando las anteriores. Los opcionales sin precio derivan a revisión cuando se seleccionan; cero explícito sí es gratuito. Los incluidos requieren precio para publicar una referencia completa. Se conserva el subtotal conocido identificado como parcial.
 
-### 5. Cargar precios
+El CCL se administra aparte en Administración → Cotización CCL (/admin/tarifario). Consultar CCL de venta, revisar y aplicar; también permite carga manual. La consulta no publica. Aplicar cambia el equivalente en ARS del catálogo, y cada estimación guarda el CCL utilizado. No hay actualización automática programada.
 
-En **Administración → Tarifarios → Nueva versión**, se ingresan precios propios en USD y la cotización CCL de venta que se usará para mostrar el equivalente en ARS. La cotización se guarda con fecha y hora dentro de esa versión; no se consulta ni actualiza automáticamente.
+### 5.1. Adicionales compartidos — etapa técnica 6.2
 
-Para cada servicio automático, cargar un importe para **Particular**, **PyME** y **Empresa**. Si el precio cambia según el alcance, completar un mínimo y un máximo; para un precio fijo, repetir el mismo importe. Los conceptos adicionales se cargan aparte en USD y se suman cuando las respuestas o cantidades del servicio los activan.
+Implementado en código; migración pendiente de autorización en la base de trabajo.
 
-Cada publicación crea una versión nueva y conserva las anteriores. Al copiar una versión en USD, se copian sus importes como punto de partida. Las tarifas históricas en ARS no se reinterpretan como USD; hay que ingresar los importes propios en la nueva versión. El equivalente en pesos que se muestra junto a cada campo se calcula con el CCL guardado en esa versión.
+1. Abrir Administración → Precios → Adicionales compartidos (/admin/adicionales-compartidos).
+2. Crear nombre, descripción, unidad y modo de cobro. El ID permanece estable.
+3. Administrar precio en la moneda del tarifario vigente; guardar crea una versión con una sola fila central por concepto.
+4. En el servicio, Precios y adicionales → Vincular compartido.
+5. En Preguntas, asociarlo a respuestas igual que un específico. El selector distingue ambos tipos, muestra modo e importe y no edita precios.
+6. Revisar con el simulador.
+7. Para desvincular, retirar reglas activas y preguntas numéricas activas; el servidor informa dependencias. Desvincular desactiva el vínculo local, conserva el concepto central y sus snapshots.
 
-Antes de activar un tarifario, el servidor exige el precio de cada variante para cada servicio automático activo y un importe para cada concepto activo. El precio máximo no puede ser menor que el mínimo.
+Desactivar el concepto central lo excluye de cálculos nuevos en todos los servicios. No convierte específicos existentes. Cargo único significa una vez por servicio: puede cobrarse en principal y adicional. El cargo único por solicitud requiere una decisión comercial posterior.
 
 ### 6. Publicar y revisar
 
@@ -100,51 +100,13 @@ Antes de activar un tarifario, el servidor exige el precio de cada variante para
 
 Si falta configuración necesaria para calcular, el sistema deriva el caso a revisión profesional en lugar de inventar un importe. En modalidad profesional, la tarjeta indica que el presupuesto se prepara después de revisar la solicitud.
 
-## Cómo se guarda y se usa
+## Persistencia y recorrido
 
-| Dato | Cómo se relaciona |
-| --- | --- |
-| Categoría | Cada servicio pertenece a una categoría. |
-| Pregunta | Pertenece a un servicio o tiene alcance general si no está asociada a uno. |
-| Opción | Pertenece a una pregunta. Las opciones activas aparecen al cliente. |
-| Concepto | Pertenece a un servicio y puede ser fijo por defecto, condicional o cuantificado por una respuesta numérica. |
-| Regla | Vincula una opción con un concepto y la cantidad que agrega al cálculo. |
-| Precio por variante | Importe mínimo y máximo por servicio y tipo de cliente dentro de una versión del tarifario. |
-| CCL | Cotización manual guardada en la versión para convertir referencias USD a ARS sin alterar estimaciones previas. |
-| Concepto | Precio adicional por unidad dentro de la versión; se suma cuando lo indican las respuestas del servicio. |
-| Estimación | Guarda las respuestas, los conceptos y los importes como instantánea para conservar lo calculado. |
+La oferta pública filtra servicios y categorías activos. El servidor valida respuestas, descarta ocultas, selecciona la base por segmento y aplica conceptos. Modos exactos en [Motor de estimación](motor-de-estimacion.md).
 
-La oferta pública consulta servicios y categorías activos. El estimador carga preguntas activas del servicio y preguntas generales; después valida respuestas, aplica reglas y consulta la tarifa vigente en el servidor. Las solicitudes y los presupuestos profesionales siguen su propio recorrido.
+La previsualización dinámica no guarda estimaciones y admite faltantes. Continuar exige validación definitiva y comprueba cambios de tarifa o CCL. Los servicios adicionales heredan el tipo principal y guardan su propio desglose. Los snapshots conservan respuestas, conceptos, cantidades, precios unitarios, subtotales, moneda, tarifa y CCL disponibles. No se inventan datos históricos ausentes.
 
-Al editar o eliminar:
-
-- Desactivar conserva referencias históricas y deja de ofrecer el registro nuevo.
-- Eliminar un servicio o categoría solo se permite si no tiene vínculos con registros existentes.
-- Los cambios de tarifario no modifican estimaciones o presupuestos ya guardados.
-- El catálogo puede priorizar USD o ARS; cuando hay CCL guardado, también muestra el importe equivalente en la otra moneda.
-
-## Servicios activos en la base local al 27/11/2026
-
-Este inventario refleja la base local consultada ese día; puede diferir de otra instalación. Los conteos son preguntas propias activas y conceptos activos. Las preguntas generales se comparten y no se repiten en la tabla.
-
-| Servicio | Modalidad guardada | Preguntas propias activas | Conceptos activos | Nota de configuración observada |
-| --- | --- | ---: | ---: | --- |
-| Desarrollo Sitio Web Corporativo / Institucional | Automática | 2 | 1 | Tiene respuestas de secciones y contenido; el precio varía por segmento de cliente. |
-| Identidad visual | Profesional | 1 | 0 | Solicita objetivo y necesidad mediante texto. |
-| Campaña digital | Profesional | 1 | 0 | Solicita objetivo y necesidad mediante texto. |
-| Diseño y Desarrollo de Landing Page Optimizada | Automática | 1 | 1 | Pregunta segmento de cliente y aplica el concepto de adecuación. |
-| Tienda online | Automática | 1 | 0 | Tiene precio base y una pregunta de texto; esa respuesta no modifica el importe. |
-| Diseño UX/UI | Profesional | 1 | 0 | Solicita objetivo y necesidad mediante texto. |
-| Piezas para redes sociales | Profesional | 1 | 0 | Solicita objetivo y necesidad mediante texto. |
-| Auditoría SEO | Profesional | 1 | 0 | Solicita objetivo y necesidad mediante texto. |
-| Estrategia de contenidos | Profesional | 1 | 0 | Solicita objetivo y necesidad mediante texto. |
-| Auditoría de usabilidad | Profesional | 1 | 0 | Solicita objetivo y necesidad mediante texto. |
-| Prototipo interactivo | Profesional | 1 | 0 | Solicita objetivo y necesidad mediante texto. |
-| prueba | Automática | 0 | 0 | Está activo y tiene precio base, pero no presenta preguntas propias ni conceptos. Confirmar si debe seguir publicado. |
-| Desarrollo Aplicación Web a Medida (MVP) | Profesional | 0 | 0 | No tiene pregunta propia activa en la base local. |
-| LiliTech | Automática | 0 | 1 | Tiene precio base y un concepto activo por defecto, pero no presenta pregunta propia activa. |
-
-El inventario sirve para revisar la instalación local; no reemplaza la ficha del servicio ni sus tarifas. Antes de copiarlo a producción, contrastarlo con la base de esa instalación y decidir si registros como **prueba** y **LiliTech** deben permanecer como servicios públicos.
+Desactivar conserva referencias; eliminar exige ausencia de dependencias. Los presupuestos formales tienen su propio versionado. El inventario local anterior era una observación del 27/11 y no representa el catálogo vigente de todas las instalaciones: consultar Administración para inventariar, sin ejecutar seeders comerciales para reproducir ejemplos.
 
 ## Archivos principales del código
 
@@ -162,3 +124,7 @@ La carga habitual se hace desde Administración y queda en la base de datos. Los
 
 - [Roles y capacidades](roles-y-capacidades.md): quién tiene permiso para cargar esta configuración.
 - [Reglas del ciclo de proyecto](reglas-del-ciclo-de-proyecto.md): qué ocurre tras enviar una solicitud y aceptar el presupuesto.
+
+- [Guía del cliente](guia-del-cliente.md).
+- [Motor de estimación](motor-de-estimacion.md).
+- [Roadmap](roadmap.md).

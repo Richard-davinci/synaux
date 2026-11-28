@@ -43,7 +43,7 @@ class EspacioTrabajoController extends Controller
             'profesional' => ['', 'perfil', 'propuestas', 'invitaciones', 'presupuestos', 'proyectos', 'portfolio'],
             'gestion' => ['', 'solicitudes', 'presupuestos', 'proyectos', 'portfolio', 'contactos'],
             // Catálogo reutiliza las mismas tablas y la autorización administrativa del área.
-            'admin' => ['', 'servicios', 'categorias', 'preguntas', 'componentes', 'reglas', 'tarifario'],
+            'admin' => ['', 'servicios', 'categorias', 'preguntas', 'componentes', 'reglas', 'tarifario', 'adicionales-compartidos'],
         ];
         abort_unless(isset($allowed[$area]) && in_array($section, $allowed[$area], true), 404);
         // Las vistas de etapa 2 siguen disponibles para revisión; el área de cliente exige una cuenta de cliente.

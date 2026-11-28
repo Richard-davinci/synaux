@@ -1,6 +1,6 @@
 # Etapa 2 · Plataforma de empresas y profesionales
 
-**Actualizado:** 27 de noviembre de 2026
+**Actualizado:** 28 de noviembre de 2026
 **Estado:** planificación. Las capacidades de este documento no se consideran implementadas.
 
 ## Propósito
@@ -82,7 +82,7 @@ El catálogo de synaux funciona como **estructura compartida y conjunto de servi
 
 Para empezar, cada servicio puede tener un precio o rango propio en USD, tecnologías informativas y una fecha de revisión. El desglose de precio por tecnología, arquitectura y módulos se posterga para una iteración posterior. No se deben sumar precios de tecnologías alternativas; las combinaciones y sus adicionales se modelarán cuando se diseñe esa etapa avanzada.
 
-En la primera etapa, las tarifas propias se cargan en USD y la empresa registra manualmente el CCL de referencia en cada versión. El equivalente en ARS se calcula con ese valor; la cotización y su fecha quedan asociadas a la versión para preservar los importes históricos. El CCL de referencia para mostrar tarifas no reemplaza la cotización que corresponda aplicar en una factura.
+Actualmente los precios se cargan en USD desde cada servicio. El CCL se administra aparte, por consulta y aplicación explícita o carga manual; cada cálculo conserva su cotización. El equivalente en ARS se calcula con ese valor; la cotización y su fecha quedan asociadas a la versión para preservar los importes históricos. El CCL de referencia para mostrar tarifas no reemplaza la cotización que corresponda aplicar en una factura.
 
 ## Empresas, profesionales y clientes
 
@@ -132,3 +132,7 @@ El flujo directo desde el perfil del proveedor debe producir una consulta privad
 - La propiedad del catálogo y el carácter opcional de las tarifas de referencia están definidos en interfaz y datos.
 - Se acordaron privacidad, moderación, cancelaciones y modelo de ingresos.
 - Se actualizaron este documento y [Roles y capacidades](roles-y-capacidades.md) antes de cambiar permisos o datos existentes.
+
+## Etapas académicas y técnicas
+
+La etapa académica 2 de esta tesis es distinta de las etapas técnicas del motor. Simulador, estimación dinámica, condiciones y adicionales compartidos mejoran la operación de synaux; compartir conceptos entre sus servicios no implementa multiempresa. Ver [Roadmap](roadmap.md).

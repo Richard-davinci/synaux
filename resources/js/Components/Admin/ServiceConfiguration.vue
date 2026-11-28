@@ -2,7 +2,7 @@
 import SidePanel from '../UI/SidePanel.vue';
 import {computed, ref, useId, watch} from 'vue';
 import {VListItem, VSelect, VTooltip} from 'vuetify/components';
-import {useForm} from '@inertiajs/vue3';
+import {router, useForm} from '@inertiajs/vue3';
 import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
 import S from '../UI/StatusBadge.vue';
@@ -26,6 +26,7 @@ const formularios = {
 const questions = computed(() => props.administration.questions.filter(q => q.service_id == props.service.id || q.service_id == null));
 const components = computed(() => props.administration.components.filter(c => c.service_id == props.service.id
     && c.slug !== 'segmento-tarifario-2026-11'));
+const sharedComponents = computed(() => props.administration.sharedComponents ?? []);
 const preguntaSistema = computed(() => questions.value.find(q => q.clave_sistema === 'tipo_cliente'));
 const gruposPreguntas = computed(() => [
     {
@@ -49,7 +50,7 @@ const options = computed(() => questions.value.flatMap(q => q.options.map(o => (
 }))));
 const componentOptions = computed(() => components.value.map(c => ({
     value: c.id,
-    label: c.name + (c.active ? '' : ' (inactivo)')
+    label: c.name + (c.component_kind === 'shared' ? ' · compartido' : ' · específico') + (c.active ? '' : ' (inactivo)')
 })));
 const types = [{value: 'single_choice', label: 'Una opción'}, {
     value: 'multiple_choice',
@@ -96,7 +97,8 @@ const menuPlantillas = {contentClass: 'menu-plantillas-servicio', maxWidth: 'min
 const plantillas = computed(() => {
     const esPregunta = reutilizar.value === 'preguntas';
     const registros = esPregunta ? props.administration.questions : props.administration.components;
-    return registros.filter(r => r.active && r.service_id != null && r.service_id != props.service.id &&
+    return registros.filter(r => r.active && (esPregunta || r.component_kind !== 'shared')
+        && r.service_id != null && r.service_id != props.service.id &&
         (esPregunta
             ? !questions.value.some(q => q.active && q.question === r.question)
             : !components.value.some(c => c.slug === r.slug)));
@@ -326,7 +328,7 @@ function opcionesConceptosPara(opcion) {
                 : 'Sin precio cargado · requiere cotización';
             return {
                 value: Number(concepto.id),
-                label: concepto.name + (concepto.active ? '' : ' (inactivo)'),
+                label: concepto.name + (concepto.component_kind === 'shared' ? ' · compartido' : ' · específico') + (concepto.active ? '' : ' (inactivo)'),
                 detalle: `${modo} · ${importeReferencia}`,
             };
         });
@@ -336,7 +338,14 @@ function opcionesConceptosPara(opcion) {
 const currentTariff = computed(() => props.administration.currentTariff);
 const moneda = computed(() => currentTariff.value?.currency_code ?? 'ARS');
 const cotizacion = computed(() => props.administration.currentCcl?.valor);
-const precioConcepto = id => currentTariff.value?.components.find(p => p.service_component_id == id);
+const precioConcepto = id => {
+    const concepto = components.value.find(item => Number(item.id) === Number(id));
+    if (concepto?.component_kind === 'shared') {
+        const precio = sharedComponents.value.find(item => Number(item.id) === Number(concepto.shared_component_id));
+        return precio?.price_min != null && precio?.price_max != null ? precio : null;
+    }
+    return currentTariff.value?.components.find(p => p.service_component_id == id);
+};
 const preciosPorSegmento = computed(() => props.administration.clientSegments.map(segment => ({
     ...segment,
     price: currentTariff.value?.segments?.find(price => price.service_id == props.service.id && price.estimator_option_id == segment.id),
@@ -350,8 +359,14 @@ const coberturaCompleta = computed(() => preciosPorSegmento.value.length > 0
     && preciosPorSegmento.value.every(segment => Boolean(segment.price))
     && conceptosActivos.value.filter(c => c.is_default).every(c => Boolean(precioConcepto(c.id))));
 const automatica = computed(() => props.service.estimation_mode === 'automatic');
+const tieneAdicionalesCompartidos = computed(() => conceptosActivos.value.some(c => c.component_kind === 'shared'));
 const panelPrecios = ref(false);
 const formularioPrecios = useForm({precios: {segmentos: [], conceptos: []}});
+const panelCompartidos = ref(false);
+const formularioVinculo = useForm({shared_component_id: ''});
+const vinculosOcupados = ref(false);
+const disponiblesCompartidos = computed(() => sharedComponents.value.filter(shared => shared.active
+    && !components.value.some(component => Number(component.shared_component_id) === Number(shared.id) && component.active)));
 
 // La edición muestra solo las variantes y los adicionales de la ficha abierta.
 function editarPrecios() {
@@ -359,7 +374,8 @@ function editarPrecios() {
     formularioPrecios.defaults({
         precios: {
             segmentos: preciosPorSegmento.value.map(s => prepararImporte(s.id, s.label, reutilizar ? s.price : null)),
-            conceptos: conceptosActivos.value.map(c => prepararImporte(c.id, c.name, reutilizar ? precioConcepto(c.id) : null)),
+            conceptos: conceptosActivos.value.filter(c => c.component_kind !== 'shared')
+                .map(c => prepararImporte(c.id, c.name, reutilizar ? precioConcepto(c.id) : null)),
         },
     });
     formularioPrecios.resetAndClearErrors();
@@ -372,21 +388,45 @@ function guardarPrecios() {
         onSuccess: () => { panelPrecios.value = false; },
     });
 }
+
+// El servicio crea un vínculo local para mantener sus reglas, sin copiar la identidad ni el precio compartido.
+function abrirVincularCompartido() {
+    formularioVinculo.defaults({shared_component_id: ''});
+    formularioVinculo.resetAndClearErrors();
+    panelCompartidos.value = true;
+}
+
+function vincularCompartido() {
+    if (!formularioVinculo.shared_component_id) return;
+    submit(formularioVinculo, `/admin/servicios/${props.service.id}/adicionales-compartidos/${formularioVinculo.shared_component_id}`, {
+        onSuccess: () => { panelCompartidos.value = false; },
+    });
+}
+
+// El vínculo queda inactivo para preservar la referencia que podrían usar los snapshots históricos.
+function desvincularCompartido(concepto) {
+    if (activeRulesFor(concepto.id).length || quantityQuestionsFor(concepto.id).length) return;
+    vinculosOcupados.value = true;
+    router.delete(`/admin/servicios/${props.service.id}/adicionales-compartidos/${concepto.shared_component_id}`, {
+        preserveScroll: true, onFinish: () => { vinculosOcupados.value = false; },
+    });
+}
 const gruposConceptos = computed(() => [
-    {id: 'incluidos', titulo: 'Incluidos por defecto', registros: conceptosActivos.value.filter(c => c.is_default)},
+    {id: 'compartidos', titulo: 'Adicionales compartidos', registros: conceptosActivos.value.filter(c => c.component_kind === 'shared')},
+    {id: 'incluidos', titulo: 'Adicionales específicos incluidos', registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && c.is_default)},
     {
         id: 'condicionales',
         titulo: 'Según las respuestas',
-        registros: conceptosActivos.value.filter(c => !c.is_default && (activeRulesFor(c.id).length || quantityQuestionsFor(c.id).length))
+        registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && !c.is_default && (activeRulesFor(c.id).length || quantityQuestionsFor(c.id).length))
     },
     {
         id: 'pendientes',
         titulo: 'Sin condición configurada',
-        registros: conceptosActivos.value.filter(c => !c.is_default && !activeRulesFor(c.id).length && !quantityQuestionsFor(c.id).length)
+        registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && !c.is_default && !activeRulesFor(c.id).length && !quantityQuestionsFor(c.id).length)
     },
     {id: 'inactivos', titulo: 'Inactivos', registros: components.value.filter(c => !c.active)},
 ].filter(grupo => grupo.registros.length));
-const conceptosSinVinculo = computed(() => conceptosActivos.value.filter(concepto => !concepto.is_default
+const conceptosSinVinculo = computed(() => conceptosActivos.value.filter(concepto => concepto.component_kind !== 'shared' && !concepto.is_default
     && !activeRulesFor(concepto.id).length && !quantityQuestionsFor(concepto.id).length));
 const conceptosSinPrecioVinculados = computed(() => conceptosActivos.value.filter(concepto =>
     !concepto.is_default && (activeRulesFor(concepto.id).length || quantityQuestionsFor(concepto.id).length)
@@ -537,13 +577,16 @@ function importe(precio) {
         <v-card v-if="section === 'precios'" tag="section" class="card bloque-configuracion">
             <div class="cabecera-configuracion">
                 <div><h2>Adicionales del servicio</h2>
-                    <p>Administrá cada concepto y su importe aquí. Las respuestas se vinculan en la pestaña Preguntas.</p></div>
+                    <p>Configurá adicionales específicos y vinculá los compartidos. Las respuestas se asocian en Preguntas.</p></div>
                 <div class="acciones-configuracion">
+                    <B compact variant="secondary" :disabled="!administration.sharedComponentsReady"
+                       @click="abrirVincularCompartido">Vincular compartido</B>
                     <B compact variant="secondary" @click="abrirReutilizacion('componentes')">Reutilizar concepto</B>
                     <B compact @click="edit('componentes')">Agregar concepto</B>
                 </div>
             </div>
             <p v-if="!components.length" class="notice">Todavía no hay adicionales para este servicio.</p>
+            <p v-if="tieneAdicionalesCompartidos" class="notice">Los precios compartidos se administran una sola vez en Adicionales compartidos.</p>
             <section v-for="grupo in gruposConceptos" :key="grupo.id" class="grupo-conceptos">
                 <h3>{{ grupo.titulo }}</h3>
                 <article v-for="concepto in grupo.registros" :key="concepto.id" class="configuration-row concept-row">
@@ -552,16 +595,46 @@ function importe(precio) {
                         <p v-if="concepto.description">{{ concepto.description }}</p>
                         <p class="concepto-detalle">{{ importe(precioConcepto(concepto.id)) }} · {{ concepto.unit_code }} ·
                             {{ modosCobro.find(m => m.value === concepto.modo_cobro)?.label ?? modosCobro[0].label }}</p>
+                        <p v-if="concepto.component_kind === 'shared'" class="concepto-compartido">
+                            Precio y configuración centralizados · reutilizable entre servicios.
+                        </p>
+                        <p v-if="concepto.component_kind === 'shared' && (activeRulesFor(concepto.id).length || quantityQuestionsFor(concepto.id).length)" class="aviso-dependencias">
+                            No se puede desvincular todavía: {{ activeRulesFor(concepto.id).length }} reglas y
+                            {{ quantityQuestionsFor(concepto.id).length }} preguntas de cantidad activas lo utilizan.
+                            Quitá esas referencias en Preguntas primero.
+                        </p>
                         <p v-if="concepto.is_default">Incluido en el precio base · cantidad inicial {{ concepto.default_quantity }}</p>
                         <p v-for="pregunta in quantityQuestionsFor(concepto.id)" :key="pregunta.id">Cantidad definida por «{{ pregunta.question }}».</p>
                         <p class="concepto-uso">Usado en {{ usoDelConcepto(concepto.id).preguntas }} preguntas,
                             {{ usoDelConcepto(concepto.id).opciones }} opciones y {{ usoDelConcepto(concepto.id).reglas }} reglas.</p>
                     </div>
-                    <B compact variant="secondary" :aria-label="'Editar adicional ' + concepto.name"
-                       @click="edit('componentes', concepto)">Editar</B>
+                    <div class="acciones-concepto">
+                        <B v-if="concepto.component_kind !== 'shared'" compact variant="secondary"
+                           :aria-label="'Editar adicional específico ' + concepto.name" @click="edit('componentes', concepto)">Editar</B>
+                        <B v-else compact variant="secondary" href="/admin/adicionales-compartidos">Administrar central</B>
+                        <B v-if="concepto.component_kind === 'shared'" compact variant="secondary"
+                           :disabled="vinculosOcupados || activeRulesFor(concepto.id).length > 0 || quantityQuestionsFor(concepto.id).length > 0"
+                           :aria-label="'Desvincular adicional ' + concepto.name" @click="desvincularCompartido(concepto)">Desvincular</B>
+                    </div>
                 </article>
             </section>
         </v-card>
+
+        <SidePanel title="Vincular adicional compartido" v-model="panelCompartidos" :persistent="formularioVinculo.processing">
+            <form id="shared-component-link-form" class="form-configuracion" @submit.prevent="vincularCompartido">
+                <div class="contexto-configuracion"><span>Servicio</span><strong>{{ service.name }}</strong></div>
+                <p class="ayuda-configuracion">Este servicio tendrá sus propias vinculaciones a preguntas. El precio se administra una sola vez en el catálogo central.</p>
+                <F v-model="formularioVinculo.shared_component_id" label="Adicional compartido" type="select"
+                   :options="disponiblesCompartidos.map(item => ({value: item.id, label: item.name}))"
+                   required :error="formularioVinculo.errors.shared_component_id"/>
+                <p v-if="!disponiblesCompartidos.length" class="notice">No hay adicionales compartidos activos disponibles.</p>
+            </form>
+            <template #footer>
+                <B variant="secondary" :disabled="formularioVinculo.processing" @click="panelCompartidos = false">Cancelar</B>
+                <B type="submit" form="shared-component-link-form"
+                   :disabled="formularioVinculo.processing || !formularioVinculo.shared_component_id">Vincular adicional</B>
+            </template>
+        </SidePanel>
 
         <SidePanel v-if="section === 'precios'" title="Precios del servicio" v-model="panelPrecios"
                    :persistent="formularioPrecios.processing">
@@ -932,6 +1005,10 @@ function importe(precio) {
     border: 1px solid #1f6f7f26;
     border-radius: 10px;
 }
+
+.concepto-compartido { color: #1f6f7f !important; font-size: .84rem; font-weight: 700; }
+.aviso-dependencias { color: #87530d !important; font-size: .84rem; }
+.acciones-concepto { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
 /* La lectura de importes y el formulario de publicación comparten los espacios del editor. */
 .lista-precios {

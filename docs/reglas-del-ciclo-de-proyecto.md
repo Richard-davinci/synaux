@@ -1,6 +1,6 @@
 # Reglas del ciclo de proyecto
 
-**Actualizado:** 27 de noviembre de 2026
+**Actualizado:** 28 de noviembre de 2026
 
 **Propósito:** mantener en un solo lugar las reglas acordadas para pasar de una estimación al cierre de un proyecto.
 
@@ -96,3 +96,7 @@ La finalización técnica actual es el estado **Completado**. La entrega formal 
 ## Documentación relacionada
 
 - [Roles y capacidades](roles-y-capacidades.md): acceso de Administración, Gestión, profesionales internos y clientes.
+
+## Integridad económica del pedido
+
+Las respuestas ocultas no generan cargos. Los seleccionados sin precio llevan a revisión con subtotal parcial. El tipo de cliente se hereda a servicios adicionales. Cada snapshot conserva tarifa, moneda y CCL disponibles; no se recalcula con el catálogo actual. El cargo único compartido se limita a cada servicio; cobrarlo una vez por solicitud requiere decisión comercial. Ver [Motor](motor-de-estimacion.md).
