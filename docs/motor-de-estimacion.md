@@ -28,7 +28,7 @@ La pregunta se identifica por `clave_sistema=tipo_cliente`. Las opciones tienen 
 
 `estimator_questions` pertenece a un servicio o es general. `estimator_options` conserva opciones e identidad. `estimation_rules` asocia una opción a un concepto local y una cantidad. Una respuesta puede activar múltiples conceptos; una selección múltiple no duplica IDs repetidos.
 
-`VisibilidadPreguntas` filtra condiciones antes de validar y cobrar. `visibility_question_id`, `visibility_option_id` y `visibility_operator` permiten equals/not_equals/contains/not_contains sobre una pregunta anterior válida. Las respuestas ocultas se descartan. No hay porcentajes ni condiciones combinadas. `is_yes_no` conserva dos opciones Sí/No dentro de selección única, sin crear un motor aparte.
+`VisibilidadPreguntas` filtra condiciones antes de validar y cobrar. `visibility_question_id`, `visibility_option_id` y `visibility_operator` permiten equals/not_equals/contains/not_contains sobre una pregunta anterior válida. Las respuestas ocultas se descartan. Las condiciones de aparición siguen siendo simples; las reglas económicas combinadas y porcentajes de 6.4 se describen aparte. `is_yes_no` conserva dos opciones Sí/No dentro de selección única, sin crear un motor aparte.
 
 ## Conceptos y modos de cobro
 
@@ -103,7 +103,7 @@ Se eligió una tabla incremental porque las tablas de precios exigen importes no
 
 `PreciosCatalogo::guardarModalidad` publica una versión al cambiar modalidad, copiando importes vigentes sin borrarlos. Los compartidos tienen una sola modalidad central por versión para todos sus vínculos. Las publicaciones de servicio, compartido y tarifa completa copian estos metadatos. No se permite cargar precio compartido mientras está a cotizar.
 
-Cada ítem nuevo captura `modalidad_precio` y `motivo_revision` (`a_cotizar`, `precio_faltante` o null). El resultado incorpora `motivos_revision` para respuestas pendientes, falta de base/tarifa y servicio profesional. Los adicionales los guardan en `pricing_breakdown`. Snapshots anteriores siguen leyéndose sin inventar modalidad histórica.
+Cada ítem nuevo captura `modalidad_precio` y `motivo_revision` (`a_cotizar`, `precio_faltante` o null en 6.3; 6.4 agrega faltantes porcentuales). El resultado incorpora `motivos_revision` para respuestas pendientes, falta de base/tarifa y servicio profesional. Los adicionales los guardan en `pricing_breakdown`. Snapshots anteriores siguen leyéndose sin inventar modalidad histórica.
 
 El simulador identifica `conceptos_a_cotizar` como revisión intencional y `conceptos_sin_precio` como configuración incompleta. La previsualización conserva su código genérico anterior por compatibilidad y agrega motivos específicos. El estado anterior `sin_precio` de ítems faltantes se conserva; los intencionales usan `a_cotizar`. La huella económica incluye modalidad además de importes y versión.
 
@@ -142,3 +142,58 @@ Evidencia, controles operativos y límites en el [informe 6.3.1](informe-etapa-6
 ## Reglas económicas combinadas — bloque A de 6.4
 
 reglas_combinadas y condiciones_regla conservan las reglas individuales existentes. Cada grupo pertenece a un servicio y a un adaptador local de concepto. AND exige todas, OR al menos una; se reutilizan equals/not_equals para selección única y contains/not_contains para múltiple. Ausente u oculta no satisface ninguna condición negativa. Se combinan únicamente preguntas con opciones estables. Cada grupo cumplido aporta sus unidades una vez; ServiceCatalog aplica el modo vigente del concepto. Las reglas y condiciones activadas se capturan dentro de cada ítem y participan en la huella de revisión. Migración 000800 pendiente en base de trabajo.
+
+## Porcentajes y orden económico — bloque B de 6.4
+
+**Disponibilidad:** código implementado, probado y documentado; 000800 y 000900 no aplicadas en la base de trabajo.
+
+La migración 000900 amplía **modalidades_precio_adicionales** con **tipo_importe** (importe por defecto / porcentaje) y **porcentaje** nullable. No modifica las tablas de precios ni guarda importes derivados. La misma fila única por versión e identidad específica/compartida conserva modalidad de cotización y tipo de importe como dimensiones independientes. La tasa admite 0–100 con hasta dos decimales, validada en servidor. Las filas anteriores conservan tipo importe y tasa nula; no se convierten conceptos existentes.
+
+Orden determinista de ServiceCatalog::calculate:
+
+1. Cargar preguntas activas en orden; filtrar visibilidad y quitar respuestas ocultas.
+2. Validar respuestas y resolver IDs de selección y cantidades.
+3. Leer tarifa vigente y base aplicable al segmento; conservar el respaldo heredado para referencias anteriores.
+4. Evaluar reglas individuales y grupos combinados, ordenados por ID. Cada grupo satisfecho aporta sus unidades una vez.
+5. Recorrer conceptos activos por ID y resolver identidad local/central, modalidad y unidades.
+6. Si está a cotizar, conservar unidades y dejar importes nulos. Si es porcentual tarifario activado, aplicar una vez sobre base; en los demás casos, usar precio unitario y modo actual.
+7. Redondear cada línea al centavo y sumar con EconomiaEstimada; si hay pendientes, conservar subtotal conocido sin total definitivo.
+
+**Porcentaje::importe** es una operación monetaria pura, compartida por las referencias públicas y el motor. Trabaja con base en centavos y tasa en centésimas: redondea al centavo una sola vez. No decide tarifas ni activaciones. El frontend no calcula porcentajes monetarios. Las referencias de incluidos aplican cada tasa al segmento correspondiente, excluyendo los otros incluidos. El concepto de segmento heredado se reconoce para no tomar su cero técnico como base porcentual real.
+
+Un porcentaje activado por cantidad, defecto, reglas simples o varios grupos produce una sola línea con cantidad efectiva 1. La modalidad a cotizar conserva sus cantidades actuales. En servicios adicionales cada cálculo usa su propia base y el tipo heredado; la cantidad global de unidades del servicio adicional conserva la multiplicación del subtotal de ese servicio, igual que el cargo único existente. No hay deduplicación por solicitud.
+
+La ausencia de tasa produce **porcentaje_faltante**; una base inaplicable produce **base_porcentual_faltante**. Ambos derivan a revisión y mantienen los demás importes conocidos. Cero explícito produce una línea calculada de cero. Los consumidores siguen recibiendo también los estados generales compatibles de revisión.
+
+### Versionado e instantáneas nuevas
+
+PreciosCatalogo conserva tipo y tasa al copiar versiones de servicios, compartidos o tarifas completas. La tasa compartida tiene una sola fuente central. Los importes monetarios antiguos se conservan, aunque no se usen mientras el concepto sea porcentual o a cotizar.
+
+Cada ítem nuevo incorpora tipo_importe, porcentaje, base_porcentual (extremos, ámbito e ID de segmento), importe resultante, reglas_activadas y condiciones satisfechas, además de la identidad, unidades, moneda/tarifa/CCL del cálculo. RecorridoSolicitud y EstimateStore ya conservan el ítem completo; no requieren reconstruir tablas históricas. Los registros previos no se rellenan ni recalculan.
+
+RevisionPrevisualizacion incorpora tasa, base y predicados económicos estables. No incorpora nombres ni textos de esas condiciones en la huella: cambiar un rótulo no cambia el precio ni la revisión económica. El snapshot sí conserva las descripciones que existían al estimar.
+
+### Endpoint adicional
+
+POST **/admin/servicios/{service}/reglas-combinadas** guarda o edita grupos locales, con permiso de Administración y límite de frecuencia. Los demás guardados utilizan los endpoints existentes y agregan tipo_importe/porcentaje. Se conserva la sincronización simple de estimation_rules desde Preguntas.
+
+### Límites
+
+Condiciones económicas por opciones estables: selección única/Sí-No con equals/not_equals y múltiple con contains/not_contains. Entre 2 y 20 condiciones, AND/OR sin anidamiento. Cantidad y texto siguen disponibles como preguntas, pero no son fuentes de estos predicados por opción. No se agregan expresiones numéricas libres, scripts, descuentos, porcentajes compuestos ni condiciones de visibilidad combinadas.
+
+```mermaid
+flowchart TD
+    A[Respuestas validadas y visibles] --> B[Reglas simples y grupos AND u OR]
+    B --> C[Conceptos activos y unidades]
+    C --> D{Modalidad de precio}
+    D -->|A cotizar| E[Conservar unidades y revisión]
+    D -->|Tarifario| F{Tipo de importe}
+    F -->|Importe| G[Precio unitario por modo vigente]
+    F -->|Porcentaje| H[Una vez sobre la base del segmento]
+    G --> I[Sumar líneas conocidas en centavos]
+    H --> I
+    E --> I
+    I --> J[Snapshot y total o subtotal parcial]
+```
+
+Detalle de archivos y evidencias: [informe 6.4](informe-etapa-6-4.md).

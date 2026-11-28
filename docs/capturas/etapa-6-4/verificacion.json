@@ -1,0 +1,211 @@
+{
+  "results": [
+    {
+      "name": "01-regla-and-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "02-regla-or-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "03-porcentual-especifico-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "04-porcentual-compartido-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "01-regla-and-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "02-regla-or-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "03-porcentual-especifico-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "04-porcentual-compartido-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "01-regla-and-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "02-regla-or-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "03-porcentual-especifico-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "04-porcentual-compartido-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "01-regla-and-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "02-regla-or-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "03-porcentual-especifico-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "04-porcentual-compartido-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "05-crear-porcentual",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "06-simulador-completo-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "07-simulador-parcial-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "08-gestion-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "06-simulador-completo-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "07-simulador-parcial-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "08-gestion-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "06-simulador-completo-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "07-simulador-parcial-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "08-gestion-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "06-simulador-completo-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "07-simulador-parcial-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "08-gestion-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "09-cliente-completo-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "09-cliente-completo-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "09-cliente-completo-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "09-cliente-completo-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "10-cliente-parcial-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "10-cliente-parcial-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "10-cliente-parcial-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "10-cliente-parcial-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "11-simulador-reglas-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "11-simulador-reglas-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "12-pregunta-referencia-porcentual",
+      "viewport": 1440,
+      "scroll": 1440
+    }
+  ],
+  "errors": [],
+  "checks": [
+    "Creación de porcentaje específico desde interfaz",
+    "Ejemplo completo USD1080; subtotal parcial USD1080 al seleccionar a cotizar",
+    "Edición y guardado de grupo AND desde interfaz",
+    "Reiniciar limpia selección múltiple y porcentajes; nuevo cálculo USD920"
+  ]
+}

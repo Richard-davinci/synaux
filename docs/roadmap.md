@@ -21,7 +21,8 @@ La primera etapa de la tesis abarca la operación de synaux: catálogo, categor�
 | 6.2. Adicionales compartidos | Implementada, eaa970d. Migración 000600 aplicada y comparada en SQLite local, lote 31. |
 | 6.3. Conceptos a cotizar | Implementada, `c5d059f`. Migración 000700 aplicada con autorización en 6.3.1, lote 32. |
 | 6.3.1. Correcciones UI/UX y estabilización | Implementada y verificada. Ver [informe](informe-etapa-6-3-1.md); commit de cierre identificable por su título. |
-| 6.4 | No iniciada, requiere aprobación. |
+| 6.4. Reglas combinadas y porcentajes | Implementada y verificada; bloque A `9355339`, cierre B identificable en el informe. Migraciones 000800/000900 pendientes de autorización local. |
+| 7 | No iniciada, requiere aprobación. |
 
 Los hashes anteriores son referencias de entregas, no una autorización para aplicar migraciones pendientes.
 
@@ -54,7 +55,7 @@ Antes de aplicar 000600: detener escrituras, confirmar ruta y motor, crear respa
 - Decidir si un compartido admite cargo único **por solicitud**, además de por servicio. Mantener comportamiento actual hasta decisión comercial.
 - Entrega formal, revisión/conformidad del cliente y separación de notas internas: [reglas del proyecto](reglas-del-ciclo-de-proyecto.md).
 - Migraciones 000500, 000600 y 000700 aplicadas y verificadas en SQLite local; no quedan pendientes de estas tres etapas.
-- Cotización intencional incorporada en 6.3; porcentajes, reglas combinadas y multiempresa continúan pendientes.
+- Cotización intencional incorporada en 6.3; reglas económicas combinadas y porcentajes implementados en 6.4, con migraciones pendientes. Multiempresa sigue pendiente.
 - Resoluciones intermedias y catálogo central grande verificados en 6.3.1: 375/768/1024/1440 px y 34 conceptos aislados.
 
 ## Checklist permanente de cierre
@@ -68,7 +69,9 @@ Antes de aplicar 000600: detener escrituras, confirmar ruta y motor, crear respa
 - [x] Commit registrado: el commit que incorpora esta actualización, identificable en Git.
 - [x] Aplicación autorizada de 000600, respaldo, comparación y verificación.
 - [x] Aplicación autorizada de 000700, respaldo, comparación exacta de datos, integridad y servidor restaurado.
-- [ ] Aprobación para iniciar etapa 6.4.
+- [x] Aprobación para desarrollar etapa 6.4, sin autorizar sus migraciones en la base de trabajo.
+- [ ] Autorización para aplicar 000800 y 000900 en la base de trabajo.
+- [ ] Aprobación para iniciar etapa 7.
 
 Una implementación con documentación desactualizada no se considera cerrada. Índice en [README](README.md).
 
@@ -87,11 +90,17 @@ Revisión visual realizada en 8010 con base y cuentas aisladas: creación y edic
 - 000700 aplicada en lote 32. Respaldo local `database/backups/synaux-before-stage63-migration-2026-11-28.sqlite`; integridad correcta, cero violaciones FK y comparación exacta sin cambios en tablas previas.
 - Catálogo compartido con búsqueda, filtros, paginación y detalle de dependencias; modales compactos, subtotal separado, cliente sin duplicación simultánea de documento y presupuesto sin ceros ficticios.
 - 40 capturas de QA aislada en 8010; sin desbordamiento horizontal de página ni errores JavaScript observados. Servidor devuelto a la base de trabajo, HTTP 200.
-- No se modificaron precios reales, snapshots, importador ni motor económico. La etapa 6.4 sigue sin iniciar y requiere aprobación.
+- No se modificaron precios reales, snapshots, importador ni motor económico. Ese era el estado al cerrar 6.3.1; 6.4 fue autorizada posteriormente.
 - Commit de cierre: `fix: estabilizar interfaces y controles de etapa 6.3.1` (incluye este documento).
 
 [Informe detallado, archivos y evidencias](informe-etapa-6-3-1.md).
 
-## Etapa 6.4 en desarrollo
+## Cierre de etapa 6.4
 
-Bloque A: reglas AND/OR implementadas con snapshots y validación de IDs; migración 000800 pendiente de autorización en base de trabajo. Bloque B: porcentajes sobre base por segmento, en desarrollo. No se inició etapa 7. Ver [informe 6.4](informe-etapa-6-4.md).
+Bloques A y B implementados. Referencia abdf2c9: 153 aprobadas, tres fallas conocidas, 3761 aserciones. Resultado final: **183 aprobadas, las mismas tres fallas y 3882 aserciones**. Se agregaron 30 pruebas y 121 aserciones. Comparación por nombre de los 156 casos originales: 153 siguen aprobados, los tres fallos mantienen causa, ninguno falta y no hay nuevas regresiones observadas.
+
+40 capturas en 375/768/1024/1440 px, con base aislada en 8010. Se verificaron creación/edición, AND/OR, tasas específicas/compartidas, selección múltiple, reinicio, simulación, cliente y Gestión. La QA detectó y corrigió la inicialización previa incorrecta de respuestas múltiples del simulador. Compilación y diff --check correctos.
+
+000800 (reglas_combinadas/condiciones_regla) y 000900 (tipo_importe/porcentaje versionados) verificadas en SQLite en memoria y copia consistente de la base real: 54 tablas previas conservadas, integridad correcta y cero violaciones FK. **No aplicadas en la base de trabajo.** El servidor volvió a su base local; las diferencias posteriores se limitan a sessions por uso normal, sin cambios comerciales.
+
+Commit de bloque A: 9355339. Commit de cierre B: **feat: incorporar adicionales porcentuales versionados**, que incluye la documentación final. No se hizo push ni se inició etapa 7. Ver [informe 6.4](informe-etapa-6-4.md).

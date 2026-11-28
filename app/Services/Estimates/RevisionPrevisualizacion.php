@@ -7,10 +7,20 @@ final class RevisionPrevisualizacion
 {
     public static function generar(array $principal, array $adicionales = []): string
     {
+        // Los rótulos pueden cambiar sin alterar la economía; la huella conserva identidades, predicados y unidades.
+        $normalizarGrupos = static fn(array $grupos): array => array_map(static fn(array $grupo) => [
+            'id' => $grupo['id'], 'component_id' => $grupo['component_id'], 'combinador' => $grupo['combinador'],
+            'quantity' => $grupo['quantity'], 'condiciones' => array_map(static fn(array $c) => [
+                'question_id' => $c['question_id'], 'option_id' => $c['option_id'], 'operador' => $c['operador'], 'cumplida' => $c['cumplida'],
+            ], $grupo['condiciones']),
+        ], $grupos);
         $normalizarLineas = static fn(array $items): array => array_map(static fn(array $item) => [
             'component_id' => $item['component_id'] ?? null,
+            'tipo_importe' => $item['tipo_importe'] ?? 'importe',
+            'porcentaje' => $item['porcentaje'] ?? null,
+            'base_porcentual' => $item['base_porcentual'] ?? null,
             'modalidad_precio' => $item['modalidad_precio'] ?? 'tarifario',
-            'reglas_activadas' => $item['reglas_activadas'] ?? [],
+            'reglas_activadas' => $normalizarGrupos($item['reglas_activadas'] ?? []),
             'reglas_individuales' => $item['reglas_individuales'] ?? [],
             'quantity' => $item['quantity'] ?? null,
             'min' => $item['min'] ?? null,

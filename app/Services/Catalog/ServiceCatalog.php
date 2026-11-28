@@ -115,6 +115,9 @@ class ServiceCatalog
             $incluidos = $partsForPrice->where('is_default', 1);
             $aCotizar = $incluidos->contains(fn($part) => ModalidadPrecio::resolver($part, $modalidades) === ModalidadPrecio::COTIZACION);
             $incluidos = $incluidos->reject(fn($part) => ModalidadPrecio::resolver($part, $modalidades) === ModalidadPrecio::COTIZACION);
+            $porcentuales = $incluidos->filter(fn($part) => ModalidadPrecio::configuracion($part, $modalidades)['tipo_importe'] === 'porcentaje');
+            if ($porcentuales->contains(fn($part) => ModalidadPrecio::configuracion($part, $modalidades)['porcentaje'] === null)) continue;
+            $incluidos = $incluidos->diffKeys($porcentuales);
             if (!$base || $incluidos->contains(fn($part) => ($part->shared_component_id ?? null)
                     ? !$sharedPrices->has($part->shared_component_id) : !$prices->has($part->id))) {
                 continue;
@@ -157,6 +160,25 @@ class ServiceCatalog
                         ];
                     }
                     if (!$segments) continue;
+                }
+            }
+            // Cada porcentaje incluido toma exclusivamente la base del segmento, sin los otros adicionales.
+            if ($segments) {
+                foreach ($segments as &$segmento) {
+                    $baseSegmentoMin = $segmento['min'] - $min;
+                    $baseSegmentoMax = $segmento['max'] - $max;
+                    foreach ($porcentuales as $part) {
+                        $porcentaje = ModalidadPrecio::configuracion($part, $modalidades)['porcentaje'];
+                        $segmento['min'] += Porcentaje::importe($baseSegmentoMin, $porcentaje);
+                        $segmento['max'] += Porcentaje::importe($baseSegmentoMax, $porcentaje);
+                    }
+                }
+                unset($segmento);
+            } else {
+                foreach ($porcentuales as $part) {
+                    $porcentaje = ModalidadPrecio::configuracion($part, $modalidades)['porcentaje'];
+                    $min += Porcentaje::importe($base->price_min, $porcentaje);
+                    $max += Porcentaje::importe($base->price_max, $porcentaje);
                 }
             }
             $referencia = collect($segments)->firstWhere('key', 'particular') ?? ($segments[0] ?? null);
@@ -270,11 +292,11 @@ class ServiceCatalog
                 // El concepto de segmentos solo se usa para tarifarios heredados; las nuevas versiones guardan importes directos.
                 ->when($preciosSegmento->isNotEmpty(), fn($query) => $query->where('c.slug', '!=', TipoCliente::CONCEPTO_HEREDADO))
                 ->select('c.*', 's.name as shared_name', 's.unit_code as shared_unit_code', 's.modo_cobro as shared_modo_cobro')
-                ->get()->keyBy('id')
+                ->orderBy('c.id')->get()->keyBy('id')
             : DB::table('service_components')->where('service_id', $service['database_id'])->where('active', 1)
                 ->when($preciosSegmento->isNotEmpty(), fn($query) => $query->where('slug', '!=', TipoCliente::CONCEPTO_HEREDADO))
-                ->get()->keyBy('id');
-        $rules = DB::table('estimation_rules')->whereIn('estimator_option_id', $selected)->where('active', 1)->get();
+                ->orderBy('id')->get()->keyBy('id');
+        $rules = DB::table('estimation_rules')->whereIn('estimator_option_id', $selected)->where('active', 1)->orderBy('id')->get();
         // Una tarifa antigua puede tener reglas locales y generales. Solo se aplica una al concepto de segmento.
         $componenteHeredado = $components->firstWhere('slug', TipoCliente::CONCEPTO_HEREDADO);
         $reglaHeredada = $componenteHeredado ? $rules->where('service_component_id', $componenteHeredado->id)
@@ -307,6 +329,14 @@ class ServiceCatalog
         $preciosCompartidos = $tarifaAplicada && Schema::hasTable('shared_component_prices') ? DB::table('shared_component_prices')->where('tariff_version_id', $tarifaAplicada->id)
             ->whereIn('shared_component_id', $components->pluck('shared_component_id')->filter()->unique())
             ->get()->keyBy('shared_component_id') : collect();
+        // En tarifas heredadas, el concepto de segmento aportaba la base económica en lugar de una fila por variante.
+        $basePorcentualMin = $baseMin;
+        $basePorcentualMax = $baseMax;
+        if ($baseDisponible && $componenteHeredado && $reglaHeredada) {
+            $heredado = $precios->get($componenteHeredado->id);
+            $basePorcentualMin = $heredado ? $baseMin + round($heredado->price_min * $reglaHeredada->quantity, 2) : null;
+            $basePorcentualMax = $heredado ? $baseMax + round($heredado->price_max * $reglaHeredada->quantity, 2) : null;
+        }
         $available = !$incomplete && $baseDisponible;
         $modalidades = ModalidadPrecio::deVersion($tarifaAplicada?->id);
         $items = [];
@@ -318,22 +348,31 @@ class ServiceCatalog
             if ($quantity <= 0) continue;
 
             $modalidad = ModalidadPrecio::resolver($concepto, $modalidades);
-            $price = $modalidad === ModalidadPrecio::COTIZACION ? null : (($concepto->shared_component_id ?? null)
+            $configuracion = ModalidadPrecio::configuracion($concepto, $modalidades);
+            $porcentual = $configuracion['tipo_importe'] === 'porcentaje' && $modalidad !== ModalidadPrecio::COTIZACION;
+            $price = $modalidad === ModalidadPrecio::COTIZACION || $porcentual ? null : (($concepto->shared_component_id ?? null)
                 ? $preciosCompartidos->get($concepto->shared_component_id)
                 : $precios->get($id));
-            $available = $available && $price !== null;
+            // El porcentual se activa una vez por servicio: las cantidades no multiplican su tasa ni su resultado.
+            if ($porcentual) $quantity = 1;
+            $unitMin = $porcentual ? Porcentaje::importe($basePorcentualMin, $configuracion['porcentaje']) : $price?->price_min;
+            $unitMax = $porcentual ? Porcentaje::importe($basePorcentualMax, $configuracion['porcentaje']) : $price?->price_max;
+            $available = $available && $unitMin !== null && $unitMax !== null;
             $items[] = ['component_id' => $id, 'shared_component_id' => $concepto->shared_component_id ?? null,
                 // La instantánea explica la activación sin releer reglas mutables al consultar el historial.
                 'reglas_activadas' => array_values(array_filter($gruposActivados, fn($g) => (int)$g['component_id'] === (int)$id)),
-                'reglas_individuales' => $rules->where('service_component_id', $id)->map(fn($r) => ['id' => $r->id, 'option_id' => $r->estimator_option_id, 'quantity' => (float)$r->quantity])->values()->all(),
+                'reglas_individuales' => $rules->where('service_component_id', $id)->filter(fn($r) => $id !== $componenteHeredado?->id || $r->id === $reglaHeredada?->id)->map(fn($r) => ['id' => $r->id, 'option_id' => $r->estimator_option_id, 'quantity' => (float)$r->quantity])->values()->all(),
                 'modalidad_precio' => $modalidad,
-                'motivo_revision' => $modalidad === ModalidadPrecio::COTIZACION ? 'a_cotizar' : ($price === null ? 'precio_faltante' : null),
+                ...$configuracion,
+                'base_porcentual' => $porcentual ? ['min' => $basePorcentualMin, 'max' => $basePorcentualMax, 'ambito' => 'precio_base', 'segment_option_id' => $opcionGlobal] : null,
+                'motivo_revision' => $modalidad === ModalidadPrecio::COTIZACION ? 'a_cotizar' : ($unitMin === null
+                    ? ($porcentual ? ($configuracion['porcentaje'] === null ? 'porcentaje_faltante' : 'base_porcentual_faltante') : 'precio_faltante') : null),
                 'component_kind' => ($concepto->shared_component_id ?? null) ? 'shared' : 'specific',
                 'name' => $conceptoEfectivo->name, 'slug' => $concepto->slug,
                 'unit' => $conceptoEfectivo->unit_code, 'modo_cobro' => $modo->value, 'quantity' => $quantity,
-                'min' => $price?->price_min, 'max' => $price?->price_max,
-                'subtotal_min' => $price ? round($price->price_min * $quantity, 2) : null,
-                'subtotal_max' => $price ? round($price->price_max * $quantity, 2) : null];
+                'min' => $unitMin, 'max' => $unitMax,
+                'subtotal_min' => $unitMin !== null ? round($unitMin * $quantity, 2) : null,
+                'subtotal_max' => $unitMax !== null ? round($unitMax * $quantity, 2) : null];
         }
 
         // Una revisión conserva lo conocido y su procedencia, aunque todavía no exista un total estimable.

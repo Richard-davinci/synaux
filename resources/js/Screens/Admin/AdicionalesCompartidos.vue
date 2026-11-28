@@ -1,6 +1,7 @@
 <script setup>
 import {computed, ref, watch} from 'vue';
 import {useForm} from '@inertiajs/vue3';
+import TipoImporteAdicional from '../../Components/Admin/TipoImporteAdicional.vue';
 import S from '../../Components/UI/StatusBadge.vue';
 import AccionIcono from '../../Components/UI/AccionIcono.vue';
 import SelectorFilasPorPagina from '../../Components/UI/SelectorFilasPorPagina.vue';
@@ -21,7 +22,7 @@ const currentTariff = computed(() => administration.value.currentTariff);
 const editorOpen = ref(false);
 const editingPrice = ref(false);
 const selected = ref(null);
-const componentForm = useForm({id: null, name: '', description: '', unit_code: 'unidad', modo_cobro: 'heredado', modalidad_precio: 'tarifario', active: true});
+const componentForm = useForm({id: null, name: '', description: '', unit_code: 'unidad', modo_cobro: 'heredado', modalidad_precio: 'tarifario', tipo_importe: 'importe', porcentaje: null, active: true});
 const priceForm = useForm({price_min: '', price_max: ''});
 const modes = modosCobroAdicionales;
 
@@ -34,6 +35,7 @@ function edit(component = null) {
         unit_code: component?.unit_code ?? 'unidad', modo_cobro: component?.modo_cobro ?? 'heredado',
         active: component ? Boolean(component.active) : true,
         modalidad_precio: component?.modalidad_precio ?? 'tarifario',
+        tipo_importe: component?.tipo_importe ?? 'importe', porcentaje: component?.porcentaje ?? null,
     });
     componentForm.resetAndClearErrors();
     editorOpen.value = true;
@@ -42,6 +44,7 @@ function edit(component = null) {
 // Cambiar un precio genera una nueva versión; el formulario muestra el importe que se copiará como base.
 function editPrice(component) {
     selected.value = component;
+    if (component.tipo_importe === 'porcentaje') { edit(component); return; }
     editingPrice.value = true;
     const tienePrecio = component.price_min !== null && component.price_min !== undefined;
     priceForm.defaults({
@@ -65,7 +68,7 @@ function guardarPrecio() {
 }
 
 const moneda = computed(() => currentTariff.value?.currency_code ?? 'USD');
-const labelPrecio = component => component.modalidad_precio === 'cotizacion' ? 'A cotizar' : component.price_min === null || component.price_min === undefined
+const labelPrecio = component => component.modalidad_precio === 'cotizacion' ? 'A cotizar' : component.tipo_importe === 'porcentaje' ? (component.porcentaje == null ? 'Porcentaje sin configurar' : Number(component.porcentaje) + ' % sobre precio base') : component.price_min === null || component.price_min === undefined
     ? 'Sin precio configurado'
     : Number(component.price_min) === Number(component.price_max)
         ? money(component.price_min, moneda.value)
@@ -122,8 +125,8 @@ function limpiar() { busqueda.value = ''; estado.value = ''; modalidad.value = '
                 <tbody><tr v-for="component in visibles" :key="component.id">
                     <td><strong>{{ component.name }}</strong></td>
                     <td><S :status="component.active ? 'enabled' : 'disabled'"/></td>
-                    <td>{{ component.unit_code }}</td><td>{{ modo(component.modo_cobro) }}</td>
-                    <td><span :class="{'shared-missing': component.modalidad_precio !== 'cotizacion' && component.price_min == null}">{{ labelPrecio(component) }}</span></td>
+                    <td>{{ component.unit_code }}</td><td>{{ component.tipo_importe === 'porcentaje' && component.modalidad_precio !== 'cotizacion' ? 'Una vez por servicio' : modo(component.modo_cobro) }}</td>
+                    <td><span :class="{'shared-missing': component.modalidad_precio !== 'cotizacion' && (component.tipo_importe === 'porcentaje' ? component.porcentaje == null : component.price_min == null)}">{{ labelPrecio(component) }}</span></td>
                     <td><button type="button" class="shared-count" :aria-label="'Ver servicios vinculados de ' + component.name" @click="abrirDetalle(component, 'servicios')">{{ cantidadConNombre(component.linked_services?.length ?? 0, 'servicio') }}</button></td>
                     <td><button type="button" class="shared-count" :aria-label="'Ver dependencias de ' + component.name" @click="abrirDetalle(component, 'dependencias')">{{ cantidadConNombre(component.dependency_count ?? 0, 'dependencia') }}</button></td>
                     <td><div class="shared-actions">
@@ -203,7 +206,8 @@ function limpiar() { busqueda.value = ''; estado.value = ''; modalidad.value = '
                 <F v-model="componentForm.modalidad_precio" label="Modalidad de precio" type="select" :options="modalidadesPrecio" required
                    :disabled="!administration.priceModesReady" :error="componentForm.errors.modalidad_precio"/>
                 <p v-if="componentForm.modalidad_precio === 'cotizacion'" class="notice">{{ ayudaCotizacion }}</p>
-                <F v-model="componentForm.modo_cobro" label="Modo de cobro" type="select" :options="modes" required
+                <TipoImporteAdicional v-if="componentForm.modalidad_precio !== 'cotizacion'" v-model:tipo="componentForm.tipo_importe" v-model:porcentaje="componentForm.porcentaje" :disponible="administration.percentagesReady" :error="componentForm.errors.porcentaje"/>
+                <F v-if="componentForm.tipo_importe !== 'porcentaje' || componentForm.modalidad_precio === 'cotizacion'" v-model="componentForm.modo_cobro" :disabled="componentForm.tipo_importe === 'porcentaje' && componentForm.modalidad_precio !== 'cotizacion'" label="Modo de cobro" type="select" :options="modes" required
                    :error="componentForm.errors.modo_cobro"/>
                 <label class="select-row"><input v-model="componentForm.active" type="checkbox"> Concepto activo</label>
             </form>

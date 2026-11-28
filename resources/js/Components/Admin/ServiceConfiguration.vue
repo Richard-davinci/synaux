@@ -9,6 +9,7 @@ import S from '../UI/StatusBadge.vue';
 import AppIcon from '../UI/AppIcon.vue';
 import ImportesServicio from './ImportesServicio.vue';
 import SimuladorEstimacion from './SimuladorEstimacion.vue';
+import TipoImporteAdicional from './TipoImporteAdicional.vue';
 import ReglasEconomicasCombinadas from './ReglasEconomicasCombinadas.vue';
 import {datosDeImportes, prepararImporte} from './preciosServicio';
 import {tipoAdicional, cantidadConNombre, modosCobroAdicionales} from '../../support/presentacionAdicionales';
@@ -84,7 +85,10 @@ const usoDelConcepto = id => {
     const reglas = reglasDelConcepto(id);
     const preguntas = new Set(reglas.map(rule => questionFor(rule.estimator_option_id)?.id).filter(Boolean));
     quantityQuestionsFor(id).forEach(question => preguntas.add(question.id));
-    return {preguntas: preguntas.size, opciones: new Set(reglas.map(rule => rule.estimator_option_id)).size, reglas: reglas.length};
+    const combinadas = (props.administration.combinedRules ?? []).filter(r => Number(r.service_component_id) === Number(id));
+    const opciones = new Set(reglas.map(rule => rule.estimator_option_id));
+    combinadas.forEach(r => r.condiciones.forEach(c => { preguntas.add(c.question_id); opciones.add(c.option_id); }));
+    return {preguntas: preguntas.size, opciones: opciones.size, reglas: reglas.length + combinadas.length};
 };
 // La reutilización copia la definición al servicio actual y deja los precios y las reglas en su origen.
 const reutilizar = ref(null);
@@ -175,7 +179,7 @@ const alcance = computed({
 const fields = {
     preguntas: ['id', 'service_id', 'question', 'input_type', 'is_yes_no', 'sort_order', 'options_text', 'options', 'quantity_component_id', 'required', 'active',
         'visibility_question_id', 'visibility_operator', 'visibility_option_id'],
-    componentes: ['id', 'service_id', 'name', 'slug', 'description', 'unit_code', 'is_default', 'default_quantity', 'modo_cobro', 'modalidad_precio', 'active'],
+    componentes: ['id', 'service_id', 'name', 'slug', 'description', 'unit_code', 'is_default', 'default_quantity', 'modo_cobro', 'modalidad_precio', 'tipo_importe', 'porcentaje', 'active'],
     reglas: ['id', 'estimator_option_id', 'service_component_id', 'quantity', 'active'],
 };
 
@@ -206,6 +210,7 @@ function edit(kind, row = {}, general = false) {
         default_quantity: 1,
         modo_cobro: 'heredado',
         modalidad_precio: 'tarifario',
+        tipo_importe: 'importe', porcentaje: null,
         estimator_option_id: '',
         service_component_id: '',
         quantity: 1
@@ -321,9 +326,9 @@ function opcionesConceptosPara(opcion) {
         .filter(concepto => concepto.active || vinculados.has(Number(concepto.id)))
         .map(concepto => {
             const precio = precioConcepto(concepto.id);
-            const modo = modosCobro.find(item => item.value === concepto.modo_cobro)?.label ?? modosCobro[0].label;
+            const modo = concepto.tipo_importe === 'porcentaje' && concepto.modalidad_precio !== 'cotizacion' ? 'Una vez por servicio' : (modosCobro.find(item => item.value === concepto.modo_cobro)?.label ?? modosCobro[0].label);
             const tienePrecioVigente = precio?.price_min != null && precio?.price_max != null;
-            const importeReferencia = concepto.modalidad_precio === 'cotizacion' ? 'A cotizar por un profesional' : tienePrecioVigente
+            const importeReferencia = concepto.modalidad_precio === 'cotizacion' ? 'A cotizar por un profesional' : concepto.tipo_importe === 'porcentaje' ? referenciaPorcentual(concepto) : tienePrecioVigente
                 ? importe(precio)
                 : 'Sin precio cargado · requiere cotización';
             return {
@@ -339,6 +344,8 @@ function opcionesConceptosPara(opcion) {
 const currentTariff = computed(() => props.administration.currentTariff);
 const moneda = computed(() => currentTariff.value?.currency_code ?? 'ARS');
 const cotizacion = computed(() => props.administration.currentCcl?.valor);
+const referenciaPorcentual = c => c.porcentaje == null ? 'Porcentaje sin configurar' : Number(c.porcentaje) + ' % sobre el precio base';
+const tieneImporte = c => c.tipo_importe === 'porcentaje' ? c.porcentaje != null : Boolean(precioConcepto(c.id));
 const precioConcepto = id => {
     const concepto = components.value.find(item => Number(item.id) === Number(id));
     if (concepto?.component_kind === 'shared') {
@@ -358,7 +365,7 @@ const tienePreciosVigentes = computed(() => {
 });
 const coberturaCompleta = computed(() => preciosPorSegmento.value.length > 0
     && preciosPorSegmento.value.every(segment => Boolean(segment.price))
-    && conceptosActivos.value.filter(c => c.is_default && c.modalidad_precio !== 'cotizacion').every(c => Boolean(precioConcepto(c.id))));
+    && conceptosActivos.value.filter(c => c.is_default && c.modalidad_precio !== 'cotizacion').every(tieneImporte));
 const automatica = computed(() => props.service.estimation_mode === 'automatic');
 const tieneAdicionalesCompartidos = computed(() => conceptosActivos.value.some(c => c.component_kind === 'shared'));
 const panelPrecios = ref(false);
@@ -375,7 +382,7 @@ function editarPrecios() {
     formularioPrecios.defaults({
         precios: {
             segmentos: preciosPorSegmento.value.map(s => prepararImporte(s.id, s.label, reutilizar ? s.price : null)),
-            conceptos: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && c.modalidad_precio !== 'cotizacion')
+            conceptos: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && c.modalidad_precio !== 'cotizacion' && c.tipo_importe !== 'porcentaje')
                 .map(c => prepararImporte(c.id, c.name, reutilizar ? precioConcepto(c.id) : null)),
         },
     });
@@ -421,20 +428,20 @@ const gruposConceptos = computed(() => [
     {
         id: 'condicionales',
         titulo: 'Específicos · según las respuestas',
-        registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && !c.is_default && (activeRulesFor(c.id).length || quantityQuestionsFor(c.id).length))
+        registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && !c.is_default && (activeRulesFor(c.id).length || quantityQuestionsFor(c.id).length || gruposDependientes(c.id)))
     },
     {
         id: 'pendientes',
         titulo: 'Específicos · sin condición configurada',
-        registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && !c.is_default && !activeRulesFor(c.id).length && !quantityQuestionsFor(c.id).length)
+        registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && !c.is_default && !activeRulesFor(c.id).length && !quantityQuestionsFor(c.id).length && !gruposDependientes(c.id))
     },
     {id: 'inactivos', titulo: 'Inactivos', registros: components.value.filter(c => !c.active)},
 ].filter(grupo => grupo.registros.length));
 const conceptosSinVinculo = computed(() => conceptosActivos.value.filter(concepto => concepto.component_kind !== 'shared' && !concepto.is_default
-    && !activeRulesFor(concepto.id).length && !quantityQuestionsFor(concepto.id).length));
+    && !activeRulesFor(concepto.id).length && !quantityQuestionsFor(concepto.id).length && !gruposDependientes(concepto.id)));
 const conceptosSinPrecioVinculados = computed(() => conceptosActivos.value.filter(concepto =>
-    !concepto.is_default && (activeRulesFor(concepto.id).length || quantityQuestionsFor(concepto.id).length)
-    && concepto.modalidad_precio !== 'cotizacion' && !precioConcepto(concepto.id)));
+    !concepto.is_default && (activeRulesFor(concepto.id).length || quantityQuestionsFor(concepto.id).length || gruposDependientes(concepto.id))
+    && concepto.modalidad_precio !== 'cotizacion' && !tieneImporte(concepto)));
 const opcionesActivas = computed(() => options.value.filter(opcion => {
     const pregunta = questionFor(opcion.value);
     return pregunta?.active && pregunta.options.some(o => o.id == opcion.value && o.active);
@@ -597,8 +604,8 @@ function importe(precio) {
                     <div>
                         <div class="estado-configuracion"><h3>{{ concepto.name }}</h3><S :value="concepto.active ? 'enabled' : 'disabled'"/></div>
                         <p v-if="concepto.description">{{ concepto.description }}</p>
-                        <p class="concepto-detalle">{{ concepto.modalidad_precio === 'cotizacion' ? 'A cotizar' : importe(precioConcepto(concepto.id)) }} · {{ concepto.unit_code }} ·
-                            {{ modosCobro.find(m => m.value === concepto.modo_cobro)?.label ?? modosCobro[0].label }}</p>
+                        <p class="concepto-detalle">{{ concepto.modalidad_precio === 'cotizacion' ? 'A cotizar' : concepto.tipo_importe === 'porcentaje' ? referenciaPorcentual(concepto) : importe(precioConcepto(concepto.id)) }} · {{ concepto.unit_code }} ·
+                            {{ concepto.tipo_importe === 'porcentaje' && concepto.modalidad_precio !== 'cotizacion' ? 'Una vez por servicio' : (modosCobro.find(m => m.value === concepto.modo_cobro)?.label ?? modosCobro[0].label) }}</p>
                         <p v-if="concepto.component_kind === 'shared'" class="concepto-compartido">
                             Precio y configuración centralizados · reutilizable entre servicios.
                         </p>
@@ -795,11 +802,13 @@ function importe(precio) {
                     <F v-model="form.modalidad_precio" label="Modalidad de precio" type="select" :options="modalidadesPrecio" required
                        :disabled="!administration.priceModesReady" :error="form.errors.modalidad_precio"/>
                     <p v-if="form.modalidad_precio === 'cotizacion'" class="notice">{{ ayudaCotizacion }}</p>
-                    <F v-model="form.modo_cobro" label="Modo de cobro" type="select" :options="modosCobro" required
-                       hint="Las configuraciones existentes mantienen su cálculo hasta que elijas otro modo."/>
+                    <TipoImporteAdicional v-if="form.modalidad_precio !== 'cotizacion'" v-model:tipo="form.tipo_importe" v-model:porcentaje="form.porcentaje" :disponible="administration.percentagesReady" :error="form.errors.porcentaje"/>
+                    <F v-if="form.tipo_importe !== 'porcentaje' || form.modalidad_precio === 'cotizacion'" v-model="form.modo_cobro" label="Modo de cobro" type="select" :options="modosCobro" required
+                       :disabled="form.tipo_importe === 'porcentaje' && form.modalidad_precio !== 'cotizacion'"
+                       hint="Los porcentuales se aplican una vez. Los demás conservan su modo de cobro."/>
                     <div class="field-row">
                         <F v-model="form.unit_code" label="Unidad" required maxlength="32"/>
-                        <F v-model="form.default_quantity" label="Cantidad inicial" type="number" min="0.001"
+                        <F v-if="form.tipo_importe !== 'porcentaje' || form.modalidad_precio === 'cotizacion'" v-model="form.default_quantity" label="Cantidad inicial" type="number" min="0.001"
                            max="10000" step="0.001" required/>
                     </div>
                 </template>

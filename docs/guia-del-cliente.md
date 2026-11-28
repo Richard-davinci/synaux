@@ -42,3 +42,13 @@ Una respuesta oculta o deseleccionada deja de activar el concepto. Gestión reci
 Para consultar el documento completo, abrí **Ver documento de estimación**, debajo del desglose. Conserva el resumen del pedido y los datos de contacto; empieza plegado para evitar repetir simultáneamente los mismos importes. En celular, **Ver estimación** abre el panel donde también está disponible ese documento. Esta organización no cambia los pasos ni guarda una estimación por sí sola.
 
 El presupuesto formal que prepara Gestión es independiente de esa referencia: un campo vacío queda **Por definir** y no significa un servicio gratuito. Un importe cero ingresado expresamente sí se muestra como cero. La referencia histórica en USD no se convierte automáticamente a la moneda elegida para el presupuesto.
+
+## Reglas combinadas y porcentajes — etapa técnica 6.4
+
+Implementados y verificados en pruebas aisladas; su habilitación local requiere las nuevas migraciones, todavía pendientes de autorización.
+
+Algunas prestaciones pueden depender de varias respuestas. Al cambiar o deseleccionar una respuesta, o al ocultarse una pregunta, el servidor revisa qué conceptos corresponden. No necesitás configurar ni interpretar reglas AND/OR.
+
+Un adicional porcentual muestra su tasa comercial: por ejemplo, **Entrega prioritaria · 20 % sobre el precio base · US$ 160**. El porcentaje se calcula sobre la base de tu tipo de cliente, sin incluir otros adicionales. No aumenta porque varias respuestas activen ese mismo concepto. Si falta una tasa o una base aplicable, el importe queda pendiente; no se interpreta como gratuito.
+
+El equivalente ARS usa el CCL informado por el cálculo. La estimación guardada conserva tasa, base, importe y versión originales. Un presupuesto formal posterior confirma los importes y condiciones; esta etapa no cambia pagos ni aceptación.

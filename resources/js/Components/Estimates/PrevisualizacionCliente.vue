@@ -53,7 +53,7 @@ function importe(min, max, currency) {
             <div v-if="preview.adicionales?.length || preview.servicios_adicionales?.length" class="estimate-live-lines">
                 <h4>Adicionales</h4>
                 <div v-for="item in preview.adicionales" :key="'component-' + item.component_id" class="estimate-live-line">
-                    <span>{{ item.name }}<small v-if="item.quantity !== 1">{{ item.quantity }} × {{ importe(item.min, item.max, preview.moneda) }}</small></span>
+                    <span>{{ item.name }}<small v-if="item.tipo_importe === 'porcentaje' && item.modalidad_precio !== 'cotizacion'">{{ item.porcentaje == null ? 'Porcentaje pendiente de configurar' : item.porcentaje + ' % sobre el precio base' }}</small><small v-else-if="item.quantity !== 1">{{ item.quantity }} × {{ importe(item.min, item.max, preview.moneda) }}</small></span>
                     <strong>{{ item.modalidad_precio === 'cotizacion' ? 'A cotizar' : importe(item.subtotal_minimo, item.subtotal_maximo, preview.moneda) }}</strong>
                 </div>
                 <div v-for="item in preview.servicios_adicionales" :key="'service-' + item.service_id" class="estimate-live-line">

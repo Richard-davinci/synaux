@@ -5,6 +5,7 @@ import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
 import S from '../UI/StatusBadge.vue';
 import SidePanel from '../UI/SidePanel.vue';
+import {cantidadConNombre} from '../../support/presentacionAdicionales';
 import {useSubmit} from '../../support/useSubmit';
 
 // La pantalla administra predicados; el resultado económico siempre se obtiene del simulador del servidor.
@@ -44,7 +45,7 @@ function guardar(){ enviar(form,`/admin/servicios/${props.service.id}/reglas-com
         <p v-else-if="!reglas.length" class="notice">Todavía no hay reglas combinadas. Las vinculaciones simples se configuran en Preguntas.</p>
         <article v-for="r in reglas" :key="r.id" class="regla-fila">
             <div><div class="regla-estado"><h3>{{ r.nombre }}</h3><S :status="r.active ? 'enabled' : 'disabled'"/></div>
-                <p>{{ nombreConcepto(r.service_component_id) }} · {{ r.quantity }} unidad(es) una vez por regla cumplida</p>
+                <p>{{ nombreConcepto(r.service_component_id) }} · {{ cantidadConNombre(Number(r.quantity), 'unidad', 'unidades') }} una vez por regla cumplida</p>
                 <p><strong>{{ r.combinador === 'and' ? 'Todas las condiciones (AND)' : 'Al menos una condición (OR)' }}</strong></p>
                 <ul><li v-for="c in r.condiciones" :key="c.id">{{ describir(c) }}</li></ul></div>
             <B compact variant="secondary" :aria-label="'Editar regla combinada ' + r.nombre" @click="editar(r)">Editar</B>

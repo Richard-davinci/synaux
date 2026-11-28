@@ -29,18 +29,18 @@ class PreciosCatalogo
             ->when(Schema::hasColumn('service_components', 'shared_component_id'), fn($query) => $query->whereNull('shared_component_id'))
             ->where('slug', '!=', TipoCliente::CONCEPTO_HEREDADO)
             ->when($soloIncluidos, fn($consulta) => $consulta->where('is_default', 1))->get()
-            ->reject(fn($concepto) => ModalidadPrecio::resolver($concepto, $modalidades) === ModalidadPrecio::COTIZACION)
+            ->reject(fn($concepto) => ModalidadPrecio::resolver($concepto, $modalidades) === ModalidadPrecio::COTIZACION || ModalidadPrecio::configuracion($concepto, $modalidades)['tipo_importe'] === 'porcentaje')
             ->pluck('id');
     }
 
     // Cambiar modalidad publica otra tarifa y conserva todos los precios, incluso cuando temporalmente no se usan.
-    public function guardarModalidad(int $id, bool $compartido, string $modalidad): void
+    public function guardarModalidad(int $id, bool $compartido, string $modalidad, array $configuracion = []): void
     {
         if (!in_array($modalidad, [ModalidadPrecio::TARIFARIO, ModalidadPrecio::COTIZACION], true)) {
             throw ValidationException::withMessages(['modalidad_precio' => 'Elegí una modalidad válida.']);
         }
         if (!Schema::hasTable('modalidades_precio_adicionales')) {
-            if ($modalidad === ModalidadPrecio::COTIZACION) throw ValidationException::withMessages(['modalidad_precio' => 'La migración de modalidades de precio está pendiente de aplicación.']);
+            if ($modalidad === ModalidadPrecio::COTIZACION || ($configuracion['tipo_importe'] ?? 'importe') === 'porcentaje') throw ValidationException::withMessages(['modalidad_precio' => 'La migración de modalidades de precio está pendiente de aplicación.']);
             return;
         }
         $clave = $compartido ? 'shared_component_id' : 'service_component_id';
@@ -48,19 +48,30 @@ class PreciosCatalogo
         $concepto = DB::table($tabla)->find($id) ?? abort(404);
         if (!$compartido && $concepto->shared_component_id) throw ValidationException::withMessages(['modalidad_precio' => 'Editá la modalidad desde el concepto compartido central.']);
         $vigente = $this->vigente();
-        $anterior = ModalidadPrecio::deVersion($vigente?->id)->firstWhere($clave, $id)->modalidad ?? ModalidadPrecio::TARIFARIO;
-        if ($anterior === $modalidad) return;
+        $filaAnterior = ModalidadPrecio::deVersion($vigente?->id)->firstWhere($clave, $id);
+        $anterior = $filaAnterior->modalidad ?? ModalidadPrecio::TARIFARIO;
+        $tipo = $configuracion['tipo_importe'] ?? $filaAnterior->tipo_importe ?? 'importe';
+        $porcentaje = array_key_exists('porcentaje', $configuracion) ? $configuracion['porcentaje'] : ($filaAnterior->porcentaje ?? null);
+        if (!in_array($tipo, ['importe', 'porcentaje'], true) || ($porcentaje !== null && (!is_numeric($porcentaje) || $porcentaje < 0 || $porcentaje > 100 || round($porcentaje, 2) != $porcentaje))) {
+            throw ValidationException::withMessages(['porcentaje' => 'Usá un porcentaje entre 0 y 100 con hasta dos decimales.']);
+        }
+        $tieneEsquema = Schema::hasColumn('modalidades_precio_adicionales', 'tipo_importe');
+        if (!$tieneEsquema && $tipo === 'porcentaje') throw ValidationException::withMessages(['tipo_importe' => 'La migración de porcentajes está pendiente.']);
+        if ($anterior === $modalidad && $tipo === ($filaAnterior->tipo_importe ?? 'importe')
+            && (($porcentaje === null && ($filaAnterior->porcentaje ?? null) === null) || ($porcentaje !== null && ($filaAnterior->porcentaje ?? null) !== null && (float)$porcentaje === (float)$filaAnterior->porcentaje))) return;
         $version = $this->copiarVersion($vigente);
-        DB::table('modalidades_precio_adicionales')->updateOrInsert(['tariff_version_id' => $version, $clave => $id], ['modalidad' => $modalidad]);
+        DB::table('modalidades_precio_adicionales')->updateOrInsert(['tariff_version_id' => $version, $clave => $id], ['modalidad' => $modalidad, ...($tieneEsquema ? ['tipo_importe' => $tipo, 'porcentaje' => $porcentaje] : [])]);
     }
 
     // Todas las publicaciones reutilizan el mismo copiado de metadatos, manteniendo una fuente central por identidad.
     public function copiarModalidades(?int $origen, int $destino): void
     {
         if (!$origen || !Schema::hasTable('modalidades_precio_adicionales')) return;
+        $columnas = ['service_component_id', 'shared_component_id', 'modalidad'];
+        if (Schema::hasColumn('modalidades_precio_adicionales', 'tipo_importe')) $columnas = [...$columnas, 'tipo_importe', 'porcentaje'];
         $filas = DB::table('modalidades_precio_adicionales')->where('tariff_version_id', $origen)
-            ->selectRaw('? as tariff_version_id', [$destino])->addSelect(['service_component_id', 'shared_component_id', 'modalidad']);
-        DB::table('modalidades_precio_adicionales')->insertUsing(['tariff_version_id', 'service_component_id', 'shared_component_id', 'modalidad'], $filas);
+            ->selectRaw('? as tariff_version_id', [$destino])->addSelect($columnas);
+        DB::table('modalidades_precio_adicionales')->insertUsing(['tariff_version_id', ...$columnas], $filas);
     }
 
     // Publica una versión nueva copiando los importes vigentes y cambiando solo el precio central elegido.
@@ -74,8 +85,8 @@ class PreciosCatalogo
         if (!$vigente) {
             throw ValidationException::withMessages(['precio' => 'Primero necesitás una versión vigente del tarifario.']);
         }
-        if (ModalidadPrecio::deVersion($vigente->id)->firstWhere('shared_component_id', $componente)?->modalidad === ModalidadPrecio::COTIZACION) {
-            throw ValidationException::withMessages(['precio' => 'Este concepto está a cotizar. Cambiá su modalidad antes de cargar un precio.']);
+        if (($config = ModalidadPrecio::deVersion($vigente->id)->firstWhere('shared_component_id', $componente)) && ($config->modalidad === ModalidadPrecio::COTIZACION || ($config->tipo_importe ?? 'importe') === 'porcentaje')) {
+            throw ValidationException::withMessages(['precio' => 'Este concepto no utiliza un precio monetario por unidad. Revisá su modalidad económica en Editar concepto.']);
         }
         if (($minimo === null) !== ($maximo === null) || ($minimo !== null && $maximo < $minimo)) {
             throw ValidationException::withMessages(['price_max' => 'Completá ambos importes y verificá que el máximo no sea menor al mínimo.']);
@@ -181,7 +192,14 @@ class PreciosCatalogo
             ? DB::table('service_components')->where('service_id', $servicio)->where('active', 1)->where('is_default', 1)
                 ->whereNotNull('shared_component_id')->pluck('shared_component_id') : collect();
         $cotizables = ModalidadPrecio::deVersion($version)->where('modalidad', ModalidadPrecio::COTIZACION)->pluck('shared_component_id')->filter();
-        $requeridos = $requeridos->diff($cotizables);
+        $metadatos = ModalidadPrecio::deVersion($version);
+        $requeridos = $requeridos->diff($cotizables)->diff($metadatos->where('tipo_importe', 'porcentaje')->pluck('shared_component_id')->filter());
+        // Un porcentual incluido exige porcentaje configurado (cero es válido), además de la base del segmento.
+        $incluidos = DB::table('service_components')->where('service_id', $servicio)->where('active', 1)->where('is_default', 1)->get();
+        foreach ($incluidos as $incluido) {
+            $config = ModalidadPrecio::configuracion($incluido, $metadatos);
+            if (ModalidadPrecio::resolver($incluido, $metadatos) !== ModalidadPrecio::COTIZACION && $config['tipo_importe'] === 'porcentaje' && $config['porcentaje'] === null) return false;
+        }
 
         return DB::table('service_prices')->where('tariff_version_id', $version)->where('service_id', $servicio)->exists()
             && $segmentos->count() === count(TipoCliente::ETIQUETAS) && $segmentos->diff($cargados)->isEmpty()
@@ -212,7 +230,7 @@ class PreciosCatalogo
             $origen = DB::table($tabla)->where('tariff_version_id', $vigente->id)
                 ->selectRaw('? as tariff_version_id', [$version])->addSelect([...$claves, ...$columnas]);
             if ($servicio !== null && $tabla === 'component_prices') {
-                $cotizables = ModalidadPrecio::deVersion($vigente->id)->where('modalidad', ModalidadPrecio::COTIZACION)->pluck('service_component_id')->filter();
+                $cotizables = ModalidadPrecio::deVersion($vigente->id)->filter(fn($m) => $m->modalidad === ModalidadPrecio::COTIZACION || ($m->tipo_importe ?? 'importe') === 'porcentaje')->pluck('service_component_id')->filter();
                 $origen->where(fn($q) => $q->whereNotIn('service_component_id', DB::table('service_components')->where('service_id', $servicio)->select('id'))
                     ->orWhereIn('service_component_id', $cotizables));
             } elseif ($servicio !== null) {

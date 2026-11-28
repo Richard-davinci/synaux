@@ -32,6 +32,8 @@ class AdicionalCompartidoController extends Controller
             'unit_code' => 'required|string|max:32', 'modo_cobro' => ['required', Rule::enum(ModoCobro::class)],
             'active' => 'required|boolean',
             'modalidad_precio' => ['sometimes', Rule::in(['tarifario', 'cotizacion'])],
+            'tipo_importe' => ['sometimes', Rule::in(['importe', 'porcentaje'])],
+            'porcentaje' => 'sometimes|nullable|numeric|decimal:0,2|min:0|max:100',
         ]);
 
         DB::transaction(function () use ($data, $catalogo) {
@@ -42,7 +44,7 @@ class AdicionalCompartidoController extends Controller
                     'name' => $data['name'], 'description' => $data['description'], 'unit_code' => $data['unit_code'],
                     'modo_cobro' => $data['modo_cobro'], 'active' => $data['active'], 'updated_at' => now(),
                 ]);
-                if (isset($data['modalidad_precio'])) $catalogo->guardarModalidad($data['id'], true, $data['modalidad_precio']);
+                if (isset($data['modalidad_precio'])) $catalogo->guardarModalidad($data['id'], true, $data['modalidad_precio'], $data);
                 return;
             }
 
@@ -54,7 +56,7 @@ class AdicionalCompartidoController extends Controller
                 'unit_code' => $data['unit_code'], 'modo_cobro' => $data['modo_cobro'],
                 'active' => $data['active'], 'created_at' => now(), 'updated_at' => now(),
             ]);
-            if (isset($data['modalidad_precio'])) $catalogo->guardarModalidad($id, true, $data['modalidad_precio']);
+            if (isset($data['modalidad_precio'])) $catalogo->guardarModalidad($id, true, $data['modalidad_precio'], $data);
         }, 3);
 
         return redirect('/admin/adicionales-compartidos')->with('notice', 'Adicional compartido guardado.');

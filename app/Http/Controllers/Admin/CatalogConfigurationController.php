@@ -132,9 +132,12 @@ class CatalogConfigurationController extends Controller
         };
         $data = $request->validate($rules);
         // La modalidad se valida aparte porque pertenece a la versión económica, no a la definición local.
-        $modalidadPrecio = $resource === 'componentes' ? $request->validate([
+        $configuracionEconomica = $resource === 'componentes' ? $request->validate([
             'modalidad_precio' => ['sometimes', Rule::in(['tarifario', 'cotizacion'])],
-        ])['modalidad_precio'] ?? null : null;
+            'tipo_importe' => ['sometimes', Rule::in(['importe', 'porcentaje'])],
+            'porcentaje' => 'sometimes|nullable|numeric|decimal:0,2|min:0|max:100',
+        ]) : [];
+        $modalidadPrecio = $configuracionEconomica['modalidad_precio'] ?? ($configuracionEconomica ? 'tarifario' : null);
         $opcionesEditadas = null;
         if ($resource === 'preguntas' && $request->has('options')) {
             $opcionesEditadas = $request->validate([
@@ -177,7 +180,7 @@ class CatalogConfigurationController extends Controller
                 abort_unless((int)$old->service_id === (int)$context, 422);
             }
         }
-        $savedId = DB::transaction(function () use ($resource, $table, $id, $data, $precios, $catalogoPrecios, $etiquetasSegmentos, $opcionesEditadas, $context, $modalidadPrecio) {
+        $savedId = DB::transaction(function () use ($resource, $table, $id, $data, $precios, $catalogoPrecios, $etiquetasSegmentos, $opcionesEditadas, $context, $modalidadPrecio, $configuracionEconomica) {
             if ($resource === 'componentes' && $modalidadPrecio !== null) $catalogoPrecios->bloquearVersiones();
             if ($resource === 'servicios') $catalogoPrecios->bloquearVersiones();
             $anterior = null;
@@ -320,7 +323,7 @@ class CatalogConfigurationController extends Controller
                     $this->sincronizarVinculos($opcionId, $opcion['component_ids'], (int)$context);
                 }
             }
-            if ($resource === 'componentes' && $modalidadPrecio !== null) $catalogoPrecios->guardarModalidad($id, false, $modalidadPrecio);
+            if ($resource === 'componentes' && $modalidadPrecio !== null) $catalogoPrecios->guardarModalidad($id, false, $modalidadPrecio, $configuracionEconomica);
             return $id;
         }, 3);
 

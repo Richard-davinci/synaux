@@ -106,3 +106,7 @@ Las respuestas ocultas no generan cargos. Los seleccionados sin precio llevan a 
 Un concepto intencionalmente a cotizar permite enviar el pedido con respuestas válidas, conservando unidades. Gestión recibe el desglose persistido y lo consulta al preparar el presupuesto. Base y conceptos calculables se muestran como subtotal parcial; el total se acuerda en el presupuesto formal. Precio sin configurar es un motivo diferente. Cambiar modalidad después no reescribe snapshots ni condiciones aceptadas.
 
 Implementación disponible; migración 000700 aplicada con autorización y verificada en SQLite local durante la etapa 6.3.1. Las reglas de aceptación, pagos, responsables y proyecto se conservan.
+
+## Reglas económicas previas al presupuesto — etapa 6.4
+
+Las estimaciones nuevas pueden incluir reglas AND/OR y adicionales porcentuales sobre su base, una vez aplicadas las migraciones pendientes. Las solicitudes conservan reglas activadas, tasa, base e importes del snapshot. Gestión puede consultar esa explicación y los conceptos por valorar; el presupuesto formal conserva su valoración y versionado propios. No se modificaron aceptación, asignación, seña, pagos, avance ni cierre de proyectos.

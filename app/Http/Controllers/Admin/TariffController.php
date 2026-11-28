@@ -125,7 +125,14 @@ class TariffController extends Controller
             $required = DB::table('service_components')->whereIn('service_id', $automatic)->where('active', 1)->where('is_default', 1)
                 ->where('slug', '!=', 'segmento-tarifario-2026-11')
                 ->when(Schema::hasColumn('service_components', 'shared_component_id'), fn($query) => $query->whereNull('shared_component_id'))
-                ->get()->reject(fn($c) => ModalidadPrecio::resolver($c, $modalidades) === ModalidadPrecio::COTIZACION)->pluck('id');
+                ->get()->reject(fn($c) => ModalidadPrecio::resolver($c, $modalidades) === ModalidadPrecio::COTIZACION || ModalidadPrecio::configuracion($c, $modalidades)['tipo_importe'] === 'porcentaje')->pluck('id');
+            // La versión completa conserva porcentajes; no exige un precio monetario redundante para ellos.
+            foreach (DB::table('service_components')->whereIn('service_id', $automatic)->where('active', 1)->where('is_default', 1)->get() as $incluido) {
+                $config = ModalidadPrecio::configuracion($incluido, $modalidades);
+                if (ModalidadPrecio::resolver($incluido, $modalidades) !== ModalidadPrecio::COTIZACION && $config['tipo_importe'] === 'porcentaje' && $config['porcentaje'] === null) {
+                    throw ValidationException::withMessages(['active' => 'Completá los porcentajes incluidos antes de activar.']);
+                }
+            }
             $componentesCompletos = collect($data['components'])->filter(fn($precio) => isset($precio['min'], $precio['max']))->pluck('id');
             if ($automatic->diff(array_column($data['services'], 'id'))->isNotEmpty() || $required->diff($componentesCompletos)->isNotEmpty()) {
                 throw ValidationException::withMessages(['active' => 'Completá la base y los conceptos incluidos por defecto antes de activar.']);
@@ -150,7 +157,7 @@ class TariffController extends Controller
                     ->distinct()->pluck('c.shared_component_id');
                 $compartidosCargados = $versionVigente
                     ? DB::table('shared_component_prices')->where('tariff_version_id', $versionVigente)->pluck('shared_component_id') : collect();
-                $compartidosRequeridos = $compartidosRequeridos->diff($modalidades->where('modalidad', ModalidadPrecio::COTIZACION)->pluck('shared_component_id')->filter());
+                $compartidosRequeridos = $compartidosRequeridos->diff($modalidades->filter(fn($m) => $m->modalidad === ModalidadPrecio::COTIZACION || ($m->tipo_importe ?? 'importe') === 'porcentaje')->pluck('shared_component_id')->filter());
                 if ($compartidosRequeridos->diff($compartidosCargados)->isNotEmpty()) {
                     throw ValidationException::withMessages(['active' => 'Completá los precios centrales de los adicionales compartidos incluidos por defecto antes de activar.']);
                 }

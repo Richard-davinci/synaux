@@ -106,7 +106,7 @@ final class EstimatePreviewController extends Controller
         if ($missing) $states[] = 'respuestas_pendientes';
         if ($itemsMissingPrice || $extraIncomplete) $states[] = 'conceptos_pendientes_de_cotizacion';
         if ($motivosConceptos->contains('a_cotizar')) $states[] = 'conceptos_a_cotizar';
-        if ($motivosConceptos->contains('precio_faltante')) $states[] = 'conceptos_sin_precio';
+        if ($motivosConceptos->intersect(['precio_faltante', 'porcentaje_faltante', 'base_porcentual_faltante'])->isNotEmpty()) $states[] = 'conceptos_sin_precio';
         if ($service['estimation_mode'] !== 'automatic') $states[] = 'revision_profesional';
         // Los servicios adicionales conservan sus motivos propios sin ocultarlos bajo la revisión genérica.
         if ($motivosExtras->contains('segmento_sin_precio')) $states[] = 'segmento_sin_precio';

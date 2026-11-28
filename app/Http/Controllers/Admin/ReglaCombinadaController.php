@@ -18,9 +18,10 @@ final class ReglaCombinadaController extends Controller
         abort_unless(Schema::hasTable('reglas_combinadas'), 503, 'La migración de reglas combinadas está pendiente.');
         $data = $request->validate([
             'id' => 'nullable|integer', 'nombre' => 'required|string|max:255',
-            'service_component_id' => 'required|integer', 'quantity' => 'required|numeric|gt:0|max:10000',
+            'service_component_id' => 'required|integer', 'quantity' => 'required|numeric|decimal:0,4|gt:0|max:10000',
             'combinador' => ['required', Rule::in(['and', 'or'])], 'active' => 'required|boolean',
             'condiciones' => 'required|array|list|min:2|max:20',
+            'condiciones.*' => 'required|array:question_id,option_id,operador',
             'condiciones.*.question_id' => 'required|integer', 'condiciones.*.option_id' => 'required|integer',
             'condiciones.*.operador' => ['required', Rule::in(['equals', 'not_equals', 'contains', 'not_contains'])],
         ]);
@@ -52,7 +53,7 @@ final class ReglaCombinadaController extends Controller
             }
             // La huella canónica reconoce la misma regla aunque se reordenen sus condiciones.
             sort($claves);
-            $huella = hash('sha256', json_encode([$data['service_component_id'], $data['combinador'], $claves]));
+            $huella = hash('sha256', json_encode([(int)$data['service_component_id'], $data['combinador'], $claves]));
             if (DB::table('reglas_combinadas')->where('service_id', $service)->where('huella', $huella)
                 ->when($data['id'] ?? null, fn($q, $id) => $q->where('id', '!=', $id))->exists()) {
                 throw ValidationException::withMessages(['condiciones' => 'Ya existe una regla con este concepto y estas condiciones.']);

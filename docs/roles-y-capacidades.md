@@ -110,3 +110,7 @@ El simulador requiere Administración y permite probar servicios sin publicar. E
 ## Modalidad de precio — 6.3
 
 Solo Administración puede decidir si un específico o compartido usa tarifario o cotización profesional. Cambiarla publica otra versión económica. Gestión consulta conceptos y cantidades pendientes en la solicitud y origen del presupuesto sin necesitar permiso administrativo para valorar el trabajo en el documento formal. El cliente ve el subtotal parcial y envía el pedido con validaciones completas. No se cambiaron permisos de acceso al recorrido comercial.
+
+## Administración económica avanzada — etapa 6.4
+
+Solo Administración guarda grupos AND/OR y configura tasas específicas o compartidas. El endpoint valida el servicio, las preguntas propias o generales y las opciones activas; no se pueden modificar grupos de otro servicio cambiando IDs. Gestión consulta el desglose histórico de solicitudes, incluidas las reglas que activaron conceptos y los porcentajes, sin adquirir permisos de configuración. El cliente recibe la explicación comercial y el resultado del servidor. No se habilitó a cuentas internas el recorrido reservado a clientes. Requiere 000800 y 000900, pendientes de aplicación autorizada local.

@@ -76,7 +76,7 @@ final class SimuladorEstimacionesController extends Controller
         })->values();
         $adicionalesMin = $renglones->sum(fn($item) => $item['subtotal_min'] ?? 0);
         $adicionalesMax = $renglones->sum(fn($item) => $item['subtotal_max'] ?? 0);
-        $adicionalSinPrecio = $renglones->contains(fn($item) => ModalidadPrecio::motivo($item) === 'precio_faltante');
+        $adicionalSinPrecio = $renglones->contains(fn($item) => in_array(ModalidadPrecio::motivo($item), ['precio_faltante', 'porcentaje_faltante', 'base_porcentual_faltante'], true));
         $aCotizar = $renglones->contains(fn($item) => ModalidadPrecio::motivo($item) === 'a_cotizar');
         $codigosEstado = [];
         if (!$tarifa) $codigosEstado[] = 'error_configuracion';

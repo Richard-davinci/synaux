@@ -1,0 +1,16 @@
+{
+  "engine": "3.39.2",
+  "tablesCompared": 54,
+  "changedPreviousTables": [],
+  "integrity": "ok",
+  "foreignKeys": [],
+  "migration800": 33,
+  "migration900": 34,
+  "mainDataChangedSinceCopy": [
+    "sessions"
+  ],
+  "newMigrationsAppliedToMain": [],
+  "mainIntegrity": "ok",
+  "mainCommercialDataChanged": [],
+  "mainServerHttpStatus": 200
+}

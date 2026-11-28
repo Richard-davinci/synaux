@@ -142,6 +142,8 @@ class ReglasCombinadasTest extends TestCase
         $this->group();
         $this->post("/admin/servicios/{$this->service}/reglas-combinadas",['nombre'=>'Duplicada','service_component_id'=>$this->component,'quantity'=>9,
             'combinador'=>'and','active'=>true,'condiciones'=>[$this->condition('stock'),$this->condition('tienda')]])->assertSessionHasErrors('condiciones');
+        $this->post("/admin/servicios/{$this->service}/reglas-combinadas",['nombre'=>'Duplicada con IDs de formulario','service_component_id'=>(string)$this->component,'quantity'=>1,
+            'combinador'=>'and','active'=>true,'condiciones'=>[$this->condition('stock'),$this->condition('tienda')]])->assertSessionHasErrors('condiciones');
         $this->assertDatabaseCount('reglas_combinadas',1);
     }
 
@@ -151,6 +153,9 @@ class ReglasCombinadasTest extends TestCase
         $first=$this->calculate(['tienda'=>$this->options['tienda']['Sí']]);
         $user=User::factory()->create();$store=app(EstimateStore::class);$estimate=$store->save($user->id,$first);
         $before=$store->find($user->id,$estimate);
+        DB::table('reglas_combinadas')->where('id',$id)->update(['nombre'=>'Rótulo actualizado']);
+        $renamed=$this->calculate(['tienda'=>$this->options['tienda']['Sí']]);
+        $this->assertSame(RevisionPrevisualizacion::generar($first),RevisionPrevisualizacion::generar($renamed));
         DB::table('reglas_combinadas')->where('id',$id)->update(['quantity'=>4]);
         $second=$this->calculate(['tienda'=>$this->options['tienda']['Sí']]);
         $this->assertNotSame(RevisionPrevisualizacion::generar($first),RevisionPrevisualizacion::generar($second));

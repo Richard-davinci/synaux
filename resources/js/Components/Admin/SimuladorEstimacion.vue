@@ -23,7 +23,9 @@ const preguntasActivas = computed(() => resolverVisibilidad(preguntasConfigurada
 watch(preguntasActivas, visibles => {
     const ids = new Set(visibles.map(pregunta => String(pregunta.id)));
     for (const id of Object.keys(respuestas)) if (!ids.has(String(id))) delete respuestas[id];
-});
+    // Vue necesita un arreglo antes del primer clic múltiple; sin él un checkbox produce un booleano inválido.
+    for (const pregunta of visibles) if (pregunta.input_type === 'multiple_choice' && !Array.isArray(respuestas[pregunta.id])) respuestas[pregunta.id] = [];
+}, {immediate: true});
 const opcionesTipoCliente = computed(() => preguntasActivas.value.find(p => p.clave_sistema === 'tipo_cliente')?.options ?? []);
 const preguntasAdicionales = computed(() => preguntasActivas.value.filter(pregunta => pregunta.clave_sistema !== 'tipo_cliente'));
 
@@ -161,7 +163,8 @@ const estados = {
                         <p v-if="pendientesCotizacion" class="simulador-ayuda">Los conceptos a cotizar se valoran en el presupuesto formal.</p>
                         <article v-for="(item, index) in resultado.adicionales" :key="`${item.component_id}-${index}`" class="simulador-linea">
                             <div class="simulador-linea-cabecera"><strong>{{ item.name }}</strong><strong>{{ item.modalidad_precio === 'cotizacion' ? 'A cotizar' : moneda(item.subtotal_min, resultado.moneda) }}<template v-if="item.subtotal_min !== item.subtotal_max && item.subtotal_max !== null"> a {{ moneda(item.subtotal_max, resultado.moneda) }}</template></strong></div>
-                            <p>{{ modoCobro(item.modo_cobro) }} · {{ item.quantity }} {{ item.unit }} × {{ item.modalidad_precio === 'cotizacion' ? 'A cotizar' : moneda(item.min, resultado.moneda) }}<template v-if="item.min !== item.max && item.max !== null"> a {{ moneda(item.max, resultado.moneda) }}</template></p>
+                            <p v-if="item.tipo_importe === 'porcentaje' && item.modalidad_precio !== 'cotizacion'">{{ item.porcentaje == null ? 'Porcentaje sin configurar' : item.porcentaje + ' % sobre el precio base' }} · una vez por servicio</p>
+                            <p v-else>{{ modoCobro(item.modo_cobro) }} · {{ item.quantity }} {{ item.unit }} × {{ item.modalidad_precio === 'cotizacion' ? 'A cotizar' : moneda(item.min, resultado.moneda) }}<template v-if="item.min !== item.max && item.max !== null"> a {{ moneda(item.max, resultado.moneda) }}</template></p>
                             <p v-if="item.activado_por.length">Activado por: {{ item.activado_por.join(' · ') }}</p>
                             <p v-if="item.modalidad_precio !== 'cotizacion' && item.min === null">Configuración incompleta: falta el precio del adicional.</p>
                         </article>

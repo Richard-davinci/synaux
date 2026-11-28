@@ -9,9 +9,11 @@ defineProps({breakdown: Object});
         <h4>Conceptos económicos solicitados</h4>
         <article v-for="(item, index) in breakdown.items" :key="item.component_id ?? index">
             <strong>{{ item.name }}</strong>
-            <span>{{ item.quantity }} {{ item.unit }} ·
+            <span v-if="item.tipo_importe === 'porcentaje' && item.modalidad_precio !== 'cotizacion'">{{ item.porcentaje == null ? 'Porcentaje sin configurar' : item.porcentaje + ' % sobre el precio base' }} · {{ item.min == null ? 'Pendiente de valoración' : money(item.min, breakdown.currency) + (Number(item.max) !== Number(item.min) ? ' a ' + money(item.max, breakdown.currency) : '') }}</span>
+            <span v-else>{{ item.quantity }} {{ item.unit }} ·
                 {{ item.modalidad_precio === 'cotizacion' ? 'A cotizar por un profesional' : item.min == null ? 'Precio sin configurar' : money(item.min, breakdown.currency) + (Number(item.max) !== Number(item.min) ? ' a ' + money(item.max, breakdown.currency) : '') + ' por unidad' }}
             </span>
+            <small v-for="regla in item.reglas_activadas ?? []" :key="regla.id">Regla aplicada: {{ regla.nombre }} · {{ regla.combinador.toUpperCase() }}</small>
             <small v-if="item.modalidad_precio === 'cotizacion'">Valorar este concepto al preparar el presupuesto. No está incluido en el subtotal orientativo.</small>
         </article>
     </section>

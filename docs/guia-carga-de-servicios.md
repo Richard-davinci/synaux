@@ -66,7 +66,7 @@ En Precios y adicionales, elegir Agregar concepto y completar nombre, identifica
 
 En Preguntas, cada respuesta puede seleccionar cero, uno o varios conceptos con chips removibles. Hay selección única, múltiple, Sí/No, cantidad y texto libre. Sí/No crea dos opciones estables; no convierte preguntas anteriores. Cantidad puede vincular un concepto propio y admite valores mayores que cero y hasta 10000. Texto libre registra información sin activar reglas económicas.
 
-Configurar orden, obligatoriedad y estado. Una condición opcional referencia una pregunta anterior del mismo servicio o general y una opción estable. Las respuestas ocultas se excluyen de validación y cálculo. Se permiten igualdad/desigualdad e inclusión/exclusión; no condiciones combinadas ni ciclos.
+Configurar orden, obligatoriedad y estado. Una condición opcional referencia una pregunta anterior del mismo servicio o general y una opción estable. Las respuestas ocultas se excluyen de validación y cálculo. Se permiten igualdad/desigualdad e inclusión/exclusión; sin grupos de visibilidad combinados ni ciclos. Las reglas económicas combinadas se configuran por separado en Estimación.
 
 La pregunta del sistema se reconoce por clave_sistema=tipo_cliente y sus opciones por clave_segmento (particular, pyme, empresa). Editar textos no cambia la base elegida. Conservar IDs y opciones. Las preguntas generales se comparten; sus relaciones económicas se editan por servicio.
 
@@ -156,3 +156,19 @@ El simulador presenta el subtotal parcial con la misma jerarquía del total comp
 ## Reglas combinadas — bloque A de 6.4
 
 En Estimación → Agregar regla combinada, elegir nombre, concepto activo, unidades, Todas (AND) o Al menos una (OR) y entre 2 y 20 condiciones. Cada condición usa una pregunta de selección propia o general, un operador compatible y una respuesta activa. Guardar o editar no convierte las vinculaciones simples de Preguntas. La advertencia de redundancia informa otras activaciones del mismo concepto: revisar si se busca acumular o cobrar una vez. No se puede retirar una opción utilizada por una regla activa; desactivar la regla primero. Requiere la migración 000800, pendiente en base de trabajo.
+
+## Adicionales porcentuales — bloque B de 6.4
+
+**Estado:** implementados y probados en bases aisladas. Requieren las migraciones 000800/000900, pendientes de autorización en la base de trabajo.
+
+1. En **Precios y adicionales → Agregar concepto** o **Editar**, completar los datos habituales. Para un compartido, usar **Administración → Adicionales compartidos → Crear/Editar concepto**.
+2. Mantener **Modalidad de precio → Precio configurado en el tarifario** y elegir **Modalidad económica → Porcentaje sobre el precio base**.
+3. Ingresar **Porcentaje**, entre **0 y 100**, con hasta dos decimales. Cero es explícito; vacío es configuración pendiente y requiere revisión si se activa. Un incluido por defecto sin porcentaje no tiene cobertura suficiente para publicar.
+4. El porcentaje se aplica una sola vez sobre la base correspondiente al tipo de cliente. No se multiplica por unidades del concepto ni por condiciones satisfechas. El modo almacenado para otros usos se conserva, pero la aplicación porcentual es una vez por servicio.
+5. Guardar publica una versión económica nueva. No se carga un segundo precio monetario para ese concepto en Editar precios. Cambiar luego los precios base conserva las tasas versionadas.
+6. Asociar el concepto a respuestas desde **Preguntas**, incluirlo por defecto o activarlo desde una regla combinada. El selector muestra el porcentaje de solo lectura.
+7. Probar en **Estimación**: se muestran porcentaje, importe calculado, base, motivo de activación y total o subtotal parcial. El cliente ve una explicación comercial; Gestión conserva el detalle del snapshot.
+
+**A cotizar por un profesional** sigue siendo independiente. En esa modalidad se conservan las cantidades y no se inventa un importe porcentual. Al volver a tarifario se utiliza el tipo y la tasa conservados, si están configurados.
+
+Ejemplo ilustrativo: base USD 800 + adicional fijo USD 120 + 20 % sobre base (USD 160) = USD 1080. Dos tasas de 20 % y 10 % suman USD 160 y USD 80 sobre la misma base; no se capitalizan. Si la base es USD 800–1000, el 20 % produce USD 160–200. Ver [informe 6.4](informe-etapa-6-4.md).
