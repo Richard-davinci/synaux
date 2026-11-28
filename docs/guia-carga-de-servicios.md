@@ -78,7 +78,7 @@ El CCL se administra aparte en Administración → Cotización CCL (/admin/tarif
 
 ### 5.1. Adicionales compartidos — etapa técnica 6.2
 
-Implementado en código; migración pendiente de autorización en la base de trabajo.
+Implementado y migrado en la base SQLite local durante el cierre autorizado de 6.2.
 
 1. Abrir Administración → Precios → Adicionales compartidos (/admin/adicionales-compartidos).
 2. Crear nombre, descripción, unidad y modo de cobro. El ID permanece estable.
@@ -128,3 +128,17 @@ La carga habitual se hace desde Administración y queda en la base de datos. Los
 - [Guía del cliente](guia-del-cliente.md).
 - [Motor de estimación](motor-de-estimacion.md).
 - [Roadmap](roadmap.md).
+
+## Adicionales a cotizar — etapa técnica 6.3
+
+Implementado en código y probado en bases aisladas. La migración 000700 queda pendiente de autorización en la base de trabajo. La de compartidos 000600 ya fue aplicada y verificada.
+
+1. Abrí Precios y adicionales y agregá o editá un específico. Para compartidos usá el formulario central.
+2. En Modalidad de precio, elegí Precio configurado en el tarifario o A cotizar por un profesional. Es independiente de Cómo se cobra (único, acumulativo, cantidad o heredado).
+3. A cotizar no exige importe. Conservá unidad y modo para informar a Gestión las cantidades solicitadas.
+4. Vinculá el concepto desde Preguntas como cualquier otro. El selector muestra A cotizar y su modo.
+5. Probá el simulador. El subtotal conserva base y adicionales calculables; los cotizables aparecen en el desglose y llevan a revisión.
+6. Cambiar modalidad publica otra versión económica. Los precios anteriores se conservan aunque no se usen. Volver a tarifario reutiliza el precio conservado, si existe; si falta se informa configuración incompleta.
+7. En Gestión, Conceptos económicos solicitados muestra cantidades y conceptos por valorar. También está disponible al preparar el presupuesto.
+
+Cero explícito es gratuito; precio faltante es configuración incompleta; A cotizar es intencional. Esta última no invalida cobertura ni impide enviar una solicitud con respuestas válidas. No se convierte automáticamente ningún concepto existente. Ver [Informe 6.3](informe-etapa-6-3.md).

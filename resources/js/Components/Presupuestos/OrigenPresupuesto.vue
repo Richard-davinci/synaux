@@ -1,4 +1,5 @@
 <script setup>
+import DesgloseEconomico from '../Solicitudes/DesgloseEconomico.vue';
 import {computed} from 'vue';
 import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
@@ -19,16 +20,17 @@ const serviciosSolicitud = computed(() => {
     if (!props.source) return [];
     const extras = props.source.additional_services ?? [];
     const moneda = props.source.pricing_reference?.currency
+        ?? props.source.pricing_partial?.currency ?? props.source.pricing_breakdown?.currency
         ?? extras.find(item => item.pricing_reference)?.pricing_reference.currency ?? 'ARS';
     return [
         {
             name: props.source.service_name, quantity: 1, answers: props.source.answers,
-            pricing_reference: props.source.pricing_reference
+            pricing_reference: props.source.pricing_reference, pricing_partial: props.source.pricing_partial, pricing_breakdown: props.source.pricing_breakdown
         },
         ...extras,
     ].map((item, index) => ({
         ...item, principal: index === 0,
-        price: referenceLine(item.pricing_reference, item.quantity ?? 1, null, moneda), moneda
+        price: referenceLine(item.pricing_reference ?? item.pricing_partial, item.quantity ?? 1, null, moneda), moneda
     }));
 });
 const estimacion = computed(() => summarizePrices(serviciosSolicitud.value.map(item => item.price),
@@ -117,6 +119,7 @@ function textoPrecio({min, max}, moneda) {
                                     <dd>{{ answer.label }}</dd>
                                 </div>
                             </dl>
+                            <DesgloseEconomico :breakdown="item.pricing_breakdown"/>
                         </article>
                     </section>
                 </div>

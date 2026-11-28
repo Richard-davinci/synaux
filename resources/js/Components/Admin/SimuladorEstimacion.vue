@@ -79,6 +79,7 @@ const estados = {
     segmento_sin_precio: ['El segmento no tiene precio', 'estado-revision'],
     precio_base_sin_configurar: ['Falta configurar el precio base', 'estado-error'],
     conceptos_sin_precio: ['Hay adicionales sin precio', 'estado-revision'],
+    conceptos_a_cotizar: ['Subtotal orientativo · conceptos a cotizar', 'estado-revision'],
     revision_profesional: ['Requiere revisión profesional', 'estado-revision'],
     error_configuracion: ['Error de configuración tarifaria', 'estado-error'],
 };
@@ -156,15 +157,17 @@ const estados = {
                     <div v-if="resultado.adicionales.length" class="simulador-lista-adicionales">
                         <h4>Adicionales aplicados</h4>
                         <article v-for="(item, index) in resultado.adicionales" :key="`${item.component_id}-${index}`" class="simulador-linea">
-                            <div class="simulador-linea-cabecera"><strong>{{ item.name }}</strong><strong>{{ moneda(item.subtotal_min, resultado.moneda) }}<template v-if="item.subtotal_min !== item.subtotal_max && item.subtotal_max !== null"> a {{ moneda(item.subtotal_max, resultado.moneda) }}</template></strong></div>
-                            <p>{{ modoCobro(item.modo_cobro) }} · {{ item.quantity }} {{ item.unit }} × {{ moneda(item.min, resultado.moneda) }}<template v-if="item.min !== item.max && item.max !== null"> a {{ moneda(item.max, resultado.moneda) }}</template></p>
+                            <div class="simulador-linea-cabecera"><strong>{{ item.name }}</strong><strong>{{ item.modalidad_precio === 'cotizacion' ? 'A cotizar' : moneda(item.subtotal_min, resultado.moneda) }}<template v-if="item.subtotal_min !== item.subtotal_max && item.subtotal_max !== null"> a {{ moneda(item.subtotal_max, resultado.moneda) }}</template></strong></div>
+                            <p>{{ modoCobro(item.modo_cobro) }} · {{ item.quantity }} {{ item.unit }} × {{ item.modalidad_precio === 'cotizacion' ? 'A cotizar' : moneda(item.min, resultado.moneda) }}<template v-if="item.min !== item.max && item.max !== null"> a {{ moneda(item.max, resultado.moneda) }}</template></p>
                             <p v-if="item.activado_por.length">Activado por: {{ item.activado_por.join(' · ') }}</p>
+                            <p v-if="item.modalidad_precio === 'cotizacion'">A cotizar por un profesional. Las unidades se conservan para el presupuesto.</p>
+                            <p v-else-if="item.min === null">Configuración incompleta: falta el precio del adicional.</p>
                         </article>
                     </div>
                     <p v-else class="simulador-vacio">No se aplicaron adicionales.</p>
                     <dl class="simulador-totales">
                         <div><dt>{{ resultado.total_adicionales.parcial ? 'Adicionales conocidos · parcial' : 'Total de adicionales' }}</dt><dd>{{ moneda(resultado.total_adicionales.minimo, resultado.moneda) }}<template v-if="resultado.total_adicionales.minimo !== resultado.total_adicionales.maximo"> a {{ moneda(resultado.total_adicionales.maximo, resultado.moneda) }}</template></dd></div>
-                        <div v-if="resultado.subtotal_conocido && (resultado.subtotal_conocido.parcial || !resultado.total_estimado)"><dt>{{ resultado.subtotal_conocido.parcial ? 'Subtotal conocido · parcial' : 'Total estimado' }}</dt><dd>{{ moneda(resultado.subtotal_conocido.minimo, resultado.moneda) }}<template v-if="resultado.subtotal_conocido.minimo !== resultado.subtotal_conocido.maximo"> a {{ moneda(resultado.subtotal_conocido.maximo, resultado.moneda) }}</template></dd></div>
+                        <div v-if="resultado.subtotal_conocido && (resultado.subtotal_conocido.parcial || !resultado.total_estimado)"><dt>{{ resultado.subtotal_conocido.parcial ? 'Subtotal conocido · parcial' : 'Total estimado' }}</dt><dd>{{ moneda(resultado.subtotal_conocido.minimo, resultado.moneda) }}<template v-if="resultado.subtotal_conocido.minimo !== resultado.subtotal_conocido.maximo"> a {{ moneda(resultado.subtotal_conocido.maximo, resultado.moneda) }}</template><span v-if="equivalenteEnPesos(resultado.subtotal_conocido.minimo)" class="simulador-equivalente">Equivalente orientativo: {{ equivalenteEnPesos(resultado.subtotal_conocido.minimo) }}<template v-if="resultado.subtotal_conocido.minimo !== resultado.subtotal_conocido.maximo"> a {{ equivalenteEnPesos(resultado.subtotal_conocido.maximo) }}</template></span></dd></div>
                         <div v-if="resultado.total_estimado" class="simulador-total-final">
                             <dt>Total estimado</dt>
                             <dd>

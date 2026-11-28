@@ -82,6 +82,7 @@ class ServiceCatalog
             ? ($tariffId === null ? $this->cotizacion->vigente($tariff) : ['valor' => $tariff->ccl_rate ?? $tariff->source_rate])
             : null;
         $bases = DB::table('service_prices')->where('tariff_version_id', $tariff->id)->get()->keyBy('service_id');
+        $modalidades = ModalidadPrecio::deVersion($tariff->id);
         $prices = DB::table('component_prices')->where('tariff_version_id', $tariff->id)->get()->keyBy('service_component_id');
         $sharedPrices = Schema::hasTable('shared_component_prices')
             ? DB::table('shared_component_prices')->where('tariff_version_id', $tariff->id)->get()->keyBy('shared_component_id') : collect();
@@ -112,6 +113,8 @@ class ServiceCatalog
                 : $parts;
             // Un adicional opcional sin importe se cotiza si se elige. Los incluidos sí afectan la referencia pública.
             $incluidos = $partsForPrice->where('is_default', 1);
+            $aCotizar = $incluidos->contains(fn($part) => ModalidadPrecio::resolver($part, $modalidades) === ModalidadPrecio::COTIZACION);
+            $incluidos = $incluidos->reject(fn($part) => ModalidadPrecio::resolver($part, $modalidades) === ModalidadPrecio::COTIZACION);
             if (!$base || $incluidos->contains(fn($part) => ($part->shared_component_id ?? null)
                     ? !$sharedPrices->has($part->shared_component_id) : !$prices->has($part->id))) {
                 continue;
@@ -158,6 +161,7 @@ class ServiceCatalog
             }
             $referencia = collect($segments)->firstWhere('key', 'particular') ?? ($segments[0] ?? null);
             $references[$service['id']] = [
+                'partial' => $aCotizar,
                 'min' => $referencia['min'] ?? round($min, 2), 'max' => $referencia['max'] ?? round($max, 2), 'currency' => $tariff->currency_code,
                 'ccl_rate' => $ccl['valor'] ?? null, 'ccl_source' => $ccl['fuente'] ?? null,
                 'date' => $tariff->effective_from, 'segments' => $segments,
@@ -298,6 +302,7 @@ class ServiceCatalog
             ->whereIn('shared_component_id', $components->pluck('shared_component_id')->filter()->unique())
             ->get()->keyBy('shared_component_id') : collect();
         $available = !$incomplete && $baseDisponible;
+        $modalidades = ModalidadPrecio::deVersion($tarifaAplicada?->id);
         $items = [];
         foreach ($components as $id => $concepto) {
             $conceptoEfectivo = $this->componenteEfectivo($concepto);
@@ -306,11 +311,14 @@ class ServiceCatalog
                 $cantidadesIngresadas[$id] ?? [], $unidadesPorRegla[$id] ?? 0);
             if ($quantity <= 0) continue;
 
-            $price = ($concepto->shared_component_id ?? null)
+            $modalidad = ModalidadPrecio::resolver($concepto, $modalidades);
+            $price = $modalidad === ModalidadPrecio::COTIZACION ? null : (($concepto->shared_component_id ?? null)
                 ? $preciosCompartidos->get($concepto->shared_component_id)
-                : $precios->get($id);
+                : $precios->get($id));
             $available = $available && $price !== null;
             $items[] = ['component_id' => $id, 'shared_component_id' => $concepto->shared_component_id ?? null,
+                'modalidad_precio' => $modalidad,
+                'motivo_revision' => $modalidad === ModalidadPrecio::COTIZACION ? 'a_cotizar' : ($price === null ? 'precio_faltante' : null),
                 'component_kind' => ($concepto->shared_component_id ?? null) ? 'shared' : 'specific',
                 'name' => $conceptoEfectivo->name, 'slug' => $concepto->slug,
                 'unit' => $conceptoEfectivo->unit_code, 'modo_cobro' => $modo->value, 'quantity' => $quantity,
@@ -321,8 +329,14 @@ class ServiceCatalog
 
         // Una revisión conserva lo conocido y su procedencia, aunque todavía no exista un total estimable.
         $subtotal = EconomiaEstimada::subtotal($baseMin, $baseMax, $items);
+        // Los consumidores pueden explicar la revisión sin inferir que todos los importes nulos son el mismo caso.
+        $motivos = collect($items)->pluck('motivo_revision')->filter()->all();
+        if ($incomplete) $motivos[] = 'respuestas_pendientes';
+        if (!$tarifaAplicada) $motivos[] = $service['estimation_mode'] === 'automatic' ? 'tarifario_no_disponible' : 'servicio_profesional';
+        elseif (!$baseDisponible) $motivos[] = 'segmento_sin_precio';
         $ccl = in_array($tarifaAplicada?->currency_code, ['USD', 'ARS'], true) ? $this->cotizacion->vigente($tarifaAplicada) : null;
         return ['key' => (string)Str::uuid(), 'service' => $service, 'answers' => $snapshot, 'items' => $items,
+            'motivos_revision' => array_values(array_unique($motivos)),
             'mode' => $available ? 'automatic' : 'manual', 'tariff_id' => $tarifaAplicada?->id, 'incomplete' => $incomplete,
             'currency' => $tariff?->currency_code ?? 'ARS', 'ccl_rate' => $ccl['valor'] ?? null,
             'ccl_source' => $ccl['fuente'] ?? null,

@@ -43,7 +43,7 @@ Los valores numéricos válidos son mayores que cero y hasta 10000. Un opcional 
 
 ## Compartidos — etapa 6.2
 
-Disponible en código, pendiente de aplicar la migración 000600 en la base de trabajo.
+Implementado; migración 000600 aplicada y verificada en SQLite local durante el cierre de 6.2.
 
 `shared_components` aporta identidad central, descripción, unidad, modo y estado. `service_components.shared_component_id` convierte exclusivamente las filas nuevas vinculadas en adaptadores locales; las anteriores continúan específicas. Reglas y preguntas numéricas apuntan al adaptador local. `shared_component_prices` guarda una sola fila por identidad y `tariff_version_id`. No se usa `component_prices` como fuente independiente para esos vínculos.
 
@@ -92,3 +92,37 @@ Las escrituras administrativas exigen el permiso real de Administración y los l
 Base USD 800 + tecnología USD 150 + logotipo USD 120 + imágenes USD 80 + tres secciones a USD 60 = USD 1330. Si el logotipo es cargo único y dos respuestas lo activan dentro del mismo servicio, sigue sumando USD 120. Si falta su precio, el subtotal conocido es USD 1210 y la estimación requiere revisión; ese subtotal no es el total final.
 
 Ver [Carga de servicios](guia-carga-de-servicios.md), [Cliente](guia-del-cliente.md) y [Roadmap](roadmap.md).
+
+## Modalidad económica versionada — 6.3
+
+Implementada y verificada en SQLite aislado; 000700 sigue pendiente de autorización local.
+
+`modalidades_precio_adicionales` guarda modalidad `tarifario`/`cotizacion` por `tariff_version_id` y una identidad local o central. En SQLite se comprueba que exactamente una de las FK esté presente. La ausencia de fila conserva `tarifario` para los conceptos existentes. La tabla no guarda importes. `ModalidadPrecio` resuelve metadatos; `ServiceCatalog` sigue siendo el único cálculo.
+
+Se eligió una tabla incremental porque las tablas de precios exigen importes no nulos. Reconstruirlas o usar ceros ficticios confundiría falta de precio con gratuidad. La modalidad versionada es independiente de `modo_cobro` y conserva unidades y relaciones.
+
+`PreciosCatalogo::guardarModalidad` publica una versión al cambiar modalidad, copiando importes vigentes sin borrarlos. Los compartidos tienen una sola modalidad central por versión para todos sus vínculos. Las publicaciones de servicio, compartido y tarifa completa copian estos metadatos. No se permite cargar precio compartido mientras está a cotizar.
+
+Cada ítem nuevo captura `modalidad_precio` y `motivo_revision` (`a_cotizar`, `precio_faltante` o null). El resultado incorpora `motivos_revision` para respuestas pendientes, falta de base/tarifa y servicio profesional. Los adicionales los guardan en `pricing_breakdown`. Snapshots anteriores siguen leyéndose sin inventar modalidad histórica.
+
+El simulador identifica `conceptos_a_cotizar` como revisión intencional y `conceptos_sin_precio` como configuración incompleta. La previsualización conserva su código genérico anterior por compatibilidad y agrega motivos específicos. El estado anterior `sin_precio` de ítems faltantes se conserva; los intencionales usan `a_cotizar`. La huella económica incluye modalidad además de importes y versión.
+
+Un cotizable activo mantiene unidades y nombre, con importes/subtotales nulos; ignora para el cálculo los precios conservados. Al deseleccionar u ocultar la respuesta desaparecen la línea y su motivo. Un incluido a cotizar no invalida cobertura: su referencia pública se marca `partial` y se muestra como subtotal orientativo. El cargo único continúa por servicio.
+
+Los formularios envían `modalidad_precio` por las rutas de guardado existentes. `DesgloseEconomico.vue` muestra a Gestión y al preparar presupuesto únicamente conceptos/precios del snapshot. No se añadieron pestañas ni otro endpoint de cálculo.
+
+Ejemplo ilustrativo: base USD 800 + imágenes USD 120 + tres integraciones a cotizar + logotipo a cotizar = subtotal orientativo USD 920; no hay total definitivo. Con CCL ilustrativo 1700, el equivalente parcial es ARS 1564000.
+
+```mermaid
+flowchart TD
+    A[Concepto activado con unidades] --> B{Modalidad de esa versión}
+    B -->|Tarifario| C{Existe precio}
+    C -->|Sí, incluso cero| D[Sumar importe calculable]
+    C -->|No| E[Configuración incompleta]
+    B -->|Cotización| F[Valoración profesional intencional]
+    E --> G[Conservar subtotal parcial y motivo]
+    F --> G
+    D --> H[Conservar snapshot]
+    G --> H
+    H --> I[Gestión revisa cantidades y prepara presupuesto]
+```

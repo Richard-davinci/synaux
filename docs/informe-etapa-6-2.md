@@ -2,6 +2,8 @@
 
 Actualizado: 28 de noviembre de 2026.
 
+Cierre posterior autorizado: la migración 000600 fue aplicada y comparada en SQLite local al iniciar 6.3. El estado pendiente descrito en esta entrega quedó resuelto. Respaldo y verificaciones en [Informe 6.3](informe-etapa-6-3.md).
+
 ## Diagnóstico y decisión de arquitectura
 
 Antes, reutilizar un concepto creaba una copia específica con nuevos vínculos y precios independientes. Las reglas, preguntas de cantidad y referencias históricas usan IDs de `service_components`. Hacer nullable su propietario para volverlo global obligaba a cambiar las comprobaciones de pertenencia y la interpretación histórica. Una tabla de relación completamente nueva duplicaba esa función local.

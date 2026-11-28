@@ -23,7 +23,7 @@ class AdicionalCompartidoController extends Controller
     }
 
     // Guarda la definición central sin reemplazar el identificador estable de conceptos existentes.
-    public function save(Request $request)
+    public function save(Request $request, PreciosCatalogo $catalogo)
     {
         $this->autorizar($request);
         $data = $request->validate([
@@ -31,26 +31,30 @@ class AdicionalCompartidoController extends Controller
             'name' => 'required|string|max:255', 'description' => 'required|string|max:10000',
             'unit_code' => 'required|string|max:32', 'modo_cobro' => ['required', Rule::enum(ModoCobro::class)],
             'active' => 'required|boolean',
+            'modalidad_precio' => ['sometimes', Rule::in(['tarifario', 'cotizacion'])],
         ]);
 
-        DB::transaction(function () use ($data) {
+        DB::transaction(function () use ($data, $catalogo) {
+            $catalogo->bloquearVersiones();
             if ($data['id'] ?? null) {
                 DB::table('shared_components')->where('id', $data['id'])->lockForUpdate()->firstOrFail();
                 DB::table('shared_components')->where('id', $data['id'])->update([
                     'name' => $data['name'], 'description' => $data['description'], 'unit_code' => $data['unit_code'],
                     'modo_cobro' => $data['modo_cobro'], 'active' => $data['active'], 'updated_at' => now(),
                 ]);
+                if (isset($data['modalidad_precio'])) $catalogo->guardarModalidad($data['id'], true, $data['modalidad_precio']);
                 return;
             }
 
             $base = Str::slug($data['name']) ?: 'adicional';
             $slug = $base;
             for ($sufijo = 2; DB::table('shared_components')->where('slug', $slug)->exists(); $sufijo++) $slug = $base . '-' . $sufijo;
-            DB::table('shared_components')->insert([
+            $id = DB::table('shared_components')->insertGetId([
                 'name' => $data['name'], 'slug' => $slug, 'description' => $data['description'],
                 'unit_code' => $data['unit_code'], 'modo_cobro' => $data['modo_cobro'],
                 'active' => $data['active'], 'created_at' => now(), 'updated_at' => now(),
             ]);
+            if (isset($data['modalidad_precio'])) $catalogo->guardarModalidad($id, true, $data['modalidad_precio']);
         }, 3);
 
         return redirect('/admin/adicionales-compartidos')->with('notice', 'Adicional compartido guardado.');

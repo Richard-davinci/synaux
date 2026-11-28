@@ -54,7 +54,7 @@ Desde **Administración** puede:
 ### 2. Mantener los precios
 
 - Cargar precios por tipo de cliente desde cada servicio y publicar versiones.
-- Administrar identidades y precios compartidos desde Adicionales compartidos (6.2 pendiente de migración local).
+- Administrar identidades y precios compartidos desde Adicionales compartidos (6.2 migrada en SQLite local).
 - Consultar y aplicar CCL de venta o ingresarlo manualmente en Cotización CCL.
 - Cargar rangos cuando el importe varía y componentes adicionales cuando se activan por reglas del servicio.
 - Consultar el equivalente en ARS calculado con el CCL guardado en esa versión.
@@ -106,3 +106,7 @@ Además de Administración, el administrador puede:
 ## Estimación y permisos
 
 El simulador requiere Administración y permite probar servicios sin publicar. El estimador comercial rechaza cuentas internas: usar cuenta cliente de pruebas. Los compartidos y sus vínculos exigen Administración. Ver [Motor](motor-de-estimacion.md) y [Guía del cliente](guia-del-cliente.md).
+
+## Modalidad de precio — 6.3
+
+Solo Administración puede decidir si un específico o compartido usa tarifario o cotización profesional. Cambiarla publica otra versión económica. Gestión consulta conceptos y cantidades pendientes en la solicitud y origen del presupuesto sin necesitar permiso administrativo para valorar el trabajo en el documento formal. El cliente ve el subtotal parcial y envía el pedido con validaciones completas. No se cambiaron permisos de acceso al recorrido comercial.

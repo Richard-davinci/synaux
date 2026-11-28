@@ -28,3 +28,9 @@ Si el plan incluye seña, presentá el comprobante privado por transferencia des
 Consultá estado, fechas, tareas, avance, notas y próximos pasos. Con checklist el porcentaje deriva de tareas completadas. El estado de pago se informa por separado del avance. La entrega formal con revisión y conformidad del cliente sigue pendiente; el estado Completado no representa por sí solo ese circuito.
 
 Ver [Reglas del proyecto](reglas-del-ciclo-de-proyecto.md), [Roles](roles-y-capacidades.md) y [Roadmap](roadmap.md). Los muros y catálogos multiempresa pertenecen al alcance académico futuro.
+
+## Conceptos sujetos a valoración profesional
+
+Cuando un adicional indica A cotizar, synaux necesita valorar su alcance. Se conservan nombre y cantidades elegidas. Podés continuar y enviar el pedido al completar las respuestas obligatorias; verás un subtotal orientativo con importes conocidos y su equivalente, sin total definitivo.
+
+Una respuesta oculta o deseleccionada deja de activar el concepto. Gestión recibe el desglose y prepara el presupuesto formal. Un precio sin configurar es un motivo distinto. Capacidad implementada en 6.3 y pendiente de aplicar su migración en la base de trabajo.

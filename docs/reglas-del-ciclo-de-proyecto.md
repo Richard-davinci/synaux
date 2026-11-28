@@ -100,3 +100,9 @@ La finalización técnica actual es el estado **Completado**. La entrega formal 
 ## Integridad económica del pedido
 
 Las respuestas ocultas no generan cargos. Los seleccionados sin precio llevan a revisión con subtotal parcial. El tipo de cliente se hereda a servicios adicionales. Cada snapshot conserva tarifa, moneda y CCL disponibles; no se recalcula con el catálogo actual. El cargo único compartido se limita a cada servicio; cobrarlo una vez por solicitud requiere decisión comercial. Ver [Motor](motor-de-estimacion.md).
+
+## Valoración profesional de conceptos — 6.3
+
+Un concepto intencionalmente a cotizar permite enviar el pedido con respuestas válidas, conservando unidades. Gestión recibe el desglose persistido y lo consulta al preparar el presupuesto. Base y conceptos calculables se muestran como subtotal parcial; el total se acuerda en el presupuesto formal. Precio sin configurar es un motivo diferente. Cambiar modalidad después no reescribe snapshots ni condiciones aceptadas.
+
+Implementación disponible en código; migración 000700 pendiente de aplicación local. Las reglas de aceptación, pagos, responsables y proyecto se conservan.

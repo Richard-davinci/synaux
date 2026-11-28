@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Services\Catalog\ServiceCatalog;
 use App\Services\Catalog\TipoCliente;
+use App\Services\Catalog\ModalidadPrecio;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -74,7 +75,8 @@ final class SimuladorEstimacionesController extends Controller
         })->values();
         $adicionalesMin = $renglones->sum(fn($item) => $item['subtotal_min'] ?? 0);
         $adicionalesMax = $renglones->sum(fn($item) => $item['subtotal_max'] ?? 0);
-        $adicionalSinPrecio = $renglones->contains(fn($item) => $item['min'] === null || $item['max'] === null);
+        $adicionalSinPrecio = $renglones->contains(fn($item) => ModalidadPrecio::motivo($item) === 'precio_faltante');
+        $aCotizar = $renglones->contains(fn($item) => ModalidadPrecio::motivo($item) === 'a_cotizar');
         $codigosEstado = [];
         if (!$tarifa) $codigosEstado[] = 'error_configuracion';
         if ($preguntasFaltantes) $codigosEstado[] = 'respuestas_pendientes';
@@ -82,6 +84,7 @@ final class SimuladorEstimacionesController extends Controller
         if ($preciosSegmento->isNotEmpty() && $segmento && !$preciosSegmento->has($segmento->id)) $codigosEstado[] = 'segmento_sin_precio';
         if ($servicio['estimation_mode'] === 'automatic' && $preciosSegmento->isEmpty() && !$preciosBase) $codigosEstado[] = 'precio_base_sin_configurar';
         if ($adicionalSinPrecio) $codigosEstado[] = 'conceptos_sin_precio';
+        if ($aCotizar) $codigosEstado[] = 'conceptos_a_cotizar';
         if ($servicio['estimation_mode'] !== 'automatic') $codigosEstado[] = 'revision_profesional';
         if (!$codigosEstado) $codigosEstado[] = 'listo';
 
@@ -105,7 +108,7 @@ final class SimuladorEstimacionesController extends Controller
             'adicionales' => $renglones->all(),
             'total_adicionales' => [
                 'minimo' => round($adicionalesMin, 2), 'maximo' => round($adicionalesMax, 2),
-                'parcial' => $adicionalSinPrecio,
+                'parcial' => $adicionalSinPrecio || $aCotizar,
             ],
             'subtotal_conocido' => $subtotalMin === null ? null : ['minimo' => $subtotalMin, 'maximo' => $subtotalMax, 'parcial' => !$listo],
             'total_estimado' => $listo ? ['minimo' => $resultado['min'], 'maximo' => $resultado['max']] : null,

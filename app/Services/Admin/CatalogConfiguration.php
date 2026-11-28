@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Services\Catalog\ServiceCatalog;
+use App\Services\Catalog\ModalidadPrecio;
 use App\Services\Tariffs\CotizacionCcl;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,7 @@ class CatalogConfiguration
     public function data(): array
     {
         $vigente = $this->precios->vigente();
+        $modalidades = ModalidadPrecio::deVersion($vigente?->id);
         $hayCompartidos = Schema::hasTable('shared_components') && Schema::hasTable('shared_component_prices')
             && Schema::hasColumn('service_components', 'shared_component_id');
 
@@ -37,6 +39,7 @@ class CatalogConfiguration
                 ->select('c.*', 's.name as shared_name', 's.description as shared_description', 's.unit_code as shared_unit_code',
                     's.modo_cobro as shared_modo_cobro', 's.active as shared_active')
                 ->get()->map(fn($c) => [...((array)$c), 'component_kind' => $c->shared_component_id ? 'shared' : 'specific',
+                    'modalidad_precio' => ModalidadPrecio::resolver($c, $modalidades),
                     'name' => $c->shared_name ?? $c->name, 'description' => $c->shared_description ?? $c->description,
                     'unit_code' => $c->shared_unit_code ?? $c->unit_code, 'modo_cobro' => $c->shared_modo_cobro ?? $c->modo_cobro,
                     'active' => $c->shared_component_id ? (bool)$c->active && (bool)$c->shared_active : (bool)$c->active])
@@ -44,7 +47,8 @@ class CatalogConfiguration
             'sharedComponents' => $hayCompartidos ? DB::table('shared_components as s')->leftJoin('shared_component_prices as p', function ($join) use ($vigente) {
                 $join->on('p.shared_component_id', '=', 's.id')->where('p.tariff_version_id', '=', $vigente?->id ?? 0);
             })->select('s.*', 'p.price_min', 'p.price_max')->orderBy('s.name')->get()->map(fn($c) => [
-                ...((array)$c), 'linked_services' => DB::table('service_components as c')->join('services as v', 'v.id', '=', 'c.service_id')
+                ...((array)$c), 'modalidad_precio' => $modalidades->firstWhere('shared_component_id', $c->id)->modalidad ?? ModalidadPrecio::TARIFARIO,
+                'linked_services' => DB::table('service_components as c')->join('services as v', 'v.id', '=', 'c.service_id')
                     ->where('c.shared_component_id', $c->id)->where('c.active', 1)
                     ->orderBy('v.name')->get(['c.id as service_component_id', 'c.service_id', 'v.name as service_name']),
                 'dependency_count' => DB::table('estimation_rules as r')->join('service_components as c', 'c.id', '=', 'r.service_component_id')
@@ -68,6 +72,7 @@ class CatalogConfiguration
                     ->get(['c.service_id', 'v.name as service_name', 'q.question']),
             ]) : collect(),
             'sharedComponentsReady' => $hayCompartidos,
+            'priceModesReady' => Schema::hasTable('modalidades_precio_adicionales'),
             'questions' => DB::table('estimator_questions')->orderBy('sort_order')->get()->map(fn($q) => [...((array)$q), 'options' => DB::table('estimator_options')->where('question_id', $q->id)->orderBy('sort_order')->get()]),
             // Tarifarios y servicios reutilizan las opciones de la pregunta global de tipo de cliente.
             'clientSegments' => $this->precios->segmentos(),

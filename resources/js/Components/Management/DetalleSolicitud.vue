@@ -1,4 +1,5 @@
 <script setup>
+import DesgloseEconomico from '../Solicitudes/DesgloseEconomico.vue';
 import {computed, ref} from 'vue';
 import {useForm} from '@inertiajs/vue3';
 import B from '../UI/AppButton.vue';
@@ -29,11 +30,12 @@ const estadoRevision = computed(() => {
 });
 const extras = computed(() => request.value.additional_services ?? []);
 const currency = computed(() => request.value.pricing_reference?.currency
+    ?? request.value.pricing_partial?.currency ?? request.value.pricing_breakdown?.currency
     ?? extras.value.find(item => item.pricing_reference)?.pricing_reference.currency ?? 'ARS');
 const services = computed(() => [
-    {name: request.value.service_name, quantity: 1, pricing_reference: request.value.pricing_reference},
+    {name: request.value.service_name, quantity: 1, pricing_reference: request.value.pricing_reference, pricing_partial: request.value.pricing_partial, pricing_breakdown: request.value.pricing_breakdown},
     ...extras.value,
-].map(item => ({...item, price: referenceLine(item.pricing_reference, item.quantity, null, currency.value)})));
+].map(item => ({...item, price: referenceLine(item.pricing_reference ?? item.pricing_partial, item.quantity, null, currency.value)})));
 const amounts = computed(() => summarizePrices(services.value.map(item => item.price), currency.value));
 
 function priceText({min, max}) {
@@ -139,6 +141,7 @@ function changeStatus(status) {
                                 <dd class="preserve-lines">{{ answer.label }}</dd>
                             </div>
                         </dl>
+                        <DesgloseEconomico :breakdown="item.pricing_breakdown"/>
                     </article>
                 </section>
             </div>

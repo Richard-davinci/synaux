@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Estimates;
 
 use App\Http\Controllers\Controller;
 use App\Services\Catalog\ServiceCatalog;
+use App\Services\Catalog\ModalidadPrecio;
 use App\Services\Estimates\RevisionPrevisualizacion;
 use App\Services\Solicitudes\RecorridoSolicitud;
 use Illuminate\Http\Request;
@@ -65,8 +66,12 @@ final class EstimatePreviewController extends Controller
         $extraKnownMax = 0.0;
         $extraHasKnown = false;
         $extraIncomplete = false;
+        $motivosExtras = collect();
+        $motivosConceptos = collect($main['items'])->map(fn($item) => ModalidadPrecio::motivo($item))->filter();
         foreach ($extras as $extra) {
             $breakdown = $extra['pricing_breakdown'] ?? [];
+            $motivosExtras = $motivosExtras->merge($breakdown['motivos_revision'] ?? []);
+            $motivosConceptos = $motivosConceptos->merge(collect($breakdown['items'] ?? [])->map(fn($item) => ModalidadPrecio::motivo($item))->filter());
             $reference = $extra['pricing_reference'] ?? $extra['pricing_partial'] ?? null;
             $quantity = (int)$extra['quantity'];
             $knownMin = $breakdown['subtotal_total_min'] ?? null;
@@ -100,7 +105,14 @@ final class EstimatePreviewController extends Controller
         if ($mainBaseMissing) $states[] = 'segmento_sin_precio';
         if ($missing) $states[] = 'respuestas_pendientes';
         if ($itemsMissingPrice || $extraIncomplete) $states[] = 'conceptos_pendientes_de_cotizacion';
+        if ($motivosConceptos->contains('a_cotizar')) $states[] = 'conceptos_a_cotizar';
+        if ($motivosConceptos->contains('precio_faltante')) $states[] = 'conceptos_sin_precio';
         if ($service['estimation_mode'] !== 'automatic') $states[] = 'revision_profesional';
+        // Los servicios adicionales conservan sus motivos propios sin ocultarlos bajo la revisión genérica.
+        if ($motivosExtras->contains('segmento_sin_precio')) $states[] = 'segmento_sin_precio';
+        if ($motivosExtras->contains('tarifario_no_disponible')) $states[] = 'error_configuracion';
+        if ($motivosExtras->contains('respuestas_pendientes')) $states[] = 'respuestas_pendientes';
+        $states = array_values(array_unique($states));
         $complete = !$states;
         if ($complete) $states[] = 'listo';
 
@@ -127,7 +139,7 @@ final class EstimatePreviewController extends Controller
             'base' => ['minimo' => $main['base_min'], 'maximo' => $main['base_max'], 'moneda' => $currency],
             'adicionales' => collect($main['items'])->map(fn($item) => [
                 ...$item, 'servicio' => $service['name'], 'subtotal_minimo' => $item['subtotal_min'],
-                'subtotal_maximo' => $item['subtotal_max'], 'estado' => $item['min'] === null ? 'sin_precio' : 'listo',
+                'subtotal_maximo' => $item['subtotal_max'], 'estado' => ModalidadPrecio::motivo($item) === 'a_cotizar' ? 'a_cotizar' : ($item['min'] === null ? 'sin_precio' : 'listo'),
             ])->all(),
             'servicios_adicionales' => $extraRows,
             'total_adicionales' => [

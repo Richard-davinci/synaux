@@ -201,6 +201,7 @@ class RecorridoSolicitud
             ) : null;
             // El desglose guarda la procedencia y los subtotales tanto completos como pendientes de revisión.
             $breakdown = ['base_min' => $result['base_min'], 'base_max' => $result['base_max'], 'items' => $result['items'],
+                'motivos_revision' => $result['motivos_revision'] ?? [],
                 'currency' => $result['currency'], 'tariff_version_id' => $result['tariff_id'],
                 'ccl_rate' => $result['ccl_rate'], 'ccl_source' => $result['ccl_source'],
                 'subtotal_min' => $result['subtotal_min'], 'subtotal_max' => $result['subtotal_max'],

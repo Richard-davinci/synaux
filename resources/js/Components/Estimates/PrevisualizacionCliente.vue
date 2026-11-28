@@ -14,6 +14,8 @@ const estados = {
     respuestas_pendientes: 'Faltan respuestas obligatorias',
     conceptos_pendientes_de_cotizacion: 'Hay conceptos pendientes de cotización',
     revision_profesional: 'Requiere revisión profesional',
+    conceptos_a_cotizar: 'Requiere revisión profesional · conceptos a cotizar',
+    conceptos_sin_precio: 'Hay precios pendientes de configuración',
     segmento_sin_precio: 'El precio base requiere cotización',
     error_configuracion: 'El servicio requiere revisión de configuración',
 };
@@ -40,7 +42,7 @@ function importe(min, max, currency) {
         <p v-else-if="error" class="estimate-live-error" role="alert">{{ error }}</p>
         <template v-else-if="preview">
             <div class="estimate-live-state" :class="preview.completa ? 'is-complete' : 'is-pending'" aria-live="polite">
-                {{ preview.completa ? estados.listo : (estados[preview.estado?.find(item => item !== 'listo')] || 'Importe orientativo') }}
+                {{ preview.completa ? estados.listo : (preview.estado?.includes('conceptos_a_cotizar') ? estados.conceptos_a_cotizar : estados[preview.estado?.find(item => item !== 'listo')] || 'Importe orientativo') }}
             </div>
 
             <div class="estimate-live-base">
@@ -52,10 +54,14 @@ function importe(min, max, currency) {
                 <h4>Adicionales</h4>
                 <div v-for="item in preview.adicionales" :key="'component-' + item.component_id" class="estimate-live-line">
                     <span>{{ item.name }}<small v-if="item.quantity !== 1">{{ item.quantity }} × {{ importe(item.min, item.max, preview.moneda) }}</small></span>
-                    <strong>{{ importe(item.subtotal_minimo, item.subtotal_maximo, preview.moneda) }}</strong>
+                    <strong>{{ item.modalidad_precio === 'cotizacion' ? 'A cotizar' : importe(item.subtotal_minimo, item.subtotal_maximo, preview.moneda) }}</strong>
                 </div>
                 <div v-for="item in preview.servicios_adicionales" :key="'service-' + item.service_id" class="estimate-live-line">
-                    <span>{{ item.name }}<small>{{ item.quantity }} × {{ importe(item.unit_minimo, item.unit_maximo, item.moneda) }}</small></span>
+                    <span>{{ item.name }}<small>{{ item.quantity }} × {{ importe(item.unit_minimo, item.unit_maximo, item.moneda) }}</small>
+                        <small v-for="concepto in item.conceptos?.filter(c => c.modalidad_precio === 'cotizacion')" :key="concepto.component_id">
+                            {{ concepto.name }} · {{ concepto.quantity }} {{ concepto.unit }} · A cotizar
+                        </small>
+                    </span>
                     <strong>{{ importe(item.subtotal_minimo, item.subtotal_maximo, item.moneda) }}</strong>
                 </div>
                 <div class="estimate-live-extra-total">

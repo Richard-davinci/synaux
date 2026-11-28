@@ -14,3 +14,5 @@ Esta documentación describe el código vigente. Las funcionalidades sujetas a m
 - [Informe de etapa 6.2](informe-etapa-6-2.md): decisiones, evidencias y límites de la implementación.
 
 Cada cambio debe actualizar los documentos afectados y el roadmap, con fecha, verificaciones y commit. No publicar configuraciones privadas ni convertir datos ilustrativos en precios comerciales.
+
+- [Informe de etapa 6.3](informe-etapa-6-3.md): conceptos a cotizar, pruebas, migraciones y capturas.

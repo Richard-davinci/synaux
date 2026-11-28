@@ -6,6 +6,7 @@ import F from '../../Components/UI/FormField.vue';
 import T from '../../Components/UI/PageTitle.vue';
 import SidePanel from '../../Components/UI/SidePanel.vue';
 import {useSubmit} from '../../support/useSubmit';
+import {modalidadesPrecio, ayudaCotizacion} from '../../support/modalidadesPrecio';
 import {money} from '../../support/formatters';
 
 const props = defineProps({data: {type: Object, required: true}});
@@ -16,7 +17,7 @@ const currentTariff = computed(() => administration.value.currentTariff);
 const editorOpen = ref(false);
 const editingPrice = ref(false);
 const selected = ref(null);
-const componentForm = useForm({id: null, name: '', description: '', unit_code: 'unidad', modo_cobro: 'heredado', active: true});
+const componentForm = useForm({id: null, name: '', description: '', unit_code: 'unidad', modo_cobro: 'heredado', modalidad_precio: 'tarifario', active: true});
 const priceForm = useForm({price_min: '', price_max: ''});
 const modes = [
     {value: 'heredado', label: 'Comportamiento heredado'},
@@ -33,6 +34,7 @@ function edit(component = null) {
         id: component?.id ?? null, name: component?.name ?? '', description: component?.description ?? '',
         unit_code: component?.unit_code ?? 'unidad', modo_cobro: component?.modo_cobro ?? 'heredado',
         active: component ? Boolean(component.active) : true,
+        modalidad_precio: component?.modalidad_precio ?? 'tarifario',
     });
     componentForm.resetAndClearErrors();
     editorOpen.value = true;
@@ -64,7 +66,7 @@ function guardarPrecio() {
 }
 
 const moneda = computed(() => currentTariff.value?.currency_code ?? 'USD');
-const labelPrecio = component => component.price_min === null || component.price_min === undefined
+const labelPrecio = component => component.modalidad_precio === 'cotizacion' ? 'A cotizar' : component.price_min === null || component.price_min === undefined
     ? 'Sin precio vigente'
     : Number(component.price_min) === Number(component.price_max)
         ? money(component.price_min, moneda.value)
@@ -99,7 +101,7 @@ const modo = value => modes.find(item => item.value === value)?.label ?? value;
                     <p>{{ component.description }}</p>
                 </div>
                 <div class="shared-actions">
-                    <B compact variant="secondary" @click="editPrice(component)">Administrar precio</B>
+                    <B compact variant="secondary" :disabled="component.modalidad_precio === 'cotizacion'" @click="editPrice(component)">Administrar precio</B>
                     <B compact variant="secondary" @click="edit(component)">Editar concepto</B>
                 </div>
             </div>
@@ -154,6 +156,9 @@ const modo = value => modes.find(item => item.value === value)?.label ?? value;
                 <F v-model="componentForm.description" label="Descripción" type="textarea" required maxlength="10000"
                    :error="componentForm.errors.description"/>
                 <F v-model="componentForm.unit_code" label="Unidad" required maxlength="32" :error="componentForm.errors.unit_code"/>
+                <F v-model="componentForm.modalidad_precio" label="Modalidad de precio" type="select" :options="modalidadesPrecio" required
+                   :disabled="!administration.priceModesReady" :error="componentForm.errors.modalidad_precio"/>
+                <p v-if="componentForm.modalidad_precio === 'cotizacion'" class="notice">{{ ayudaCotizacion }}</p>
                 <F v-model="componentForm.modo_cobro" label="Modo de cobro" type="select" :options="modes" required
                    :error="componentForm.errors.modo_cobro"/>
                 <label class="shared-toggle"><input v-model="componentForm.active" type="checkbox"> Concepto activo</label>

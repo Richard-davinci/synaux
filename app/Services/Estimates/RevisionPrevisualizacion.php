@@ -9,6 +9,7 @@ final class RevisionPrevisualizacion
     {
         $normalizarLineas = static fn(array $items): array => array_map(static fn(array $item) => [
             'component_id' => $item['component_id'] ?? null,
+            'modalidad_precio' => $item['modalidad_precio'] ?? 'tarifario',
             'quantity' => $item['quantity'] ?? null,
             'min' => $item['min'] ?? null,
             'max' => $item['max'] ?? null,

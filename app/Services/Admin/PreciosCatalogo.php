@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Services\Catalog\TipoCliente;
+use App\Services\Catalog\ModalidadPrecio;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
@@ -23,10 +24,43 @@ class PreciosCatalogo
 
     private function conceptos(int $servicio, bool $soloIncluidos = false)
     {
+        $modalidades = ModalidadPrecio::deVersion($this->vigente()?->id);
         return DB::table('service_components')->where('service_id', $servicio)->where('active', 1)
             ->when(Schema::hasColumn('service_components', 'shared_component_id'), fn($query) => $query->whereNull('shared_component_id'))
             ->where('slug', '!=', TipoCliente::CONCEPTO_HEREDADO)
-            ->when($soloIncluidos, fn($consulta) => $consulta->where('is_default', 1))->pluck('id');
+            ->when($soloIncluidos, fn($consulta) => $consulta->where('is_default', 1))->get()
+            ->reject(fn($concepto) => ModalidadPrecio::resolver($concepto, $modalidades) === ModalidadPrecio::COTIZACION)
+            ->pluck('id');
+    }
+
+    // Cambiar modalidad publica otra tarifa y conserva todos los precios, incluso cuando temporalmente no se usan.
+    public function guardarModalidad(int $id, bool $compartido, string $modalidad): void
+    {
+        if (!in_array($modalidad, [ModalidadPrecio::TARIFARIO, ModalidadPrecio::COTIZACION], true)) {
+            throw ValidationException::withMessages(['modalidad_precio' => 'Elegí una modalidad válida.']);
+        }
+        if (!Schema::hasTable('modalidades_precio_adicionales')) {
+            if ($modalidad === ModalidadPrecio::COTIZACION) throw ValidationException::withMessages(['modalidad_precio' => 'La migración de modalidades de precio está pendiente de aplicación.']);
+            return;
+        }
+        $clave = $compartido ? 'shared_component_id' : 'service_component_id';
+        $tabla = $compartido ? 'shared_components' : 'service_components';
+        $concepto = DB::table($tabla)->find($id) ?? abort(404);
+        if (!$compartido && $concepto->shared_component_id) throw ValidationException::withMessages(['modalidad_precio' => 'Editá la modalidad desde el concepto compartido central.']);
+        $vigente = $this->vigente();
+        $anterior = ModalidadPrecio::deVersion($vigente?->id)->firstWhere($clave, $id)->modalidad ?? ModalidadPrecio::TARIFARIO;
+        if ($anterior === $modalidad) return;
+        $version = $this->copiarVersion($vigente);
+        DB::table('modalidades_precio_adicionales')->updateOrInsert(['tariff_version_id' => $version, $clave => $id], ['modalidad' => $modalidad]);
+    }
+
+    // Todas las publicaciones reutilizan el mismo copiado de metadatos, manteniendo una fuente central por identidad.
+    public function copiarModalidades(?int $origen, int $destino): void
+    {
+        if (!$origen || !Schema::hasTable('modalidades_precio_adicionales')) return;
+        $filas = DB::table('modalidades_precio_adicionales')->where('tariff_version_id', $origen)
+            ->selectRaw('? as tariff_version_id', [$destino])->addSelect(['service_component_id', 'shared_component_id', 'modalidad']);
+        DB::table('modalidades_precio_adicionales')->insertUsing(['tariff_version_id', 'service_component_id', 'shared_component_id', 'modalidad'], $filas);
     }
 
     // Publica una versión nueva copiando los importes vigentes y cambiando solo el precio central elegido.
@@ -39,6 +73,9 @@ class PreciosCatalogo
         $vigente = $this->vigente();
         if (!$vigente) {
             throw ValidationException::withMessages(['precio' => 'Primero necesitás una versión vigente del tarifario.']);
+        }
+        if (ModalidadPrecio::deVersion($vigente->id)->firstWhere('shared_component_id', $componente)?->modalidad === ModalidadPrecio::COTIZACION) {
+            throw ValidationException::withMessages(['precio' => 'Este concepto está a cotizar. Cambiá su modalidad antes de cargar un precio.']);
         }
         if (($minimo === null) !== ($maximo === null) || ($minimo !== null && $maximo < $minimo)) {
             throw ValidationException::withMessages(['price_max' => 'Completá ambos importes y verificá que el máximo no sea menor al mínimo.']);
@@ -143,6 +180,8 @@ class PreciosCatalogo
         $requeridos = Schema::hasColumn('service_components', 'shared_component_id')
             ? DB::table('service_components')->where('service_id', $servicio)->where('active', 1)->where('is_default', 1)
                 ->whereNotNull('shared_component_id')->pluck('shared_component_id') : collect();
+        $cotizables = ModalidadPrecio::deVersion($version)->where('modalidad', ModalidadPrecio::COTIZACION)->pluck('shared_component_id')->filter();
+        $requeridos = $requeridos->diff($cotizables);
 
         return DB::table('service_prices')->where('tariff_version_id', $version)->where('service_id', $servicio)->exists()
             && $segmentos->count() === count(TipoCliente::ETIQUETAS) && $segmentos->diff($cargados)->isEmpty()
@@ -173,7 +212,9 @@ class PreciosCatalogo
             $origen = DB::table($tabla)->where('tariff_version_id', $vigente->id)
                 ->selectRaw('? as tariff_version_id', [$version])->addSelect([...$claves, ...$columnas]);
             if ($servicio !== null && $tabla === 'component_prices') {
-                $origen->whereNotIn('service_component_id', DB::table('service_components')->where('service_id', $servicio)->select('id'));
+                $cotizables = ModalidadPrecio::deVersion($vigente->id)->where('modalidad', ModalidadPrecio::COTIZACION)->pluck('service_component_id')->filter();
+                $origen->where(fn($q) => $q->whereNotIn('service_component_id', DB::table('service_components')->where('service_id', $servicio)->select('id'))
+                    ->orWhereIn('service_component_id', $cotizables));
             } elseif ($servicio !== null) {
                 $origen->where('service_id', '!=', $servicio);
             }
@@ -185,6 +226,7 @@ class PreciosCatalogo
                 ->selectRaw('? as tariff_version_id', [$version])->addSelect(['shared_component_id', ...$columnas]);
             DB::table('shared_component_prices')->insertUsing(['tariff_version_id', 'shared_component_id', ...$columnas], $compartidos);
         }
+        $this->copiarModalidades($vigente->id, $version);
         return $version;
     }
 }

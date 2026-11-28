@@ -127,6 +127,7 @@ function detailEquivalentText(min, max) {
                                   class="detail-price-description">{{ segmentDescriptions[price.key] }}</span>
                         </button>
                     </div>
+                    <p v-if="detailReference.partial">Subtotal orientativo: hay conceptos incluidos pendientes de valoración profesional.</p>
                     <p v-if="!chosenPrice">Para el tipo de cliente elegido, el precio se define al revisar la solicitud.</p>
                     <p v-else-if="!detailReference.segments?.length" class="detail-base-price">
                         <strong>{{ detailPrice(chosenPrice.min, chosenPrice.max) }}</strong> {{
