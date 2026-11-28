@@ -2,7 +2,15 @@
 
 Actualizado: 28 de noviembre de 2026.
 
-## 1. Resultado y alcance
+## Activación local autorizada — 28/11/2026
+
+La autorización posterior al commit 5dd17de permitió aplicar exclusivamente 001000 e importar el JSON inicial en la SQLite local. **001000 aplicada, lote 35; una importación, 62 servicios externos y 186 referencias, sin duplicados.** Se repitió la importación para comprobar idempotencia y no se agregaron registros. Se conservaron 182 observadas, tres convertidas y una confirmada, y 62 precios por segmento.
+
+Respaldo consistente verificado: `Z:/Proyectos/respaldos-synaux/2026-11-28_203659_antes-001000/database.sqlite`. Integridad correcta, cero violaciones FK y comparación exacta de las 56 tablas previas, excepto la incorporación esperada al historial de migraciones: ningún cambio de precios comerciales ni snapshots. Se detuvieron los dos servidores mientras se respaldaba y habilitaba el módulo; posteriormente se restauraron 8010 y 8011. No se ejecutaron seeders, suite completa, cambios visuales ni funciones nuevas. Solo verificaciones de respaldo, migración, importación, idempotencia, conservación y disponibilidad HTTP.
+
+[Evidencia operativa](capturas/etapa-7/activacion-local.json). Este registro actualiza el estado pendiente documentado durante la implementación original. Permanecen pendientes la evaluación de fuentes automáticas, CSV/otras conversiones y revisión de unidades/alcances de futuras fuentes; etapa 8 no iniciada. No se hizo push.
+
+## 1. Resultado y alcance de la implementación original
 
 Se implementó el dominio independiente de referencias externas: archivo estructurado, validación, previsualización, confirmación, versiones, procedencia, administración responsive y correspondencias explícitas para comparar con precios propios. Se corrigió también el rótulo porcentual pendiente del listado de preguntas.
 
@@ -171,10 +179,10 @@ La lista de archivos de código y documentación se incluye al final del informe
 - [x] Conservar base de trabajo e historial y restaurar servidores.
 - [x] Commit de implementación: **feat: administrar referencias tarifarias externas sin alterar precios propios**, que incorpora este informe; su hash se informa en la entrega.
 - [x] Sin push ni inicio de etapa 8.
-- [ ] Recibir autorización para aplicar 001000 en la base de trabajo.
-- [ ] Recibir autorización para importar allí las 186 referencias.
+- [x] Autorización posterior y aplicación de 001000 en trabajo, lote 35.
+- [x] Importación local autorizada: 62 servicios / 186 referencias, sin duplicados.
 
-La implementación está verificada en aislamiento; la habilitación operativa local queda pendiente de esas autorizaciones.
+La habilitación operativa local se completó con autorización posterior; ver el registro de activación al comienzo.
 
 ## Archivos modificados e incorporados
 

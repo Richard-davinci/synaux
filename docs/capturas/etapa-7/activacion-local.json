@@ -1,0 +1,57 @@
+{
+  "fecha_local": "2026-11-28_203659",
+  "respaldo": "Z:/Proyectos/respaldos-synaux/2026-11-28_203659_antes-001000/database.sqlite",
+  "sha256_respaldo": "4f67de119eb87a78634e9206c90f2a169dbf459b3acbf41a8c600567401d160a",
+  "motor": "SQLite 3.39.2",
+  "migracion": "2026_11_28_001000_referencias_tarifarias_externas",
+  "lote": 35,
+  "conteos": {
+    "importaciones": 1,
+    "servicios": 62,
+    "referencias": 186
+  },
+  "duplicados": 0,
+  "reimportacion_sin_duplicados": true,
+  "segmentos": [
+    {
+      "segmento": "empresa",
+      "cantidad": 62
+    },
+    {
+      "segmento": "particular",
+      "cantidad": 62
+    },
+    {
+      "segmento": "pyme",
+      "cantidad": 62
+    }
+  ],
+  "procedencias": [
+    {
+      "procedencia_tipo": "confirmado_usuario",
+      "cantidad": 1
+    },
+    {
+      "procedencia_tipo": "convertido",
+      "cantidad": 3
+    },
+    {
+      "procedencia_tipo": "observado",
+      "cantidad": 182
+    }
+  ],
+  "tablas_previas_comparadas": 56,
+  "tablas_previas_modificadas": [],
+  "integridad": "ok",
+  "violaciones_fk": [],
+  "servidores_restaurados": [
+    {
+      "puerto": 8010,
+      "http": 200
+    },
+    {
+      "puerto": 8011,
+      "http": 200
+    }
+  ]
+}

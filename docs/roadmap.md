@@ -2,6 +2,15 @@
 
 Actualizado: 28 de noviembre de 2026.
 
+## Activación local autorizada — 28/11/2026
+
+La autorización posterior al commit 5dd17de permitió aplicar exclusivamente 001000 e importar el JSON inicial en la SQLite local. **001000 aplicada, lote 35; una importación, 62 servicios externos y 186 referencias, sin duplicados.** Se repitió la importación para comprobar idempotencia y no se agregaron registros. Se conservaron 182 observadas, tres convertidas y una confirmada, y 62 precios por segmento.
+
+Respaldo consistente verificado: `Z:/Proyectos/respaldos-synaux/2026-11-28_203659_antes-001000/database.sqlite`. Integridad correcta, cero violaciones FK y comparación exacta de las 56 tablas previas, excepto la incorporación esperada al historial de migraciones: ningún cambio de precios comerciales ni snapshots. Se detuvieron los dos servidores mientras se respaldaba y habilitaba el módulo; posteriormente se restauraron 8010 y 8011. No se ejecutaron seeders, suite completa, cambios visuales ni funciones nuevas. Solo verificaciones de respaldo, migración, importación, idempotencia, conservación y disponibilidad HTTP.
+
+[Evidencia operativa](capturas/etapa-7/activacion-local.json). Este registro actualiza el estado pendiente documentado durante la implementación original. Permanecen pendientes la evaluación de fuentes automáticas, CSV/otras conversiones y revisión de unidades/alcances de futuras fuentes; etapa 8 no iniciada. No se hizo push.
+
+
 ## Alcance académico
 
 La primera etapa de la tesis abarca la operación de synaux: catálogo, categorías, equipo, estimación, solicitud, presupuesto, pagos y seguimiento. La [segunda etapa académica](etapa-dos-plataforma.md) planifica multiempresa y muros; no equivale a la numeración técnica siguiente. Existen pantallas de referencia del marketplace que no constituyen una plataforma multiempresa finalizada.
@@ -22,7 +31,7 @@ La primera etapa de la tesis abarca la operación de synaux: catálogo, categor�
 | 6.3. Conceptos a cotizar | Implementada, `c5d059f`. Migración 000700 aplicada con autorización en 6.3.1, lote 32. |
 | 6.3.1. Correcciones UI/UX y estabilización | Implementada y verificada. Ver [informe](informe-etapa-6-3-1.md); commit de cierre identificable por su título. |
 | 6.4. Reglas combinadas y porcentajes | Implementada y verificada; bloque A `9355339`, cierre B identificable en el informe. Migraciones 000800/000900 aplicadas con autorización en lotes 33/34; respaldo verificado. |
-| 7. Referencias tarifarias externas | Implementada y verificada en entorno aislado. Migración 001000 y carga inicial NO autorizadas en base de trabajo. Ver [informe](informe-etapa-7.md). |
+| 7. Referencias tarifarias externas | Implementada y verificada en entorno aislado. Migración 001000 aplicada en lote 35 e importación inicial autorizada completada: 62 servicios / 186 referencias. Ver [informe](informe-etapa-7.md). |
 | 8 | No iniciada; requiere aprobación. |
 
 Los hashes anteriores son referencias de entregas, no una autorización para aplicar migraciones pendientes.
@@ -52,7 +61,7 @@ Antes de aplicar 000600: detener escrituras, confirmar ruta y motor, crear respa
 
 ## Deuda y decisiones pendientes
 
-- Importador externo reemplazado en etapa 7 por referencias independientes; pendiente autorizar 001000 y la importación inicial en la base de trabajo. Integraciones remotas automáticas pendientes.
+- Importador externo reemplazado en etapa 7 por referencias independientes; 001000 e importación inicial aplicadas con autorización; referencia 62/186 verificada. Integraciones remotas automáticas pendientes.
 - Decidir si un compartido admite cargo único **por solicitud**, además de por servicio. Mantener comportamiento actual hasta decisión comercial.
 - Entrega formal, revisión/conformidad del cliente y separación de notas internas: [reglas del proyecto](reglas-del-ciclo-de-proyecto.md).
 - Migraciones 000500, 000600 y 000700 aplicadas y verificadas en SQLite local; no quedan pendientes de estas tres etapas.
@@ -73,7 +82,7 @@ Antes de aplicar 000600: detener escrituras, confirmar ruta y motor, crear respa
 - [x] Aprobación para desarrollar etapa 6.4, sin autorizar sus migraciones en la base de trabajo.
 - [x] Autorización y aplicación de 000800/000900, respaldo e integridad verificados el 28/11/2026.
 - [x] Aprobación para implementar etapa 7 y verificarla en un entorno aislado.
-- [ ] Autorización para aplicar 001000 e importar referencias en la base de trabajo.
+- [x] Autorización, respaldo verificado, aplicación de 001000 e importación inicial en trabajo.
 
 Una implementación con documentación desactualizada no se considera cerrada. Índice en [README](README.md).
 
@@ -123,4 +132,4 @@ La comparación por nombre de los 186 casos de c916fcc conserva los 183 aprobado
 
 Capturas y verificaciones responsive en 375/768/1024/1440 px, con datos aislados en 8010. Documentación funcional/técnica y archivo original actualizados; ver [informe y checklist](informe-etapa-7.md). Commit de implementación: el que incorpora este informe, identificado por su título en Git. No se hizo push ni se inició etapa 8.
 
-Pendientes: autorizar y ejecutar la habilitación de 001000; autorizar por separado la carga inicial; revisar nuevas fuentes y sus unidades/alcances antes de importar; evaluar integraciones automáticas en una etapa posterior. Las etapas técnicas no modifican el alcance académico descrito en [etapa dos](etapa-dos-plataforma.md).
+Pendientes: revisar nuevas fuentes y sus unidades/alcances antes de importar; evaluar integraciones automáticas en una etapa posterior. 001000 y la carga inicial ya se completaron con autorización. Las etapas técnicas no modifican el alcance académico descrito en [etapa dos](etapa-dos-plataforma.md).
