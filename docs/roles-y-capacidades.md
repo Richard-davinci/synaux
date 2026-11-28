@@ -26,6 +26,7 @@ El administrador reúne dos ámbitos: **Administración** y **Gestión**. El sup
 | Editar servicios y categorías del catálogo | Sí | No | No | No |
 | Editar preguntas, opciones, componentes y reglas de estimación | Sí | No | No | No |
 | Publicar versiones de tarifas y destacar servicios | Sí | No | No | No |
+| Consultar/importar referencias externas y revisar correspondencias | Sí | No | No | No |
 | Editar datos de emisión y dominio del correo del equipo | Sí | No | No | No |
 | Administrar miembros y roles del equipo | Sí | No | No | No |
 | Revisar solicitudes y preparar presupuestos | Sí | Sí | No | No |
@@ -39,6 +40,8 @@ El administrador reúne dos ámbitos: **Administración** y **Gestión**. El sup
 | Ver o modificar los datos propios y la contraseña | Sí | Sí | Sí | Sí |
 
 El acceso a cada registro privado se filtra por propiedad, emisión, membresía o asignación; tener el rol de administrador no quita esas comprobaciones.
+
+Las referencias tarifarias de la etapa 7 requieren el permiso real de Administración, incluso para consultar el detalle o previsualizar archivos. No son visibles para clientes, profesionales ni supervisores. Su importación conserva versiones externas y no habilita cambios comerciales. La estructura nueva sigue pendiente de autorización en la base local. Ver [guía de referencias](referencias-tarifarias-externas.md).
 
 ## Qué puede hacer el administrador
 

@@ -4,6 +4,8 @@
 
 **Alcance:** procedimiento de Administración y comportamiento real del catálogo y el estimador en synaux.
 
+**Etapa 7:** Administración incorpora **Precios → Referencias tarifarias** para consultar fuentes externas y comparar correspondencias explícitas. Su migración y la carga inicial siguen pendientes de autorización en la base de trabajo. Los precios propios continúan cargándose en el servicio o adicional correspondiente; importar referencias no modifica la ficha, los precios, la publicación ni las estimaciones. Ver [procedimiento de importación y comparación](referencias-tarifarias-externas.md).
+
 ## Resumen del modelo
 
 Un servicio tiene una categoría, una ficha comercial y una modalidad de cotización. Si se calcula automáticamente, puede tener preguntas, opciones, conceptos de precio, reglas y valores dentro de un tarifario versionado.

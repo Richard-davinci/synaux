@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\OrganizacionController;
 use App\Http\Controllers\Admin\ReglaCombinadaController;
 use App\Http\Controllers\Admin\SimuladorEstimacionesController;
 use App\Http\Controllers\Admin\TariffController;
+use App\Http\Controllers\Admin\ReferenciasTarifariasController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EspacioTrabajoController;
@@ -151,6 +152,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/servicios/{service}/reglas-combinadas', [ReglaCombinadaController::class, 'save'])->whereNumber('service')->middleware('throttle:60,1');
         Route::post('/admin/servicios/{service}/simular', [SimuladorEstimacionesController::class, 'preview'])
             ->whereNumber('service')->middleware('throttle:30,1');
+        // Las referencias externas son consulta administrativa; su importación no publica tarifas comerciales.
+        Route::get('/admin/referencias-tarifarias', [ReferenciasTarifariasController::class, 'index']);
+        Route::get('/admin/referencias-tarifarias/{reference}', [ReferenciasTarifariasController::class, 'detail'])->whereNumber('reference');
+        Route::post('/admin/referencias-tarifarias/previsualizar', [ReferenciasTarifariasController::class, 'preview'])->middleware('throttle:20,1');
+        Route::post('/admin/referencias-tarifarias/confirmar', [ReferenciasTarifariasController::class, 'confirm'])->middleware('throttle:20,1');
+        Route::post('/admin/referencias-tarifarias/{reference}/correspondencias', [ReferenciasTarifariasController::class, 'link'])->whereNumber('reference')->middleware('throttle:30,1');
+        Route::post('/admin/referencias-tarifarias/correspondencias/{mapping}/desactivar', [ReferenciasTarifariasController::class, 'unlink'])->whereNumber('mapping')->middleware('throttle:30,1');
+        Route::post('/admin/tarifario/importar', [ReferenciasTarifariasController::class, 'legacy'])->middleware('throttle:20,1');
         foreach (['gestion', 'admin'] as $area) {
             Route::get('/' . $area . '/{section?}', fn(Request $r, EspacioTrabajoController $c, string $section = '') => $c->show($r, $area, $section));
         }

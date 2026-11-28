@@ -2,89 +2,56 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use App\Services\Catalog\ServiceCatalog;
-use App\Services\Tariffs\TariffImport;
+use App\Services\Referencias\ImportadorReferencias;
 use Database\Seeders\SynauxCatalogSeeder;
 use Database\Seeders\SynauxInstitutionalTariffSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class TariffImportTest extends TestCase
 {
     use RefreshDatabase;
-
-    // Las respuestas controladas reproducen el formato público sin depender de Internet durante las pruebas.
-    private function remote(string $scope = 'Sitio (hasta 7 secciones). UI/UX. Form. Blog básico. Responsive. CMS (WP) básico. SEO on-page inicial. 2 rondas.', bool $validRate = true): void
-    {
-        Http::preventStrayRequests();
-        Http::fake([
-            'https://tarifario.ar/' => Http::response('<script src="/_next/static/chunks/catalog.js"></script>'),
-            'https://tarifario.ar/_next/static/chunks/catalog.js' => Http::response(
-                '{id:"pd-3",category:"dev-web-app",title:"Institucional",description:' . json_encode($scope, JSON_UNESCAPED_UNICODE) . ',priceUSD:800,priceType:"minimum"}'
-            ),
-            TariffImport::RATE => Http::response(['casa' => 'contadoconliqui', 'venta' => $validRate ? 1690.9 : 0, 'fechaActualizacion' => now()->toIso8601String()]),
-        ]);
-    }
+    private User $admin;
 
     protected function setUp(): void
     {
-        parent::setUp();
-        // Esta prueba simula solo Tarifario y la cotización; no depende del servidor SSR local de Vite.
-        config(['inertia.ssr.enabled' => false]);
-        $this->seed(SynauxCatalogSeeder::class);
-        $this->seed(SynauxInstitutionalTariffSeeder::class);
+        parent::setUp();config(['inertia.ssr.enabled'=>false]);
+        $this->seed(SynauxCatalogSeeder::class);$this->seed(SynauxInstitutionalTariffSeeder::class);
+        $this->admin=User::factory()->create(['is_admin'=>true]);
+        Http::preventStrayRequests();
     }
 
+    private function source(): string { return file_get_contents(base_path('docs/referencias/tarifas-referencia.json')); }
+    private function commercial(): string
+    {
+        return json_encode(collect(['tariff_versions','service_prices','service_segment_prices','component_prices','shared_component_prices','estimates'])
+            ->mapWithKeys(fn($table)=>[$table=>DB::table($table)->orderBy('id')->get()])->all());
+    }
+
+    // Conserva versionado, procedencia e idempotencia, ahora en el dominio externo y sin publicar precios propios.
     public function test_import_creates_a_version_with_provenance_and_is_idempotent(): void
     {
-        $this->remote();
-        $import = app(TariffImport::class);
-        $result = $import->sync();
-        $this->assertTrue($result['created']);
-        $this->assertSame(1352720, $result['pyme']);
-        $this->assertFalse($import->sync()['created']);
-        $this->assertDatabaseCount('tariff_versions', 2);
-        $this->assertDatabaseHas('tariff_versions', ['id' => $result['id'], 'source_usd' => 800, 'source_rate' => 1690.9]);
-
-        $catalog = app(ServiceCatalog::class);
-        $service = $catalog->service('sitio-institucional');
-        // La referencia inicial sale de la versión importada y solo existe para servicios con tarifas completas.
-        $reference = $catalog->references()['sitio-institucional'];
-        $this->assertEquals(676360, $reference['min']);
-        $this->assertSame('Particular', $reference['segment']);
-        $this->assertSame(TariffImport::SOURCE, $reference['source']);
-        $this->assertArrayNotHasKey('identidad-visual', $catalog->references());
-        $this->get('/plataforma')->assertInertia(fn(\Inertia\Testing\AssertableInertia $page) => $page
-            ->has('references.sitio-institucional.segments', 3)
-            ->where('references.sitio-institucional.segments.1.label', 'PyME'));
-        $this->get('/estimador?servicio=sitio-institucional')->assertInertia(fn(\Inertia\Testing\AssertableInertia $page) => $page
-            ->where('references.sitio-institucional.currency', 'ARS')
-            ->where('references.sitio-institucional.segment', 'Particular'));
-        $question = $catalog->questions($service['database_id'])[0];
-        foreach ($question['options'] as $position => $option) {
-            $estimate = $catalog->calculate('sitio-institucional', [$question['id'] => $option->id]);
-            $this->assertEquals([676360, 1352720, 2029080][$position], $estimate['min']);
-            $this->assertEquals($estimate['min'], $reference['segments'][$position]['min']);
-            $this->assertSame($result['id'], $estimate['tariff_id']);
-        }
+        $before=$this->commercial();$import=app(ImportadorReferencias::class);$result=$import->importar($this->source(),$this->admin->id);
+        $this->assertTrue($result['created']);$this->assertFalse($import->importar($this->source(),$this->admin->id)['created']);
+        $this->assertDatabaseCount('referencias_importaciones',1);$this->assertDatabaseCount('referencias_servicios',62);$this->assertDatabaseCount('referencias_precios',186);
+        $this->assertSame(182,DB::table('referencias_precios')->where('procedencia_tipo','observado')->count());
+        $this->assertSame(3,DB::table('referencias_precios')->where('procedencia_tipo','convertido')->count());
+        $this->assertSame(1,DB::table('referencias_precios')->where('procedencia_tipo','confirmado_usuario')->count());
+        $this->assertSame($before,$this->commercial());Http::assertNothingSent();
     }
 
     public function test_scope_change_or_network_failure_preserves_the_existing_version(): void
     {
-        // La tarifa preexistente es sintética y solo permite comprobar que la consulta fallida no la altera.
-        DB::table('tariff_versions')->insert([
-            'name' => 'Referencia previa de prueba', 'currency_code' => 'ARS', 'effective_from' => now(), 'active' => true, 'created_at' => now(),
-        ]);
-        $this->remote('Paquete modificado de doce secciones.');
-        try {
-            app(TariffImport::class)->sync();
-            $this->fail('Un alcance diferente debe detener la importación.');
-        } catch (\RuntimeException $exception) {
-            $this->assertStringContainsString('alcance', $exception->getMessage());
-        }
-        $this->assertDatabaseCount('tariff_versions', 1);
+        $import=app(ImportadorReferencias::class);$import->importar($this->source(),$this->admin->id);$before=$this->commercial();
+        $data=json_decode($this->source(),true);foreach($data['registros'] as &$r)if($r['servicio_id']==='web-app-001')$r['descripcion_original']='Un alcance diferente.';unset($r);
+        try{$import->importar(json_encode($data),$this->admin->id);$this->fail('La misma versión no puede sobrescribir su alcance.');}catch(ValidationException $e){$this->assertArrayHasKey('archivo',$e->errors());}
+        $this->assertDatabaseCount('referencias_importaciones',1);$this->assertSame($before,$this->commercial());
     }
 
     // El paso de detalle a estimación conserva el segmento mediante una opción activa del servidor.
@@ -105,20 +72,25 @@ class TariffImportTest extends TestCase
         $this->assertDatabaseCount('estimates', 0);
     }
 
+
+    // La descarga remota obsoleta falla cerrada; también una fuente local inaccesible conserva todos los precios.
     public function test_network_failure_keeps_the_current_tariff(): void
     {
-        Http::preventStrayRequests();
-        Http::fake(['https://tarifario.ar/' => Http::response('', 503)]);
+        app(ImportadorReferencias::class)->importar($this->source(),$this->admin->id);$before=$this->commercial();
+        Http::fake(['https://tarifario.ar/'=>Http::response('',503)]);
         $this->artisan('synaux:tarifario')->assertExitCode(1);
-        $this->assertDatabaseCount('tariff_versions', 1);
+        $this->artisan('synaux:referencias',['archivo'=>base_path('archivo-que-no-existe.json'),'--confirmar'=>true,'--administrador'=>$this->admin->id])->assertExitCode(1);
+        $this->assertDatabaseCount('referencias_importaciones',1);$this->assertSame($before,$this->commercial());Http::assertNothingSent();
     }
 
     public function test_only_admin_can_import_and_invalid_currency_conversion_is_rejected(): void
     {
-        $this->actingAs(\App\Models\User::factory()->create())->post('/admin/tarifario/importar')->assertForbidden();
-        $this->remote(validRate: false);
-
-        $this->expectException(\RuntimeException::class);
-        app(TariffImport::class)->sync();
+        $this->actingAs(User::factory()->create())->post('/admin/tarifario/importar')->assertForbidden();
+        $this->post('/admin/referencias-tarifarias/previsualizar')->assertForbidden();
+        $this->actingAs($this->admin)->post('/admin/tarifario/importar')->assertStatus(410);
+        $data=json_decode($this->source(),true);foreach($data['registros'] as &$r)if($r['procedencia']['tipo']==='convertido')$r['tipo_cambio']=0;unset($r);
+        $before=$this->commercial();$this->post('/admin/referencias-tarifarias/previsualizar',['archivo'=>UploadedFile::fake()->createWithContent('referencias.json',json_encode($data))])
+            ->assertOk()->assertJsonPath('valido',false)->assertJsonPath('token',null);
+        $this->assertDatabaseCount('referencias_importaciones',0);$this->assertSame($before,$this->commercial());
     }
 }

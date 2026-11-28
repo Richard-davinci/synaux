@@ -151,6 +151,7 @@ export function useNavigationContext() {
             const nombres = {
                 servicios: 'Servicios', categorias: 'Categorías', tarifario: 'Cotización CCL',
                 'adicionales-compartidos': 'Adicionales compartidos',
+                'referencias-tarifarias': 'Referencias tarifarias',
                 organizacion: 'Datos de la organización', usuarios: 'Equipo', preguntas: 'Preguntas',
                 componentes: 'Componentes', reglas: 'Reglas'
             };

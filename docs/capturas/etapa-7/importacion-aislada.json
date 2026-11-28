@@ -1,0 +1,21 @@
+{
+    "importaciones": 1,
+    "servicios": 62,
+    "referencias": 186,
+    "procedencias": [
+        {
+            "procedencia_tipo": "confirmado_usuario",
+            "cantidad": 1
+        },
+        {
+            "procedencia_tipo": "convertido",
+            "cantidad": 3
+        },
+        {
+            "procedencia_tipo": "observado",
+            "cantidad": 182
+        }
+    ],
+    "integridad": "ok",
+    "violaciones_fk": []
+}

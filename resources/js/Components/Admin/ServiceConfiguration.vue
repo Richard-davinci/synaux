@@ -70,7 +70,9 @@ const componentName = id => components.value.find(c => c.id == id)?.name ?? 'Com
 const ruleIsCurrent = rule => rule.active && questionFor(rule.estimator_option_id)?.active && questionFor(rule.estimator_option_id)?.options.some(o => o.id == rule.estimator_option_id && o.active);
 const nombreConceptoCobrado = rule => {
     const componente = components.value.find(item => Number(item.id) === Number(rule.service_component_id));
-    const modo = modosCobro.find(item => item.value === componente?.modo_cobro)?.label ?? modosCobro[0].label;
+    const modo = componente?.tipo_importe === 'porcentaje' && componente?.modalidad_precio !== 'cotizacion'
+        ? referenciaPorcentual(componente) + ' · Una vez por servicio'
+        : (modosCobro.find(item => item.value === componente?.modo_cobro)?.label ?? modosCobro[0].label);
     return `${componentName(rule.service_component_id)} · ${modo}`;
 };
 // Solo se muestran condiciones aplicables, incluidas las cantidades ingresadas por el cliente.

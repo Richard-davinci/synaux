@@ -22,3 +22,7 @@ Cada cambio debe actualizar los documentos afectados y el roadmap, con fecha, ve
 - [Informe de etapa 6.4](informe-etapa-6-4.md): reglas combinadas y porcentajes implementados por bloques, migraciones aplicadas en SQLite local, pruebas y capturas.
 
 - [Aplicación de migraciones 6.4](aplicacion-migraciones-6-4.md): respaldo completo del proyecto y SQLite, conservación de datos y habilitación local.
+
+- [Referencias tarifarias externas](referencias-tarifarias-externas.md): formato JSON, importación controlada, procedencia, historial y comparación administrativa sin cambiar precios propios.
+- [Documento original de referencias](referencias/tarifas-referencia.md) y [fuente estructurada](referencias/tarifas-referencia.json): transcripción aportada, 62 servicios y 186 referencias, con conversiones explícitas.
+- [Informe de etapa 7](informe-etapa-7.md): auditoría del importador, migración pendiente, pruebas, capturas y condiciones de habilitación.

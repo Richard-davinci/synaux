@@ -1,0 +1,9 @@
+{
+    "motor": "3.39.2",
+    "tablas_previas_comparadas": 56,
+    "tablas_previas_modificadas": [],
+    "integridad": "ok",
+    "violaciones_fk": [],
+    "migracion1000_copia": 35,
+    "migracion1000_trabajo": 0
+}

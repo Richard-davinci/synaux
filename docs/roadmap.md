@@ -22,7 +22,8 @@ La primera etapa de la tesis abarca la operación de synaux: catálogo, categor�
 | 6.3. Conceptos a cotizar | Implementada, `c5d059f`. Migración 000700 aplicada con autorización en 6.3.1, lote 32. |
 | 6.3.1. Correcciones UI/UX y estabilización | Implementada y verificada. Ver [informe](informe-etapa-6-3-1.md); commit de cierre identificable por su título. |
 | 6.4. Reglas combinadas y porcentajes | Implementada y verificada; bloque A `9355339`, cierre B identificable en el informe. Migraciones 000800/000900 aplicadas con autorización en lotes 33/34; respaldo verificado. |
-| 7 | No iniciada, requiere aprobación. |
+| 7. Referencias tarifarias externas | Implementada y verificada en entorno aislado. Migración 001000 y carga inicial NO autorizadas en base de trabajo. Ver [informe](informe-etapa-7.md). |
+| 8 | No iniciada; requiere aprobación. |
 
 Los hashes anteriores son referencias de entregas, no una autorización para aplicar migraciones pendientes.
 
@@ -30,7 +31,7 @@ Los hashes anteriores son referencias de entregas, no una autorización para apl
 
 Antes de 6.2: **124 pruebas aprobadas y 3 fallas conocidas**, 3542 aserciones. Después: **138 aprobadas y las mismas 3 fallas**, 3648 aserciones, incluidas 14 pruebas nuevas de compartidos. Compilación Vite correcta. La comparación conserva los nombres y causas de los tres fallos; no se infiere ausencia de regresiones solo por el total.
 
-Fallos preexistentes de `TariffImportTest`, fuera del alcance:
+Fallos preexistentes de `TariffImportTest` al cerrar 6.2; resueltos posteriormente en etapa 7:
 
 - `test_import_creates_a_version_with_provenance_and_is_idempotent`: la configuración específica requerida por el importador no está preparada en su fixture.
 - `test_network_failure_keeps_the_current_tariff`: comando `synaux:tarifario` inexistente.
@@ -51,7 +52,7 @@ Antes de aplicar 000600: detener escrituras, confirmar ruta y motor, crear respa
 
 ## Deuda y decisiones pendientes
 
-- Resolver el importador externo en un alcance autorizado propio.
+- Importador externo reemplazado en etapa 7 por referencias independientes; pendiente autorizar 001000 y la importación inicial en la base de trabajo. Integraciones remotas automáticas pendientes.
 - Decidir si un compartido admite cargo único **por solicitud**, además de por servicio. Mantener comportamiento actual hasta decisión comercial.
 - Entrega formal, revisión/conformidad del cliente y separación de notas internas: [reglas del proyecto](reglas-del-ciclo-de-proyecto.md).
 - Migraciones 000500, 000600 y 000700 aplicadas y verificadas en SQLite local; no quedan pendientes de estas tres etapas.
@@ -71,7 +72,8 @@ Antes de aplicar 000600: detener escrituras, confirmar ruta y motor, crear respa
 - [x] Aplicación autorizada de 000700, respaldo, comparación exacta de datos, integridad y servidor restaurado.
 - [x] Aprobación para desarrollar etapa 6.4, sin autorizar sus migraciones en la base de trabajo.
 - [x] Autorización y aplicación de 000800/000900, respaldo e integridad verificados el 28/11/2026.
-- [ ] Aprobación para iniciar etapa 7.
+- [x] Aprobación para implementar etapa 7 y verificarla en un entorno aislado.
+- [ ] Autorización para aplicar 001000 e importar referencias en la base de trabajo.
 
 Una implementación con documentación desactualizada no se considera cerrada. Índice en [README](README.md).
 
@@ -110,3 +112,15 @@ Commit de bloque A: 9355339. Commit de cierre B: **feat: incorporar adicionales 
 Autorizada por el usuario después de aprobar 9355339 y c916fcc. Respaldo completo del proyecto (28.293 archivos, 153.3 MiB) y copia SQLite independiente, ambos verificados antes de migrar. Se compararon las 54 tablas previas, sin diferencias de filas o columnas anteriores; integridad correcta y cero violaciones FK. 000800 aplicada en lote 33 y 000900 en lote 34. No se crearon reglas ni precios de prueba en la base real.
 
 Servidores locales restaurados (8010 y 8011, HTTP 200), configuraciones administrativas nuevas disponibles y 30 pruebas del módulo aprobadas (121 aserciones) en SQLite aislada. La etapa 7 sigue sin iniciar. No se hizo push. [Ubicación del respaldo y recuperación](aplicacion-migraciones-6-4.md).
+
+## Etapa 7 — referencias externas
+
+Implementada con archivos locales JSON, previsualización y confirmación administrativa, idempotencia, historial independiente, listado/filtros/paginación, procedencia y correspondencias revisadas a servicios o adicionales propios. Ninguna importación escribe precios comerciales ni crea servicios publicados. La fuente inicial conserva exactamente 62 servicios y 186 referencias: 182 observadas USD, tres originales ARS con equivalentes aproximados y una confirmación del usuario. No se inventaron vigencias ni descripciones.
+
+La comparación por nombre de los 186 casos de c916fcc conserva los 183 aprobados y resuelve los tres fallos de TariffImportTest, sin casos faltantes ni regresiones observadas. Se agregaron 25 pruebas; resultado: **211 aprobadas, 4262 aserciones**. Los comandos/endpoints obsoletos quedaron explícitamente retirados, conservando pruebas de permisos, fallos de fuente, procedencia e idempotencia.
+
+001000 fue probada en SQLite nueva y copia de trabajo: 56 tablas previas intactas, integridad correcta y cero violaciones FK. **La base de trabajo no tiene la migración nueva ni referencias cargadas.** 000800/000900 ya estaban aplicadas y respaldadas mediante la operación registrada en 06e8803; no se ejecutaron nuevamente.
+
+Capturas y verificaciones responsive en 375/768/1024/1440 px, con datos aislados en 8010. Documentación funcional/técnica y archivo original actualizados; ver [informe y checklist](informe-etapa-7.md). Commit de implementación: el que incorpora este informe, identificado por su título en Git. No se hizo push ni se inició etapa 8.
+
+Pendientes: autorizar y ejecutar la habilitación de 001000; autorizar por separado la carga inicial; revisar nuevas fuentes y sus unidades/alcances antes de importar; evaluar integraciones automáticas en una etapa posterior. Las etapas técnicas no modifican el alcance académico descrito en [etapa dos](etapa-dos-plataforma.md).

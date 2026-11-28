@@ -1,0 +1,8 @@
+{
+    "tablas_comparadas": 52,
+    "tablas_modificadas": [],
+    "integridad": "ok",
+    "violaciones_fk": [],
+    "migracion1000_aplicada": 0,
+    "tablas_referencias_trabajo": 0
+}

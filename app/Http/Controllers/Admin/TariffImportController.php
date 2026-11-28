@@ -3,22 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\Tariffs\TariffImport;
-use Illuminate\Validation\ValidationException;
-use Throwable;
+use Illuminate\Http\Request;
 
+/** @deprecated Conserva un rechazo explícito para integraciones antiguas, sin publicar tarifas. */
 class TariffImportController extends Controller
 {
-    // El middleware administrativo autoriza el botón. El importador mantiene los importes anteriores ante cualquier fallo.
-    public function store(TariffImport $import)
+    public function store(Request $request, ReferenciasTarifariasController $referencias)
     {
-        try {
-            $result = $import->sync();
-        } catch (Throwable $exception) {
-            report($exception);
-            throw ValidationException::withMessages(['tarifario' => 'No se pudo actualizar el tarifario. Los precios anteriores siguen disponibles. Revisá el registro del servidor.']);
-        }
-
-        return back()->with('notice', $result['created'] ? 'Se importó una nueva versión desde Tarifario.ar.' : 'El tarifario ya coincide con la fuente consultada.');
+        return $referencias->legacy($request);
     }
 }

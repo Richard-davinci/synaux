@@ -197,3 +197,9 @@ flowchart TD
 ```
 
 Detalle de archivos y evidencias: [informe 6.4](informe-etapa-6-4.md).
+
+## Separación de referencias externas — etapa 7
+
+`ServiceCatalog::calculate` y sus tablas económicas no se modificaron. Las tablas `referencias_*` pertenecen a consulta administrativa: no se leen desde el simulador, el estimador, `RecorridoSolicitud` ni los snapshots. `ConsultasReferencias` lee `PreciosCatalogo` únicamente para comparar precios propios vigentes con correspondencias revisadas, sin publicar una tarifa. La conversión histórica declarada en una referencia nunca reemplaza el CCL del cálculo comercial.
+
+El importador remoto anterior, que escribía tarifas comerciales, fue retirado y reemplazado por validación/previsualización/confirmación de archivos externos. Los comandos y endpoints de compatibilidad fallan explícitamente sin modificar precios. Ver [arquitectura y rutas](referencias-tarifarias-externas.md#arquitectura-y-rutas). El cierre de etapa 7 incluye pruebas de invariancia del cálculo, los precios y las estimaciones guardadas.
