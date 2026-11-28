@@ -155,11 +155,11 @@ El simulador presenta el subtotal parcial con la misma jerarquía del total comp
 
 ## Reglas combinadas — bloque A de 6.4
 
-En Estimación → Agregar regla combinada, elegir nombre, concepto activo, unidades, Todas (AND) o Al menos una (OR) y entre 2 y 20 condiciones. Cada condición usa una pregunta de selección propia o general, un operador compatible y una respuesta activa. Guardar o editar no convierte las vinculaciones simples de Preguntas. La advertencia de redundancia informa otras activaciones del mismo concepto: revisar si se busca acumular o cobrar una vez. No se puede retirar una opción utilizada por una regla activa; desactivar la regla primero. Requiere la migración 000800, pendiente en base de trabajo.
+En Estimación → Agregar regla combinada, elegir nombre, concepto activo, unidades, Todas (AND) o Al menos una (OR) y entre 2 y 20 condiciones. Cada condición usa una pregunta de selección propia o general, un operador compatible y una respuesta activa. Guardar o editar no convierte las vinculaciones simples de Preguntas. La advertencia de redundancia informa otras activaciones del mismo concepto: revisar si se busca acumular o cobrar una vez. No se puede retirar una opción utilizada por una regla activa; desactivar la regla primero. La migración 000800 está aplicada en la base local, lote 33.
 
 ## Adicionales porcentuales — bloque B de 6.4
 
-**Estado:** implementados y probados en bases aisladas. Requieren las migraciones 000800/000900, pendientes de autorización en la base de trabajo.
+**Estado:** implementados, probados y habilitados en la base SQLite local. Migraciones 000800/000900 aplicadas con autorización el 28/11/2026, lotes 33/34, con respaldo verificado y sin cambios en datos anteriores. Ver [registro de aplicación](aplicacion-migraciones-6-4.md).
 
 1. En **Precios y adicionales → Agregar concepto** o **Editar**, completar los datos habituales. Para un compartido, usar **Administración → Adicionales compartidos → Crear/Editar concepto**.
 2. Mantener **Modalidad de precio → Precio configurado en el tarifario** y elegir **Modalidad económica → Porcentaje sobre el precio base**.

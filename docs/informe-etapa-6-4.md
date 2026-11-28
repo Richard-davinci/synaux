@@ -2,6 +2,8 @@
 
 Actualizado: 28 de noviembre de 2026.
 
+**Actualización operativa posterior a la entrega:** el usuario autorizó el respaldo y la aplicación local de 000800/000900. Ambas fueron aplicadas en lotes 33/34, con datos conservados. El informe siguiente registra el cierre original de implementación; el estado operativo vigente está en [Aplicación de migraciones 6.4](aplicacion-migraciones-6-4.md).
+
 ## 1. Resultado y diagnóstico inicial
 
 Se completaron los dos bloques autorizados sobre **abdf2c9**, manteniendo las funcionalidades anteriores. El bloque A quedó registrado en **9355339**. El bloque B y el cierre de documentación corresponden al commit **feat: incorporar adicionales porcentuales versionados**, identificable junto con este informe.

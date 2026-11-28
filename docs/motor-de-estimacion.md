@@ -141,11 +141,11 @@ Evidencia, controles operativos y límites en el [informe 6.3.1](informe-etapa-6
 
 ## Reglas económicas combinadas — bloque A de 6.4
 
-reglas_combinadas y condiciones_regla conservan las reglas individuales existentes. Cada grupo pertenece a un servicio y a un adaptador local de concepto. AND exige todas, OR al menos una; se reutilizan equals/not_equals para selección única y contains/not_contains para múltiple. Ausente u oculta no satisface ninguna condición negativa. Se combinan únicamente preguntas con opciones estables. Cada grupo cumplido aporta sus unidades una vez; ServiceCatalog aplica el modo vigente del concepto. Las reglas y condiciones activadas se capturan dentro de cada ítem y participan en la huella de revisión. Migración 000800 pendiente en base de trabajo.
+reglas_combinadas y condiciones_regla conservan las reglas individuales existentes. Cada grupo pertenece a un servicio y a un adaptador local de concepto. AND exige todas, OR al menos una; se reutilizan equals/not_equals para selección única y contains/not_contains para múltiple. Ausente u oculta no satisface ninguna condición negativa. Se combinan únicamente preguntas con opciones estables. Cada grupo cumplido aporta sus unidades una vez; ServiceCatalog aplica el modo vigente del concepto. Las reglas y condiciones activadas se capturan dentro de cada ítem y participan en la huella de revisión. Migración 000800 aplicada en la base local, lote 33.
 
 ## Porcentajes y orden económico — bloque B de 6.4
 
-**Disponibilidad:** código implementado, probado y documentado; 000800 y 000900 no aplicadas en la base de trabajo.
+**Disponibilidad:** código y esquema habilitados en SQLite local. 000800 y 000900 aplicadas con autorización el 28/11/2026, lotes 33 y 34. Se preservaron las 54 tablas previas comparadas; ver [registro operativo](aplicacion-migraciones-6-4.md).
 
 La migración 000900 amplía **modalidades_precio_adicionales** con **tipo_importe** (importe por defecto / porcentaje) y **porcentaje** nullable. No modifica las tablas de precios ni guarda importes derivados. La misma fila única por versión e identidad específica/compartida conserva modalidad de cotización y tipo de importe como dimensiones independientes. La tasa admite 0–100 con hasta dos decimales, validada en servidor. Las filas anteriores conservan tipo importe y tasa nula; no se convierten conceptos existentes.
 

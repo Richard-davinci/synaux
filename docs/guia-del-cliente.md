@@ -45,7 +45,7 @@ El presupuesto formal que prepara Gestión es independiente de esa referencia: u
 
 ## Reglas combinadas y porcentajes — etapa técnica 6.4
 
-Implementados y verificados en pruebas aisladas; su habilitación local requiere las nuevas migraciones, todavía pendientes de autorización.
+Implementados y habilitados en la base SQLite local después de aplicar las migraciones autorizadas 000800/000900 el 28/11/2026. Se conservaron los datos anteriores; ver [registro de aplicación](aplicacion-migraciones-6-4.md).
 
 Algunas prestaciones pueden depender de varias respuestas. Al cambiar o deseleccionar una respuesta, o al ocultarse una pregunta, el servidor revisa qué conceptos corresponden. No necesitás configurar ni interpretar reglas AND/OR.
 

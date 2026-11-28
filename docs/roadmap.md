@@ -21,7 +21,7 @@ La primera etapa de la tesis abarca la operación de synaux: catálogo, categor�
 | 6.2. Adicionales compartidos | Implementada, eaa970d. Migración 000600 aplicada y comparada en SQLite local, lote 31. |
 | 6.3. Conceptos a cotizar | Implementada, `c5d059f`. Migración 000700 aplicada con autorización en 6.3.1, lote 32. |
 | 6.3.1. Correcciones UI/UX y estabilización | Implementada y verificada. Ver [informe](informe-etapa-6-3-1.md); commit de cierre identificable por su título. |
-| 6.4. Reglas combinadas y porcentajes | Implementada y verificada; bloque A `9355339`, cierre B identificable en el informe. Migraciones 000800/000900 pendientes de autorización local. |
+| 6.4. Reglas combinadas y porcentajes | Implementada y verificada; bloque A `9355339`, cierre B identificable en el informe. Migraciones 000800/000900 aplicadas con autorización en lotes 33/34; respaldo verificado. |
 | 7 | No iniciada, requiere aprobación. |
 
 Los hashes anteriores son referencias de entregas, no una autorización para aplicar migraciones pendientes.
@@ -55,7 +55,7 @@ Antes de aplicar 000600: detener escrituras, confirmar ruta y motor, crear respa
 - Decidir si un compartido admite cargo único **por solicitud**, además de por servicio. Mantener comportamiento actual hasta decisión comercial.
 - Entrega formal, revisión/conformidad del cliente y separación de notas internas: [reglas del proyecto](reglas-del-ciclo-de-proyecto.md).
 - Migraciones 000500, 000600 y 000700 aplicadas y verificadas en SQLite local; no quedan pendientes de estas tres etapas.
-- Cotización intencional incorporada en 6.3; reglas económicas combinadas y porcentajes implementados en 6.4, con migraciones pendientes. Multiempresa sigue pendiente.
+- Cotización intencional incorporada en 6.3; reglas económicas combinadas y porcentajes implementados en 6.4, con migraciones aplicadas en SQLite local. Multiempresa sigue pendiente.
 - Resoluciones intermedias y catálogo central grande verificados en 6.3.1: 375/768/1024/1440 px y 34 conceptos aislados.
 
 ## Checklist permanente de cierre
@@ -70,7 +70,7 @@ Antes de aplicar 000600: detener escrituras, confirmar ruta y motor, crear respa
 - [x] Aplicación autorizada de 000600, respaldo, comparación y verificación.
 - [x] Aplicación autorizada de 000700, respaldo, comparación exacta de datos, integridad y servidor restaurado.
 - [x] Aprobación para desarrollar etapa 6.4, sin autorizar sus migraciones en la base de trabajo.
-- [ ] Autorización para aplicar 000800 y 000900 en la base de trabajo.
+- [x] Autorización y aplicación de 000800/000900, respaldo e integridad verificados el 28/11/2026.
 - [ ] Aprobación para iniciar etapa 7.
 
 Una implementación con documentación desactualizada no se considera cerrada. Índice en [README](README.md).
@@ -101,6 +101,12 @@ Bloques A y B implementados. Referencia abdf2c9: 153 aprobadas, tres fallas cono
 
 40 capturas en 375/768/1024/1440 px, con base aislada en 8010. Se verificaron creación/edición, AND/OR, tasas específicas/compartidas, selección múltiple, reinicio, simulación, cliente y Gestión. La QA detectó y corrigió la inicialización previa incorrecta de respuestas múltiples del simulador. Compilación y diff --check correctos.
 
-000800 (reglas_combinadas/condiciones_regla) y 000900 (tipo_importe/porcentaje versionados) verificadas en SQLite en memoria y copia consistente de la base real: 54 tablas previas conservadas, integridad correcta y cero violaciones FK. **No aplicadas en la base de trabajo.** El servidor volvió a su base local; las diferencias posteriores se limitan a sessions por uso normal, sin cambios comerciales.
+000800 (reglas_combinadas/condiciones_regla) y 000900 (tipo_importe/porcentaje versionados) verificadas en SQLite en memoria y copia consistente de la base real: 54 tablas previas conservadas, integridad correcta y cero violaciones FK. **Estado al cierre de implementación:** no aplicadas todavía. Aplicadas posteriormente con autorización; ver el registro operativo enlazado debajo. El servidor volvió a su base local; las diferencias posteriores se limitan a sessions por uso normal, sin cambios comerciales.
 
 Commit de bloque A: 9355339. Commit de cierre B: **feat: incorporar adicionales porcentuales versionados**, que incluye la documentación final. No se hizo push ni se inició etapa 7. Ver [informe 6.4](informe-etapa-6-4.md).
+
+## Aplicación local de 000800/000900 — 28/11/2026
+
+Autorizada por el usuario después de aprobar 9355339 y c916fcc. Respaldo completo del proyecto (28.293 archivos, 153.3 MiB) y copia SQLite independiente, ambos verificados antes de migrar. Se compararon las 54 tablas previas, sin diferencias de filas o columnas anteriores; integridad correcta y cero violaciones FK. 000800 aplicada en lote 33 y 000900 en lote 34. No se crearon reglas ni precios de prueba en la base real.
+
+Servidores locales restaurados (8010 y 8011, HTTP 200), configuraciones administrativas nuevas disponibles y 30 pruebas del módulo aprobadas (121 aserciones) en SQLite aislada. La etapa 7 sigue sin iniciar. No se hizo push. [Ubicación del respaldo y recuperación](aplicacion-migraciones-6-4.md).

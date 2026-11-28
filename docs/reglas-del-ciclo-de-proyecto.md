@@ -109,4 +109,4 @@ Implementación disponible; migración 000700 aplicada con autorización y verif
 
 ## Reglas económicas previas al presupuesto — etapa 6.4
 
-Las estimaciones nuevas pueden incluir reglas AND/OR y adicionales porcentuales sobre su base, una vez aplicadas las migraciones pendientes. Las solicitudes conservan reglas activadas, tasa, base e importes del snapshot. Gestión puede consultar esa explicación y los conceptos por valorar; el presupuesto formal conserva su valoración y versionado propios. No se modificaron aceptación, asignación, seña, pagos, avance ni cierre de proyectos.
+Las estimaciones nuevas pueden incluir reglas AND/OR y adicionales porcentuales sobre su base, con las migraciones 000800 y 000900 ya aplicadas en SQLite local. Las solicitudes conservan reglas activadas, tasa, base e importes del snapshot. Gestión puede consultar esa explicación y los conceptos por valorar; el presupuesto formal conserva su valoración y versionado propios. No se modificaron aceptación, asignación, seña, pagos, avance ni cierre de proyectos.
