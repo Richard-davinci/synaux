@@ -10,6 +10,7 @@ import AppIcon from '../UI/AppIcon.vue';
 import ImportesServicio from './ImportesServicio.vue';
 import SimuladorEstimacion from './SimuladorEstimacion.vue';
 import {datosDeImportes, prepararImporte} from './preciosServicio';
+import {tipoAdicional, cantidadConNombre, modosCobroAdicionales} from '../../support/presentacionAdicionales';
 import {modalidadesPrecio, ayudaCotizacion} from '../../support/modalidadesPrecio';
 import {money} from '../../support/formatters';
 import {useSubmit} from '../../support/useSubmit';
@@ -51,19 +52,14 @@ const options = computed(() => questions.value.flatMap(q => q.options.map(o => (
 }))));
 const componentOptions = computed(() => components.value.map(c => ({
     value: c.id,
-    label: c.name + (c.component_kind === 'shared' ? ' · compartido' : ' · específico') + (c.active ? '' : ' (inactivo)')
+    label: `${tipoAdicional(c)}: ${c.name}${c.active ? '' : ' (inactivo)'}`
 })));
 const types = [{value: 'single_choice', label: 'Una opción'}, {
     value: 'multiple_choice',
     label: 'Varias opciones'
 }, {value: 'number', label: 'Cantidad'}, {value: 'text', label: 'Texto libre'}];
 const typesWithBinary = computed(() => [...types.slice(0, 1), {value: 'yes_no', label: 'Sí / No'}, ...types.slice(1)]);
-const modosCobro = [
-    {value: 'heredado', label: 'Conservar cálculo actual'},
-    {value: 'unico', label: 'Cargo único'},
-    {value: 'acumulativo', label: 'Cargo acumulativo'},
-    {value: 'cantidad', label: 'Por cantidad'},
-];
+const modosCobro = modosCobroAdicionales;
 const titulos = {preguntas: 'pregunta', componentes: 'concepto', reglas: 'regla'};
 const labelFor = type => types.find(t => t.value === type)?.label ?? type;
 const questionFor = optionId => questions.value.find(q => q.options.some(o => o.id == optionId));
@@ -275,6 +271,7 @@ function agregarOpcion() {
 }
 
 function quitarOpcion(indice) {
+    if (form.input_type === 'yes_no' || form.options.length <= 1) return;
     form.options.splice(indice, 1);
 }
 
@@ -326,12 +323,13 @@ function opcionesConceptosPara(opcion) {
             const modo = modosCobro.find(item => item.value === concepto.modo_cobro)?.label ?? modosCobro[0].label;
             const tienePrecioVigente = precio?.price_min != null && precio?.price_max != null;
             const importeReferencia = concepto.modalidad_precio === 'cotizacion' ? 'A cotizar por un profesional' : tienePrecioVigente
-                ? importe(precio) + ' ' + moneda.value
+                ? importe(precio)
                 : 'Sin precio cargado · requiere cotización';
             return {
                 value: Number(concepto.id),
-                label: concepto.name + (concepto.component_kind === 'shared' ? ' · compartido' : ' · específico') + (concepto.active ? '' : ' (inactivo)'),
-                detalle: `${modo} · ${importeReferencia}`,
+                label: concepto.name + (concepto.active ? '' : ' (inactivo)'),
+                tipo: tipoAdicional(concepto),
+                detalle: `${tipoAdicional(concepto)} · ${modo} · ${importeReferencia}`,
             };
         });
 }
@@ -405,9 +403,11 @@ function vincularCompartido() {
     });
 }
 
+const reglasDependientes = id => reglasDelConcepto(id).filter(regla => regla.active);
+const otrosVinculos = id => components.value.find(c => Number(c.id) === Number(id))?.alternative_dependency_count ?? 0;
 // El vínculo queda inactivo para preservar la referencia que podrían usar los snapshots históricos.
 function desvincularCompartido(concepto) {
-    if (activeRulesFor(concepto.id).length || quantityQuestionsFor(concepto.id).length) return;
+    if (reglasDependientes(concepto.id).length || quantityQuestionsFor(concepto.id).length || otrosVinculos(concepto.id)) return;
     vinculosOcupados.value = true;
     router.delete(`/admin/servicios/${props.service.id}/adicionales-compartidos/${concepto.shared_component_id}`, {
         preserveScroll: true, onFinish: () => { vinculosOcupados.value = false; },
@@ -415,15 +415,15 @@ function desvincularCompartido(concepto) {
 }
 const gruposConceptos = computed(() => [
     {id: 'compartidos', titulo: 'Adicionales compartidos', registros: conceptosActivos.value.filter(c => c.component_kind === 'shared')},
-    {id: 'incluidos', titulo: 'Adicionales específicos incluidos', registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && c.is_default)},
+    {id: 'incluidos', titulo: 'Específicos · incluidos por defecto', registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && c.is_default)},
     {
         id: 'condicionales',
-        titulo: 'Según las respuestas',
+        titulo: 'Específicos · según las respuestas',
         registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && !c.is_default && (activeRulesFor(c.id).length || quantityQuestionsFor(c.id).length))
     },
     {
         id: 'pendientes',
-        titulo: 'Sin condición configurada',
+        titulo: 'Específicos · sin condición configurada',
         registros: conceptosActivos.value.filter(c => c.component_kind !== 'shared' && !c.is_default && !activeRulesFor(c.id).length && !quantityQuestionsFor(c.id).length)
     },
     {id: 'inactivos', titulo: 'Inactivos', registros: components.value.filter(c => !c.active)},
@@ -488,7 +488,7 @@ function importe(precio) {
                     <div>
                         <div class="estado-configuracion"><h3>{{ question.question }}</h3><S
                             :value="question.active ? 'enabled' : 'disabled'"/></div>
-                        <p>{{ labelFor(question.input_type) }} · {{ question.required ? 'Obligatoria' : 'Opcional' }} ·
+                        <p>{{ question.is_yes_no ? 'Sí/No' : labelFor(question.input_type) }} · {{ question.required ? 'Obligatoria' : 'Opcional' }} ·
                             Orden {{ question.sort_order }}</p>
                         <div v-if="question.options.some(o => o.active)" class="opciones-pregunta">
                             <div v-for="opcion in question.options.filter(o => o.active)" :key="opcion.id">
@@ -577,14 +577,13 @@ function importe(precio) {
         </v-card>
 
         <v-card v-if="section === 'precios'" tag="section" class="card bloque-configuracion">
-            <div class="cabecera-configuracion">
+            <div class="cabecera-configuracion cabecera-adicionales">
                 <div><h2>Adicionales del servicio</h2>
                     <p>Configurá adicionales específicos y vinculá los compartidos. Las respuestas se asocian en Preguntas.</p></div>
                 <div class="acciones-configuracion">
-                    <B compact variant="secondary" :disabled="!administration.sharedComponentsReady"
-                       @click="abrirVincularCompartido">Vincular compartido</B>
-                    <B compact variant="secondary" @click="abrirReutilizacion('componentes')">Reutilizar concepto</B>
                     <B compact @click="edit('componentes')">Agregar concepto</B>
+                    <B compact variant="secondary" :disabled="!administration.sharedComponentsReady" @click="abrirVincularCompartido">Vincular compartido</B>
+                    <B compact variant="secondary" @click="abrirReutilizacion('componentes')">Reutilizar concepto</B>
                 </div>
             </div>
             <p v-if="!components.length" class="notice">Todavía no hay adicionales para este servicio.</p>
@@ -600,22 +599,22 @@ function importe(precio) {
                         <p v-if="concepto.component_kind === 'shared'" class="concepto-compartido">
                             Precio y configuración centralizados · reutilizable entre servicios.
                         </p>
-                        <p v-if="concepto.component_kind === 'shared' && (activeRulesFor(concepto.id).length || quantityQuestionsFor(concepto.id).length)" class="aviso-dependencias">
-                            No se puede desvincular todavía: {{ activeRulesFor(concepto.id).length }} reglas y
-                            {{ quantityQuestionsFor(concepto.id).length }} preguntas de cantidad activas lo utilizan.
-                            Quitá esas referencias en Preguntas primero.
+                        <p v-if="concepto.component_kind === 'shared' && (reglasDependientes(concepto.id).length || quantityQuestionsFor(concepto.id).length || otrosVinculos(concepto.id))" class="aviso-dependencias">
+                            Para desvincular, retirale {{ cantidadConNombre(reglasDependientes(concepto.id).length, 'regla activa', 'reglas activas') }} y
+                            {{ cantidadConNombre(quantityQuestionsFor(concepto.id).length, 'pregunta de cantidad', 'preguntas de cantidad') }} en Preguntas.
+                            <span v-if="otrosVinculos(concepto.id)">También tiene {{ cantidadConNombre(otrosVinculos(concepto.id), 'asociación heredada', 'asociaciones heredadas') }}; revisalas en el catálogo central.</span>
                         </p>
                         <p v-if="concepto.is_default">Incluido en el precio base · cantidad inicial {{ concepto.default_quantity }}</p>
                         <p v-for="pregunta in quantityQuestionsFor(concepto.id)" :key="pregunta.id">Cantidad definida por «{{ pregunta.question }}».</p>
-                        <p class="concepto-uso">Usado en {{ usoDelConcepto(concepto.id).preguntas }} preguntas,
-                            {{ usoDelConcepto(concepto.id).opciones }} opciones y {{ usoDelConcepto(concepto.id).reglas }} reglas.</p>
+                        <p class="concepto-uso">Uso: {{ cantidadConNombre(usoDelConcepto(concepto.id).preguntas, 'pregunta') }},
+                            {{ cantidadConNombre(usoDelConcepto(concepto.id).opciones, 'opción', 'opciones') }} y {{ cantidadConNombre(usoDelConcepto(concepto.id).reglas, 'regla') }}.</p>
                     </div>
                     <div class="acciones-concepto">
                         <B v-if="concepto.component_kind !== 'shared'" compact variant="secondary"
                            :aria-label="'Editar adicional específico ' + concepto.name" @click="edit('componentes', concepto)">Editar</B>
                         <B v-else compact variant="secondary" href="/admin/adicionales-compartidos">Administrar central</B>
                         <B v-if="concepto.component_kind === 'shared'" compact variant="secondary"
-                           :disabled="vinculosOcupados || activeRulesFor(concepto.id).length > 0 || quantityQuestionsFor(concepto.id).length > 0"
+                           :disabled="vinculosOcupados || reglasDependientes(concepto.id).length > 0 || quantityQuestionsFor(concepto.id).length > 0 || otrosVinculos(concepto.id) > 0"
                            :aria-label="'Desvincular adicional ' + concepto.name" @click="desvincularCompartido(concepto)">Desvincular</B>
                     </div>
                 </article>
@@ -699,7 +698,7 @@ function importe(precio) {
                 <template v-if="resource === 'preguntas'">
                     <F v-if="puedeGeneralizar" v-model="alcance" label="Alcance de la pregunta" type="select" required
                        :options="[{value: 'servicio', label: 'Solo este servicio'}, {value: 'general', label: 'Todos los servicios'}]"/>
-                    <p v-if="segmentosEditables.length" class="notice">Pregunta del sistema. La respuesta define el precio base.</p>
+                    <p v-if="segmentosEditables.length" class="notice">Pregunta del sistema. Define el precio base y siempre queda visible.</p>
                     <p v-else-if="alcance === 'general'" class="notice">Pregunta general. Se aplica a todos los
                         servicios.</p>
                     <F v-model="form.question" label="Pregunta" required maxlength="1000"
@@ -707,7 +706,7 @@ function importe(precio) {
                     <div class="field-row">
                         <F v-model="form.input_type" label="Tipo de respuesta" type="select"
                            :options="form.is_yes_no || !form.id ? typesWithBinary : types" required
-                           :disabled="Boolean(segmentosEditables.length)"/>
+                           :disabled="Boolean(segmentosEditables.length) || Boolean(form.is_yes_no)"/>
                         <F v-model="form.sort_order" label="Orden de aparición" type="number" min="0" max="1000"
                            required/>
                     </div>
@@ -728,10 +727,6 @@ function importe(precio) {
                             <F v-model="form.visibility_operator" label="Condición" type="select" required :options="operadoresOrigen"/>
                             <F v-model="form.visibility_option_id" label="Respuesta que se evalúa" type="select" required :options="opcionesOrigen"/>
                         </div>
-                        <p v-if="form.service_id === null" class="ayuda-configuracion">
-                            Las preguntas generales se mantienen siempre visibles y pueden controlar preguntas propias de cada servicio.
-                        </p>
-                        <p v-else class="ayuda-configuracion">La pregunta del tipo de cliente siempre queda visible.</p>
                     </section>
                     <p v-if="form.service_id === null" class="ayuda-configuracion">Las preguntas generales se mantienen siempre visibles; sus respuestas pueden controlar preguntas propias del servicio.</p>
                     <section v-if="!segmentosEditables.length && ['single_choice','multiple_choice','yes_no'].includes(form.input_type)" class="opciones-editor">
@@ -744,7 +739,7 @@ function importe(precio) {
                         <article v-for="(opcion, indice) in form.options" :key="opcion.id ?? 'nueva-' + indice" class="opcion-editor-row">
                             <div class="opcion-editor-row-heading">
                                 <h4>Respuesta {{ indice + 1 }}</h4>
-                                <VTooltip text="Quitar respuesta" location="top" open-on-focus>
+                                <VTooltip v-if="form.input_type !== 'yes_no'" text="Quitar respuesta" location="top" open-on-focus>
                                     <template #activator="{props: tooltipProps}">
                                         <B v-bind="tooltipProps" class="respuesta-quitar" compact variant="ghost" type="button"
                                            :disabled="form.options.length <= 1"
@@ -769,12 +764,12 @@ function importe(precio) {
                                         <VListItem v-bind="itemProps" :subtitle="item.raw.detalle"/>
                                     </template>
                                     <template #selection="{item, props: selectionProps}">
-                                        <v-chip v-bind="selectionProps" size="small" color="primary">
+                                        <v-chip v-bind="selectionProps" size="small" color="primary" :title="item.raw.tipo" :aria-label="item.raw.tipo + ': ' + item.raw.label">
                                             {{ item.raw.label }}
                                         </v-chip>
                                     </template>
                                 </VSelect>
-                                <small>Sin selección, esta respuesta no agrega un importe.</small>
+                                <small>{{ opcion.component_ids?.length ? cantidadConNombre(opcion.component_ids.length, 'adicional vinculado', 'adicionales vinculados') + '. Podés retirarlos desde sus chips.' : 'Sin adicionales seleccionados: esta respuesta no agrega conceptos económicos.' }}</small>
                                 <small v-if="form.errors[`options.${indice}.component_ids.0`]" class="error" role="alert">
                                     {{ form.errors[`options.${indice}.component_ids.0`] }}</small>
                             </div>
@@ -797,7 +792,7 @@ function importe(precio) {
                     <F v-model="form.modalidad_precio" label="Modalidad de precio" type="select" :options="modalidadesPrecio" required
                        :disabled="!administration.priceModesReady" :error="form.errors.modalidad_precio"/>
                     <p v-if="form.modalidad_precio === 'cotizacion'" class="notice">{{ ayudaCotizacion }}</p>
-                    <F v-model="form.modo_cobro" label="Cómo se cobra" type="select" :options="modosCobro" required
+                    <F v-model="form.modo_cobro" label="Modo de cobro" type="select" :options="modosCobro" required
                        hint="Las configuraciones existentes mantienen su cálculo hasta que elijas otro modo."/>
                     <div class="field-row">
                         <F v-model="form.unit_code" label="Unidad" required maxlength="32"/>
@@ -825,7 +820,7 @@ function importe(precio) {
                     </label>
                     <label class="select-row">
                         <input v-model="form.active"
-                               type="checkbox" :disabled="Boolean(segmentosEditables.length)">{{ resource === 'preguntas' ? 'Pregunta activa' : 'Activo' }}
+                               type="checkbox" :disabled="Boolean(segmentosEditables.length)">{{ resource === 'preguntas' ? 'Pregunta activa' : 'Concepto activo' }}
                     </label>
                     <p v-if="form.id" class="ayuda-configuracion">Desactivar conserva las respuestas y estimaciones
                         anteriores.</p>
@@ -1011,6 +1006,8 @@ function importe(precio) {
     border-radius: 10px;
 }
 
+.cabecera-adicionales { display: grid; gap: 12px; }
+.cabecera-adicionales .acciones-configuracion { justify-content: flex-start; gap: 8px; }
 .concepto-compartido { color: #1f6f7f !important; font-size: .84rem; font-weight: 700; }
 .aviso-dependencias { color: #87530d !important; font-size: .84rem; }
 .acciones-concepto { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
@@ -1112,6 +1109,10 @@ function importe(precio) {
     }
 
     .opcion-editor-row { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+}
+
+@media (max-width: 560px) {
+    .cabecera-adicionales .acciones-configuracion { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 440px) {

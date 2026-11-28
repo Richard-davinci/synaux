@@ -72,6 +72,8 @@ function modoCobro(valor) {
     return ({unico: 'Cargo único', acumulativo: 'Cargo acumulativo', cantidad: 'Por cantidad', heredado: 'Cálculo heredado'})[valor]
         ?? 'Cálculo heredado';
 }
+// Cuenta solo los conceptos intencionalmente a cotizar, sin confundirlos con precios faltantes.
+const pendientesCotizacion = computed(() => resultado.value?.adicionales?.filter(item => item.modalidad_precio === 'cotizacion').length ?? 0);
 const estados = {
     listo: ['Cálculo completo', 'estado-listo'],
     respuestas_pendientes: ['Faltan respuestas obligatorias', 'estado-pendiente'],
@@ -156,18 +158,25 @@ const estados = {
                     </dl>
                     <div v-if="resultado.adicionales.length" class="simulador-lista-adicionales">
                         <h4>Adicionales aplicados</h4>
+                        <p v-if="pendientesCotizacion" class="simulador-ayuda">Los conceptos a cotizar se valoran en el presupuesto formal.</p>
                         <article v-for="(item, index) in resultado.adicionales" :key="`${item.component_id}-${index}`" class="simulador-linea">
                             <div class="simulador-linea-cabecera"><strong>{{ item.name }}</strong><strong>{{ item.modalidad_precio === 'cotizacion' ? 'A cotizar' : moneda(item.subtotal_min, resultado.moneda) }}<template v-if="item.subtotal_min !== item.subtotal_max && item.subtotal_max !== null"> a {{ moneda(item.subtotal_max, resultado.moneda) }}</template></strong></div>
                             <p>{{ modoCobro(item.modo_cobro) }} · {{ item.quantity }} {{ item.unit }} × {{ item.modalidad_precio === 'cotizacion' ? 'A cotizar' : moneda(item.min, resultado.moneda) }}<template v-if="item.min !== item.max && item.max !== null"> a {{ moneda(item.max, resultado.moneda) }}</template></p>
                             <p v-if="item.activado_por.length">Activado por: {{ item.activado_por.join(' · ') }}</p>
-                            <p v-if="item.modalidad_precio === 'cotizacion'">A cotizar por un profesional. Las unidades se conservan para el presupuesto.</p>
-                            <p v-else-if="item.min === null">Configuración incompleta: falta el precio del adicional.</p>
+                            <p v-if="item.modalidad_precio !== 'cotizacion' && item.min === null">Configuración incompleta: falta el precio del adicional.</p>
                         </article>
                     </div>
                     <p v-else class="simulador-vacio">No se aplicaron adicionales.</p>
                     <dl class="simulador-totales">
                         <div><dt>{{ resultado.total_adicionales.parcial ? 'Adicionales conocidos · parcial' : 'Total de adicionales' }}</dt><dd>{{ moneda(resultado.total_adicionales.minimo, resultado.moneda) }}<template v-if="resultado.total_adicionales.minimo !== resultado.total_adicionales.maximo"> a {{ moneda(resultado.total_adicionales.maximo, resultado.moneda) }}</template></dd></div>
-                        <div v-if="resultado.subtotal_conocido && (resultado.subtotal_conocido.parcial || !resultado.total_estimado)"><dt>{{ resultado.subtotal_conocido.parcial ? 'Subtotal conocido · parcial' : 'Total estimado' }}</dt><dd>{{ moneda(resultado.subtotal_conocido.minimo, resultado.moneda) }}<template v-if="resultado.subtotal_conocido.minimo !== resultado.subtotal_conocido.maximo"> a {{ moneda(resultado.subtotal_conocido.maximo, resultado.moneda) }}</template><span v-if="equivalenteEnPesos(resultado.subtotal_conocido.minimo)" class="simulador-equivalente">Equivalente orientativo: {{ equivalenteEnPesos(resultado.subtotal_conocido.minimo) }}<template v-if="resultado.subtotal_conocido.minimo !== resultado.subtotal_conocido.maximo"> a {{ equivalenteEnPesos(resultado.subtotal_conocido.maximo) }}</template></span></dd></div>
+                        <div v-if="resultado.subtotal_conocido && !resultado.total_estimado" class="simulador-total-final simulador-subtotal-parcial">
+                            <dt>Subtotal orientativo</dt>
+                            <dd>
+                                <strong>{{ moneda(resultado.subtotal_conocido.minimo, resultado.moneda) }}<template v-if="resultado.subtotal_conocido.minimo !== resultado.subtotal_conocido.maximo"> a {{ moneda(resultado.subtotal_conocido.maximo, resultado.moneda) }}</template></strong>
+                                <span v-if="equivalenteEnPesos(resultado.subtotal_conocido.minimo)" class="simulador-equivalente">Equivalente orientativo en ARS: {{ equivalenteEnPesos(resultado.subtotal_conocido.minimo) }}<template v-if="resultado.subtotal_conocido.minimo !== resultado.subtotal_conocido.maximo"> a {{ equivalenteEnPesos(resultado.subtotal_conocido.maximo) }}</template></span>
+                                <span v-if="pendientesCotizacion" class="simulador-equivalente">{{ pendientesCotizacion }} {{ pendientesCotizacion === 1 ? 'concepto pendiente' : 'conceptos pendientes' }} de cotización</span>
+                            </dd>
+                        </div>
                         <div v-if="resultado.total_estimado" class="simulador-total-final">
                             <dt>Total estimado</dt>
                             <dd>
@@ -195,9 +204,9 @@ const estados = {
 .simulador-estimacion { box-sizing:border-box; width:100%; max-width:100%; min-width:0; padding:clamp(18px, 2.5vw, 28px); }
 .simulador-cabecera { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; min-width:0; margin-bottom:18px; }
 .simulador-cabecera > div { min-width:0; }
-.simulador-cabecera h2 { margin:0 0 6px; color:#153b64; font-size:1.3rem; }
+.simulador-cabecera h2 { margin:0 0 6px; color:#163b65; font-size:1.3rem; }
 .simulador-cabecera p { margin:0; color:#446075; }
-.simulador-eyebrow { margin:0 0 6px !important; color:#1f6f7f !important; font-size:.74rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.simulador-eyebrow { margin:0 0 6px !important; color:#2574a9 !important; font-size:.74rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
 .simulador-servicio { flex:0 1 auto; max-width:40%; padding:6px 10px; border-radius:999px; background:#f5f9fa; color:#446075; font-size:.8rem; overflow-wrap:anywhere; }
 .simulador-columnas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; min-width:0; }
 .simulador-formulario,.simulador-resultado { box-sizing:border-box; width:100%; max-width:100%; min-width:0; align-self:start; padding:18px; border:1px solid #d3e3e8; border-radius:14px; background:#fff; }

@@ -149,7 +149,8 @@ export function useNavigationContext() {
         if (adminView.value) {
             const clave = section || pathname.split('/')[2] || 'servicios';
             const nombres = {
-                servicios: 'Servicios', categorias: 'Categorías', tarifario: 'Tarifarios',
+                servicios: 'Servicios', categorias: 'Categorías', tarifario: 'Cotización CCL',
+                'adicionales-compartidos': 'Adicionales compartidos',
                 organizacion: 'Datos de la organización', usuarios: 'Equipo', preguntas: 'Preguntas',
                 componentes: 'Componentes', reglas: 'Reglas'
             };

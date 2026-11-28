@@ -39,6 +39,7 @@ class CatalogConfiguration
                 ->select('c.*', 's.name as shared_name', 's.description as shared_description', 's.unit_code as shared_unit_code',
                     's.modo_cobro as shared_modo_cobro', 's.active as shared_active')
                 ->get()->map(fn($c) => [...((array)$c), 'component_kind' => $c->shared_component_id ? 'shared' : 'specific',
+                    'alternative_dependency_count' => DB::table('option_components')->where('service_component_id', $c->id)->count(),
                     'modalidad_precio' => ModalidadPrecio::resolver($c, $modalidades),
                     'name' => $c->shared_name ?? $c->name, 'description' => $c->shared_description ?? $c->description,
                     'unit_code' => $c->shared_unit_code ?? $c->unit_code, 'modo_cobro' => $c->shared_modo_cobro ?? $c->modo_cobro,
@@ -70,6 +71,13 @@ class CatalogConfiguration
                     ->join('services as v', 'v.id', '=', 'c.service_id')
                     ->where('c.shared_component_id', $c->id)->where('q.active', 1)
                     ->get(['c.service_id', 'v.name as service_name', 'q.question']),
+                // Expone también las asociaciones heredadas que ya bloquea la desvinculación en el servidor.
+                'alternative_dependencies' => DB::table('option_components as x')
+                    ->join('service_components as c', 'c.id', '=', 'x.service_component_id')
+                    ->join('services as v', 'v.id', '=', 'c.service_id')
+                    ->join('estimator_options as o', 'o.id', '=', 'x.estimator_option_id')
+                    ->join('estimator_questions as q', 'q.id', '=', 'o.question_id')
+                    ->where('c.shared_component_id', $c->id)->get(['c.service_id', 'v.name as service_name', 'q.question', 'o.label']),
             ]) : collect(),
             'sharedComponentsReady' => $hayCompartidos,
             'priceModesReady' => Schema::hasTable('modalidades_precio_adicionales'),

@@ -1,7 +1,7 @@
 <script setup>
 import {computed, ref, watch} from 'vue';
 import {useDisplay} from 'vuetify';
-import DocumentoPresupuesto from '../Presupuestos/DocumentoPresupuesto.vue';
+import DocumentoEstimacionDesplegable from '../Estimates/DocumentoEstimacionDesplegable.vue';
 import AppIcon from '../UI/AppIcon.vue';
 import SidePanel from '../UI/SidePanel.vue';
 import PrevisualizacionCliente from '../Estimates/PrevisualizacionCliente.vue';
@@ -111,7 +111,7 @@ const datosDocumento = computed(() => ({
                 <PrevisualizacionCliente :preview="pricing.livePreview" :loading="pricing.previewLoading"
                                          :error="pricing.previewError" :requested="pricing.previewRequested"
                                          empty-message="Elegí un servicio para ver el cálculo actualizado."/>
-                <DocumentoPresupuesto v-bind="datosDocumento"/>
+                <DocumentoEstimacionDesplegable :datos="datosDocumento"/>
             </div>
         </SidePanel>
     </div>
@@ -119,7 +119,7 @@ const datosDocumento = computed(() => ({
         <PrevisualizacionCliente :preview="pricing.livePreview" :loading="pricing.previewLoading"
                                  :error="pricing.previewError" :requested="pricing.previewRequested"
                                  empty-message="Elegí un servicio para ver el cálculo actualizado."/>
-        <DocumentoPresupuesto v-bind="datosDocumento"/>
+        <DocumentoEstimacionDesplegable :datos="datosDocumento"/>
     </aside>
 </template>
 

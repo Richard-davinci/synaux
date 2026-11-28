@@ -1,0 +1,145 @@
+{
+  "results": [
+    {
+      "name": "01-catalogo-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "02-catalogo-pagina-2",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "03-compartido-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "04-compartido-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "05-catalogo-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "05-catalogo-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "05-catalogo-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "05-catalogo-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "06-servicios-vinculados",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "07-dependencias",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "08-precios-y-adicionales",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "09-especifico",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "10-preguntas",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "11-selector-chips",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "12-selector-abierto",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "13-selector-vacio-enfocado",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "14-selector-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "15-simulador-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "15-simulador-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "15-simulador-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "15-simulador-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "16-presupuesto-origen",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "17-cliente-1440",
+      "viewport": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "18-cliente-1024",
+      "viewport": 1024,
+      "scroll": 1024
+    },
+    {
+      "name": "18-cliente-768",
+      "viewport": 768,
+      "scroll": 768
+    },
+    {
+      "name": "18-cliente-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "19-cliente-panel-375",
+      "viewport": 375,
+      "scroll": 375
+    },
+    {
+      "name": "20-cliente-documento-375",
+      "viewport": 375,
+      "scroll": 375
+    }
+  ],
+  "errors": []
+}

@@ -33,4 +33,12 @@ Ver [Reglas del proyecto](reglas-del-ciclo-de-proyecto.md), [Roles](roles-y-capa
 
 Cuando un adicional indica A cotizar, synaux necesita valorar su alcance. Se conservan nombre y cantidades elegidas. Podés continuar y enviar el pedido al completar las respuestas obligatorias; verás un subtotal orientativo con importes conocidos y su equivalente, sin total definitivo.
 
-Una respuesta oculta o deseleccionada deja de activar el concepto. Gestión recibe el desglose y prepara el presupuesto formal. Un precio sin configurar es un motivo distinto. Capacidad implementada en 6.3 y pendiente de aplicar su migración en la base de trabajo.
+Una respuesta oculta o deseleccionada deja de activar el concepto. Gestión recibe el desglose y prepara el presupuesto formal. Un precio sin configurar es un motivo distinto. Capacidad implementada en 6.3; su migración fue aplicada en la base SQLite local durante la etapa 6.3.1.
+
+## Consultar el desglose y el documento — implementado en 6.3.1
+
+**Tu estimación** es el desglose principal y se actualiza mientras respondés. Muestra base, adicionales, cantidades, subtotal conocido o total estimado y equivalente orientativo, según corresponda. Un importe parcial continúa identificado como parcial.
+
+Para consultar el documento completo, abrí **Ver documento de estimación**, debajo del desglose. Conserva el resumen del pedido y los datos de contacto; empieza plegado para evitar repetir simultáneamente los mismos importes. En celular, **Ver estimación** abre el panel donde también está disponible ese documento. Esta organización no cambia los pasos ni guarda una estimación por sí sola.
+
+El presupuesto formal que prepara Gestión es independiente de esa referencia: un campo vacío queda **Por definir** y no significa un servicio gratuito. Un importe cero ingresado expresamente sí se muestra como cero. La referencia histórica en USD no se convierte automáticamente a la moneda elegida para el presupuesto.

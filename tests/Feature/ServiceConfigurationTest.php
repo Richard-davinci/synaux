@@ -51,6 +51,28 @@ class ServiceConfigurationTest extends TestCase
         }
     }
 
+    // Una binaria mantiene sus opciones estructurales aun con un envío manipulado o incompleto.
+    public function test_yes_no_cannot_drop_replace_or_convert_structural_options(): void
+    {
+        $service = DB::table('services')->where('slug', 'landing-page')->value('id');
+        $data = ['service_id' => $service, 'catalog_service_id' => $service, 'question' => '¿Opción binaria protegida?',
+            'input_type' => 'single_choice', 'is_yes_no' => true, 'sort_order' => 50, 'active' => true, 'required' => false,
+            'options' => [['label' => 'Sí', 'component_ids' => []], ['label' => 'No', 'component_ids' => []]]];
+        $this->post('/admin/guardar/preguntas', $data)->assertSessionHasNoErrors();
+        $id = DB::table('estimator_questions')->where('question', $data['question'])->value('id');
+        $original = DB::table('estimator_options')->where('question_id', $id)->orderBy('sort_order')->get();
+        $data['id'] = $id;
+        $data['options'] = $original->map(fn($o) => ['id' => $o->id, 'label' => $o->label, 'component_ids' => []])->all();
+        $this->post('/admin/guardar/preguntas', [...$data, 'is_yes_no' => false])->assertSessionHasErrors('input_type');
+        $this->post('/admin/guardar/preguntas', [...$data, 'input_type' => 'text'])->assertSessionHasErrors('input_type');
+        $this->post('/admin/guardar/preguntas', [...$data, 'options' => [$data['options'][0]]])->assertSessionHasErrors('options');
+        $this->post('/admin/guardar/preguntas', [...$data, 'options' => [
+            ['id' => null, 'label' => 'Sí', 'component_ids' => []], ['id' => null, 'label' => 'No', 'component_ids' => []],
+        ]])->assertSessionHasErrors('options');
+        $this->post('/admin/guardar/preguntas', $data)->assertSessionHasNoErrors();
+        $this->assertSame($original->pluck('id')->all(), DB::table('estimator_options')->where('question_id', $id)->where('active', 1)->orderBy('sort_order')->pluck('id')->all());
+    }
+
     // Las opciones conservan sus IDs y las relaciones existentes al editar sus textos visibles.
     public function test_answer_options_can_link_multiple_components_without_replacing_the_calculation_engine(): void
     {

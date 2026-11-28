@@ -35,7 +35,7 @@ Se verificó integridad del respaldo y se compararon todas las filas antes de ap
 
 `2026_11_28_000700_modalidades_precio_adicionales.php` crea únicamente la tabla versionada de modalidades. No convierte conceptos existentes ni modifica importes.
 
-Se probó en SQLite temporal limpia y en una copia aislada de la base local: integridad correcta, ninguna violación FK y ninguna diferencia en registros de tablas anteriores. **Sigue pendiente de autorización en la base de trabajo.** Con esquema anterior, las lecturas mantienen modalidad tarifario y los controles de la modalidad nueva están deshabilitados.
+Se probó en SQLite temporal limpia y en una copia aislada de la base local: integridad correcta, ninguna violación FK y ninguna diferencia en registros de tablas anteriores. **Estado al cierre original de 6.3: pendiente de autorización. Aplicada posteriormente con autorización en 6.3.1; ver [informe de cierre](informe-etapa-6-3-1.md).** Con esquema anterior, las lecturas mantienen modalidad tarifario y los controles de la modalidad nueva están deshabilitados.
 
 La rama MySQL de Schema Builder no se ejecutó contra un servidor MySQL. El motor real verificado es SQLite. Antes de aplicar localmente: detener escritores, respaldar y comprobar integridad, aplicar solo la migración autorizada, comparar registros/relaciones/importes y reiniciar. La recuperación operativa debe partir de una copia comprobada, con escritores detenidos, evaluando cualquier dato generado después del respaldo.
 

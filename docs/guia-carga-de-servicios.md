@@ -131,10 +131,10 @@ La carga habitual se hace desde Administración y queda en la base de datos. Los
 
 ## Adicionales a cotizar — etapa técnica 6.3
 
-Implementado en código y probado en bases aisladas. La migración 000700 queda pendiente de autorización en la base de trabajo. La de compartidos 000600 ya fue aplicada y verificada.
+Implementado y disponible en la base SQLite local. La migración 000700 fue aplicada con autorización en la etapa 6.3.1 (lote 32), con respaldo íntegro y comparación sin cambios en registros anteriores. La 000600 también está aplicada.
 
 1. Abrí Precios y adicionales y agregá o editá un específico. Para compartidos usá el formulario central.
-2. En Modalidad de precio, elegí Precio configurado en el tarifario o A cotizar por un profesional. Es independiente de Cómo se cobra (único, acumulativo, cantidad o heredado).
+2. En Modalidad de precio, elegí Precio configurado en el tarifario o A cotizar por un profesional. Es independiente de Modo de cobro (único, acumulativo, cantidad o heredado).
 3. A cotizar no exige importe. Conservá unidad y modo para informar a Gestión las cantidades solicitadas.
 4. Vinculá el concepto desde Preguntas como cualquier otro. El selector muestra A cotizar y su modo.
 5. Probá el simulador. El subtotal conserva base y adicionales calculables; los cotizables aparecen en el desglose y llevan a revisión.
@@ -142,3 +142,13 @@ Implementado en código y probado en bases aisladas. La migración 000700 queda 
 7. En Gestión, Conceptos económicos solicitados muestra cantidades y conceptos por valorar. También está disponible al preparar el presupuesto.
 
 Cero explícito es gratuito; precio faltante es configuración incompleta; A cotizar es intencional. Esta última no invalida cobertura ni impide enviar una solicitud con respuestas válidas. No se convierte automáticamente ningún concepto existente. Ver [Informe 6.3](informe-etapa-6-3.md).
+
+## Organización y controles — etapa 6.3.1
+
+En **Adicionales compartidos** se puede buscar por nombre y filtrar por estado y modalidad de precio. La tabla de escritorio muestra estado, unidad, modo, precio, servicios y dependencias; en anchos menores a 1200 px se usan tarjetas. La lista está paginada y permite elegir filas por página. Los contadores abren el detalle de vínculos y dependencias, con acceso al servicio correspondiente. **Sin precio configurado**, **US$ 0** y **A cotizar** representan situaciones diferentes.
+
+En el servicio, **Agregar concepto** crea un específico; **Vincular compartido** usa la identidad central; **Reutilizar concepto** copia un específico independiente. Los grupos distinguen incluidos por defecto, activados por respuestas y específicos sin condición configurada. Para desvincular hay que resolver también asociaciones heredadas; no basta con ocultar una pregunta. Se mantienen los controles del servidor.
+
+Las preguntas binarias se muestran como **Sí/No**. Sus dos opciones e identificadores se conservan y no se pueden quitar, reemplazar ni convertir mediante el formulario o una petición manipulada. Sí y No siguen admitiendo varios adicionales. El selector indica el origen y modo en sus opciones, muestra el importe una sola vez y permite retirar chips. Sin conceptos disponibles se muestra una sola explicación por formulario.
+
+El simulador presenta el subtotal parcial con la misma jerarquía del total completo: importe en USD, equivalente ARS y cantidad de conceptos a cotizar en líneas separadas. El precio sigue siendo calculado exclusivamente por el servidor. Ver [informe y capturas de 6.3.1](informe-etapa-6-3-1.md).

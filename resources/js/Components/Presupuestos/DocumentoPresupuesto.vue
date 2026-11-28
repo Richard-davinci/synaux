@@ -14,6 +14,8 @@ const props = defineProps({
     estimacion: Object
 });
 const pending = computed(() => (props.budget.items ?? []).some(item => item.unit_price === '' || item.unit_price == null));
+// Un campo vacío no representa gratuidad; los ceros ingresados explícitamente sí son importes definidos.
+const tieneImportes = computed(() => (props.budget.items ?? []).some(item => item.unit_price !== '' && item.unit_price != null && Number.isFinite(Number(item.unit_price))));
 // Los documentos anteriores conservan cantidad y precio unitario solo si el concepto los necesitaba.
 const mostrarCantidad = computed(() => (props.budget.items ?? []).some(item => Number(item.quantity) !== 1));
 const tax = computed(() => Math.round((Number(props.budget.total ?? 0) - Number(props.budget.subtotal ?? 0)) * 100) / 100);
@@ -124,15 +126,15 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
             <dl v-else-if="!estimacion" class="document-totals" aria-live="polite">
                 <div>
                     <dt>Subtotal{{ pending ? ' cotizado' : '' }}</dt>
-                    <dd>{{ money(budget.subtotal, budget.currency_code) }}</dd>
+                    <dd>{{ tieneImportes ? money(budget.subtotal, budget.currency_code) : 'Por definir' }}</dd>
                 </div>
                 <div>
                     <dt>{{ Number(budget.tax_rate) > 0 ? 'IVA (' + budget.tax_rate + '%)' : 'IVA no incluido' }}</dt>
-                    <dd>{{ money(tax, budget.currency_code) }}</dd>
+                    <dd>{{ tieneImportes ? money(tax, budget.currency_code) : '—' }}</dd>
                 </div>
                 <div class="document-grand-total">
-                    <dt>{{ pending ? 'Total parcial' : 'Total' }} · {{ budget.currency_code }}</dt>
-                    <dd>{{ money(budget.total, budget.currency_code) }}</dd>
+                    <dt>{{ !tieneImportes ? 'Total por definir' : pending ? 'Subtotal valorado' : 'Total' }} · {{ budget.currency_code }}</dt>
+                    <dd>{{ tieneImportes ? money(budget.total, budget.currency_code) : 'Sin importes definidos' }}</dd>
                 </div>
             </dl>
             <p v-if="!estimacion && pending" class="document-warning">Hay servicios pendientes de cotizar. El total se
@@ -163,7 +165,7 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
                 <p v-for="cuota in budget.plan_pago.cuotas" :key="cuota.concepto">
                     <strong>{{ cuota.titulo }}
                         <template v-if="cuota.porcentaje"> · {{ cuota.porcentaje }}%</template>
-                        · {{ money(cuota.importe_centavos / 100, budget.currency_code) }}</strong>
+                        · {{ tieneImportes ? money(cuota.importe_centavos / 100, budget.currency_code) : 'Importe por definir' }}</strong>
                     · {{ cuota.momento }}
                 </p>
                 <p v-if="budget.plan_pago.instrucciones" class="preserve-lines">{{ budget.plan_pago.instrucciones }}</p>

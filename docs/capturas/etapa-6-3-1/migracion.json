@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-28",
+  "environment": "local",
+  "engine": "SQLite 3.39.2",
+  "migration": "2026_11_28_000700_modalidades_precio_adicionales",
+  "batch": 32,
+  "previousTablesChanged": [],
+  "integrity": "ok",
+  "backupIntegrity": "ok",
+  "foreignKeyViolations": [],
+  "workServerHttpStatus": 200
+}

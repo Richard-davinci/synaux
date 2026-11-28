@@ -225,7 +225,11 @@ class CatalogConfigurationController extends Controller
                 if ($anterior) $this->validarPreguntaReferenciada($anterior, $data, $opcionesEditadas);
                 $this->validarCondicionPregunta($data, $anterior, $context);
                 if (!empty($data['required']) || !array_key_exists('required', $data)) $data['required'] = true;
-                $data['is_yes_no'] = (bool)($data['is_yes_no'] ?? false);
+                // Una binaria existente conserva su estructura aunque el navegador omita o manipule el indicador.
+                $data['is_yes_no'] = (bool)($data['is_yes_no'] ?? $anterior?->is_yes_no ?? false);
+                if ($anterior?->is_yes_no && !$data['is_yes_no']) {
+                    throw ValidationException::withMessages(['input_type' => 'La pregunta Sí/No debe conservar sus dos respuestas estructurales.']);
+                }
                 if ($data['is_yes_no'] && $data['input_type'] !== 'single_choice') {
                     throw ValidationException::withMessages(['input_type' => 'Sí/No utiliza el tipo de respuesta de una opción.']);
                 }
@@ -237,6 +241,13 @@ class CatalogConfigurationController extends Controller
                 if ($data['is_yes_no'] && (!$opcionesEditadas || count($opcionesEditadas) !== 2
                     || array_map(fn($opcion) => mb_strtolower(trim($opcion['label'])), $opcionesEditadas) !== ['sí', 'no'])) {
                     throw ValidationException::withMessages(['options' => 'Una pregunta Sí/No debe conservar exactamente las respuestas Sí y No.']);
+                }
+                if ($anterior?->is_yes_no) {
+                    $idsBinarios = DB::table('estimator_options')->where('question_id', $anterior->id)->where('active', 1)
+                        ->orderBy('sort_order')->pluck('id')->map(fn($id) => (int)$id)->all();
+                    if ($idsBinarios !== array_map(fn($opcion) => (int)($opcion['id'] ?? 0), $opcionesEditadas ?? [])) {
+                        throw ValidationException::withMessages(['options' => 'Conservá las opciones Sí y No existentes y sus identificadores.']);
+                    }
                 }
                 if (!empty($data['quantity_component_id'])) {
                     $component = DB::table('service_components')->where('id', $data['quantity_component_id'])->firstOrFail();

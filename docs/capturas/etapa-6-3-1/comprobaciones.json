@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "Filtro por inactivos: 6 resultados",
+    "Filtros combinados: 1 resultado",
+    "Búsqueda vacía y reinicio de página",
+    "Chips: 2 → 1 → 0; opciones binarias sin eliminación",
+    "Un único mensaje sin adicionales con varias respuestas",
+    "Presupuesto: vacío por definir; cero explícito muestra importe cero"
+  ],
+  "errors": []
+}

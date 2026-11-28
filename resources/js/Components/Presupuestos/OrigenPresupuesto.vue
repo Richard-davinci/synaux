@@ -155,7 +155,7 @@ function textoPrecio({min, max}, moneda) {
         <F v-model="quote.currency_code" label="Moneda del presupuesto" type="select" :options="['ARS', 'USD', 'EUR']"
            :error="quote.errors.currency_code" required/>
     </div>
-    <p class="editor-hint">Los importes se ingresan en la moneda elegida. Cambiarla no convierte los precios.</p>
+    <p class="editor-hint">La estimación es una referencia histórica. Los importes del presupuesto formal se completan aparte en la moneda elegida; cambiarla no convierte esa referencia. Los campos vacíos quedan por definir.</p>
 </template>
 
 <style scoped>

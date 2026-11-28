@@ -95,7 +95,7 @@ Ver [Carga de servicios](guia-carga-de-servicios.md), [Cliente](guia-del-cliente
 
 ## Modalidad económica versionada — 6.3
 
-Implementada y verificada en SQLite aislado; 000700 sigue pendiente de autorización local.
+Implementada y verificada en SQLite aislado. La 000700 fue aplicada con autorización en la base SQLite local durante 6.3.1 (lote 32), sin diferencias en tablas previas.
 
 `modalidades_precio_adicionales` guarda modalidad `tarifario`/`cotizacion` por `tariff_version_id` y una identidad local o central. En SQLite se comprueba que exactamente una de las FK esté presente. La ausencia de fila conserva `tarifario` para los conceptos existentes. La tabla no guarda importes. `ModalidadPrecio` resuelve metadatos; `ServiceCatalog` sigue siendo el único cálculo.
 
@@ -126,3 +126,15 @@ flowchart TD
     G --> H
     H --> I[Gestión revisa cantidades y prepara presupuesto]
 ```
+
+## Estabilización de presentación e integridad — 6.3.1
+
+No se modificó `ServiceCatalog::calculate`, los modos de cobro ni los snapshots. `CatalogConfiguration` incorpora metadatos de lectura para mostrar asociaciones heredadas que el servidor ya impedía desvincular. `CatalogConfigurationController` conserva el indicador de una pregunta binaria existente y exige el mismo par ordenado de IDs activos; rechaza eliminar, reemplazar o convertir sus opciones estructurales.
+
+`presentacionAdicionales.js` centraliza rótulos de modos y concordancia de cantidades. El selector conserva el nombre guardado y comunica el origen específico/compartido mediante metadatos y descripción de opción. No añade sufijos al nombre ni moneda repetida.
+
+`DocumentoEstimacionDesplegable.vue` reutiliza `DocumentoPresupuesto` con los mismos datos calculados y lo presenta a demanda, debajo de la previsualización dinámica. No introduce otro cálculo ni endpoint.
+
+En un presupuesto formal, `DocumentoPresupuesto.vue` diferencia visualmente ausencia de importes y cero explícito. Cuando ningún renglón tiene precio muestra **Sin importes definidos**; si solo algunos tienen importe usa **Subtotal valorado**. Esto no valora conceptos pendientes, convierte monedas ni modifica el total validado por Laravel. El documento de estimación conserva sus propias etiquetas y referencias.
+
+Evidencia, controles operativos y límites en el [informe 6.3.1](informe-etapa-6-3-1.md).

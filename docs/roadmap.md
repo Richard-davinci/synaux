@@ -19,7 +19,8 @@ La primera etapa de la tesis abarca la operación de synaux: catálogo, categor�
 | 5. Estimación dinámica cliente | Implementada, `fae57c9`. |
 | 6.1. Preguntas condicionales y Sí/No | Implementada, `e3c1994`. Migración 000500 aplicada en base local con respaldo y comparación de datos. |
 | 6.2. Adicionales compartidos | Implementada, eaa970d. Migración 000600 aplicada y comparada en SQLite local, lote 31. |
-| 6.3. Conceptos a cotizar | Código, pruebas y documentación implementados; migración 000700 pendiente de autorización local. Commit de entrega identificable en el informe. |
+| 6.3. Conceptos a cotizar | Implementada, `c5d059f`. Migración 000700 aplicada con autorización en 6.3.1, lote 32. |
+| 6.3.1. Correcciones UI/UX y estabilización | Implementada y verificada. Ver [informe](informe-etapa-6-3-1.md); commit de cierre identificable por su título. |
 | 6.4 | No iniciada, requiere aprobación. |
 
 Los hashes anteriores son referencias de entregas, no una autorización para aplicar migraciones pendientes.
@@ -52,13 +53,13 @@ Antes de aplicar 000600: detener escrituras, confirmar ruta y motor, crear respa
 - Resolver el importador externo en un alcance autorizado propio.
 - Decidir si un compartido admite cargo único **por solicitud**, además de por servicio. Mantener comportamiento actual hasta decisión comercial.
 - Entrega formal, revisión/conformidad del cliente y separación de notas internas: [reglas del proyecto](reglas-del-ciclo-de-proyecto.md).
-- Aplicación autorizada de 000700 y comprobación posterior con la instalación de trabajo.
+- Migraciones 000500, 000600 y 000700 aplicadas y verificadas en SQLite local; no quedan pendientes de estas tres etapas.
 - Cotización intencional incorporada en 6.3; porcentajes, reglas combinadas y multiempresa continúan pendientes.
-- Pruebas visuales pendientes: resoluciones intermedias y un catálogo central grande; la evidencia de 6.2 cubre 375/1440 px y dos conceptos.
+- Resoluciones intermedias y catálogo central grande verificados en 6.3.1: 375/768/1024/1440 px y 34 conceptos aislados.
 
 ## Checklist permanente de cierre
 
-- [x] Código implementado para la etapa 6.3.
+- [x] Código implementado para la etapa 6.3.1.
 - [x] Pruebas automatizadas y comparación con línea base.
 - [x] Verificación visual con datos aislados.
 - [x] Documentación funcional actualizada.
@@ -66,7 +67,7 @@ Antes de aplicar 000600: detener escrituras, confirmar ruta y motor, crear respa
 - [x] Roadmap actualizado.
 - [x] Commit registrado: el commit que incorpora esta actualización, identificable en Git.
 - [x] Aplicación autorizada de 000600, respaldo, comparación y verificación.
-- [ ] Aplicación de 000700 en base de trabajo, sujeta a autorización explícita.
+- [x] Aplicación autorizada de 000700, respaldo, comparación exacta de datos, integridad y servidor restaurado.
 - [ ] Aprobación para iniciar etapa 6.4.
 
 Una implementación con documentación desactualizada no se considera cerrada. Índice en [README](README.md).
@@ -75,6 +76,18 @@ Una implementación con documentación desactualizada no se considera cerrada. �
 
 152 pruebas aprobadas, 3750 aserciones y las mismas tres fallas conocidas de TariffImportTest. Se agregaron 14 pruebas (102 aserciones); los nombres y causas de los fallos del importador se mantienen. Compilación correcta.
 
-000600 aplicada a SQLite local con respaldo database/backups/synaux-before-stage62-migration-2026-11-28.sqlite, integridad correcta, sin cambios de registros/importes previos ni violaciones FK. 000700 probada en SQLite aislado y copia de la base real: ningún cambio en tablas previas, integridad correcta. Sigue pendiente local. Mientras falte el esquema nuevo la aplicación conserva modalidad tarifario.
+000600 aplicada a SQLite local con respaldo database/backups/synaux-before-stage62-migration-2026-11-28.sqlite, integridad correcta, sin cambios de registros/importes previos ni violaciones FK. 000700 probada en SQLite aislado y copia de la base real: ningún cambio en tablas previas, integridad correcta. Ese era el estado de la entrega 6.3; aplicada posteriormente con autorización en 6.3.1. Mientras falte el esquema nuevo en otra instalación, la aplicación conserva modalidad tarifario.
 
 Revisión visual realizada en 8010 con base y cuentas aisladas: creación y edición, selector, simulador, cliente, Gestión y preparación del presupuesto; 375/1440 px sin desbordamiento horizontal ni errores JavaScript observados. Ver [Informe 6.3](informe-etapa-6-3.md). El cargo único sigue siendo por servicio.
+
+## Cierre de etapa 6.3.1
+
+- **153 pruebas aprobadas, 3761 aserciones y las mismas tres fallas del importador**; referencia anterior: 152 aprobadas, 3750 aserciones. Una prueba nueva (11 aserciones) protege las dos opciones e IDs de Sí/No. Se compararon nombres y causas, sin fallos nuevos observados.
+- Compilación y `git diff --check` correctos.
+- 000700 aplicada en lote 32. Respaldo local `database/backups/synaux-before-stage63-migration-2026-11-28.sqlite`; integridad correcta, cero violaciones FK y comparación exacta sin cambios en tablas previas.
+- Catálogo compartido con búsqueda, filtros, paginación y detalle de dependencias; modales compactos, subtotal separado, cliente sin duplicación simultánea de documento y presupuesto sin ceros ficticios.
+- 40 capturas de QA aislada en 8010; sin desbordamiento horizontal de página ni errores JavaScript observados. Servidor devuelto a la base de trabajo, HTTP 200.
+- No se modificaron precios reales, snapshots, importador ni motor económico. La etapa 6.4 sigue sin iniciar y requiere aprobación.
+- Commit de cierre: `fix: estabilizar interfaces y controles de etapa 6.3.1` (incluye este documento).
+
+[Informe detallado, archivos y evidencias](informe-etapa-6-3-1.md).
