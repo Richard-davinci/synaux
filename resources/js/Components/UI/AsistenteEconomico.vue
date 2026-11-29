@@ -1,12 +1,19 @@
 <script setup>
-import {ref, useId} from 'vue';
+import {inject, onBeforeUnmount, onMounted, ref, useId} from 'vue';
 import B from './AppButton.vue';
 import I from './AppIcon.vue';
+import {suspenderMenuLateral} from '../../support/navegacionAsistente';
 
 // El formulario conserva su instancia mientras el diálogo presenta el mismo documento en pantallas angostas.
 defineProps({titulo: {type: String, required: true}});
 const abierto = ref(false);
 const tituloId = useId();
+
+// El menú queda suspendido mientras existe el asistente, incluso al alternar pestañas sin cambiar de URL.
+const suspenderMenu = inject(suspenderMenuLateral, null);
+let restaurarMenu;
+onMounted(() => { restaurarMenu = suspenderMenu?.(); });
+onBeforeUnmount(() => restaurarMenu?.());
 </script>
 
 <template>

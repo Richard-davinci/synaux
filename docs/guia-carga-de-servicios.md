@@ -1,6 +1,6 @@
 # Guía para cargar y configurar servicios
 
-**Actualizado:** 28 de noviembre de 2026
+**Actualizado:** 29 de noviembre de 2026
 
 **Alcance:** procedimiento de Administración y comportamiento real del catálogo y el estimador en synaux.
 
@@ -196,3 +196,5 @@ Un concepto vacío y sin uso puede eliminarse junto con sus metadatos de modalid
 El simulador usa el documento del asistente del cliente con los datos comerciales de **Administración → Datos de la organización**. Elegí las respuestas y pulsá **Calcular simulación**. Si editás las respuestas, la hoja conserva el resultado anterior y te pide volver a calcular. **Empezar de nuevo** limpia la prueba.
 
 En escritorio, consultá el documento a la derecha del formulario. Cuando el ancho disponible es menor, el resumen y **Ver estimación** aparecen antes de las acciones. La hoja se abre a pantalla completa y al cerrarla podés seguir editando las mismas respuestas.
+
+Mientras está activa la pestaña **Estimación**, el menú lateral deja disponible su columna y el navbar superior sigue visible. Al pasar a otra pestaña, el menú recupera su estado. En la hoja, Cliente y Proveedor aparecen en ese orden, cada uno en una fila de ancho completo.

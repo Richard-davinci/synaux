@@ -1,6 +1,6 @@
 # Roadmap de synaux
 
-Actualizado: 28 de noviembre de 2026.
+Actualizado: 29 de noviembre de 2026.
 
 ## Activación local autorizada — 28/11/2026
 
@@ -196,3 +196,9 @@ Sin migraciones para este bloque. Documentación actualizada en [guía del clien
 Ajuste CSS limitado a SiteHeader.vue: retirado el centrado efectivo producido por el padding dependiente de 1180 px; ancho 100 %, máximo sin restricción, marca a la izquierda y navegación/cuenta a la derecha. Padding lateral uniforme de al menos 20 px con safe-area-inset. Sin cambios de navegación, altura, colores, tipografía, iconos o contenedores principales.
 
 Verificación comparativa antes/después en 375/768/1024/1440/1920 px: mismas alturas del encabezado, mismas dimensiones del logo y mismas medidas completas del contenedor principal; sin scroll horizontal. Menú móvil abre y cierra en las resoluciones correspondientes. Compilación y diff --check aprobados. Documentación actualizada. Commit: **ui: distribuir navbar en todo el ancho disponible**. Sin push.
+
+## Ancho disponible y datos de las partes en los asistentes — 29/11/2026
+
+**Implementado.** Cliente y Proveedor ocupan filas completas en las hojas de los asistentes. El layout retira la columna lateral durante el simulador, el estimador y la edición de presupuestos. Al salir, vuelve el menú con su estado. El navbar y la vista fullscreen conservan su funcionamiento.
+
+Verificación en Chromium a 375 y 1440 px. Se comprobó el retorno del menú al alternar pestañas del editor de servicios y al salir de los recorridos de alta y edición. Compilación y 218 pruebas Laravel aprobadas. En frontend pasan 24 de 25, con la falla de cálculo previa ya registrada. Sin migraciones. Documentación funcional y técnica actualizada. Commit: **ui: ampliar el espacio de los asistentes economicos**.

@@ -280,6 +280,11 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
     margin-bottom: 28px;
 }
 
+/* En los asistentes, cliente y proveedor se leen en ese orden y cada bloque ocupa una fila completa. */
+.documento-asistente .document-parties {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .document-parties section {
     background: #f5f9fa;
     border: 1px solid #1f6f7f1f;
@@ -619,9 +624,6 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
 }
 
 @container (max-width: 420px) {
-    .documento-asistente .document-parties {
-        grid-template-columns: minmax(0, 1fr);
-    }
     .document-heading {
         padding: 18px;
         gap: 12px;

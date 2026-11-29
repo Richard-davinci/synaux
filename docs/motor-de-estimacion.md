@@ -1,6 +1,6 @@
 # Motor de estimación
 
-Actualizado: 28 de noviembre de 2026.
+Actualizado: 29 de noviembre de 2026.
 
 ## Arquitectura y estados
 
@@ -209,5 +209,7 @@ El importador remoto anterior, que escribía tarifas comerciales, fue retirado y
 `DocumentoEstimacion.vue` reutiliza la hoja de `DocumentoPresupuesto.vue` y recibe la respuesta automática de la solicitud o la adaptación de la respuesta manual del simulador. `presentacionEstimacion.js` formatea el resumen y presenta los renglones recuperados de la instantánea. El proveedor de ambas estimaciones lee los campos comerciales de `Organizacion::datosParaEstimacion()`.
 
 `AsistenteEconomico.vue` distribuye ambos paneles en dos columnas cuando hay más de 850 px útiles. En menos espacio, `ResumenDocumentoMovil.vue` activa el diálogo fullscreen de Vuetify, cuyo cuerpo tiene el único desplazamiento. La hoja en edición se ajusta al ancho disponible. Las vistas de versiones emitidas y sus PDF conservan su presentación y su emisor guardado.
+
+En los asistentes, la hoja compartida asigna una fila completa a Cliente y otra a Proveedor. Al montarse, el asistente solicita a `PublicLayout.vue` que desmonte el menú y quite su columna. Al desmontarse, libera la solicitud y el layout recupera el estado del menú. Las migas, el navbar y el espaciado se resuelven por separado del menú lateral.
 
 En Gestión, `EditorPresupuesto.vue` actualiza el documento con los importes ingresados y conserva subtotal, IVA y plan de pago. `VistaPreviaPresupuesto.vue` usa ese resultado para el resumen móvil y mantiene la confirmación del envío o la emisión. El guardado usa las mismas rutas de Laravel y las mismas reglas de validación, persistencia e historial.

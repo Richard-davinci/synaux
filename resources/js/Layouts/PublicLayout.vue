@@ -1,10 +1,11 @@
 <script setup>
-import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue';
+import {computed, onBeforeUnmount, onMounted, provide, ref, watch} from 'vue';
 import {usePage} from '@inertiajs/vue3';
 import FlashMessages from '../Components/Notifications/FlashMessages.vue';
 import SiteHeader from '../Components/Navigation/SiteHeader.vue';
 import SiteFooter from '../Components/Navigation/SiteFooter.vue';
 import {useNavigationContext} from '../support/useNavigationContext';
+import {suspenderMenuLateral} from '../support/navegacionAsistente';
 import WorkspaceNavigation from '../Components/Navigation/WorkspaceNavigation.vue';
 import MigasNavegacion from '../Components/Navigation/MigasNavegacion.vue';
 import I from '../Components/UI/AppIcon.vue';
@@ -21,6 +22,13 @@ const page = usePage();
 const showSiteHeader = computed(() => !props.landing || Boolean(page.props.preview));
 // El editor de presupuestos necesita el ancho completo y oculta la navegación lateral solo durante esta tarea.
 const editorPresupuesto = computed(() => page.props.screen === 'editor-presupuesto');
+// Cada asistente suspende el menú solo mientras está montado, sin cambiar el estado de apertura.
+const asistentesActivos = ref(0);
+provide(suspenderMenuLateral, () => {
+    asistentesActivos.value += 1;
+    return () => { asistentesActivos.value -= 1; };
+});
+const menuSuspendido = computed(() => editorPresupuesto.value || asistentesActivos.value > 0);
 const workspaceOpen = ref(false);
 const anchoPanel = 340;
 let accesoAlPanel;
@@ -75,11 +83,12 @@ const {
     panelCuenta
 } = useNavigationContext();
 
-// El panel lateral pertenece a las páginas privadas. El menú de cuenta también se ofrece en el sitio público.
-const mostrarPanel = computed(() => !props.landing && hasWorkspace.value && paginaDePanel.value && !editorPresupuesto.value);
-watch(() => page.url, () => {
-    workspaceOpen.value = false;
-});
+// El marco conserva las migas y el espaciado del área privada aunque se retire la columna del menú.
+const marcoPrivado = computed(() => !props.landing && hasWorkspace.value && paginaDePanel.value && !editorPresupuesto.value);
+const mostrarPanel = computed(() => marcoPrivado.value && !menuSuspendido.value);
+watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesSuspendido]) => {
+    if (url !== urlAnterior && !suspendido && !antesSuspendido) workspaceOpen.value = false;
+}, {flush: 'post'});
 </script>
 <template>
     <v-app class="synaux-app" :data-workspace-role="mostrarPanel ? area : undefined"
@@ -106,7 +115,7 @@ watch(() => page.url, () => {
                     aria-controls="workspace-mobile-panel" @click="abrirPanel"><I name="menu"/>Menú del panel
             </button>
         </div>
-        <div :class="['workspace-layout', { 'with-workspace': mostrarPanel }]">
+        <div :class="['workspace-layout', { 'workspace-privado': marcoPrivado, 'with-workspace': mostrarPanel }]">
             <aside v-if="mostrarPanel" class="workspace-sidebar">
                 <div class="workspace-panel-surface workspace-sidebar-sticky">
                     <WorkspaceNavigation :items="nav" :area="area" :current="currentSection"
@@ -114,7 +123,7 @@ watch(() => page.url, () => {
                 </div>
             </aside>
             <v-main id="contenido" class="workspace-content" tabindex="-1">
-                <MigasNavegacion v-if="mostrarPanel && migasPanel.length" :niveles="migasPanel"/>
+                <MigasNavegacion v-if="marcoPrivado && migasPanel.length" :niveles="migasPanel"/>
                 <slot/>
             </v-main>
         </div>
@@ -135,7 +144,7 @@ watch(() => page.url, () => {
             </div>
         </v-dialog>
         <!-- El área privada conserva su espacio de trabajo continuo; el pie público queda en páginas abiertas. -->
-        <SiteFooter v-if="!mostrarPanel && !editorPresupuesto" :year="year" :landing="landing"/>
+        <SiteFooter v-if="!marcoPrivado && !editorPresupuesto" :year="year" :landing="landing"/>
     </v-app>
 </template>
 
@@ -223,15 +232,16 @@ watch(() => page.url, () => {
     border-inline-end: 0;
 }
 
-.with-workspace :deep(.page) {
+/* El espaciado privado se mantiene al quitar la columna durante un asistente. */
+.workspace-privado :deep(.page) {
     padding-block: 40px 72px;
 }
 
-.with-workspace :deep(.migas-navegacion + .page) {
+.workspace-privado :deep(.migas-navegacion + .page) {
     padding-top: 12px;
 }
 
-.with-workspace :deep(.admin-layout) {
+.workspace-privado :deep(.admin-layout) {
     grid-template-columns: minmax(0, 1fr);
 }
 

@@ -1,6 +1,6 @@
 # Guía del cliente
 
-Actualizado: 28 de noviembre de 2026.
+Actualizado: 29 de noviembre de 2026.
 
 ## Catálogo y estimación — implementado
 
@@ -48,6 +48,8 @@ El equivalente ARS usa el CCL informado por el cálculo. La estimación guardada
 ## Documento durante la solicitud — implementado
 
 En los tres pasos (Servicios, Proyecto y Confirmar y enviar), escritorio muestra el formulario a la izquierda y el documento a la derecha, debajo del indicador de pasos. En celular, al final del formulario se muestra el importe disponible y el botón **Ver estimación**. Abre el documento a pantalla completa y **Cerrar** te devuelve al paso con los campos que completaste.
+
+Al iniciar o editar una preparación, el menú lateral libera su espacio y el navbar superior permanece visible. El menú vuelve al salir. La hoja muestra primero Cliente y después Proveedor, cada uno en una fila de ancho completo.
 
 El documento muestra contacto, alcance, base, adicionales y total o subtotal del cálculo automático. Al retomar una estimación guardada, el desglose del servicio principal usa la base, los adicionales y la moneda capturados al guardarla.
 

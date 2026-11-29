@@ -1,6 +1,6 @@
 # Reglas del ciclo de proyecto
 
-**Actualizado:** 28 de noviembre de 2026
+**Actualizado:** 29 de noviembre de 2026
 
 **Propósito:** mantener en un solo lugar las reglas acordadas para pasar de una estimación al cierre de un proyecto.
 
@@ -58,6 +58,8 @@ flowchart TD
 ### Preparación del presupuesto en Gestión — implementado
 
 El asistente muestra el presupuesto junto al formulario en Cliente o Solicitud, Servicios y Condiciones. En celular, el resumen de cada paso tiene el botón **Ver presupuesto** y **Cerrar** te devuelve al formulario con tus cambios.
+
+Durante el alta y la edición, el asistente ocupa el espacio habitual del menú lateral y conserva el navbar superior. El menú vuelve al salir. La vista previa dedica una fila completa al cliente y otra al proveedor.
 
 Podés guardar el borrador desde el pie del paso. En Condiciones, confirmá **Enviar presupuesto** para un pedido existente o **Emitir presupuesto** para un destinatario externo. Luego podés descargar el PDF desde el detalle de la versión. Los importes vacíos quedan por definir y los ceros ingresados expresamente se muestran como cero.
 
