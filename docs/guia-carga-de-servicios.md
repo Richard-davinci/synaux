@@ -191,12 +191,12 @@ Un concepto vacío y sin uso puede eliminarse junto con sus metadatos de modalid
 
 «Mostrar en el catálogo» se encuentra debajo de la descripción de la pantalla, antes de las cuatro pestañas, y permanece visible al cambiar de sección. El control es único y conserva el guardado mediante **Guardar servicio** en Información y alcance; no publica automáticamente al marcarlo. Se mantienen los errores y la restricción de completar los precios antes de publicar un servicio automático nuevo.
 
-### Documento común del simulador — implementado
+### Resultado del simulador — implementado
 
-El simulador usa el documento del asistente del cliente con los datos comerciales de **Administración → Datos de la organización**. Elegí las respuestas y pulsá **Calcular simulación**. Si editás las respuestas, la hoja conserva el resultado anterior y te pide volver a calcular. **Empezar de nuevo** limpia la prueba.
+El simulador presenta **Preguntas y respuestas** junto a **Resultado y desglose**, sin documento comercial, logo ni datos de cliente o proveedor. Elegí las respuestas y pulsá **Calcular simulación**. Si editás las respuestas, conserva el resultado anterior y te pide volver a calcular. **Reiniciar** limpia la prueba.
 
-En escritorio, consultá el documento a la derecha del formulario. Cuando el ancho disponible es menor, el resumen y **Ver estimación** aparecen antes de las acciones. La hoja se abre a pantalla completa y al cerrarla podés seguir editando las mismas respuestas.
+En escritorio, el resultado aparece a la derecha del formulario. En celular, se ubica debajo y se recorre con el scroll de la página. Muestra base, adicionales, cantidades, total o subtotal orientativo, equivalente ARS y referencia de tarifario/moneda/CCL. No utiliza visor fullscreen.
 
-Mientras está activa la pestaña **Estimación**, el menú lateral deja disponible su columna y el navbar superior sigue visible. Al pasar a otra pestaña, el menú recupera su estado. En la hoja, Cliente y Proveedor aparecen en ese orden, cada uno en una fila de ancho completo.
+La pestaña **Estimación** conserva el menú del administrador y el navbar superior, igual que las otras pestañas.
 
-El simulador conserva su contenedor centrado, con máximo de 1040 px, y su distribución anterior del formulario y el resultado. Queda excluido del ajuste de ancho completo del estimador y del presupuestador. La hoja mantiene su diseño previo, con encabezado azul; conserva el importe del servidor, los adicionales y el aviso de resultado desactualizado. Ajuste restaurado por indicación del usuario el 29/11/2026.
+El simulador conserva su contenedor centrado, con máximo de 1040 px, y dos columnas iguales en escritorio. Queda excluido del ajuste de ancho completo del estimador y del presupuestador. Por indicación del usuario del 29/11/2026 se restauró el componente de `0eb086e`, inmediatamente anterior a la unificación documental de `b806763`; el motor económico actual permanece intacto.

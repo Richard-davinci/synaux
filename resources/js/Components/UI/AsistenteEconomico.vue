@@ -5,7 +5,7 @@ import I from './AppIcon.vue';
 import {suspenderMenuLateral} from '../../support/navegacionAsistente';
 
 // El formulario conserva su instancia mientras el diálogo presenta el mismo documento en pantallas angostas.
-defineProps({titulo: {type: String, required: true}, basico: Boolean});
+defineProps({titulo: {type: String, required: true}});
 const abierto = ref(false);
 const tituloId = useId();
 
@@ -17,10 +17,9 @@ onBeforeUnmount(() => restaurarMenu?.());
 </script>
 
 <template>
-    <div class="asistente-economico" :class="{'asistente-economico-basico': basico}">
+    <div class="asistente-economico">
         <div class="asistente-economico-columnas">
-            <v-dialog v-model="abierto" fullscreen class="dialogo-documento-economico"
-                      :class="{'dialogo-documento-basico': basico}" :aria-labelledby="tituloId">
+            <v-dialog v-model="abierto" fullscreen class="dialogo-documento-economico" :aria-labelledby="tituloId">
                 <template #activator="{props: activador}">
                     <div class="asistente-economico-formulario">
                         <slot name="formulario" :activador="activador"/>
@@ -44,25 +43,17 @@ onBeforeUnmount(() => restaurarMenu?.());
 <style>
 /* El ancho útil contempla también la navegación lateral de Administración. */
 .asistente-economico {
-    --asistente-columnas: minmax(0, 11fr) minmax(0, 9fr);
-    --asistente-separacion: 24px;
     container: asistente-economico / inline-size;
     min-width: 0;
     width: 100%;
     max-width: none;
 }
 
-/* El simulador conserva la distribución anterior, sin heredar el refinamiento de los otros flujos. */
-.asistente-economico-basico {
-    --asistente-columnas: minmax(0, 1.25fr) minmax(0, 1fr);
-    --asistente-separacion: clamp(16px, 2.5vw, 28px);
-}
-
 .asistente-economico-columnas {
     display: grid;
-    grid-template-columns: var(--asistente-columnas);
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
     align-items: start;
-    gap: var(--asistente-separacion);
+    gap: 24px;
 }
 
 .asistente-economico-formulario, .asistente-economico-documento {
@@ -120,11 +111,5 @@ onBeforeUnmount(() => restaurarMenu?.());
     font: 700 1.05rem/1.3 'Space Grotesk', sans-serif;
 }
 
-/* El visor del simulador mantiene el fondo y el margen anteriores, también en móvil. */
-.dialogo-documento-basico .dialogo-documento-cuerpo { padding:12px; background:#f5f9fa; }
-.dialogo-documento-basico .dialogo-documento-cabecera { background:#f5f9fa; }
-
-@media (max-width:760px) {
-    .asistente-economico:not(.asistente-economico-basico) { --asistente-separacion:16px; }
-}
+@media (max-width:760px) { .asistente-economico-columnas { gap:16px; } }
 </style>

@@ -12,7 +12,7 @@ const server = await createServer({configFile:false, root:fileURLToPath(new URL(
 after(()=>server.close());
 const {default: Resumen} = await server.ssrLoadModule('/resources/js/Components/Solicitudes/ResumenSolicitud.vue');
 const {default: Documento} = await server.ssrLoadModule('/resources/js/Components/Estimates/DocumentoEstimacion.vue');
-const {adaptarSimulacionDocumento} = await server.ssrLoadModule('/resources/js/Components/Admin/SimuladorEstimacion.vue');
+const {default: Simulador} = await server.ssrLoadModule('/resources/js/Components/Admin/SimuladorEstimacion.vue');
 const render = props=>renderToString(createSSRApp({render:()=>h(Resumen,props)}));
 function ejemplo() {
     return {form:{title:'Proyecto de prueba',description:'Alcance de ejemplo',desired_deadline:'8 semanas',contact:{name:'Cliente QA'},additional_services:[]},
@@ -63,22 +63,19 @@ test('destaca el total en USD y ubica ARS y CCL inmediatamente debajo, sin repet
     assert.equal((html.match(/CCL aplicado/g)??[]).length,1);
 });
 
-test('el simulador adapta el contrato y renderiza el mismo documento sin alterar importes del servidor',async()=>{
-    const original={estado:['listo'],preguntas_faltantes:[],moneda:'USD',base:{segmento:'PyME',minimo:800,maximo:800},
-        adicionales:[{component_id:1,name:'Integración QA',quantity:1,unit:'unidad',subtotal_min:150,subtotal_max:150,activado_por:['Respuesta QA']}],
-        subtotal_conocido:{minimo:950,maximo:950},total_estimado:{minimo:950,maximo:950},ccl:{valor:1700}};
-    const antes=JSON.stringify(original);const datos=adaptarSimulacionDocumento(original,{name:'Servicio QA'},{equivalenteTexto:'ARS de prueba'});
-    const html=await renderToString(createSSRApp({render:()=>h(Documento,datos)}));
-    assert.match(html,/Simulación administrativa/);assert.match(html,/Activado por: Respuesta QA/);
-    assert.match(html,/ARS de prueba/);assert.match(html,/documento-estimacion-vista/);
-    assert.equal(datos.pricing.summaryPrice.min,950);assert.equal(datos.pricing.livePreview.adicionales[0].subtotal_minimo,150);
-    assert.equal(JSON.stringify(original),antes);assert.equal((html.match(/<article /g)??[]).length,1);
+// El simulador vuelve a su resultado técnico independiente; ya no utiliza el adaptador documental retirado.
+test('el simulador presenta preguntas y resultado sin documento comercial, logo ni partes',async()=>{
+    const html=await renderToString(createSSRApp({render:()=>h(Simulador,{service:{id:1,active:true},questions:[]})}));
+    for(const texto of ['Preguntas y respuestas','Resultado y desglose','Calcular simulación','Reiniciar'])assert.ok(html.includes(texto));
+    assert.match(html,/No hay preguntas activas para probar/);
+    assert.doesNotMatch(html,/budget-document|brand-logo|document-parties|Ver estimación/);
 });
 
-test('el simulador conserva subtotal, cantidades y advertencia cuando el resultado está desactualizado',async()=>{
-    const datos=adaptarSimulacionDocumento({estado:['conceptos_a_cotizar'],preguntas_faltantes:['Alcance'],moneda:'USD',
-        base:{minimo:800,maximo:800},adicionales:[{name:'Migración',quantity:3,unit:'unidad',modalidad_precio:'cotizacion',subtotal_min:null,subtotal_max:null}],
-        subtotal_conocido:{minimo:800,maximo:800},total_estimado:null},{name:'Servicio QA'},{desactualizado:true});
+test('el documento conserva subtotal, cantidades y advertencia cuando el resultado está desactualizado',async()=>{
+    const datos=ejemplo();datos.desactualizado=true;
+    datos.pricing.livePreview={completa:false,estado:['conceptos_a_cotizar'],preguntas_pendientes:['Alcance'],moneda:'USD',
+        base:{minimo:800,maximo:800},adicionales:[{name:'Migración',quantity:3,unit:'unidad',modalidad_precio:'cotizacion',subtotal_minimo:null,subtotal_maximo:null}]};
+    datos.pricing.summaryPrice={hasPrice:true,min:800,max:800,currency:'USD',pending:1};
     const html=await renderToString(createSSRApp({render:()=>h(Documento,datos)}));
     assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Subtotal conocido · USD/);assert.match(html,/3 unidad/);assert.match(html,/A cotizar/);
     assert.match(html,/Volvé a calcular/);assert.match(html,/Alcance/);assert.doesNotMatch(html,/Total estimado/);
