@@ -42,6 +42,67 @@ class AsignacionesProyecto
             ->where('equipo.project_id', $proyectoId)->orderBy('users.name')->get(['users.id', 'users.name']);
     }
 
+    // La lista de candidatos reúne al ejecutor principal y a los colaboradores activos sin repetir personas.
+    public function integrantes(int $proyectoId): array
+    {
+        $principal = DB::table('projects')->where('id', $proyectoId)->value('responsable_id');
+        $ids = $this->colaboradores($proyectoId)->pluck('id')->all();
+        $validos = $this->profesionales()->whereIn('users.id', $ids)->pluck('users.id')->all();
+        if ($principal) {
+            $usuario = User::find($principal);
+            if ($usuario && !$usuario->activacion_pendiente
+                && ($usuario->puedeGestionarSynaux() || $usuario->esProfesionalInterno())) $validos[] = $principal;
+        }
+        return DB::table('users')->whereIn('id', array_unique($validos))->where('activacion_pendiente', false)
+            ->orderBy('name')->get(['id', 'name', 'foto_perfil', 'updated_at'])
+            ->map(fn($persona) => [
+                'id' => $persona->id, 'name' => $persona->name,
+                'foto' => $persona->foto_perfil ? "/proyectos/$proyectoId/integrantes/$persona->id/foto?v=" . strtotime($persona->updated_at) : null,
+            ])->all();
+    }
+
+    // Un ID enviado directamente solo se acepta si integra ahora el equipo de ese proyecto.
+    public function validarIntegrante(int $proyectoId, ?int $usuarioId): void
+    {
+        if ($usuarioId === null) return;
+        if (!collect($this->integrantes($proyectoId))->contains(fn($persona) => (int)$persona['id'] === $usuarioId)) {
+            throw ValidationException::withMessages(['assigned_to' => 'Elegí a un integrante activo de este proyecto.']);
+        }
+    }
+
+    // La asignación actual y su transición histórica se guardan dentro de la transacción de la tarea.
+    public function asignarTarea(int $proyectoId, int $tareaId, ?int $anteriorId, ?int $nuevoId, int $actorId): void
+    {
+        $this->validarIntegrante($proyectoId, $nuevoId);
+        if ($anteriorId === $nuevoId) return;
+        DB::table('project_tasks')->where('id', $tareaId)->where('project_id', $proyectoId)
+            ->update(['assigned_to' => $nuevoId, 'updated_at' => now()]);
+        DB::table('project_task_assignments')->insert([
+            'project_id' => $proyectoId, 'task_id' => $tareaId,
+            'previous_user_id' => $anteriorId, 'assigned_user_id' => $nuevoId,
+            'previous_name' => $anteriorId ? DB::table('users')->where('id', $anteriorId)->value('name') : null,
+            'assigned_name' => $nuevoId ? DB::table('users')->where('id', $nuevoId)->value('name') : null,
+            'changed_by' => $actorId, 'created_at' => now(),
+        ]);
+    }
+
+    // La baja de un integrante libera solo sus tareas pendientes; las terminadas conservan su autoría.
+    private function liberarTareasPendientes(int $proyectoId, int $usuarioId, int $actorId): void
+    {
+        $ids = DB::table('project_tasks')->where('project_id', $proyectoId)->where('assigned_to', $usuarioId)
+            ->where('completed', false)->whereNull('deleted_at')->pluck('id');
+        foreach ($ids as $tareaId) {
+            DB::table('project_tasks')->where('id', $tareaId)->update(['assigned_to' => null, 'updated_at' => now()]);
+            DB::table('project_task_assignments')->insert([
+                'project_id' => $proyectoId, 'task_id' => $tareaId,
+                'previous_user_id' => $usuarioId, 'assigned_user_id' => null,
+                'previous_name' => DB::table('users')->where('id', $usuarioId)->value('name'),
+                'assigned_name' => null,
+                'changed_by' => $actorId, 'created_at' => now(),
+            ]);
+        }
+    }
+
     // Los proyectos históricos pueden recuperar como supervisor al emisor de su presupuesto.
     public function supervisor(?object $presupuesto): ?int
     {
@@ -62,6 +123,10 @@ class AsignacionesProyecto
                 throw ValidationException::withMessages(['responsable_id' => 'Elegí a un profesional interno con cuenta activa.']);
             }
             if ((int)$proyecto->responsable_id === $responsableId) return;
+
+            if ($proyecto->responsable_id) {
+                $this->liberarTareasPendientes($proyectoId, (int)$proyecto->responsable_id, $actor->id);
+            }
 
             // Al promover a un colaborador, se retira su vínculo secundario en la misma transacción.
             if (DB::table('proyecto_colaboradores')->where('project_id', $proyectoId)->where('user_id', $responsableId)->delete()) {
@@ -105,6 +170,7 @@ class AsignacionesProyecto
                 throw ValidationException::withMessages(['responsable_id' => 'Reasigná antes de quitar al responsable de un proyecto iniciado.']);
             }
             if (!$proyecto->responsable_id) return;
+            $this->liberarTareasPendientes($proyectoId, (int)$proyecto->responsable_id, $actor->id);
             DB::table('projects')->where('id', $proyectoId)->update(['responsable_id' => null, 'updated_at' => now()]);
             $this->registrar($proyectoId, (int)$proyecto->responsable_id, $actor->id, 'ejecucion', 'desvinculado');
         }, 3);
@@ -143,6 +209,7 @@ class AsignacionesProyecto
                 throw ValidationException::withMessages(['user_id' => 'Este profesional ya integra el proyecto.']);
             }
             DB::table('proyecto_colaboradores')->where('project_id', $proyectoId)->where('user_id', $anteriorId)->delete();
+            $this->liberarTareasPendientes($proyectoId, $anteriorId, $actor->id);
             $this->registrar($proyectoId, $anteriorId, $actor->id, 'colaborador', 'desvinculado');
             DB::table('proyecto_colaboradores')->insert([
                 'project_id' => $proyectoId, 'user_id' => $nuevoId, 'asignado_por' => $actor->id, 'created_at' => now(),
@@ -161,6 +228,7 @@ class AsignacionesProyecto
             $this->editable($proyectoId, 'equipo');
             abort_unless(DB::table('proyecto_colaboradores')->where('project_id', $proyectoId)
                 ->where('user_id', $profesionalId)->delete(), 404);
+            $this->liberarTareasPendientes($proyectoId, $profesionalId, $actor->id);
             $this->registrar($proyectoId, $profesionalId, $actor->id, 'colaborador', 'desvinculado');
         }, 3);
     }

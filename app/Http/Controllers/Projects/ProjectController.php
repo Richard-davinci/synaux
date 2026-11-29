@@ -10,6 +10,7 @@ use App\Services\Projects\ProjectQueries;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -30,9 +31,8 @@ class ProjectController extends Controller
                 'screen' => 'proyecto', 'area' => 'profesional', 'selected' => $proyecto,
                 // Colaborar concede lectura del alcance y del checklist; solo el responsable principal modifica tareas.
                 'puedeEditarTareas' => DB::table('projects')->where('id', $id)->where('responsable_id', $user->id)->exists(),
-                'tareas' => DB::table('project_tasks as tarea')->leftJoin('users as alta', 'alta.id', '=', 'tarea.created_by')
-                    ->leftJoin('users as cierre', 'cierre.id', '=', 'tarea.completed_by')->where('tarea.project_id', $id)->orderBy('tarea.id')
-                    ->get(['tarea.id', 'tarea.title', 'tarea.etapa', 'tarea.completed', 'tarea.completed_at', 'alta.name as agregada_por', 'cierre.name as completada_por']),
+                'tareas' => $this->tareasProyecto($id),
+                'integrantesTareas' => $asignaciones->integrantes($id),
                 'alcanceAsignado' => [
                     'entrega' => DB::table('budget_versions')->where('id', $version)->value('estimated_delivery_days'),
                     'entregables' => DB::table('budget_items')->where('budget_version_id', $version)
@@ -96,9 +96,8 @@ class ProjectController extends Controller
             'screen' => 'proyecto',
             'area' => $gestion ? 'gestion' : 'cliente',
             'selected' => $selected,
-            'tareas' => DB::table('project_tasks as tarea')->leftJoin('users as alta', 'alta.id', '=', 'tarea.created_by')
-                ->leftJoin('users as cierre', 'cierre.id', '=', 'tarea.completed_by')->where('tarea.project_id', $id)->orderBy('tarea.id')
-                ->get(['tarea.id', 'tarea.title', 'tarea.etapa', 'tarea.completed', 'tarea.completed_at', 'alta.name as agregada_por', 'cierre.name as completada_por']),
+            'tareas' => $this->tareasProyecto($id),
+            'integrantesTareas' => $gestion ? $asignaciones->integrantes($id) : [],
             'pagos' => $pagos,
             'puedePresentarComprobante' => $esTitular,
             'puedeRevisarComprobante' => $gestion,
@@ -156,21 +155,67 @@ class ProjectController extends Controller
         return back()->with('notice', 'Colaborador desvinculado.');
     }
 
-    // El responsable y Gestión mantienen el checklist agrupado; al cambiar su total se recalcula el avance.
-    public function agregarTarea(Request $request, NotificationCenter $notifications, int $id)
+    // El checklist activo incluye el responsable vigente; las tareas retiradas permanecen solo en el historial.
+    private function tareasProyecto(int $id)
     {
+        $historial = DB::table('project_task_assignments')->where('project_id', $id)->orderBy('id')
+            ->get(['task_id', 'previous_name', 'assigned_name', 'created_at'])->groupBy('task_id');
+        return DB::table('project_tasks as tarea')->leftJoin('users as alta', 'alta.id', '=', 'tarea.created_by')
+            ->leftJoin('users as cierre', 'cierre.id', '=', 'tarea.completed_by')
+            ->leftJoin('users as asignado', 'asignado.id', '=', 'tarea.assigned_to')
+            ->where('tarea.project_id', $id)->whereNull('tarea.deleted_at')->orderBy('tarea.id')
+            ->get(['tarea.id', 'tarea.title', 'tarea.etapa', 'tarea.completed', 'tarea.completed_at',
+                'tarea.assigned_to', 'alta.name as agregada_por', 'cierre.name as completada_por',
+                'asignado.name as responsable_nombre', 'asignado.foto_perfil as responsable_foto',
+                'asignado.updated_at as responsable_actualizado'])
+            ->map(function ($tarea) use ($id, $historial) {
+                $tarea->responsable_foto = $tarea->responsable_foto
+                    ? "/proyectos/$id/integrantes/$tarea->assigned_to/foto?v=" . strtotime($tarea->responsable_actualizado) : null;
+                $tarea->historial_asignaciones = $historial->get($tarea->id, []);
+                unset($tarea->responsable_actualizado);
+                return $tarea;
+            });
+    }
+
+    // La foto privada solo se entrega a quien puede consultar el proyecto y a integrantes visibles de su checklist.
+    public function fotoIntegrante(Request $request, ConsultasPresupuestos $presupuestos, ProjectQueries $proyectos, int $id, int $usuario)
+    {
+        $proyecto = DB::table('projects')->where('id', $id)->firstOrFail();
+        $actor = $request->user();
+        $permitido = $actor->puedeGestionarSynaux()
+            || ($actor->esProfesionalInterno() && count($proyectos->asignados($actor->id, $id)) > 0)
+            || count($proyectos->projects($presupuestos->quotes($actor->id, false, id: $proyecto->accepted_budget_version_id), id: $id)) > 0;
+        abort_unless($permitido, 404);
+        abort_unless(DB::table('project_tasks')->where('project_id', $id)->whereNull('deleted_at')
+            ->where('assigned_to', $usuario)->exists(), 404);
+        $foto = DB::table('users')->where('id', $usuario)->value('foto_perfil');
+        abort_unless($foto && Storage::disk('local')->exists($foto), 404);
+        return Storage::disk('local')->response($foto, null, [
+            'Cache-Control' => 'private, max-age=3600', 'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    // Gestión y el ejecutor pueden crear tareas sin responsable o asignarlas a integrantes activos.
+    public function agregarTarea(Request $request, NotificationCenter $notifications, AsignacionesProyecto $asignaciones, int $id)
+    {
+        abort_unless($request->user()->puedeGestionarSynaux() || $request->user()->esProfesionalInterno(), 403);
         $datos = $request->validate([
             'title' => 'required|string|max:180',
             'etapa' => ['required', 'string', Rule::in(['Planificación', 'Diseño', 'Desarrollo', 'Revisión', 'Entrega', 'Ejecución', 'Otros'])],
+            'assigned_to' => 'nullable|integer|min:1',
         ]);
-        DB::transaction(function () use ($request, $notifications, $id, $datos) {
+        DB::transaction(function () use ($request, $notifications, $asignaciones, $id, $datos) {
             $proyecto = DB::table('projects')->where('id', $id)->lockForUpdate()->firstOrFail();
             $this->autorizarEdicion($request, $proyecto);
             abort_unless(in_array($proyecto->status, ['pending', 'in_progress'], true), 409);
-            DB::table('project_tasks')->insert([
+            $asignaciones->validarIntegrante($id, isset($datos['assigned_to']) ? (int)$datos['assigned_to'] : null);
+            $tareaId = DB::table('project_tasks')->insertGetId([
                 'project_id' => $id, 'created_by' => $request->user()->id, 'title' => $datos['title'],
-                'etapa' => $datos['etapa'], 'completed' => false, 'created_at' => now(), 'updated_at' => now(),
+                'etapa' => $datos['etapa'], 'completed' => false, 'assigned_to' => null,
+                'created_at' => now(), 'updated_at' => now(),
             ]);
+            $asignaciones->asignarTarea($id, $tareaId, null,
+                isset($datos['assigned_to']) ? (int)$datos['assigned_to'] : null, $request->user()->id);
             $this->sincronizarAvanceChecklist($proyecto, $request, $notifications);
         });
         return back()->with('notice', 'Tarea agregada al proyecto.');
@@ -182,9 +227,17 @@ class ProjectController extends Controller
         $completada = false;
         DB::transaction(function () use ($request, $notifications, $id, $tarea, &$completada) {
             $proyecto = DB::table('projects')->where('id', $id)->lockForUpdate()->firstOrFail();
-            $this->autorizarEdicion($request, $proyecto);
+            $registro = DB::table('project_tasks')->where('project_id', $id)->where('id', $tarea)
+                ->whereNull('deleted_at')->lockForUpdate()->firstOrFail();
+            $colaborador = $request->user()->esProfesionalInterno()
+                && DB::table('proyecto_colaboradores')->where('project_id', $id)
+                    ->where('user_id', $request->user()->id)->exists()
+                && (int)$registro->assigned_to === (int)$request->user()->id;
+            $principal = $request->user()->esProfesionalInterno()
+                && (int)$proyecto->responsable_id === (int)$request->user()->id;
+            abort_unless($request->user()->puedeGestionarSynaux()
+                || $principal || $colaborador, 403);
             abort_unless($proyecto->status === 'in_progress', 409);
-            $registro = DB::table('project_tasks')->where('project_id', $id)->where('id', $tarea)->lockForUpdate()->firstOrFail();
             $completada = !$registro->completed;
             DB::table('project_tasks')->where('id', $tarea)->update([
                 'completed' => $completada, 'completed_by' => $completada ? $request->user()->id : null,
@@ -195,16 +248,52 @@ class ProjectController extends Controller
         return back()->with('notice', $completada ? 'Tarea completada.' : 'Tarea reabierta.');
     }
 
+    // Editar título, etapa o responsable no altera el estado ni el avance de la tarea.
+    public function editarTarea(Request $request, AsignacionesProyecto $asignaciones, int $id, int $tarea)
+    {
+        abort_unless($request->user()->puedeGestionarSynaux() || $request->user()->esProfesionalInterno(), 403);
+        $datos = $request->validate([
+            'title' => 'required|string|max:180',
+            'etapa' => ['required', 'string', Rule::in(['Planificación', 'Diseño', 'Desarrollo', 'Revisión', 'Entrega', 'Ejecución', 'Otros'])],
+            'assigned_to' => 'present|nullable|integer|min:1',
+        ]);
+        DB::transaction(function () use ($request, $asignaciones, $id, $tarea, $datos) {
+            $proyecto = DB::table('projects')->where('id', $id)->lockForUpdate()->firstOrFail();
+            $this->autorizarEdicion($request, $proyecto);
+            abort_unless(in_array($proyecto->status, ['pending', 'in_progress'], true), 409);
+            $registro = DB::table('project_tasks')->where('project_id', $id)->where('id', $tarea)
+                ->whereNull('deleted_at')->lockForUpdate()->firstOrFail();
+            DB::table('project_tasks')->where('id', $tarea)->update([
+                'title' => $datos['title'], 'etapa' => $datos['etapa'], 'updated_at' => now(),
+            ]);
+            $asignaciones->asignarTarea($id, $tarea, $registro->assigned_to,
+                $datos['assigned_to'] === null ? null : (int)$datos['assigned_to'], $request->user()->id);
+        }, 3);
+        return back()->with('notice', 'Tarea actualizada.');
+    }
+
+    // La baja lógica conserva el historial de responsables y actualiza el denominador del avance.
+    public function eliminarTarea(Request $request, NotificationCenter $notifications, int $id, int $tarea)
+    {
+        DB::transaction(function () use ($request, $notifications, $id, $tarea) {
+            $proyecto = DB::table('projects')->where('id', $id)->lockForUpdate()->firstOrFail();
+            $this->autorizarEdicion($request, $proyecto);
+            abort_unless(in_array($proyecto->status, ['pending', 'in_progress'], true), 409);
+            abort_unless(DB::table('project_tasks')->where('project_id', $id)->where('id', $tarea)
+                ->whereNull('deleted_at')->update(['deleted_at' => now(), 'updated_at' => now()]), 404);
+            $this->sincronizarAvanceChecklist($proyecto, $request, $notifications);
+        }, 3);
+        return back()->with('notice', 'Tarea eliminada del checklist.');
+    }
+
     // Si hay checklist activo, su proporción completada es la fuente del avance visible del proyecto.
     private function sincronizarAvanceChecklist(object $proyecto, Request $request, NotificationCenter $notifications): void
     {
-        $tareas = DB::table('project_tasks')->where('project_id', $proyecto->id);
+        $tareas = DB::table('project_tasks')->where('project_id', $proyecto->id)->whereNull('deleted_at');
         $total = (clone $tareas)->count();
-        if ($total === 0) return;
-
         $completadas = (clone $tareas)->where('completed', true)->count();
         $avance = match ($proyecto->status) {
-            'in_progress' => (int)round($completadas * 100 / $total),
+            'in_progress' => $total ? (int)round($completadas * 100 / $total) : 0,
             'completed' => 100,
             'cancelled' => (int)$proyecto->progress,
             default => 0,
@@ -249,8 +338,9 @@ class ProjectController extends Controller
                 : ($budgetQueries->quotes($request->user()->id, false, id: $project->accepted_budget_version_id)[0] ?? null);
             abort_unless($version && ($gestion || $responsable || $version['issuer_id'] === $request->user()->id), 403);
             // Con tareas, el avance sale del checklist; el campo manual sigue para proyectos anteriores sin tareas.
-            $totalTareas = DB::table('project_tasks')->where('project_id', $project->id)->count();
-            $tareasCompletadas = DB::table('project_tasks')->where('project_id', $project->id)->where('completed', true)->count();
+            $totalTareas = DB::table('project_tasks')->where('project_id', $project->id)->whereNull('deleted_at')->count();
+            $tareasCompletadas = DB::table('project_tasks')->where('project_id', $project->id)
+                ->whereNull('deleted_at')->where('completed', true)->count();
             if ($totalTareas > 0 && $d['status'] === 'completed' && $tareasCompletadas < $totalTareas) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
                     'status' => 'Completá todas las tareas del checklist antes de marcar el proyecto como completado.',

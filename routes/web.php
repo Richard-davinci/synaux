@@ -103,8 +103,14 @@ Route::middleware('auth')->group(function () {
     Route::delete('/proyectos/{id}/colaboradores/{profesional}', [ProjectController::class, 'quitarColaborador'])
         ->whereNumber(['id', 'profesional'])->middleware('throttle:30,1');
     Route::post('/proyectos/{id}/tareas', [ProjectController::class, 'agregarTarea'])->whereNumber('id')->middleware('throttle:60,1');
+    Route::put('/proyectos/{id}/tareas/{tarea}', [ProjectController::class, 'editarTarea'])
+        ->whereNumber(['id', 'tarea'])->middleware('throttle:60,1');
+    Route::delete('/proyectos/{id}/tareas/{tarea}', [ProjectController::class, 'eliminarTarea'])
+        ->whereNumber(['id', 'tarea'])->middleware('throttle:60,1');
     Route::patch('/proyectos/{id}/tareas/{tarea}', [ProjectController::class, 'completarTarea'])
         ->whereNumber(['id', 'tarea'])->middleware('throttle:60,1');
+    Route::get('/proyectos/{id}/integrantes/{usuario}/foto', [ProjectController::class, 'fotoIntegrante'])
+        ->whereNumber(['id', 'usuario'])->middleware('throttle:60,1');
     // Cada operación verifica la asociación entre el proyecto, el comprobante y la cuenta.
     Route::prefix('/proyectos/{proyecto}/pagos/{pago}')->whereNumber(['proyecto', 'pago'])->middleware('throttle:30,1')->group(function () {
         Route::post('/comprobante', [PagoProyectoController::class, 'presentar']);

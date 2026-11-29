@@ -217,6 +217,102 @@ class PagosProyectoTest extends TestCase
             'responsable_id' => $profesional->id, 'tipo' => 'ejecucion', 'accion' => 'desvinculado']);
     }
 
+    // El colaborador modifica solo el estado de sus tareas; Gestión conserva edición, baja e historial.
+    public function test_tareas_individuales_permisos_e_historial(): void
+    {
+        [$cliente, $supervisor, $datos] = $this->prepararPedido();
+        $principal = User::factory()->create();
+        $colaborador = User::factory()->create();
+        $ajeno = User::factory()->create();
+        Organizacion::principal()->miembros()->attach([$principal->id, $colaborador->id, $ajeno->id], ['rol' => 'profesional']);
+        $version = $this->actingAs($supervisor)->emitir($datos);
+        $proyecto = $this->actingAs($cliente)->aceptar($version);
+        $ruta = "/proyectos/$proyecto";
+        $this->actingAs($supervisor)->patch("$ruta/responsable", ['responsable_id' => $principal->id])->assertSessionHasNoErrors();
+        $this->post("$ruta/colaboradores", ['user_id' => $colaborador->id])->assertSessionHasNoErrors();
+        $this->post("$ruta/tareas", ['title' => 'Tarea propia', 'etapa' => 'Diseño', 'assigned_to' => $ajeno->id])
+            ->assertSessionHasErrors('assigned_to');
+        $colaborador->forceFill(['activacion_pendiente' => true])->save();
+        $this->post("$ruta/tareas", ['title' => 'Tarea propia', 'etapa' => 'Diseño', 'assigned_to' => $colaborador->id])
+            ->assertSessionHasErrors('assigned_to');
+        $colaborador->forceFill(['activacion_pendiente' => false])->save();
+        $this->post("$ruta/tareas", ['title' => 'Tarea propia', 'etapa' => 'Diseño', 'assigned_to' => $colaborador->id])
+            ->assertSessionHasNoErrors();
+        $tarea = DB::table('project_tasks')->where('project_id', $proyecto)->value('id');
+        $this->post("$ruta/tareas", ['title' => 'Sin responsable', 'etapa' => 'Desarrollo'])->assertSessionHasNoErrors();
+        $libre = DB::table('project_tasks')->where('project_id', $proyecto)->max('id');
+        $this->assertDatabaseHas('project_tasks', ['id' => $libre, 'assigned_to' => null]);
+        $this->assertDatabaseHas('project_task_assignments', ['task_id' => $tarea,
+            'previous_user_id' => null, 'assigned_user_id' => $colaborador->id]);
+
+        // La foto privada se entrega solo a quienes pueden consultar el proyecto.
+        Storage::fake('local');
+        Storage::disk('local')->put('fotos-perfil/colaborador.png', 'imagen de prueba');
+        $colaborador->forceFill(['foto_perfil' => 'fotos-perfil/colaborador.png'])->save();
+        $foto = "$ruta/integrantes/$colaborador->id/foto";
+        $this->actingAs($ajeno)->get($foto)->assertNotFound();
+        $this->actingAs($supervisor)->get($foto)->assertOk();
+        $this->actingAs($cliente)->get($foto)->assertOk();
+
+        $this->actingAs($ajeno)->get($ruta)->assertNotFound();
+        $this->patch("$ruta/tareas/$tarea")->assertForbidden();
+        $this->actingAs($cliente)->patch("$ruta/tareas/$tarea")->assertForbidden();
+        $this->actingAs($supervisor)->post('/acciones/proyecto', [
+            'id' => $proyecto, 'status' => 'in_progress', 'progress' => 0,
+        ])->assertSessionHasNoErrors();
+        $this->actingAs($colaborador)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina
+            ->where('tareas.0.assigned_to', $colaborador->id)->where('tareas.1.assigned_to', null));
+        $this->patch("$ruta/tareas/$tarea")->assertSessionHasNoErrors();
+        $this->patch("$ruta/tareas/$libre")->assertForbidden();
+        $this->put("$ruta/tareas/$tarea", [
+            'title' => 'Cambio indebido', 'etapa' => 'Diseño', 'assigned_to' => $colaborador->id,
+        ])->assertForbidden();
+        $this->delete("$ruta/tareas/$tarea")->assertForbidden();
+        $this->assertDatabaseHas('projects', ['id' => $proyecto, 'progress' => 50]);
+
+        $this->actingAs($principal)->put("$ruta/tareas/$libre", [
+            'title' => 'Tarea reasignada', 'etapa' => 'Revisión', 'assigned_to' => $principal->id,
+        ])->assertSessionHasNoErrors();
+        $this->actingAs($supervisor)->put("$ruta/tareas/$tarea", [
+            'title' => 'Tarea editada', 'etapa' => 'Diseño', 'assigned_to' => $principal->id,
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('project_task_assignments', ['task_id' => $tarea,
+            'previous_user_id' => $colaborador->id, 'assigned_user_id' => $principal->id,
+            'previous_name' => $colaborador->name, 'assigned_name' => $principal->name]);
+        $this->actingAs($colaborador)->patch("$ruta/tareas/$tarea")->assertForbidden();
+        $this->actingAs($supervisor)->delete("$ruta/tareas/$tarea")->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('project_tasks', ['id' => $tarea, 'title' => 'Tarea editada']);
+        $this->assertNotNull(DB::table('project_tasks')->where('id', $tarea)->value('deleted_at'));
+        $this->assertDatabaseCount('project_task_assignments', 3);
+        $this->patch("$ruta/tareas/$tarea")->assertNotFound();
+        $this->put("$ruta/tareas/999999", [
+            'title' => 'No pertenece', 'etapa' => 'Diseño', 'assigned_to' => null,
+        ])->assertNotFound();
+        $this->assertDatabaseHas('projects', ['id' => $proyecto, 'progress' => 0]);
+    }
+
+    // Desvincular o sustituir a una persona libera sus tareas abiertas y conserva el cambio anterior.
+    public function test_desvincular_colaborador_libera_tareas_pendientes(): void
+    {
+        [$cliente, $supervisor, $datos] = $this->prepararPedido();
+        $principal = User::factory()->create();
+        $colaborador = User::factory()->create();
+        Organizacion::principal()->miembros()->attach([$principal->id, $colaborador->id], ['rol' => 'profesional']);
+        $version = $this->actingAs($supervisor)->emitir($datos);
+        $proyecto = $this->actingAs($cliente)->aceptar($version);
+        $ruta = "/proyectos/$proyecto";
+        $this->actingAs($supervisor)->patch("$ruta/responsable", ['responsable_id' => $principal->id])->assertSessionHasNoErrors();
+        $this->post("$ruta/colaboradores", ['user_id' => $colaborador->id])->assertSessionHasNoErrors();
+        $this->post("$ruta/tareas", ['title' => 'Abierta', 'etapa' => 'Diseño', 'assigned_to' => $colaborador->id])
+            ->assertSessionHasNoErrors();
+        $tarea = DB::table('project_tasks')->where('project_id', $proyecto)->value('id');
+        $this->delete("$ruta/colaboradores/$colaborador->id")->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('project_tasks', ['id' => $tarea, 'assigned_to' => null]);
+        $this->assertDatabaseHas('project_task_assignments', ['task_id' => $tarea,
+            'previous_user_id' => $colaborador->id, 'assigned_user_id' => null]);
+        $this->actingAs($colaborador)->get($ruta)->assertNotFound();
+    }
+
     // Los datos de prueba representan una organización, un supervisor y una solicitud enviada.
     private function prepararPedido(): array
     {
