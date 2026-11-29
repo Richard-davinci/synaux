@@ -49,7 +49,7 @@ El equivalente ARS usa el CCL informado por el cálculo. La estimación guardada
 
 En los tres pasos (Servicios, Proyecto y Confirmar y enviar), escritorio muestra el formulario a la izquierda y el documento a la derecha, debajo del indicador de pasos. En celular, al final del formulario se muestra el importe disponible y el botón **Ver estimación**. Abre el documento a pantalla completa y **Cerrar** te devuelve al paso con los campos que completaste.
 
-Al iniciar o editar una preparación, el menú lateral libera su espacio y el navbar superior permanece visible. El menú vuelve al salir. La hoja muestra primero Cliente y después Proveedor, cada uno en una fila de ancho completo.
+Al iniciar o editar una preparación, el menú lateral libera su espacio y el navbar superior permanece visible. El menú vuelve al salir. La hoja muestra Cliente y Proveedor en dos columnas; cuando la hoja mide hasta 420 px se apilan para conservar la legibilidad.
 
 Estos procesos aprovechan todo el ancho, con márgenes de 24 px en escritorio y 16 px en celular. Formulario y documento se distribuyen en proporción 55/45, descontando la separación. La hoja conserva el diseño anterior con encabezado azul, logo original y desglose recibido; debajo del importe muestra ARS y CCL cuando están disponibles. Solo se desplaza la página o, al abrir el documento móvil, la pantalla completa del visor. El simulador administrativo mantiene su ancho centrado anterior.
 

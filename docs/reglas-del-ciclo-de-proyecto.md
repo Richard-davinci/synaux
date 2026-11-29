@@ -59,7 +59,7 @@ flowchart TD
 
 El asistente muestra el presupuesto junto al formulario en Cliente o Solicitud, Servicios y Condiciones. En celular, el resumen de cada paso tiene el botón **Ver presupuesto** y **Cerrar** te devuelve al formulario con tus cambios.
 
-Durante el alta y la edición, el asistente ocupa el espacio habitual del menú lateral y conserva el navbar superior. El menú vuelve al salir. La vista previa dedica una fila completa al cliente y otra al proveedor.
+Durante el alta y la edición, el asistente ocupa el espacio habitual del menú lateral y conserva el navbar superior. El menú vuelve al salir. La vista previa muestra cliente y proveedor en dos columnas, apiladas cuando la hoja mide hasta 420 px.
 
 La página usa ancho fluido, márgenes de 24 px en escritorio y 16 px en celular. En escritorio reparte el espacio 55/45 entre formulario y hoja, descontando la separación. El documento conserva su diseño anterior con encabezado azul, subtotal, IVA, total, plazos, condiciones y plan de pago; no tiene scroll interno. Las versiones emitidas y los PDF mantienen su presentación anterior.
 
