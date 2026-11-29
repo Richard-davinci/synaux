@@ -8,6 +8,10 @@ import ServicePicker from '../Catalog/ServicePicker.vue';
 import RequestQuestions from './PreguntasSolicitud.vue';
 import AdditionalServices from './ServiciosAdicionales.vue';
 import RequestSummary from './ResumenSolicitud.vue';
+import AsistenteEconomico from '../UI/AsistenteEconomico.vue';
+import PasosAsistente from '../UI/PasosAsistente.vue';
+import ResumenDocumentoMovil from '../UI/ResumenDocumentoMovil.vue';
+import {resumenEstimacion} from '../../support/presentacionEstimacion';
 import ReiniciarEstimacion from '../Estimates/ReiniciarEstimacion.vue';
 import {useRequestPricing} from './usePreciosSolicitud';
 import {useSubmit} from '../../support/useSubmit';
@@ -101,6 +105,9 @@ const pricing = reactive(useRequestPricing(toRef(props, 'data'), form, {
     extraQuestions
 }));
 watch(() => pricing.livePreview, result => { form.preview_revision = result?.revision ?? null; });
+// El resumen usa los mismos importes y estados que la hoja a lo largo de los tres pasos.
+const resumenMovil = computed(() => resumenEstimacion(pricing,
+    Boolean(estimate || selectedService.value || form.additional_services.some(item => item.service_id))));
 const necesitaRevisionActual = computed(() => !estimate && !old && Boolean(selectedService.value));
 
 // La acción conserva el texto de publicación cuando el cliente eligió visibilidad pública.
@@ -202,146 +209,145 @@ function save(publish) {
 
 <template>
     <div ref="wizard" class="request-wizard">
-        <!-- Los tres pasos quedan en una fila y se fijan debajo de las barras del sitio. -->
-        <ol class="request-steps" aria-label="Pasos para solicitar presupuesto">
-            <li v-for="(label, index) in labels" :key="label">
-                <button type="button" :disabled="index + 1 > step || form.processing || handoff.processing"
-                        :aria-current="step === index + 1 ? 'step' : undefined" @click="step = index + 1">
-                    <span class="request-step-number">{{ index + 1 }}</span>
-                    <span>{{ label }}</span>
-                </button>
-            </li>
-        </ol>
-        <RequestSummary :form="form" :pricing="pricing" :selected-service="selectedService"
-                        :estimacion-guardada="estimate" :extra-name="extraName" :issuer="data.requestIssuer"/>
-        <div class="request-main">
-            <v-card class="card request-card">
-                <h2 class="request-step-title">{{ titulos[step - 1] }}</h2>
-                <div v-if="Object.keys(form.errors).length" class="notice" role="alert">
-                    <ul>
-                        <li v-for="(error, field) in form.errors" :key="field">{{ error }}</li>
-                    </ul>
-                </div>
-                <div v-if="pricingChanged" class="notice pricing-changed" role="status">
-                    El tarifario o el CCL cambió. Actualizamos la referencia; revisá el importe antes de continuar.
-                </div>
-
-                <!-- El último paso valida el contacto antes de enviar; Laravel comprueba la solicitud completa. -->
-                <form @submit.prevent="advance">
-                    <template v-if="step === 1">
-                        <!-- El servicio heredado aparece como dato guardado, con los adicionales aún editables. -->
-                        <div v-if="form.estimate_id && selectedService" class="request-saved-service">
-                            <small>Servicio de tu estimación</small>
-                            <strong>{{ selectedService.name }}</strong>
-                        </div>
-                        <ServicePicker v-else v-model="form.service_id" :services="data.services"
-                                       :disabled="!!form.estimate_id" :error="form.errors.service_id"/>
-                        <RequestQuestions v-if="!estimate" v-model="form.answers" :questions="questions"
-                                          :errors="form.errors" prefix="answers."/>
-                        <section v-if="estimateAnswers.length" class="request-answers"><h3>Respuestas de tu
-                            estimación</h3>
-                            <dl>
-                                <div v-for="answer in estimateAnswers" :key="answer.id">
-                                    <dt>{{ answer.question }}</dt>
-                                    <dd>{{ answer.label }}</dd>
-                                </div>
-                            </dl>
-                        </section>
-                        <AdditionalServices v-model:expanded="expandedExtra" :form="form" :extras="extras"
-                                            :additional-prices="pricing.additionalPrices"
-                                            :summary-currency="pricing.summaryCurrency"
-                                            :extra-name="extraName" :extra-questions="extraQuestions"
-                                            :initial-extra-answers="initialExtraAnswers"/>
-                    </template>
-                    <template v-else-if="step === 2">
-                        <F v-model="form.title" label="Título del proyecto"
-                           placeholder="Ej.: Renovación web para mi estudio" minlength="5" maxlength="255" required
-                           :error="form.errors.title"/>
-                        <F v-model="form.description" label="Descripción y alcance" type="textarea"
-                           hint="Contá el objetivo, lo que ya tenés y qué resultado esperás. Incluí los adicionales que necesites."
-                           minlength="10" maxlength="10000" required :error="form.errors.description"/>
-                        <F v-model="form.skills" label="Habilidades deseadas (opcional, separadas por comas)"
-                           maxlength="1000" :error="form.errors.skills"/>
-                        <div class="request-fields">
-                            <F v-model="form.budget_reference" label="Presupuesto disponible (opcional)" maxlength="255"
-                               :error="form.errors.budget_reference"/>
-                            <F v-model="form.desired_deadline" label="Plazo deseado (opcional)" maxlength="255"
-                               :error="form.errors.desired_deadline"/>
-                        </div>
-                        <F v-if="data.allowPublicRequest || old?.visibility === 'public'" v-model="form.visibility"
-                           label="Visibilidad" type="select"
-                           :options="[{ value:'private', label:'Privada · revisión de synaux' }, { value:'public', label:'Pública · visible en el muro' }]"/>
-                        <p v-else class="request-note">Tu solicitud se enviará de forma privada a synaux.</p>
-                    </template>
-                    <template v-else-if="step === 3 && !authenticated">
-                        <div class="request-auth-gate"><I name="user"/>
-                            <h3>Guardá tu proyecto en tu cuenta</h3>
-                            <p>Ingresá o creá una cuenta para revisar tus datos de contacto y confirmar el envío. Vamos
-                                a conservar el servicio, las respuestas y todo lo que completaste.</p>
-                            <p>Tu solicitud todavía no se enviará a synaux.</p>
-                            <div class="button-stack"><B :disabled="handoff.processing"
-                                                         @click="prepareJourney('login')">{{
-                                    handoff.processing ? 'Preparando…' : 'Ingresar y continuar'
-                                }}</B><B variant="secondary" :disabled="handoff.processing"
-                                         @click="prepareJourney('register')">Crear cuenta y continuar</B><B
-                                variant="ghost" :disabled="handoff.processing" @click="step = 2">Volver al proyecto</B>
-                            </div>
-                        </div>
-                    </template>
-                    <template v-else-if="step === 3">
-                        <div class="request-fields">
-                            <F v-model="form.contact.name" label="Nombre de contacto" autocomplete="name"
-                               maxlength="255"
-                               required :error="form.errors['contact.name']"/>
-                            <F v-model="form.contact.email" label="Correo de contacto" type="email" autocomplete="email"
-                               maxlength="254" required :error="form.errors['contact.email']"/>
-                            <F v-model="form.contact.company" label="Empresa u organización (opcional)"
-                               autocomplete="organization" maxlength="255" :error="form.errors['contact.company']"/>
-                            <F v-model="form.contact.phone" label="Teléfono (opcional)" type="tel" autocomplete="tel"
-                               maxlength="50" :error="form.errors['contact.phone']"/>
-                            <F :model-value="form.contact.cuit" label="CUIT de facturación (opcional)"
-                               inputmode="numeric"
-                               placeholder="30-12345678-9" maxlength="13"
-                               @update:model-value="form.contact.cuit = limitarCuit($event)"
-                               @blur="form.contact.cuit = formatearCuit(form.contact.cuit)"
-                               hint="11 dígitos. Se completa con el CUIT de Mi perfil."
-                               :error="form.errors['contact.cuit']"/>
-                        </div>
-                        <F v-model="form.contact.address" label="Domicilio para este pedido (opcional)"
-                           autocomplete="street-address"
-                           hint="Se completa con el domicilio guardado en Mi perfil. Podés editarlo para este pedido."
-                           maxlength="500" :error="form.errors['contact.address']"/>
-                    </template>
-                    <!-- Una sola zona de acciones conserva navegación, borrador y reinicio sin cajas adicionales. -->
-                    <p v-if="step >= 2 && authenticated" class="draft-help">
-                        Si guardás ahora, vas a encontrar la preparación en Estimaciones. Al enviarla a synaux, pasará a Solicitudes.
-                    </p>
-                    <p v-if="step >= 2 && authenticated && !canSaveDraft" class="draft-help">Completá el título y la descripción para guardar el borrador.</p>
-                    <div v-if="step !== 3 || authenticated || puedeReiniciar" class="form-actions">
-                        <div v-if="puedeReiniciar" class="accion-reinicio">
-                            <ReiniciarEstimacion :deshabilitado="form.processing || handoff.processing"/>
-                        </div>
-                        <template v-if="step !== 3 || authenticated">
-                        <B v-if="step > 1" variant="secondary" :disabled="form.processing || handoff.processing"
-                           @click="step -= 1">Anterior</B>
-                        <B v-if="step >= 2 && authenticated" variant="secondary"
-                           :disabled="form.processing || handoff.processing || !canSaveDraft" @click="save(false)">
-                            {{ form.processing && !form.publish ? 'Guardando…' : 'Guardar en Estimaciones' }}
-                        </B>
-                        <B type="submit" arrow :disabled="!selectedService || form.processing || handoff.processing
-                            || (step === 2 && pricing.previewLoading)
-                            || (step === 3 && necesitaRevisionActual && (pricing.previewLoading || !form.preview_revision))">
-                            <template v-if="step === 3">{{
-                                form.processing && form.publish ? 'Enviando…' : pricing.previewLoading ? 'Actualizando…' : textoEnvio
-                                }}
-                            </template>
-                            <template v-else>Continuar</template>
-                        </B>
-                        </template>
+        <PasosAsistente v-model="step" :pasos="labels" etiqueta="Pasos para solicitar presupuesto"
+                        :bloqueado="form.processing || handoff.processing"/>
+        <AsistenteEconomico titulo="Estimación del proyecto">
+            <template #documento>
+                <RequestSummary :form="form" :pricing="pricing" :selected-service="selectedService"
+                                :estimacion-guardada="estimate" :extra-name="extraName" :issuer="data.requestIssuer"/>
+            </template>
+            <template #formulario="{activador}">
+                <v-card class="card request-card">
+                    <h2 class="request-step-title">{{ titulos[step - 1] }}</h2>
+                    <div v-if="Object.keys(form.errors).length" class="notice" role="alert">
+                        <ul>
+                            <li v-for="(error, field) in form.errors" :key="field">{{ error }}</li>
+                        </ul>
                     </div>
-                </form>
-            </v-card>
-        </div>
+                    <div v-if="pricingChanged" class="notice pricing-changed" role="status">
+                        El tarifario o el CCL cambió. Actualizamos la referencia; revisá el importe antes de continuar.
+                    </div>
+
+                    <!-- El último paso valida el contacto antes de enviar; Laravel comprueba la solicitud completa. -->
+                    <form @submit.prevent="advance">
+                        <template v-if="step === 1">
+                            <!-- El servicio heredado aparece como dato guardado, con los adicionales aún editables. -->
+                            <div v-if="form.estimate_id && selectedService" class="request-saved-service">
+                                <small>Servicio de tu estimación</small>
+                                <strong>{{ selectedService.name }}</strong>
+                            </div>
+                            <ServicePicker v-else v-model="form.service_id" :services="data.services"
+                                           :disabled="!!form.estimate_id" :error="form.errors.service_id"/>
+                            <RequestQuestions v-if="!estimate" v-model="form.answers" :questions="questions"
+                                              :errors="form.errors" prefix="answers."/>
+                            <section v-if="estimateAnswers.length" class="request-answers"><h3>Respuestas de tu
+                                estimación</h3>
+                                <dl>
+                                    <div v-for="answer in estimateAnswers" :key="answer.id">
+                                        <dt>{{ answer.question }}</dt>
+                                        <dd>{{ answer.label }}</dd>
+                                    </div>
+                                </dl>
+                            </section>
+                            <AdditionalServices v-model:expanded="expandedExtra" :form="form" :extras="extras"
+                                                :additional-prices="pricing.additionalPrices"
+                                                :summary-currency="pricing.summaryCurrency"
+                                                :extra-name="extraName" :extra-questions="extraQuestions"
+                                                :initial-extra-answers="initialExtraAnswers"/>
+                        </template>
+                        <template v-else-if="step === 2">
+                            <F v-model="form.title" label="Título del proyecto"
+                               placeholder="Ej.: Renovación web para mi estudio" minlength="5" maxlength="255" required
+                               :error="form.errors.title"/>
+                            <F v-model="form.description" label="Descripción y alcance" type="textarea"
+                               hint="Contá el objetivo, lo que ya tenés y qué resultado esperás. Incluí los adicionales que necesites."
+                               minlength="10" maxlength="10000" required :error="form.errors.description"/>
+                            <F v-model="form.skills" label="Habilidades deseadas (opcional, separadas por comas)"
+                               maxlength="1000" :error="form.errors.skills"/>
+                            <div class="request-fields">
+                                <F v-model="form.budget_reference" label="Presupuesto disponible (opcional)" maxlength="255"
+                                   :error="form.errors.budget_reference"/>
+                                <F v-model="form.desired_deadline" label="Plazo deseado (opcional)" maxlength="255"
+                                   :error="form.errors.desired_deadline"/>
+                            </div>
+                            <F v-if="data.allowPublicRequest || old?.visibility === 'public'" v-model="form.visibility"
+                               label="Visibilidad" type="select"
+                               :options="[{ value:'private', label:'Privada · revisión de synaux' }, { value:'public', label:'Pública · visible en el muro' }]"/>
+                            <p v-else class="request-note">Tu solicitud se enviará de forma privada a synaux.</p>
+                        </template>
+                        <template v-else-if="step === 3 && !authenticated">
+                            <div class="request-auth-gate"><I name="user"/>
+                                <h3>Guardá tu proyecto en tu cuenta</h3>
+                                <p>Ingresá o creá una cuenta para revisar tus datos de contacto y confirmar el envío. Vamos
+                                    a conservar el servicio, las respuestas y todo lo que completaste.</p>
+                                <p>Tu solicitud todavía no se enviará a synaux.</p>
+                            </div>
+                        </template>
+                        <template v-else-if="step === 3">
+                            <div class="request-fields">
+                                <F v-model="form.contact.name" label="Nombre de contacto" autocomplete="name"
+                                   maxlength="255"
+                                   required :error="form.errors['contact.name']"/>
+                                <F v-model="form.contact.email" label="Correo de contacto" type="email" autocomplete="email"
+                                   maxlength="254" required :error="form.errors['contact.email']"/>
+                                <F v-model="form.contact.company" label="Empresa u organización (opcional)"
+                                   autocomplete="organization" maxlength="255" :error="form.errors['contact.company']"/>
+                                <F v-model="form.contact.phone" label="Teléfono (opcional)" type="tel" autocomplete="tel"
+                                   maxlength="50" :error="form.errors['contact.phone']"/>
+                                <F :model-value="form.contact.cuit" label="CUIT de facturación (opcional)"
+                                   inputmode="numeric"
+                                   placeholder="30-12345678-9" maxlength="13"
+                                   @update:model-value="form.contact.cuit = limitarCuit($event)"
+                                   @blur="form.contact.cuit = formatearCuit(form.contact.cuit)"
+                                   hint="11 dígitos. Se completa con el CUIT de Mi perfil."
+                                   :error="form.errors['contact.cuit']"/>
+                            </div>
+                            <F v-model="form.contact.address" label="Domicilio para este pedido (opcional)"
+                               autocomplete="street-address"
+                               hint="Se completa con el domicilio guardado en Mi perfil. Podés editarlo para este pedido."
+                               maxlength="500" :error="form.errors['contact.address']"/>
+                        </template>
+                        <!-- Una sola zona de acciones conserva navegación, borrador y reinicio sin cajas adicionales. -->
+                        <p v-if="step >= 2 && authenticated" class="draft-help">
+                            Si guardás ahora, vas a encontrar la preparación en Estimaciones. Al enviarla a synaux, pasará a Solicitudes.
+                        </p>
+                        <p v-if="step >= 2 && authenticated && !canSaveDraft" class="draft-help">Completá el título y la descripción para guardar el borrador.</p>
+                        <!-- El acceso al documento precede la navegación, incluso antes de ingresar a la cuenta. -->
+                        <ResumenDocumentoMovil v-bind="resumenMovil" :activador="activador" accion="Ver estimación"/>
+                        <div class="form-actions acciones-economicas">
+                            <div v-if="puedeReiniciar" class="accion-reinicio">
+                                <ReiniciarEstimacion :deshabilitado="form.processing || handoff.processing"/>
+                            </div>
+                            <template v-if="step !== 3 || authenticated">
+                                <B v-if="step > 1" variant="secondary" :disabled="form.processing || handoff.processing"
+                                   @click="step -= 1">Anterior</B>
+                                <B v-if="step >= 2 && authenticated" variant="secondary"
+                                   :disabled="form.processing || handoff.processing || !canSaveDraft" @click="save(false)">
+                                    {{ form.processing && !form.publish ? 'Guardando…' : 'Guardar en Estimaciones' }}
+                                </B>
+                                <B type="submit" arrow :disabled="!selectedService || form.processing || handoff.processing
+                                    || (step === 2 && pricing.previewLoading)
+                                    || (step === 3 && necesitaRevisionActual && (pricing.previewLoading || !form.preview_revision))">
+                                    <template v-if="step === 3">
+                                        {{ form.processing && form.publish ? 'Enviando…' : pricing.previewLoading ? 'Actualizando…' : textoEnvio }}
+                                    </template>
+                                    <template v-else>Continuar</template>
+                                </B>
+                            </template>
+                            <template v-else>
+                                <B :disabled="handoff.processing" @click="prepareJourney('login')">
+                                    {{ handoff.processing ? 'Preparando…' : 'Ingresar y continuar' }}
+                                </B>
+                                <B variant="secondary" :disabled="handoff.processing" @click="prepareJourney('register')">
+                                    Crear cuenta y continuar
+                                </B>
+                                <B variant="ghost" :disabled="handoff.processing" @click="step = 2">Volver al proyecto</B>
+                            </template>
+                        </div>
+                    </form>
+                </v-card>
+            </template>
+        </AsistenteEconomico>
     </div>
 </template>
 
@@ -349,20 +355,10 @@ function save(publish) {
 
 /* El progreso y la vista previa se mantienen visibles sin cubrir los campos. */
 .request-wizard {
-    --steps-height: 61px;
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 16px clamp(16px, 2.5vw, 28px);
-    align-items: start;
     scroll-margin-top: calc(var(--navbar-height, 108px) + var(--workspace-bar-height, 0px));
 }
 
-.request-main {
-    grid-column: 1;
-    min-width: 0;
-}
-
-.request-main .request-card {
+.request-card {
     padding: clamp(16px, 2.2vw, 26px);
 }
 
@@ -370,74 +366,11 @@ function save(publish) {
     margin-top: 12px;
 }
 
-.request-main .request-step-title {
+.request-step-title {
     margin: 0 0 18px;
     font-size: clamp(1.25rem, 2vw, 1.5rem);
     font-weight: 700;
     line-height: 1.2;
-}
-
-.request-steps {
-    grid-column: 1 / -1;
-    position: sticky;
-    top: calc(var(--navbar-height, 108px) + var(--workspace-bar-height, 0px));
-    z-index: 45;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding: 8px 0;
-    margin: 0;
-    list-style: none;
-    background: #fff;
-    border-bottom: 1px solid #1f6f7f22;
-}
-
-.request-steps button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    min-height: 44px;
-    padding: 4px 6px;
-    border: 1px solid #1f6f7f26;
-    border-radius: 8px;
-    font: 700 .875rem/1.2 'Nunito', sans-serif;
-    color: #153b64;
-    background: #fff;
-    cursor: pointer;
-}
-
-.request-step-number {
-    display: grid;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    color: #153b64;
-    background: #e8f3f4;
-}
-
-.request-steps button[aria-current='step'] {
-    border-color: #153b64;
-    background: #153b64;
-    color: #fff;
-}
-
-.request-steps button[aria-current='step'] .request-step-number {
-    background: #fff;
-}
-
-.request-steps button:disabled {
-    color: #446075;
-    background: #f5f9fa;
-    opacity: 1;
-    cursor: default;
-}
-
-.request-steps button:focus-visible {
-    outline: 2px solid #1f6f7f;
-    outline-offset: 2px;
 }
 
 /* Los campos relacionados comparten fila y las acciones se alinean al pie de la tarjeta. */
@@ -453,36 +386,20 @@ function save(publish) {
     font-size: .9rem;
 }
 
-.request-main :deep(.form-actions) {
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid #1f6f7f22;
-}
-
-.request-main :deep(.form-actions > .btn) {
+.request-card :deep(.form-actions > .btn) {
     flex: 0 1 auto;
 }
 
-.request-main :deep(.form-actions > .btn:first-child:not(:last-child)) {
+.request-card :deep(.form-actions > .btn:first-child:not(:last-child)) {
     margin-right: auto;
 }
 
-.request-main :deep(h3) {
+.request-card :deep(h3) {
     font-weight: 700;
 }
 
 /* El reinicio queda como acción secundaria a la izquierda, dentro del mismo pie de navegación. */
 .accion-reinicio { margin-right: auto; }
-
-@media (max-width: 900px) {
-    .request-wizard {
-        grid-template-columns: minmax(0, 1fr);
-        row-gap: 12px;
-    }
-}
 
 .request-saved-service {
     display: grid;
@@ -544,21 +461,6 @@ function save(publish) {
 }
 
 @media (max-width: 600px) {
-    .request-wizard {
-        --steps-height: 69px;
-    }
-
-    .request-steps {
-        gap: 4px;
-    }
-
-    .request-steps button {
-        flex-direction: column;
-        gap: 3px;
-        min-height: 52px;
-        font-size: .75rem;
-    }
-
     .request-fields {
         grid-template-columns: minmax(0, 1fr);
     }

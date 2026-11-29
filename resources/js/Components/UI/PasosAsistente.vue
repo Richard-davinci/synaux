@@ -1,0 +1,96 @@
+<script setup>
+// Los asistentes indican el paso actual y permiten volver a los pasos previos.
+defineProps({pasos: {type: Array, required: true}, etiqueta: String, bloqueado: Boolean});
+const pasoActual = defineModel({type: Number, required: true});
+</script>
+
+<template>
+    <ol class="pasos-asistente" :aria-label="etiqueta" :style="{'--cantidad-pasos': pasos.length}">
+        <li v-for="(paso, index) in pasos" :key="paso">
+            <button type="button" :disabled="bloqueado || index + 1 > pasoActual"
+                    :aria-current="pasoActual === index + 1 ? 'step' : undefined" @click="pasoActual = index + 1">
+                <span class="paso-numero">{{ index + 1 }}</span>
+                <span>{{ paso }}</span>
+            </button>
+        </li>
+    </ol>
+</template>
+
+<style scoped>
+/* La fila de pasos ocupa todo el ancho y se mantiene debajo de las barras de navegación. */
+.pasos-asistente {
+    position: sticky;
+    top: calc(var(--navbar-height, 108px) + var(--workspace-bar-height, 0px));
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(var(--cantidad-pasos), minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px 0;
+    margin: 0 0 16px;
+    list-style: none;
+    background: #fff;
+    border-bottom: 1px solid #1f6f7f22;
+}
+
+.pasos-asistente button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    padding: 4px 6px;
+    border: 1px solid #1f6f7f26;
+    border-radius: 8px;
+    font: 700 .875rem/1.2 'Nunito', sans-serif;
+    color: #153b64;
+    background: #fff;
+    cursor: pointer;
+}
+
+.paso-numero {
+    display: grid;
+    place-items: center;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: #153b64;
+    background: #1f6f7f1a;
+}
+
+.pasos-asistente button:disabled {
+    color: #446075;
+    background: #f5f9fa;
+    opacity: 1;
+    cursor: default;
+}
+
+.pasos-asistente button[aria-current='step'] {
+    border-color: #153b64;
+    background: #153b64;
+    color: #fff;
+}
+
+.pasos-asistente button[aria-current='step'] .paso-numero {
+    background: #fff;
+}
+
+.pasos-asistente button:focus-visible {
+    outline: 2px solid #1f6f7f;
+    outline-offset: 2px;
+}
+
+/* En celular el número y la etiqueta se apilan en cada botón. */
+@media (max-width: 600px) {
+    .pasos-asistente { gap: 4px; }
+
+    .pasos-asistente button {
+        flex-direction: column;
+        gap: 3px;
+        min-height: 52px;
+        font-size: .75rem;
+    }
+}
+</style>

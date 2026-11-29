@@ -30,6 +30,7 @@ test('muestra un único documento directo con base, adicionales y total, sin el 
     for(const nombre of ['Precio base','Tecnología','Logotipo','Imágenes','Secciones','Total estimado'])assert.ok(html.includes(nombre));
     assert.match(html,/1\.330/);
     assert.doesNotMatch(html,/Tu estimación|Ver documento de estimación|Ver estimación|<details class="documento-estimacion-desplegable"/);
+    assert.doesNotMatch(html, /<th>(?:Cant\.|Precio unit\.)<\/th>/);
     assert.match(html,/Documento de estimación en vivo/);
 });
 
@@ -123,4 +124,23 @@ test('mantiene el documento durante la carga, los errores y la recuperación de 
     p.pricing.previewLoading=false;p.pricing.previewError='';p.pricing.livePreview=null;
     p.pricing.reference={min:800,max:900,currency:'USD'};p.estimacionGuardada={created_at:'2026-11-28'};
     html=await render(p);assert.match(html,/Estimación guardada/);assert.match(html,/Sitio QA/);
+});
+
+// La estimación guardada no reemplaza su desglose por un único total al preparar otro pedido.
+test('recupera base y adicionales de la instantánea al retomar una estimación', async () => {
+    const p = ejemplo();
+    p.pricing.livePreview = null;
+    p.pricing.reference = {min: 1330, max: 1330, currency: 'USD'};
+    p.estimacionGuardada = {
+        created_at: '2026-11-28', currency_snapshot: 'USD', base_min_snapshot: 800, base_max_snapshot: 800,
+        items: [
+            {name: 'Migración histórica', min: 265, max: 265, quantity: 2},
+            {name: 'Revisión profesional', min: null, max: null, quantity: 1},
+        ],
+    };
+    const html = await render(p);
+    assert.match(html, /Precio base[\s\S]*?US\$\s*800/);
+    assert.match(html, /Migración histórica[\s\S]*?US\$\s*530/);
+    assert.match(html, /Revisión profesional[\s\S]*?A cotizar/);
+    assert.match(html, /Total estimado[\s\S]*?1\.330/);
 });

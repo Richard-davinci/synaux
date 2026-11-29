@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Organizacion;
 use App\Services\Admin\CatalogConfiguration;
 use App\Services\Catalog\ServiceCatalog;
 use App\Services\Estimates\EstimateStore;
@@ -73,6 +74,10 @@ class EspacioTrabajoController extends Controller
         $data['screen'] = $area;
         $data['area'] = $area === 'admin' ? 'gestion' : $area;
         $data['section'] = $section;
+        // La ficha de servicio identifica al proveedor del simulador con los datos comerciales de synaux.
+        if ($area === 'admin' && $section === 'servicios' && $request->route('service')) {
+            $data['requestIssuer'] = Organizacion::principal()->datosParaEstimacion();
+        }
         if ($area === 'profesional' && in_array($section, ['presupuestos', 'proyectos'], true)) {
             // Distingue los presupuestos emitidos del historial de esta misma persona como cliente.
             $data['quotes'] = array_values(array_filter($data['quotes'], fn($q) => $q['issuer_id'] === $request->user()->id));

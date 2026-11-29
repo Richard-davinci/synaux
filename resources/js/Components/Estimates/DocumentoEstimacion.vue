@@ -3,8 +3,9 @@ import {computed} from 'vue';
 import S from '../UI/StatusBadge.vue';
 import DocumentoPresupuesto from '../Presupuestos/DocumentoPresupuesto.vue';
 import {referenceLine} from '../../support/calculoPreciosSolicitud';
-import {date, money} from '../../support/formatters';
+import {date} from '../../support/formatters';
 import {modosCobroAdicionales} from '../../support/presentacionAdicionales';
+import {importeEstimado as importe, resumenEstimacion, renglonesEstimacionGuardada} from '../../support/presentacionEstimacion';
 
 // La vista previa lee los importes del mismo cálculo que usa el formulario.
 const props = defineProps({
@@ -17,13 +18,6 @@ const props = defineProps({
     estimacionGuardada: Object,
     extraName: {type: Function, required: true},
 });
-
-function importe(precio, moneda) {
-    if (precio.min == null || precio.max == null) return 'A cotizar';
-    return precio.min === precio.max
-        ? money(precio.min, moneda)
-        : money(precio.min, moneda) + ' – ' + money(precio.max, moneda);
-}
 
 const documento = computed(() => {
     const {form, pricing, selectedService, extraName} = props;
@@ -51,7 +45,15 @@ const documento = computed(() => {
         }
         return {title:form.title.trim(), items:renglones};
     }
-    if (selectedService) {
+    // Al retomar una estimación, el servicio principal conserva su base y adicionales históricos.
+    const guardada = props.estimacionGuardada;
+    if (guardada && (guardada.base_min_snapshot != null || guardada.items?.length)) {
+        const base = [selectedService?.name ?? guardada.summary, 'Precio base', date(guardada.created_at)].filter(Boolean).join('\n');
+        renglones.push(...renglonesEstimacionGuardada({
+            baseMin: guardada.base_min_snapshot, baseMax: guardada.base_max_snapshot,
+            items: guardada.items, moneda: guardada.currency_snapshot,
+        }, base));
+    } else if (selectedService) {
         const linea = referenceLine(pricing.reference, 1, null, moneda);
         const referencia = props.estimacionGuardada
             ? 'Estimación guardada · ' + date(props.estimacionGuardada.created_at)
@@ -97,10 +99,7 @@ const estimacion = computed(() => {
         equivalente: equivalente.value,
         ccl: pricing.livePreview?.ccl?.valor,
 
-        etiqueta: pricing.livePreview ? (pricing.livePreview.completa ? 'Total estimado' : 'Subtotal conocido') : pendientes && total.hasPrice
-            ? (preliminar ? 'Subtotal preliminar' : 'Subtotal estimado')
-            : (preliminar ? 'Importe preliminar' : 'Total estimado'),
-        importe: pricing.previewLoading ? 'Actualizando…' : total.hasPrice ? importe(total, total.currency) : 'A cotizar',
+        ...resumenEstimacion(pricing, documento.value.items.length),
         pendientes: pricing.livePreview && !pricing.livePreview.completa ? 'El importe es parcial; pueden quedar respuestas o conceptos pendientes de cotización.' : total.hasPrice && pendientes
             ? (pendientes === 1 ? '1 servicio pendiente queda fuera del subtotal.' : pendientes + ' servicios pendientes quedan fuera del subtotal.')
             : '',
@@ -114,7 +113,6 @@ const datosDocumento = computed(() => ({
     client: props.form.contact,
     issuer: props.issuer,
     estimacion: estimacion.value,
-    compact: true,
 }));
 
 const equivalente = computed(() => {

@@ -6,6 +6,7 @@ Esta documentación describe el código vigente. Las funcionalidades sujetas a m
 
 - [Carga de servicios](guia-carga-de-servicios.md): pasos de Administración, precios, preguntas, adicionales y publicación.
 - [Motor de estimación](motor-de-estimacion.md): arquitectura, cálculo, endpoints y snapshots.
+- [Presentación económica](motor-de-estimacion.md#presentación-común-del-documento): vista integrada y diálogo móvil del estimador, el simulador y Gestión.
 - [Guía del cliente](guia-del-cliente.md): catálogo, estimaciones, solicitudes, presupuestos, pagos y proyectos.
 - [Roles y capacidades](roles-y-capacidades.md): permisos actuales y separación de áreas.
 - [Reglas del ciclo de proyecto](reglas-del-ciclo-de-proyecto.md): aceptación, responsable, pagos, avance y cierre.

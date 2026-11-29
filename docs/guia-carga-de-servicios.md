@@ -191,6 +191,8 @@ Un concepto vacío y sin uso puede eliminarse junto con sus metadatos de modalid
 
 «Mostrar en el catálogo» se encuentra debajo de la descripción de la pantalla, antes de las cuatro pestañas, y permanece visible al cambiar de sección. El control es único y conserva el guardado mediante **Guardar servicio** en Información y alcance; no publica automáticamente al marcarlo. Se mantienen los errores y la restricción de completar los precios antes de publicar un servicio automático nuevo.
 
-### Documento común del simulador
+### Documento común del simulador — implementado
 
-El resultado administrativo utiliza exactamente **DocumentoEstimacion.vue**, el mismo componente visual del asistente del cliente. Un adaptador de presentación renombra los campos de la respuesta administrativa sin cambiar importes ni estados. El simulador sigue requiriendo **Calcular simulación** y conserva el aviso al modificar respuestas; no incorpora cálculo automático nuevo. Estado y pendientes aparecen debajo del encabezado, total/subtotal y equivalente ARS/CCL juntos y un pie simplificado. La distribución se apila cuando el ancho disponible no permite dos columnas legibles.
+El simulador usa el documento del asistente del cliente con los datos comerciales de **Administración → Datos de la organización**. Elegí las respuestas y pulsá **Calcular simulación**. Si editás las respuestas, la hoja conserva el resultado anterior y te pide volver a calcular. **Empezar de nuevo** limpia la prueba.
+
+En escritorio, consultá el documento a la derecha del formulario. Cuando el ancho disponible es menor, el resumen y **Ver estimación** aparecen antes de las acciones. La hoja se abre a pantalla completa y al cerrarla podés seguir editando las mismas respuestas.

@@ -22,6 +22,18 @@ class Organizacion extends Model
         return filled($this->razon_social);
     }
 
+    // Las estimaciones muestran solo los datos comerciales cargados para identificar al proveedor.
+    public function datosParaEstimacion(): array
+    {
+        return [
+            'name' => $this->razon_social ?: 'synaux',
+            'cuit' => $this->cuit,
+            'email' => $this->correo,
+            'phone' => $this->telefono,
+            'address' => $this->domicilio,
+        ];
+    }
+
     // La cartera relaciona las cuentas atendidas por este espacio, independientemente del equipo.
     public function clientes(): BelongsToMany
     {

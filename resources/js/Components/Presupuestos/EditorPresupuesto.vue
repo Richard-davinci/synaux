@@ -1,11 +1,12 @@
 <script setup>
 import {computed, nextTick, ref, watch} from 'vue';
 import {useForm} from '@inertiajs/vue3';
-import {useDisplay} from 'vuetify';
 import B from '../UI/AppButton.vue';
 import I from '../UI/AppIcon.vue';
 import BudgetLines from './ConceptosPresupuesto.vue';
-import BudgetPreviewPanel from './VistaPreviaPresupuesto.vue';
+import VistaPreviaPresupuesto from './VistaPreviaPresupuesto.vue';
+import ResumenDocumentoMovil from '../UI/ResumenDocumentoMovil.vue';
+import PasosAsistente from '../UI/PasosAsistente.vue';
 import BudgetSourceFields from './OrigenPresupuesto.vue';
 import BudgetTerms from './CondicionesPresupuesto.vue';
 import BudgetVatFields from './CamposIva.vue';
@@ -19,12 +20,12 @@ const props = defineProps({data: Object});
 const selected = props.data.selected ?? {};
 const submit = useSubmit();
 const step = ref(1);
-const preview = ref(false);
-// En escritorio el visor se puede plegar; en móvil se mantiene como panel modal bajo demanda.
-const vistaPreviaVisible = ref(true);
-const panelVistaPrevia = ref(null);
-const {width} = useDisplay();
-const vistaPreviaMovil = computed(() => width.value <= 1260);
+// Al cambiar de paso, el desplazamiento de la página vuelve al comienzo del asistente.
+const inicioAsistente = ref(null);
+watch(step, async () => {
+    await nextTick();
+    inicioAsistente.value?.scrollIntoView({block: 'start', behavior: 'instant'});
+});
 // El presupuesto directo solicita solo los datos del destinatario y comienza con un concepto editable.
 const direct = Boolean(props.data.directBudget);
 const configuraPago = props.data.area === 'gestion' && !props.data.preview;
@@ -60,14 +61,6 @@ const quote = useForm({
     items: selected.items?.map(itemComoConcepto) ?? (direct ? [emptyItem()] : []),
     send: false,
 });
-// Vuetify crea sus etapas desde items y cada paso previo se puede volver a abrir.
-const pasosPresupuesto = computed(() => labels.map((title, index) => ({
-    title,
-    value: index + 1,
-    complete: step.value > index + 1,
-    editable: !quote.processing && index + 1 < step.value,
-    color: step.value === index + 1 ? 'primary' : 'secondary',
-})));
 // El interruptor aplica IVA a todo el presupuesto; desactivarlo conserva la tasa para volver a incluirlo.
 const previousVatRate = ref(Number(quote.tax_rate) || 21);
 const includeVat = computed({
@@ -228,19 +221,9 @@ watch(() => quote.currency_code, (currency, previous) => {
     }
 }, {flush: 'sync'});
 
+// Los primeros pasos conservan la validación nativa antes de avanzar.
 function advance() {
     if (step.value < 3) step.value += 1;
-    else openBudgetPreview();
-}
-
-// En escritorio enfoca el documento fijo; en móvil lo abre como panel para preservar espacio.
-async function openBudgetPreview() {
-    if (vistaPreviaMovil.value) preview.value = true;
-    else {
-        vistaPreviaVisible.value = true;
-        await nextTick();
-        panelVistaPrevia.value?.irAVista?.();
-    }
 }
 
 function save(send) {
@@ -248,7 +231,6 @@ function save(send) {
     submit(quote, 'presupuesto', {
         previewTarget: 'g-presupuestos',
         onError: errors => {
-            preview.value = false;
             const fields = Object.keys(errors);
             step.value = fields.some(field => ['client', 'direct', 'request_id', 'title', 'currency_code', 'budget_id'].includes(field) || field.startsWith('client.')) ? 1
                 : fields.some(field => field === 'items' || field.startsWith('items.')) ? 2 : 3;
@@ -258,7 +240,7 @@ function save(send) {
 </script>
 
 <template>
-    <section class="page shell budget-editor" :class="{'budget-editor--wide': vistaPreviaMovil || !vistaPreviaVisible}">
+    <section class="page shell budget-editor">
         <MigasNavegacion :niveles="migas" dentro-de-contenedor class="budget-editor-breadcrumbs"/>
         <div class="budget-heading"><p class="eyebrow">Gestión · Presupuesto formal</p>
             <h1>{{
@@ -279,18 +261,14 @@ function save(send) {
                 <p v-else>Las versiones enviadas se conservan. Esta será una nueva versión del presupuesto.</p>
             </div>
         </div>
-        <div class="budget-workspace">
-            <div class="budget-editor-flow">
-                <v-stepper v-model="step" :items="pasosPresupuesto" item-title="title" item-value="value"
-                           :item-props="true" class="budget-stepper" flat hide-actions non-linear>
-                    <B v-if="vistaPreviaMovil" variant="secondary" compact :disabled="quote.processing"
-                       @click="openBudgetPreview">
-                        Vista previa ampliada
-                    </B>
-                    <B v-else-if="!vistaPreviaVisible" variant="secondary" compact @click="vistaPreviaVisible = true">
-                        <I name="panel-show"/> Mostrar vista previa
-                    </B>
-                </v-stepper>
+        <!-- El indicador abarca las dos columnas del asistente. -->
+        <div ref="inicioAsistente" class="presupuesto-inicio" aria-hidden="true"/>
+        <PasosAsistente v-model="step" :pasos="labels" etiqueta="Pasos del presupuesto"
+                        :bloqueado="quote.processing"/>
+        <VistaPreviaPresupuesto :budget="documentPreview" :client="client" :issuer="issuer" :direct="direct"
+                               :disabled="!canPrepare || needsIssuer || quote.processing" :persistent="quote.processing"
+                               @send="save(true)">
+            <template #formulario="{activador, resumen, solicitarEnvio}">
                 <div v-if="Object.keys(quote.errors).length" class="notice" role="alert">
                     <div><strong>Revisá los datos del presupuesto</strong>
                         <ul>
@@ -313,11 +291,11 @@ function save(send) {
                 </div>
 
                 <!-- El formulario valida el paso visible y conserva los datos al volver a editar. -->
-                <form class="budget-editor-grid" @submit.prevent="advance">
+                <form @submit.prevent="advance">
                     <v-card class="card budget-panel">
                         <BudgetSourceFields v-if="step === 1" :quote="quote" :selected="selected" :data="data"
                                             :direct="direct" :source="source" :request-options="requestOptions"/>
-                        <BudgetLines v-else-if="step === 2" :quote="quote" :line-cents="lineCents"
+                        <BudgetLines v-else-if="step === 2" :quote="quote"
                                      :price-hint="priceHint"
                                      @add-item="quote.items.push(emptyItem())"/>
                         <BudgetTerms v-else :quote="quote" :direct="direct" :configura-pago="configuraPago"
@@ -328,37 +306,25 @@ function save(send) {
                             Esta solicitud ya no está abierta. Consultá el presupuesto y el estado del proyecto antes de
                             continuar.
                         </p>
-                        <div class="form-actions">
-                            <B v-if="step > 1" variant="secondary" compact :disabled="quote.processing"
-                               @click="step -= 1">
-                                Anterior
+                        <!-- Las acciones comerciales quedan al pie del paso y conservan la confirmación de envío. -->
+                        <ResumenDocumentoMovil v-bind="resumen" :activador="activador" accion="Ver presupuesto"/>
+                        <div class="form-actions acciones-economicas">
+                            <B v-if="step > 1" variant="secondary" :disabled="quote.processing" @click="step -= 1">Anterior</B>
+                            <B variant="neutro" :disabled="quote.processing" :href="cancelarHref">Cancelar</B>
+                            <B variant="secondary" :disabled="!canPrepare || needsIssuer || quote.processing" @click="save(false)">
+                                {{ quote.processing && !quote.send ? 'Guardando…' : 'Guardar borrador' }}
                             </B>
-                            <span v-else/>
-                            <div class="budget-next-actions">
-                                <B variant="neutro" compact :disabled="quote.processing"
-                                   :href="cancelarHref">Cancelar</B>
-                                <B type="submit" compact :disabled="!canPrepare || needsIssuer || quote.processing"
-                                   arrow>
-                                    {{ step === 3 ? 'Revisar documento' : 'Continuar' }}
-                                </B>
-                            </div>
+                            <B v-if="step < 3" type="submit" :disabled="!canPrepare || needsIssuer || quote.processing" arrow>
+                                Continuar
+                            </B>
+                            <B v-else :disabled="!canPrepare || needsIssuer || quote.processing" arrow @click="solicitarEnvio">
+                                {{ direct ? 'Emitir presupuesto' : 'Enviar presupuesto' }}
+                            </B>
                         </div>
                     </v-card>
                 </form>
-                <div v-if="!vistaPreviaVisible" class="budget-hidden-actions">
-                    <B variant="secondary" compact :disabled="!canPrepare || needsIssuer || quote.processing"
-                       @click="save(false)">
-                        Guardar borrador
-                    </B>
-                </div>
-            </div>
-            <BudgetPreviewPanel ref="panelVistaPrevia" :visible="preview" :vista-previa-visible="vistaPreviaVisible"
-                                :budget="documentPreview" :client="client" :issuer="issuer"
-                                :direct="direct" :step="step" :disabled="!canPrepare || needsIssuer || quote.processing"
-                                :saving="quote.processing && !quote.send" :persistent="quote.processing"
-                                @close="preview = false" @ocultar-vista="vistaPreviaVisible = false"
-                                @save-draft="save(false)" @send="save(true)"/>
-        </div>
+            </template>
+        </VistaPreviaPresupuesto>
     </section>
 </template>
 
@@ -369,16 +335,10 @@ function save(send) {
 }
 
 .budget-editor {
-    --budget-preview-width: clamp(400px, 34vw, 500px);
-    width: calc(100% - var(--budget-preview-width) - 48px);
+    width: min(1400px, calc(100% - 48px));
     max-width: none;
-    margin: 0 0 0 24px;
-    padding-block: clamp(24px, 4vw, 48px) 64px;
-}
-
-.budget-editor--wide {
-    width: min(1680px, calc(100% - 48px));
     margin-inline: auto;
+    padding-block: clamp(24px, 4vw, 48px) 64px;
 }
 
 .budget-heading {
@@ -444,110 +404,8 @@ function save(send) {
     font-weight: 700;
 }
 
-.budget-stepper {
-    position: sticky;
-    top: calc(var(--navbar-height, 76px) + var(--workspace-bar-height, 0px) + 10px);
-    z-index: 20;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 22px;
-    padding: 7px 10px;
-    border: 1px solid #1f6f7f22;
-    border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 5px 14px #153b6410;
-}
-
-.budget-stepper :deep(.v-stepper-header) {
-    min-width: 0;
-    height: auto;
-    box-shadow: none;
-}
-
-.budget-stepper :deep(.v-stepper-window) {
-    display: none;
-}
-
-.budget-stepper :deep(.v-stepper-item) {
-    min-width: 0;
-    min-height: 36px;
-    padding: 4px 8px;
-}
-
-.budget-stepper :deep(.v-stepper-item__avatar) {
-    color: #fff !important;
-    background: #9aabb7 !important;
-}
-
-.budget-stepper :deep(.v-stepper-item--selected .v-stepper-item__avatar) {
-    background: #153b64 !important;
-}
-
-.budget-stepper :deep(.v-stepper-item--complete .v-stepper-item__avatar) {
-    background: #1f6f7f !important;
-}
-
-.budget-stepper :deep(.v-stepper-item__title) {
-    color: #446075;
-    font-family: 'Nunito', sans-serif;
-    font-size: .875rem;
-    font-weight: 600;
-}
-
-.budget-stepper :deep(.v-stepper-item--selected .v-stepper-item__title) {
-    color: #153b64;
-    font-weight: 800;
-}
-
-.budget-stepper :deep(.budget-step-line) {
-    opacity: 1;
-    border-color: #d6e1e7;
-}
-
-.budget-stepper :deep(.v-divider) {
-    opacity: 1;
-    border-color: #d6e1e7;
-}
-
-.budget-editor-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    align-items: start;
-}
-
-.budget-workspace {
-    min-width: 0;
-}
-
-.budget-editor-flow {
-    display: grid;
-    align-content: start;
-    min-width: 0;
-}
-
-.budget-hidden-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid #1f6f7f22;
-}
-
-.budget-next-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-}
-
-.budget-editor-grid > * {
-    min-width: 0;
+.presupuesto-inicio {
+    scroll-margin-top: calc(var(--navbar-height, 76px) + var(--workspace-bar-height, 0px) + 10px);
 }
 
 .editor-note {
@@ -564,69 +422,10 @@ function save(send) {
     margin-right: 6px;
 }
 
-.context-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 14px;
-}
-
-.context-heading h3, .context-heading h2 {
-    margin: 0;
-}
-
-@media (max-width: 1260px) {
-    .budget-editor,
-    .budget-editor--wide {
-        width: min(1680px, calc(100% - 48px));
-        margin-inline: auto;
-    }
-}
-
 @media (max-width: 600px) {
     .budget-editor {
         width: min(100% - 28px, 1180px);
         margin-inline: auto;
-    }
-
-    .budget-stepper {
-        grid-template-columns: 1fr;
-        gap: 10px;
-        margin-bottom: 20px;
-        padding: 8px;
-    }
-
-    .budget-stepper > :deep(.btn) {
-        width: 100%;
-    }
-
-    .budget-stepper :deep(.v-stepper-item) {
-        flex-direction: column;
-        gap: 2px;
-        padding: 4px 2px;
-    }
-
-    .budget-stepper :deep(.v-stepper-item__title) {
-        font-size: .72rem;
-        white-space: normal;
-        text-align: center;
-    }
-
-    .form-actions {
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
-    .form-actions .btn {
-        flex: 1 1 100%;
-    }
-
-    .budget-next-actions {
-        flex: 1 1 100%;
-        justify-content: flex-end;
-        flex-wrap: wrap;
     }
 }
 </style>

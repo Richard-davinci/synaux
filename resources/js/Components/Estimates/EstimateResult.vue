@@ -2,6 +2,7 @@
 import {computed} from 'vue';
 import {date, money} from '../../support/formatters';
 import FuenteCotizacionCcl from '../Catalog/FuenteCotizacionCcl.vue';
+import {renglonesEstimacionGuardada} from '../../support/presentacionEstimacion';
 
 const props = defineProps({
     result: {type: Object, required: true},
@@ -22,6 +23,11 @@ const equivalenteArs = computed(() => {
 const parcial = computed(() => props.result.pricing_partial ?? null);
 const importeParcial = computed(() => parcial.value
     ? priceRange(parcial.value.min, parcial.value.max, parcial.value.currency) : '');
+// El desglose conserva los conceptos capturados aunque todos estén pendientes de cotización.
+const renglones = computed(() => renglonesEstimacionGuardada({
+    baseMin: props.result.base_min, baseMax: props.result.base_max,
+    items: props.result.items, moneda: props.result.currency,
+}, 'Base del servicio'));
 </script>
 
 <template>
@@ -35,16 +41,10 @@ const importeParcial = computed(() => parcial.value
                 <FuenteCotizacionCcl :fuente="result.ccl_source"/>
             </p>
             <p>{{ result.mode === 'manual' ? (importeParcial ? 'Este subtotal incluye los importes disponibles. Algunos conceptos requieren revisión profesional; el subtotal no es un total definitivo.' : 'synaux necesita revisar el alcance para definir el importe y los plazos. Podés continuar con la solicitud.') : 'Calculada el ' + date(result.date) + '. El precio y las condiciones finales se confirman en el presupuesto formal.' }}</p>
-            <div v-if="result.mode !== 'manual' || importeParcial" class="estimate-lines">
-                <div>
-                    <span>Base del servicio</span>
-                    <strong>{{ result.base_min == null ? 'A cotizar' : priceRange(result.base_min, result.base_max, result.currency) }}</strong>
-                </div>
-                <div v-for="item in result.items" :key="item.name">
-                    <span>{{ item.name }}<template v-if="item.unit !== 'segmento'"> · {{
-                            item.quantity
-                        }}</template></span>
-                    <strong>{{ item.min == null || item.max == null ? 'A cotizar' : priceRange(Number(item.min) * Number(item.quantity), Number(item.max) * Number(item.quantity), result.currency) }}</strong>
+            <div v-if="result.mode !== 'manual' || importeParcial || renglones.length > 1" class="estimate-lines">
+                <div v-for="(item, index) in renglones" :key="index">
+                    <span>{{ item.description.replace('\n', ' · ') }}</span>
+                    <strong>{{ item.importe }}</strong>
                 </div>
             </div>
             <div class="button-stack">

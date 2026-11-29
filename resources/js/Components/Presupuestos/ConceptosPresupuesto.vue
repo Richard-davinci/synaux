@@ -1,12 +1,10 @@
 <script setup>
 import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
-import {money} from '../../support/formatters';
 
-// Al editar un concepto se conserva su referencia y se actualiza el subtotal de la vista previa.
+// Cada concepto edita su importe y conserva la referencia de la solicitud como ayuda.
 defineProps({
     quote: {type: Object, required: true},
-    lineCents: {type: Function, required: true},
     priceHint: {type: Function, required: true},
 });
 const emit = defineEmits(['add-item']);
@@ -26,9 +24,6 @@ const emit = defineEmits(['add-item']);
         <F v-model="item.unit_price" :label="'Importe del concepto · ' + quote.currency_code" type="number" min="0"
            max="100000000" step="0.01" :error="quote.errors['items.' + index + '.unit_price']"
            :hint="priceHint(item.reference)" required/>
-        <p class="item-subtotal">Importe del concepto <strong>{{
-                item.unit_price === '' ? 'Pendiente de cotizar' : money(lineCents(item) / 100, quote.currency_code)
-            }}</strong></p>
     </div>
     <B variant="secondary" compact :disabled="quote.items.length >= 100 || quote.processing" @click="emit('add-item')">Agregar
         concepto</B>
@@ -53,14 +48,6 @@ const emit = defineEmits(['add-item']);
     border: 1px solid #1f6f7f33;
     border-radius: 14px;
     margin: 18px 0;
-}
-
-.item-subtotal {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 16px 0 0;
 }
 
 @media (max-width: 600px) {

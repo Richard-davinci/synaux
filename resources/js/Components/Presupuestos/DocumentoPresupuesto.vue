@@ -11,20 +11,22 @@ const props = defineProps({
     issuer: Object,
     compact: Boolean,
     example: Boolean,
-    estimacion: Object
+    estimacion: Object,
+    vistaAsistente: Boolean,
 });
 const pending = computed(() => (props.budget.items ?? []).some(item => item.unit_price === '' || item.unit_price == null));
 // Un campo vacío no representa gratuidad; los ceros ingresados explícitamente sí son importes definidos.
 const tieneImportes = computed(() => (props.budget.items ?? []).some(item => item.unit_price !== '' && item.unit_price != null && Number.isFinite(Number(item.unit_price))));
 // Los documentos anteriores conservan cantidad y precio unitario solo si el concepto los necesitaba.
-const mostrarCantidad = computed(() => (props.budget.items ?? []).some(item => Number(item.quantity) !== 1));
+const mostrarCantidad = computed(() => !props.estimacion && (props.budget.items ?? []).some(item => Number(item.quantity) !== 1));
 const tax = computed(() => Math.round((Number(props.budget.total ?? 0) - Number(props.budget.subtotal ?? 0)) * 100) / 100);
 const scope = description => String(description ?? '').split('\n').slice(1).join('\n');
 const concept = description => String(description ?? '').split('\n')[0] || 'Servicio por definir';
 </script>
 <template>
     <article class="budget-document"
-             :class="{ 'budget-document-compact': compact, 'documento-estimacion': estimacion }">
+             :class="{ 'budget-document-compact': compact, 'documento-estimacion': estimacion,
+                 'documento-asistente': vistaAsistente || estimacion }">
         <header class="document-heading">
             <BrandLogo :with-slogan="false" variant="white"/>
             <div>
@@ -71,7 +73,7 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
                 </section>
             </div>
             <h3 class="document-section-title"><I name="file"/>Detalle de servicios</h3>
-            <div class="table-scroll document-items">
+            <div class="document-items" :class="{ 'table-scroll': !vistaAsistente && !estimacion }">
                 <table :class="{'document-items-with-quantity': !compact && mostrarCantidad}">
                     <colgroup>
                         <col class="document-column-concept"/>
@@ -575,17 +577,17 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
     margin: 8px 0 0;
 }
 
-/* Los rangos de la solicitud pueden ocupar varias líneas en el documento compacto. */
-.documento-estimacion .document-items td:last-child {
+/* Las hojas del asistente ajustan los importes al ancho disponible sin desplazar la tabla. */
+.documento-asistente .document-items :is(td, th) {
     white-space: normal;
     overflow-wrap: anywhere;
 }
 
-.documento-estimacion .document-column-concept {
+.documento-asistente .document-column-concept {
     width: 66%;
 }
 
-.documento-estimacion .document-column-amount {
+.documento-asistente .document-column-amount {
     width: 34%;
 }
 
@@ -603,11 +605,8 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
     overflow-wrap: anywhere;
 }
 
-/* Solo la estimación cambia de escala; los presupuestos formales conservan su diseño. */
-.documento-estimacion .document-content { padding:18px; }
-.documento-estimacion .document-title { font-size:1.15rem; line-height:1.35; margin-bottom:16px; }
-.documento-estimacion .document-totals { max-width:none; margin-top:16px; }
-.documento-estimacion .document-grand-total dt { color:#446075; font-size:.85rem; }
+/* Los rangos orientativos pueden necesitar más espacio que el total formal. */
+.documento-estimacion .document-totals { max-width:none; }
 .documento-estimacion .document-equivalente { padding-top:8px; color:#446075; font-size:.8rem; text-align:right; }
 .document-equivalente p { margin:4px 0 0; line-height:1.45; }
 
@@ -620,7 +619,7 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
 }
 
 @container (max-width: 420px) {
-    .documento-estimacion .document-parties {
+    .documento-asistente .document-parties {
         grid-template-columns: minmax(0, 1fr);
     }
     .document-heading {
@@ -655,6 +654,10 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
 
     .document-items table {
         min-width: 380px;
+    }
+
+    .documento-asistente .document-items table {
+        min-width: 0;
     }
 }
 

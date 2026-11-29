@@ -23,6 +23,11 @@ import {computed, reactive, ref, watch} from 'vue';
 import axios from 'axios';
 import {money} from '../../support/formatters';
 import F from '../UI/FormField.vue';
+import B from '../UI/AppButton.vue';
+import I from '../UI/AppIcon.vue';
+import AsistenteEconomico from '../UI/AsistenteEconomico.vue';
+import ResumenDocumentoMovil from '../UI/ResumenDocumentoMovil.vue';
+import {resumenEstimacion} from '../../support/presentacionEstimacion';
 import {usePage} from '@inertiajs/vue3';
 import DocumentoEstimacion from '../Estimates/DocumentoEstimacion.vue';
 import SelectorSiNo from '../UI/SelectorSiNo.vue';
@@ -97,10 +102,12 @@ const datosDocumento = computed(() => {
     const max=total ? equivalenteEnPesos(total.maximo) : null;
     return adaptarSimulacionDocumento(resultado.value,props.service,{
         cargando:cargando.value,error:error.value,desactualizado:desactualizado.value,
-        issuer:pagina.props?.issuerDetails,
+        issuer:pagina.props.requestIssuer,
         equivalenteTexto:min ? min+(total.minimo !== total.maximo ? ' – '+max : '') : '',
     });
 });
+// El importe móvil sigue el último cálculo solicitado, igual que el documento de escritorio.
+const resumenMovil = computed(() => resumenEstimacion(datosDocumento.value.pricing, Boolean(props.service)));
 </script>
 
 <template>
@@ -114,87 +121,78 @@ const datosDocumento = computed(() => {
             <span class="simulador-servicio">{{ service.active ? 'Servicio publicado' : 'Servicio en borrador' }}</span>
         </header>
 
-        <div class="simulador-columnas">
-            <form class="simulador-formulario" @submit.prevent="calcular">
-                <h3>Preguntas y respuestas</h3>
-                <p v-if="!preguntasActivas.length" class="simulador-vacio">No hay preguntas activas para probar. El motor podrá calcular solo el precio base.</p>
-                <p v-else-if="!preguntasAdicionales.length" class="simulador-vacio" role="status">
-                    Este servicio no tiene preguntas adicionales configuradas. Podés probar el precio base según el tipo de cliente.
-                </p>
-                <div v-for="pregunta in preguntasActivas" :key="pregunta.id" class="simulador-pregunta">
-                    <SelectorSiNo v-if="pregunta.is_yes_no" v-model="respuestas[pregunta.id]" :question="pregunta"
-                                  :required="Boolean(pregunta.required)"/>
-                    <template v-else>
-                        <label class="simulador-etiqueta" :for="`simulacion-${pregunta.id}`">
-                            {{ pregunta.question }}<span v-if="pregunta.required"> *</span>
-                        </label>
-                        <F v-if="pregunta.input_type === 'single_choice'"
-                           v-model="respuestas[pregunta.id]" type="select" :options="opciones(pregunta)"
-                           placeholder="Seleccioná una opción"/>
-                        <fieldset v-else-if="pregunta.input_type === 'multiple_choice'" class="simulador-opciones">
-                            <legend class="visually-hidden">{{ pregunta.question }}</legend>
-                            <label v-for="opcion in pregunta.options" :key="opcion.id" class="simulador-opcion">
-                                <input v-model="respuestas[pregunta.id]" type="checkbox" :value="opcion.id">
-                                <span>{{ opcion.label }}</span>
-                            </label>
-                        </fieldset>
-                        <F v-else-if="pregunta.input_type === 'number'" v-model="respuestas[pregunta.id]"
-                           type="number" min="1" max="10000" step="1" placeholder="Ingresá una cantidad"/>
-                        <F v-else v-model="respuestas[pregunta.id]" type="textarea"
-                           placeholder="Escribí una respuesta de prueba"/>
-                    </template>
-                </div>
-                <div class="simulador-acciones">
-                    <button type="button" class="simulador-boton simulador-secundario" @click="reiniciar">Reiniciar</button>
-                    <button type="submit" class="simulador-boton simulador-principal" :disabled="cargando">
-                        {{ cargando ? 'Calculando…' : 'Calcular simulación' }}
-                    </button>
-                </div>
-            </form>
-
-            <section class="simulador-resultado" aria-labelledby="titulo-resultado">
-                <h3 id="titulo-resultado" class="visually-hidden">Resultado y desglose</h3>
+        <AsistenteEconomico titulo="Estimación de la simulación">
+            <template #documento>
                 <DocumentoEstimacion v-bind="datosDocumento"/>
-            </section>
-        </div>
+            </template>
+            <template #formulario="{activador}">
+                <form class="simulador-formulario" @submit.prevent="calcular">
+                    <h3>Preguntas y respuestas</h3>
+                    <p v-if="!preguntasActivas.length" class="simulador-vacio">No hay preguntas activas para probar. El motor podrá calcular solo el precio base.</p>
+                    <p v-else-if="!preguntasAdicionales.length" class="simulador-vacio" role="status">
+                        Este servicio no tiene preguntas adicionales configuradas. Podés probar el precio base según el tipo de cliente.
+                    </p>
+                    <div v-for="pregunta in preguntasActivas" :key="pregunta.id" class="simulador-pregunta">
+                        <SelectorSiNo v-if="pregunta.is_yes_no" v-model="respuestas[pregunta.id]" :question="pregunta"
+                                      :required="Boolean(pregunta.required)"/>
+                        <template v-else>
+                            <label class="simulador-etiqueta" :for="`simulacion-${pregunta.id}`">
+                                {{ pregunta.question }}<span v-if="pregunta.required"> *</span>
+                            </label>
+                            <F v-if="pregunta.input_type === 'single_choice'"
+                               v-model="respuestas[pregunta.id]" type="select" :options="opciones(pregunta)"
+                               placeholder="Seleccioná una opción"/>
+                            <fieldset v-else-if="pregunta.input_type === 'multiple_choice'" class="simulador-opciones">
+                                <legend class="visually-hidden">{{ pregunta.question }}</legend>
+                                <label v-for="opcion in pregunta.options" :key="opcion.id" class="simulador-opcion">
+                                    <input v-model="respuestas[pregunta.id]" type="checkbox" :value="opcion.id">
+                                    <span>{{ opcion.label }}</span>
+                                </label>
+                            </fieldset>
+                            <F v-else-if="pregunta.input_type === 'number'" v-model="respuestas[pregunta.id]"
+                               type="number" min="1" max="10000" step="1" placeholder="Ingresá una cantidad"/>
+                            <F v-else v-model="respuestas[pregunta.id]" type="textarea"
+                               placeholder="Escribí una respuesta de prueba"/>
+                        </template>
+                    </div>
+                    <!-- La vista móvil se abre sin enviar las respuestas al motor. -->
+                    <ResumenDocumentoMovil v-bind="resumenMovil" :activador="activador" accion="Ver estimación"/>
+                    <div class="form-actions acciones-economicas">
+                        <B variant="secondary" class="simulador-reinicio" @click="reiniciar"><I name="restart"/>Empezar de nuevo</B>
+                        <B type="submit" :disabled="cargando">{{ cargando ? 'Calculando…' : 'Calcular simulación' }}</B>
+                    </div>
+                </form>
+            </template>
+        </AsistenteEconomico>
     </section>
 </template>
 
 <style scoped>
-/* Las dos columnas pueden reducirse sin empujar el ancho de la ficha que las contiene. */
-.simulador-estimacion { container-type:inline-size; box-sizing:border-box; width:100%; max-width:100%; min-width:0; padding:clamp(18px, 2.5vw, 28px); }
+/* La ficha conserva sus márgenes y el asistente decide la distribución según el ancho disponible. */
+.simulador-estimacion { box-sizing:border-box; width:100%; max-width:100%; min-width:0; padding:clamp(18px, 2.5vw, 28px); }
 .simulador-cabecera { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; min-width:0; margin-bottom:18px; }
 .simulador-cabecera > div { min-width:0; }
-.simulador-cabecera h2 { margin:0 0 6px; color:#163b65; font-size:1.3rem; }
+.simulador-cabecera h2 { margin:0 0 6px; color:#153b64; font-size:1.3rem; }
 .simulador-cabecera p { margin:0; color:#446075; }
-.simulador-eyebrow { margin:0 0 6px !important; color:#2574a9 !important; font-size:.74rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.simulador-eyebrow { margin:0 0 6px !important; color:#1f6f7f !important; font-size:.74rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
 .simulador-servicio { flex:0 1 auto; max-width:40%; padding:6px 10px; border-radius:999px; background:#f5f9fa; color:#446075; font-size:.8rem; overflow-wrap:anywhere; }
-.simulador-columnas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; min-width:0; }
-.simulador-formulario { box-sizing:border-box; width:100%; max-width:100%; min-width:0; align-self:start; padding:18px; border:1px solid #d3e3e8; border-radius:14px; background:#fff; }
-.simulador-formulario > *,.simulador-resultado > * { min-width:0; }
+.simulador-formulario { box-sizing:border-box; width:100%; max-width:100%; min-width:0; align-self:start; padding:18px; border:1px solid #1f6f7f33; border-radius:14px; background:#fff; }
+.simulador-formulario > * { min-width:0; }
 .simulador-formulario h3 { margin:0 0 14px; color:#153b64; font-size:1.06rem; }
 .simulador-pregunta { display:grid; gap:7px; margin:0 0 16px; }
 .simulador-pregunta :deep(.field),.simulador-pregunta :deep(.v-input),.simulador-pregunta :deep(.v-field) { min-width:0; max-width:100%; }
 .simulador-etiqueta { color:#153b64; font-size:.9rem; font-weight:600; }
 .simulador-etiqueta span { color:#1f6f7f; }
-.simulador-opciones { margin:0; padding:10px 14px; border:1px solid #d3e3e8; border-radius:10px; }
+.simulador-opciones { margin:0; padding:10px 14px; border:1px solid #1f6f7f33; border-radius:10px; }
 .simulador-opcion { display:flex; align-items:center; gap:9px; min-height:32px; color:#153b64; }
 .simulador-opcion input { width:16px; height:16px; accent-color:#1f6f7f; }
-.simulador-acciones { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:20px; }
-.simulador-boton { min-height:40px; padding:8px 16px; border:1px solid #153b64; border-radius:8px; font:inherit; font-size:.9rem; cursor:pointer; }
-.simulador-principal { background:#153b64; color:#fff; font-weight:700; }
-.simulador-principal:disabled { opacity:.6; cursor:wait; }
-.simulador-secundario { background:#fff; color:#153b64; }
+.simulador-reinicio { margin-right:auto; }
+.simulador-reinicio .icon { width:18px; height:18px; margin-right:8px; }
 .simulador-vacio,.simulador-ayuda { margin:0; padding:12px 14px; border-left:3px solid #2db3a3; background:#f5f9fa; color:#446075; font-size:.88rem; }
 .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-@media (max-width:760px) { .simulador-columnas { grid-template-columns:minmax(0,1fr); } }
-/* También considera el ancho que deja la navegación del administrador, no solo el viewport. */
-@container (max-width:760px) { .simulador-columnas { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:560px) {
     .simulador-cabecera { flex-direction:column; gap:10px; }
     .simulador-servicio { max-width:100%; }
     .simulador-formulario { padding:15px; }
-    .simulador-acciones { justify-content:stretch; }
-    .simulador-acciones .simulador-boton { flex:1 1 auto; }
 }
 </style>

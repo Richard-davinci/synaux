@@ -55,6 +55,12 @@ flowchart TD
     M --> P[Proyecto en desarrollo]
 ```
 
+### Preparación del presupuesto en Gestión — implementado
+
+El asistente muestra el presupuesto junto al formulario en Cliente o Solicitud, Servicios y Condiciones. En celular, el resumen de cada paso tiene el botón **Ver presupuesto** y **Cerrar** te devuelve al formulario con tus cambios.
+
+Podés guardar el borrador desde el pie del paso. En Condiciones, confirmá **Enviar presupuesto** para un pedido existente o **Emitir presupuesto** para un destinatario externo. Luego podés descargar el PDF desde el detalle de la versión. Los importes vacíos quedan por definir y los ceros ingresados expresamente se muestran como cero.
+
 ### Detalles del plan de pago
 
 - El plan y las fechas o hitos se acuerdan en el presupuesto y quedan asociados a su versión.

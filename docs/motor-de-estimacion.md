@@ -206,4 +206,8 @@ El importador remoto anterior, que escribía tarifas comerciales, fue retirado y
 
 ## Presentación común del documento
 
-DocumentoEstimacion.vue reutiliza DocumentoPresupuesto en modo estimación para solicitud y simulador administrativo. ResumenSolicitud.vue solo lo posiciona; adaptarSimulacionDocumento en SimuladorEstimacion.vue traduce los nombres de campos administrativos al contrato de presentación, conservando importes, cantidades y estados. La equivalencia administrativa mantiene el formateo/conversión de presentación que ya existía, con el CCL de la respuesta. La del cliente utiliza los equivalentes recibidos del servidor. No se modificaron ServiceCatalog, endpoints, validaciones, guardado o envío.
+`DocumentoEstimacion.vue` reutiliza la hoja de `DocumentoPresupuesto.vue` y recibe la respuesta automática de la solicitud o la adaptación de la respuesta manual del simulador. `presentacionEstimacion.js` formatea el resumen y presenta los renglones recuperados de la instantánea. El proveedor de ambas estimaciones lee los campos comerciales de `Organizacion::datosParaEstimacion()`.
+
+`AsistenteEconomico.vue` distribuye ambos paneles en dos columnas cuando hay más de 850 px útiles. En menos espacio, `ResumenDocumentoMovil.vue` activa el diálogo fullscreen de Vuetify, cuyo cuerpo tiene el único desplazamiento. La hoja en edición se ajusta al ancho disponible. Las vistas de versiones emitidas y sus PDF conservan su presentación y su emisor guardado.
+
+En Gestión, `EditorPresupuesto.vue` actualiza el documento con los importes ingresados y conserva subtotal, IVA y plan de pago. `VistaPreviaPresupuesto.vue` usa ese resultado para el resumen móvil y mantiene la confirmación del envío o la emisión. El guardado usa las mismas rutas de Laravel y las mismas reglas de validación, persistencia e historial.
