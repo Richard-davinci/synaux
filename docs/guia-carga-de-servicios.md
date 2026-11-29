@@ -198,3 +198,5 @@ El simulador usa el documento del asistente del cliente con los datos comerciale
 En escritorio, consultá el documento a la derecha del formulario. Cuando el ancho disponible es menor, el resumen y **Ver estimación** aparecen antes de las acciones. La hoja se abre a pantalla completa y al cerrarla podés seguir editando las mismas respuestas.
 
 Mientras está activa la pestaña **Estimación**, el menú lateral deja disponible su columna y el navbar superior sigue visible. Al pasar a otra pestaña, el menú recupera su estado. En la hoja, Cliente y Proveedor aparecen en ese orden, cada uno en una fila de ancho completo.
+
+El simulador aprovecha el ancho completo del área, con márgenes exteriores de 24 px en escritorio y 16 px en celular. En escritorio asigna 55 % al formulario y 45 % a la hoja, después de descontar la separación. La hoja blanca comparte presentación con el estimador y el presupuestador; conserva el importe del servidor, los adicionales y el aviso de resultado desactualizado. Las otras pestañas mantienen su distribución habitual.

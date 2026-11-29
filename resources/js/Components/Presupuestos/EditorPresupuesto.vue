@@ -343,7 +343,6 @@ function save(send) {
 
 .budget-heading {
     margin: 0 0 20px;
-    max-width: 860px;
 }
 
 .budget-heading h1 {

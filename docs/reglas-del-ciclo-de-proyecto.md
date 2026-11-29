@@ -61,6 +61,8 @@ El asistente muestra el presupuesto junto al formulario en Cliente o Solicitud, 
 
 Durante el alta y la edición, el asistente ocupa el espacio habitual del menú lateral y conserva el navbar superior. El menú vuelve al salir. La vista previa dedica una fila completa al cliente y otra al proveedor.
 
+La página usa ancho fluido, márgenes de 24 px en escritorio y 16 px en celular. En escritorio reparte el espacio 55/45 entre formulario y hoja, descontando la separación. El documento blanco destaca el total, conserva subtotal, IVA, plazos, condiciones y plan de pago; no tiene scroll interno. Las versiones emitidas y los PDF mantienen su presentación anterior.
+
 Podés guardar el borrador desde el pie del paso. En Condiciones, confirmá **Enviar presupuesto** para un pedido existente o **Emitir presupuesto** para un destinatario externo. Luego podés descargar el PDF desde el detalle de la versión. Los importes vacíos quedan por definir y los ceros ingresados expresamente se muestran como cero.
 
 ### Detalles del plan de pago

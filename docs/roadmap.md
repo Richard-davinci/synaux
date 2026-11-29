@@ -202,3 +202,11 @@ Verificación comparativa antes/después en 375/768/1024/1440/1920 px: mismas al
 **Implementado.** Cliente y Proveedor ocupan filas completas en las hojas de los asistentes. El layout retira la columna lateral durante el simulador, el estimador y la edición de presupuestos. Al salir, vuelve el menú con su estado. El navbar y la vista fullscreen conservan su funcionamiento.
 
 Verificación en Chromium a 375 y 1440 px. Se comprobó el retorno del menú al alternar pestañas del editor de servicios y al salir de los recorridos de alta y edición. Compilación y 218 pruebas Laravel aprobadas. En frontend pasan 24 de 25, con la falla de cálculo previa ya registrada. Sin migraciones. Documentación funcional y técnica actualizada. Commit: **ui: ampliar el espacio de los asistentes economicos**.
+
+## Refinamiento de los tres asistentes económicos — 29/11/2026
+
+**Implementado.** Ancho fluido acotado al simulador, estimador y presupuestador; márgenes 24/16 px; proporción 55/45 descontando la separación; menú lateral suspendido y restaurado al salir. Hoja blanca con logo original, partes en filas independientes, separadores sutiles, etiquetas visuales de servicios/adicionales y total destacado con ARS/CCL cuando corresponden. Conservados navbar, fullscreen móvil y datos del formulario. Otras pantallas y versiones emitidas mantienen sus estilos. Sin cambios de motor, importes, persistencia, versionado o base de datos.
+
+Verificación: compilación; 12 pruebas de presentación frontend; 19 pruebas Laravel específicas (464 aserciones) de simulación y recorridos. Chromium en 375/768/1024/1440 px para los tres flujos: sin desbordamiento horizontal ni errores JavaScript; fullscreen, conservación de campos, altura natural del documento y retorno del menú comprobados. [Capturas y metodología](capturas/asistentes-ancho-completo/README.md). No se repitió la suite completa ni se corrigió la falla frontend preexistente ajena a este ajuste. Sin nuevas migraciones o funciones económicas; etapa 8 no iniciada.
+
+Checklist: código implementado; pruebas específicas; verificación visual; documentación funcional y técnica; índice y roadmap actualizados. Commit de cierre: **ui: refinar asistentes economicos de ancho completo**. Sin push.

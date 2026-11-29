@@ -91,7 +91,7 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
 }, {flush: 'post'});
 </script>
 <template>
-    <v-app class="synaux-app" :data-workspace-role="mostrarPanel ? area : undefined"
+    <v-app class="synaux-app" :class="{'flujo-economico-activo': menuSuspendido}" :data-workspace-role="mostrarPanel ? area : undefined"
            :data-navbar-role="navbarRole || undefined"
            :style="{ '--navbar-height': (showSiteHeader ? headerHeight : 0) + 'px', '--workspace-bar-height': workspaceBarHeight + 'px', '--workspace-panel-width': anchoPanel + 'px' }">
         <!-- Las páginas con encabezado reservan su altura; la landing conserva el salto por teclado. -->
@@ -123,7 +123,7 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
                 </div>
             </aside>
             <v-main id="contenido" class="workspace-content" tabindex="-1">
-                <MigasNavegacion v-if="marcoPrivado && migasPanel.length" :niveles="migasPanel"/>
+                <MigasNavegacion v-if="marcoPrivado && migasPanel.length" class="workspace-migas" :niveles="migasPanel"/>
                 <slot/>
             </v-main>
         </div>
@@ -216,6 +216,23 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
 .workspace-content {
     min-width: 0;
     width: 100%;
+}
+
+/* El ancho fluido existe solo mientras está montado uno de los tres asistentes económicos. */
+.flujo-economico-activo .workspace-content :deep(.page.shell),
+.flujo-economico-activo .workspace-content :deep(.workspace-migas) {
+    width: calc(100% - 48px);
+    max-width: none;
+    margin-inline: 24px;
+    padding-inline: 0;
+}
+
+@media (max-width: 760px) {
+    .flujo-economico-activo .workspace-content :deep(.page.shell),
+    .flujo-economico-activo .workspace-content :deep(.workspace-migas) {
+        width: calc(100% - 32px);
+        margin-inline: 16px;
+    }
 }
 
 /* El fondo de la columna llega al pie. El menú se mantiene debajo del navbar al hacer scroll. */

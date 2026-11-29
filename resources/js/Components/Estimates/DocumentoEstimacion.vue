@@ -26,20 +26,20 @@ const documento = computed(() => {
     // El documento presenta el desglose recibido; no vuelve a calcular precios, cantidades ni porcentajes.
     const vista = pricing.livePreview;
     if (vista) {
-        renglones.push({description: [selectedService?.name, 'Precio base', vista.principal?.segmento].filter(Boolean).join('\n'),
+        renglones.push({tipo:'principal', description: [selectedService?.name, 'Precio base', vista.principal?.segmento].filter(Boolean).join('\n'),
             importe: importe({min:vista.base?.minimo, max:vista.base?.maximo}, vista.moneda)});
         for (const item of vista.adicionales ?? []) {
             const detalle = item.tipo_importe === 'porcentaje'
                 ? (item.porcentaje == null ? 'Porcentaje pendiente' : item.porcentaje + ' % sobre el precio base · una vez por servicio')
                 : [modosCobroAdicionales.find(m=>m.value===item.modo_cobro)?.label, item.quantity + ' ' + (item.unit ?? 'unidad')].filter(Boolean).join(' · ');
-            renglones.push({description:[item.name, detalle, item.activado_por?.length ? 'Activado por: ' + item.activado_por.join(' · ') : ''].filter(Boolean).join('\n'), importe:item.modalidad_precio === 'cotizacion' ? 'A cotizar'
+            renglones.push({tipo:'adicional', description:[item.name, detalle, item.activado_por?.length ? 'Activado por: ' + item.activado_por.join(' · ') : ''].filter(Boolean).join('\n'), importe:item.modalidad_precio === 'cotizacion' ? 'A cotizar'
                 : importe({min:item.subtotal_minimo, max:item.subtotal_maximo}, vista.moneda)});
         }
         for (const item of vista.servicios_adicionales ?? []) {
             const notas = form.additional_services.find(s=>s.service_id == item.service_id)?.notes?.trim();
             const conceptos = (item.conceptos ?? []).map(c=>[c.name, c.quantity + ' ' + (c.unit ?? 'unidad'),
                 c.modalidad_precio === 'cotizacion' ? 'A cotizar' : 'Precio unitario: ' + importe({min:c.min, max:c.max}, item.moneda)].join(' · '));
-            renglones.push({description:[item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), notas, ...conceptos].filter(Boolean).join('\n'),
+            renglones.push({tipo:'servicio_adicional', description:[item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), notas, ...conceptos].filter(Boolean).join('\n'),
                 importe:(item.estado !== 'listo' && item.subtotal_minimo != null ? 'Subtotal conocido: ' : '')
                     + importe({min:item.subtotal_minimo, max:item.subtotal_maximo}, item.moneda)});
         }
@@ -59,6 +59,7 @@ const documento = computed(() => {
             ? 'Estimación guardada · ' + date(props.estimacionGuardada.created_at)
             : linea.segment;
         renglones.push({
+            tipo:'principal',
             description: [selectedService.name, referencia].filter(Boolean).join('\n'),
             importe: linea.priced ? importe(linea, moneda)
                 : linea.hasKnownAmount ? 'Subtotal conocido: ' + importe(linea, moneda) + ' · saldo a cotizar' : 'A cotizar',
@@ -76,6 +77,7 @@ const documento = computed(() => {
         const concepto = valida && cantidad > 1 ? nombre + ' × ' + cantidad : nombre;
         const referencia = linea?.preliminar ? ['Referencia preliminar', linea.segment].filter(Boolean).join(' · ') : '';
         renglones.push({
+            tipo:'servicio_adicional',
             description: [concepto, referencia, servicio.notes?.trim()].filter(Boolean).join('\n'),
             importe: linea?.priced ? importe(linea, moneda)
                 : linea?.hasKnownAmount ? 'Subtotal conocido: ' + importe(linea, moneda) + ' · saldo a cotizar'
@@ -95,6 +97,7 @@ const estimacion = computed(() => {
     return {
         alcance: form.description.trim(),
         identificacion: props.simulacion ? 'Simulación administrativa' : 'Vista previa en vivo',
+        fecha: props.estimacionGuardada?.created_at ?? new Date().toISOString(),
         moneda: pricing.summaryCurrency,
         equivalente: equivalente.value,
         ccl: pricing.livePreview?.ccl?.valor,

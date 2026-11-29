@@ -51,6 +51,8 @@ En los tres pasos (Servicios, Proyecto y Confirmar y enviar), escritorio muestra
 
 Al iniciar o editar una preparación, el menú lateral libera su espacio y el navbar superior permanece visible. El menú vuelve al salir. La hoja muestra primero Cliente y después Proveedor, cada uno en una fila de ancho completo.
 
+Estos procesos aprovechan todo el ancho, con márgenes de 24 px en escritorio y 16 px en celular. Formulario y documento se distribuyen en proporción 55/45, descontando la separación. La hoja blanca conserva el logo original, separa el servicio principal de los adicionales y destaca el importe en la moneda del cálculo; debajo muestra ARS y CCL cuando están disponibles. Solo se desplaza la página o, al abrir el documento móvil, la pantalla completa del visor.
+
 El documento muestra contacto, alcance, base, adicionales y total o subtotal del cálculo automático. Al retomar una estimación guardada, el desglose del servicio principal usa la base, los adicionales y la moneda capturados al guardarla.
 
 ### Identidad del proveedor y desplazamiento
@@ -71,4 +73,4 @@ El documento muestra el estado y las respuestas pendientes debajo del encabezado
 
 ### Distribución del navbar
 
-Actualización: 29 de noviembre de 2026. El navbar utiliza todo el ancho: logotipo a la izquierda y navegación/acciones de cuenta agrupadas a la derecha. Mantiene 20 px de margen lateral mínimo y respeta las áreas seguras del dispositivo. Conserva alturas, estilos, permisos y menú móvil. Los contenedores del contenido principal mantienen sus anchos y centrado anteriores.
+Actualización: 29 de noviembre de 2026. El navbar utiliza todo el ancho: logotipo a la izquierda y navegación/acciones de cuenta agrupadas a la derecha. Mantiene 20 px de margen lateral mínimo y respeta las áreas seguras del dispositivo. Conserva alturas, estilos, permisos y menú móvil. El contenido principal conserva sus contenedores habituales, salvo los tres asistentes económicos de ancho fluido.

@@ -45,13 +45,15 @@ onBeforeUnmount(() => restaurarMenu?.());
 .asistente-economico {
     container: asistente-economico / inline-size;
     min-width: 0;
+    width: 100%;
+    max-width: none;
 }
 
 .asistente-economico-columnas {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
     align-items: start;
-    gap: clamp(16px, 2.5vw, 28px);
+    gap: 24px;
 }
 
 .asistente-economico-formulario, .asistente-economico-documento {
@@ -86,8 +88,8 @@ onBeforeUnmount(() => restaurarMenu?.());
 .dialogo-documento-cuerpo {
     height: 100%;
     overflow-y: auto;
-    padding: 12px;
-    background: #f5f9fa;
+    padding: 16px;
+    background: #fff;
 }
 
 .dialogo-documento-cabecera {
@@ -100,7 +102,7 @@ onBeforeUnmount(() => restaurarMenu?.());
     gap: 8px;
     padding-block: 8px;
     margin-bottom: 8px;
-    background: #f5f9fa;
+    background: #fff;
 }
 
 .dialogo-documento-cabecera h2 {
@@ -108,4 +110,6 @@ onBeforeUnmount(() => restaurarMenu?.());
     color: #153b64;
     font: 700 1.05rem/1.3 'Space Grotesk', sans-serif;
 }
+
+@media (max-width:760px) { .asistente-economico-columnas { gap:16px; } }
 </style>
