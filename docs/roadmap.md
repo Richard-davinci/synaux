@@ -2,6 +2,10 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Alineación de migas del panel — 29/11/2026
+
+Implementado: las migas generadas por el layout privado se ubican dentro del mismo `v-container fluid` que el título y el contenido. En Gestión y las demás áreas privadas comparten el margen responsive de 16/24 px, en lugar de centrarse en un ancho máximo de 1180 px. Las fichas que dibujan sus propias migas conservan su disposición. Sin cambios de rutas, permisos ni datos. Compilación verificada; revisión visual manual pendiente.
+
 ## Selector Sí/No compacto — 29/11/2026
 
 Implementado: los radios compartidos del simulador administrativo y el estimador del cliente tienen un control de 16 px dentro de opciones de 40 px de alto. El estilo global de inputs ya no agranda estas opciones; los identificadores y la selección no cambian. El editor de presupuestos formales no presenta preguntas Sí/No; conserva su interruptor de IVA. Sin cambios económicos ni migraciones. Verificación visual manual pendiente.

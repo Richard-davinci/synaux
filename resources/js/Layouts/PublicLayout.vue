@@ -123,9 +123,10 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
                 </div>
             </aside>
             <v-main id="contenido" class="workspace-content" tabindex="-1">
-                <MigasNavegacion v-if="marcoPrivado && migasPanel.length" class="workspace-migas" :niveles="migasPanel"/>
-                <!-- El layout administra una sola vez el margen horizontal de las pantallas. -->
+                <!-- Las migas comparten el margen del contenido fluido; así comienzan junto al título de cada vista. -->
                 <v-container fluid class="contenedor-principal px-4 px-md-6 py-0">
+                    <MigasNavegacion v-if="marcoPrivado && migasPanel.length" class="workspace-migas"
+                                     :niveles="migasPanel" dentro-de-contenedor/>
                     <slot/>
                 </v-container>
             </v-main>
