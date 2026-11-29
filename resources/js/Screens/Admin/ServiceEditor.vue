@@ -145,16 +145,16 @@ function guardar() {
                 <v-card tag="section" class="card catalog-section" aria-labelledby="ficha-alcance">
                     <h2 id="ficha-alcance">Alcance del servicio</h2>
                     <div class="catalog-fields">
-                        <F v-model="service.description" label="Descripción completa" type="textarea"
+                        <F v-model="service.description" label="Descripción completa" type="textarea" altura-ajustable
                            hint="Explicá el objetivo del servicio." required maxlength="10000"
                            :error="service.errors.description"/>
-                        <F v-model="service.deliverables" label="Prestaciones incluidas (una por línea)" type="textarea"
+                        <F v-model="service.deliverables" label="Prestaciones incluidas (una por línea)" type="textarea" altura-ajustable
                            hint="Lo que recibe el cliente por el precio base." required maxlength="10000"
                            :error="service.errors.deliverables"/>
-                        <F v-model="service.excluded_items" label="Prestaciones no incluidas (una por línea)" type="textarea"
+                        <F v-model="service.excluded_items" label="Prestaciones no incluidas (una por línea)" type="textarea" altura-ajustable
                            hint="Aclaraciones comerciales; no hace falta convertir cada una en un adicional." maxlength="10000"
                            :error="service.errors.excluded_items"/>
-                        <F v-model="service.conditions" class="catalog-wide" label="Condiciones y limitaciones" type="textarea"
+                        <F v-model="service.conditions" class="catalog-wide" label="Condiciones y limitaciones" type="textarea" altura-ajustable
                            hint="Plazos, supuestos, dependencias del cliente y límites del servicio." maxlength="10000"
                            :error="service.errors.conditions"/>
                     </div>

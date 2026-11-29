@@ -22,6 +22,7 @@ const props = defineProps({
     placeholder: String,
     disabled: Boolean,
     readonly: Boolean,
+    alturaAjustable: Boolean,
     minlength: [String, Number],
     maxlength: [String, Number]
 });
@@ -84,9 +85,11 @@ function invalidSelection() {
                    :value="hasSelection ? 'selected' : ''" :disabled="disabled" required
                    @invalid.prevent="invalidSelection">
         </template>
+        <!-- El ajuste manual es opcional: Vuetify deshabilita el redimensionado cuando auto-grow está activo. -->
         <VTextarea v-else-if="type === 'textarea'" class="synaux-field-control" v-bind="common"
                    :model-value="modelValue" :required="required" :minlength="minlength" :maxlength="maxlength"
-                   :placeholder="placeholder" rows="3" auto-grow @update:model-value="update"/>
+                   :placeholder="placeholder" :rows="alturaAjustable ? 4 : 3" :auto-grow="!alturaAjustable"
+                   @update:model-value="update"/>
         <VTextField v-else class="synaux-field-control" v-bind="common" :model-value="modelValue"
                     :type="type === 'password' ? (passwordVisible ? 'text' : 'password') : type" :required="required"
                     :readonly="readonly"

@@ -2,6 +2,10 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Altura ajustable en alcance del servicio — 29/11/2026
+
+Implementado: los cuatro campos largos de Información y alcance admiten redimensionado vertical manual. `FormField.vue` conserva el crecimiento automático en los demás formularios y lo desactiva solo al recibir `alturaAjustable`. Sin migraciones ni cambios de datos. Prueba frontend específica aprobada; revisión visual manual pendiente.
+
 ## Alineación de migas del panel — 29/11/2026
 
 Implementado: las migas generadas por el layout privado se ubican dentro del mismo `v-container fluid` que el título y el contenido. En Gestión y las demás áreas privadas comparten el margen responsive de 16/24 px, en lugar de centrarse en un ancho máximo de 1180 px. Las fichas que dibujan sus propias migas conservan su disposición. Sin cambios de rutas, permisos ni datos. Compilación verificada; revisión visual manual pendiente.

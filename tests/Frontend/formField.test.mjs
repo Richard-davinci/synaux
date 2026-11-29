@@ -92,3 +92,13 @@ test('el área de texto conserva su contenido y validación obligatoria', async 
     assert.match(html, /maxlength="140"/);
     assert.match(html, /Contenido de prueba/);
 });
+
+// El formulario de servicios puede ajustar la altura sin cambiar el crecimiento automático de otros campos.
+test('el área de texto ajustable no activa el crecimiento automático de Vuetify', async () => {
+    const ajustable = await render({label: 'Alcance', type: 'textarea', modelValue: 'Texto', alturaAjustable: true});
+    const habitual = await render({label: 'Descripción', type: 'textarea', modelValue: 'Texto'});
+    assert.doesNotMatch(ajustable, /v-textarea--no-resize/);
+    assert.doesNotMatch(ajustable, /v-textarea--auto-grow/);
+    assert.match(ajustable, /rows="4"/);
+    assert.match(habitual, /v-textarea--auto-grow/);
+});
