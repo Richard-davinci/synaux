@@ -77,4 +77,4 @@ El cierre del estimador aparece a la derecha con fondo azul institucional y text
 
 ### Distribución del navbar
 
-Actualización: 29 de noviembre de 2026. El navbar utiliza todo el ancho: logotipo a la izquierda y navegación/acciones de cuenta agrupadas a la derecha. Mantiene 20 px de margen lateral mínimo y respeta las áreas seguras del dispositivo. Conserva alturas, estilos, permisos y menú móvil. El contenido principal utiliza los contenedores centrados propios de cada pantalla.
+Actualización: 29 de noviembre de 2026. El navbar utiliza todo el ancho: logotipo a la izquierda y navegación/acciones de cuenta agrupadas a la derecha. Mantiene 20 px de margen lateral mínimo y respeta las áreas seguras del dispositivo. Conserva alturas, estilos, permisos y menú móvil. El contenido principal utiliza el contenedor fluido del layout con 16 px de margen lateral en móvil y 24 px desde el breakpoint `md`.
