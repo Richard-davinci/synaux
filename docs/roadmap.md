@@ -226,3 +226,7 @@ Compilación aprobada. Pasan las 12 pruebas frontend y las 10 específicas del s
 ## Cliente y proveedor en dos columnas — 29/11/2026
 
 Por indicación del usuario, la hoja del estimador y del presupuestador vuelve a mostrar Cliente y Proveedor en dos columnas. Se apilan cuando el documento mide hasta 420 px. Cambio exclusivo de CSS en `DocumentoPresupuesto.vue`; el simulador no se modifica. Compilación y 12 pruebas frontend aprobadas; distribución verificada en Chromium a 1440/375 px, sin desbordamiento de las partes. Documentación funcional y técnica actualizada. Commit: **ui: mostrar cliente y proveedor en dos columnas**. Sin push.
+
+## Aire exterior de la vista económica — 29/11/2026
+
+Ajuste solicitado para toda la pantalla, no para los bloques de Cliente/Proveedor: márgenes laterales de 40 px en escritorio y 24 px hasta 760 px; separación de 32 px entre formulario y documento (16 px en celular); 24 px bajo el encabezado y los pasos. Se conserva la proporción 55/45. El simulador, el navbar y el interior del documento no se modifican. Compilación aprobada; verificados estimador y presupuestador en Chromium a 375/1024/1440 px, con márgenes simétricos y sin desplazamiento horizontal. Documentación funcional y técnica actualizada. Commit: **ui: dar aire exterior a las vistas economicas**. Sin push.

@@ -51,7 +51,7 @@ En los tres pasos (Servicios, Proyecto y Confirmar y enviar), escritorio muestra
 
 Al iniciar o editar una preparación, el menú lateral libera su espacio y el navbar superior permanece visible. El menú vuelve al salir. La hoja muestra Cliente y Proveedor en dos columnas; cuando la hoja mide hasta 420 px se apilan para conservar la legibilidad.
 
-Estos procesos aprovechan todo el ancho, con márgenes de 24 px en escritorio y 16 px en celular. Formulario y documento se distribuyen en proporción 55/45, descontando la separación. La hoja conserva el diseño anterior con encabezado azul, logo original y desglose recibido; debajo del importe muestra ARS y CCL cuando están disponibles. Solo se desplaza la página o, al abrir el documento móvil, la pantalla completa del visor. El simulador administrativo mantiene su ancho centrado anterior.
+Estos procesos aprovechan todo el ancho, con márgenes de 40 px en escritorio y 24 px en celular. Formulario y documento se distribuyen en proporción 55/45, descontando la separación. La hoja conserva el diseño anterior con encabezado azul, logo original y desglose recibido; debajo del importe muestra ARS y CCL cuando están disponibles. Solo se desplaza la página o, al abrir el documento móvil, la pantalla completa del visor. El simulador administrativo mantiene su ancho centrado anterior.
 
 El documento muestra contacto, alcance, base, adicionales y total o subtotal del cálculo automático. Al retomar una estimación guardada, el desglose del servicio principal usa la base, los adicionales y la moneda capturados al guardarla.
 

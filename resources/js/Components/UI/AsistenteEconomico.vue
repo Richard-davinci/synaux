@@ -53,7 +53,7 @@ onBeforeUnmount(() => restaurarMenu?.());
     display: grid;
     grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
     align-items: start;
-    gap: 24px;
+    gap: 32px;
 }
 
 .asistente-economico-formulario, .asistente-economico-documento {

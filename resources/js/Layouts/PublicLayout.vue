@@ -218,20 +218,26 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
     width: 100%;
 }
 
-/* El ancho fluido existe solo mientras está montado uno de los tres asistentes económicos. */
+/* El estimador y el presupuestador aprovechan el ancho con aire exterior; el simulador conserva su contenedor. */
 .flujo-economico-activo .workspace-content :deep(.page.shell),
 .flujo-economico-activo .workspace-content :deep(.workspace-migas) {
-    width: calc(100% - 48px);
+    width: calc(100% - 80px);
     max-width: none;
-    margin-inline: 24px;
+    margin-inline: 40px;
     padding-inline: 0;
+}
+
+/* Encabezado, pasos y tarjetas mantienen un ritmo vertical común durante estos procesos. */
+.flujo-economico-activo .workspace-content :deep(.page-title),
+.flujo-economico-activo .workspace-content :deep(.pasos-asistente) {
+    margin-bottom: 24px;
 }
 
 @media (max-width: 760px) {
     .flujo-economico-activo .workspace-content :deep(.page.shell),
     .flujo-economico-activo .workspace-content :deep(.workspace-migas) {
-        width: calc(100% - 32px);
-        margin-inline: 16px;
+        width: calc(100% - 48px);
+        margin-inline: 24px;
     }
 }
 
