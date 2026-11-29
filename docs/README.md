@@ -31,4 +31,5 @@ Cada cambio debe actualizar los documentos afectados y el roadmap, con fecha, ve
 
 - [Referencias tarifarias externas](referencias-tarifarias-externas.md): formato JSON, importación controlada, procedencia, historial y comparación administrativa sin cambiar precios propios.
 - [Documento original de referencias](referencias/tarifas-referencia.md) y [fuente estructurada](referencias/tarifas-referencia.json): transcripción aportada, 62 servicios y 186 referencias, con conversiones explícitas.
+- [Referencias tarifarias en Word](referencias/tarifas-referencia.docx): versión de consulta con servicios, segmentos, importes, unidades y procedencia.
 - [Informe de etapa 7](informe-etapa-7.md): auditoría del importador, migración pendiente, pruebas, capturas y condiciones de habilitación.
