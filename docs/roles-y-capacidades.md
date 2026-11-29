@@ -33,7 +33,8 @@ El administrador reúne dos ámbitos: **Administración** y **Gestión**. El sup
 | Consultar cartera de clientes de synaux | Sí | Sí | No | No |
 | Gestionar proyectos y asignar seguimiento, ejecución y colaboradores | Sí | Sí | No | No |
 | Consultar alcance y checklist de un proyecto asignado | Sí | Sí | Sí, como responsable o colaborador | Solo sus proyectos |
-| Actualizar tareas de un proyecto asignado | Sí | Sí | Sí, solo responsable principal | No |
+| Crear, editar, asignar y eliminar tareas | Sí | Sí | Sí, solo responsable principal | No |
+| Completar o reabrir una tarea propia | Sí | Sí | Sí, responsable principal o colaborador asignado | No |
 | Revisar comprobantes de pago | Sí | Sí | No | No |
 | Presentar comprobante de un pago propio | No | No | No | Sí |
 | Administrar trabajos del portfolio de synaux | Sí | Sí | No | No |
@@ -42,7 +43,7 @@ El administrador reúne dos ámbitos: **Administración** y **Gestión**. El sup
 
 El acceso a cada registro privado se filtra por propiedad, emisión, membresía o asignación; tener el rol de administrador no quita esas comprobaciones.
 
-La etapa 8.1 agrega colaboradores internos sin cambiar su rol global. Pueden ver únicamente los proyectos en los que mantienen un vínculo activo; un colaborador desvinculado pierde ese acceso. No pueden gestionar asignaciones, tareas, presupuestos ni pagos. Gestión conserva un único responsable de seguimiento y uno principal de ejecución por proyecto. Las reasignaciones y bajas permanecen en el historial; el equipo activo no se deriva de ese historial.
+La etapa 8.1 agrega colaboradores internos sin cambiar su rol global. Pueden ver únicamente los proyectos en los que mantienen un vínculo activo; un colaborador desvinculado pierde ese acceso. La etapa 8.2 permite a cada colaborador completar o reabrir solo sus tareas asignadas, sin concederle edición del checklist, gestión de equipo, presupuestos ni pagos. Gestión conserva un único responsable de seguimiento y uno principal de ejecución por proyecto. Las reasignaciones y bajas permanecen en el historial; el equipo activo no se deriva de ese historial.
 
 Las referencias tarifarias de la etapa 7 requieren el permiso real de Administración, incluso para consultar el detalle o previsualizar archivos. No son visibles para clientes, profesionales ni supervisores. Su importación conserva versiones externas y no habilita cambios comerciales. La estructura nueva sigue pendiente de autorización en la base local. Ver [guía de referencias](referencias-tarifarias-externas.md).
 

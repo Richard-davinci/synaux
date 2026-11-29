@@ -26,7 +26,7 @@ Los diagramas describen el recorrido funcional. La tabla distingue lo que ya hac
 | Equipo del proyecto | Hay una persona de seguimiento, una responsable principal de ejecución y varios colaboradores internos activos. Gestión puede reasignar y desvincular; el historial conserva cada cambio. | Implementado, etapa 8.1 |
 | Propuesta aceptada | Si el presupuesto proviene de una propuesta aceptada, quien la presentó queda registrado como responsable inicial. | Implementado |
 | Inicio | El proyecto no puede pasar a «En desarrollo» si falta responsable. Si el plan incluye seña, Gestión debe confirmarla antes del inicio. | Implementado |
-| Checklist y avance | Cuando hay tareas, el porcentaje se calcula según las tareas completadas. Un proyecto con tareas incompletas no puede marcarse como completado. | Implementado |
+| Checklist y avance | Cada tarea puede quedar sin responsable o asignarse a un integrante activo. Cuando hay tareas, el porcentaje se calcula según las completadas. Un proyecto con tareas incompletas no puede marcarse como completado. | Implementado, etapa 8.2 |
 | Proyectos anteriores sin tareas | Conservan la actualización manual del avance; pendiente corresponde a 0 % y completado a 100 %. | Implementado |
 | Comunicación al cliente | Las notas de avance y los próximos pasos registrados en el seguimiento son visibles para el cliente. | Implementado |
 | Notas internas | Separar las notas internas de Gestión de las actualizaciones visibles para el cliente. | Pendiente |
@@ -38,9 +38,15 @@ Los diagramas describen el recorrido funcional. La tabla distingue lo que ya hac
 
 En **Gestión → Proyectos → Equipo del proyecto**, Gestión puede reasignar el seguimiento a otra cuenta activa de Gestión, asignar o cambiar al responsable principal y agregar, reasignar o desvincular colaboradores internos activos. El mismo profesional no puede figurar a la vez como responsable principal y colaborador. Si se promueve a un colaborador al puesto principal, se retira su vínculo secundario en la misma operación.
 
-Solo hay un responsable principal por proyecto. Se puede dejar vacante mientras el proyecto está pendiente; una vez iniciado debe reasignarse antes de retirarlo. Los colaboradores ven el alcance y el checklist del proyecto en su panel profesional, pero no reciben acceso a presupuestos, pagos, datos comerciales ni permisos de Gestión. Solo Gestión y el responsable principal modifican las tareas. Los roles globales permanecen iguales. Las altas, bajas y reasignaciones quedan en `proyecto_asignaciones`; `proyecto_colaboradores` contiene únicamente vínculos activos y evita duplicados.
+Solo hay un responsable principal por proyecto. Se puede dejar vacante mientras el proyecto está pendiente; una vez iniciado debe reasignarse antes de retirarlo. Los colaboradores ven el alcance y el checklist del proyecto en su panel profesional, pero no reciben acceso a presupuestos, pagos, datos comerciales ni permisos de Gestión. Gestión y el responsable principal administran el checklist; cada colaborador solo cambia el estado de sus tareas propias. Los roles globales permanecen iguales. Las altas, bajas y reasignaciones del equipo quedan en `proyecto_asignaciones`; `proyecto_colaboradores` contiene únicamente vínculos activos y evita duplicados.
 
-La migración incremental `2026_11_29_000200_equipos_de_proyecto` se aplicó en SQLite local después de una copia verificada. PRY-4 LiliTech conservó su supervisor, responsable principal e historial. La seña y los demás requisitos para pasar a «En desarrollo» no cambiaron. La asignación individual de tareas queda pendiente.
+La migración incremental `2026_11_29_000200_equipos_de_proyecto` se aplicó en SQLite local después de una copia verificada. PRY-4 LiliTech conservó su supervisor, responsable principal e historial. La seña y los demás requisitos para pasar a «En desarrollo» no cambiaron.
+
+### Asignación individual de tareas — implementada en etapa 8.2
+
+Gestión y el responsable principal pueden crear tareas con o sin responsable, cambiar título, etapa o asignación, y retirarlas del checklist. Solo se puede asignar a quien integra activamente el equipo del proyecto. Cada tarea tiene como máximo un responsable. El colaborador consulta el checklist completo y, cuando el proyecto está en desarrollo, solo puede completar o reabrir una tarea asignada a su cuenta. No puede editarla, eliminarla ni cambiar tareas ajenas.
+
+Al desvincular o reemplazar a un colaborador, sus tareas pendientes quedan sin responsable. La misma regla se aplica al responsable principal que deja el proyecto. Las tareas completas conservan su asignación histórica. Cada cambio de responsable y los nombres visibles anteriores quedan en `project_task_assignments`; la eliminación del checklist es lógica para conservar ese historial. Las tareas anteriores a esta etapa no reciben un responsable inventado. El porcentaje de avance usa solo tareas visibles y conserva las condiciones previas de inicio y finalización.
 
 ```mermaid
 flowchart TD

@@ -2,7 +2,7 @@
 
 Actualizado: 29 de noviembre de 2026.
 
-El [roadmap](roadmap.md#ajustes-globales-en-curso--29112026) registra la centralización del contenedor fluido y los ajustes funcionales en curso.
+El [roadmap](roadmap.md) registra las etapas implementadas, las migraciones y los pendientes funcionales.
 
 Esta documentación describe el código vigente. Las funcionalidades sujetas a migración o decisión se identifican expresamente.
 
@@ -14,7 +14,7 @@ Esta documentación describe el código vigente. Las funcionalidades sujetas a m
 - [Estimador del cliente](guia-del-cliente.md#catálogo-y-estimación--implementado) — Ancho fluido, formulario en una columna y tarjetas por tipo de cliente.
 - [Guía del cliente](guia-del-cliente.md): catálogo, estimaciones, solicitudes, presupuestos, pagos y proyectos.
 - [Roles y capacidades](roles-y-capacidades.md): permisos actuales y separación de áreas.
-- [Reglas del ciclo de proyecto](reglas-del-ciclo-de-proyecto.md): aceptación, responsable, pagos, avance y cierre.
+- [Reglas del ciclo de proyecto](reglas-del-ciclo-de-proyecto.md): aceptación, equipo, asignación de tareas, pagos, avance y cierre.
 - [Etapa académica dos](etapa-dos-plataforma.md): planificación multiempresa y marketplace.
 - [Roadmap](roadmap.md): etapas técnicas, deuda, migraciones, verificaciones y checklist.
 - [Informe de etapa 6.2](informe-etapa-6-2.md): decisiones, evidencias y límites de la implementación.

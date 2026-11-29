@@ -2,11 +2,17 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Etapa 8.2 — Asignación individual de tareas — 29/11/2026
+
+Implementado: una persona responsable opcional por tarea, seleccionada entre integrantes activos del proyecto. Gestión y responsable principal administran el checklist; colaboradores cambian únicamente el estado de sus tareas propias. Filtros por responsable y estado, identificación de tareas propias y sin asignar, foto privada cuando existe. Las bajas del equipo liberan tareas pendientes y conservan un registro por cambio de asignación. Las tareas eliminadas se retiran del checklist sin borrar el historial. El avance, la seña y el inicio mantienen sus reglas. No se incorporaron prioridades, vencimientos, entregas ni avisos nuevos.
+
+Migraciones incrementales `2026_11_29_000300_asignar_tareas_de_proyecto` y `2026_11_29_000301_conservar_nombres_responsables_de_tareas`, probadas en copia aislada y aplicadas en SQLite local. Respaldo previo verificado: `Z:/Proyectos/respaldos-synaux/2026-11-29_antes-tareas-82/database.sqlite`. Integridad correcta y cero relaciones rotas; LiliTech conserva proyecto pendiente, responsables, dos pagos y dos versiones de presupuesto. No tenía tareas previas; cualquier tarea existente en otras bases queda sin responsable inicial. Once pruebas específicas de proyectos y avisos (387 aserciones) y compilación Vite correctas. Verificación visual manual pendiente por indicación del usuario.
+
 ## Etapa 8.1 — Equipo del proyecto — 29/11/2026
 
 Implementado: una persona de seguimiento, una responsable principal de ejecución y varios colaboradores internos activos por proyecto. Gestión puede agregar, reasignar y desvincular con validación de pertenencia y sin duplicados. El historial anterior se conserva y registra los nuevos movimientos. Los colaboradores reciben acceso limitado al alcance y al checklist; no pueden modificar tareas, presupuestos, pagos ni roles globales. Las reglas de seña e inicio permanecen iguales.
 
-La migración incremental `2026_11_29_000200_equipos_de_proyecto` se probó sobre una copia aislada y se aplicó a SQLite local. Respaldo: `Z:/Proyectos/respaldos-synaux/2026-11-29_antes-equipo-81/database.sqlite`. Integridad correcta, sin infracciones de claves foráneas ni cambios en los registros previos de LiliTech, presupuestos, pagos y estimaciones. Cinco pruebas específicas de proyectos y la compilación Vite aprobaron. Revisión visual manual pendiente por indicación del usuario. También queda pendiente asignar tareas individualmente.
+La migración incremental `2026_11_29_000200_equipos_de_proyecto` se probó sobre una copia aislada y se aplicó a SQLite local. Respaldo: `Z:/Proyectos/respaldos-synaux/2026-11-29_antes-equipo-81/database.sqlite`. Integridad correcta, sin infracciones de claves foráneas ni cambios en los registros previos de LiliTech, presupuestos, pagos y estimaciones. Cinco pruebas específicas de proyectos y la compilación Vite aprobaron. Revisión visual manual pendiente por indicación del usuario. La asignación individual de tareas, pendiente en ese cierre, se completó en 8.2.
 
 La configuración completa del catálogo se posterga como tarea comercial posterior; no forma parte de esta etapa.
 
@@ -68,7 +74,8 @@ La primera etapa de la tesis abarca la operación de synaux: catálogo, categor�
 | 6.3.1. Correcciones UI/UX y estabilización | Implementada y verificada. Ver [informe](informe-etapa-6-3-1.md); commit de cierre identificable por su título. |
 | 6.4. Reglas combinadas y porcentajes | Implementada y verificada; bloque A `9355339`, cierre B identificable en el informe. Migraciones 000800/000900 aplicadas con autorización en lotes 33/34; respaldo verificado. |
 | 7. Referencias tarifarias externas | Implementada y verificada en entorno aislado. Migración 001000 aplicada en lote 35 e importación inicial autorizada completada: 62 servicios / 186 referencias. Ver [informe](informe-etapa-7.md). |
-| 8 | No iniciada; requiere aprobación. |
+| 8.1. Equipo del proyecto | Implementada, `580ebdd`. |
+| 8.2. Asignación individual de tareas | Implementada, `4dd2daa`. |
 
 Los hashes anteriores son referencias de entregas, no una autorización para aplicar migraciones pendientes.
 
