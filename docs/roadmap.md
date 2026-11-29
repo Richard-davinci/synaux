@@ -2,6 +2,10 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Simulador administrativo en una columna — 29/11/2026
+
+Implementado: **Preguntas y respuestas** y **Resultado y desglose** se presentan en una sola columna en todos los anchos. No cambia el cálculo, los permisos, la persistencia ni el tratamiento de precios orientativos. Documentación funcional y técnica actualizada; sin migraciones. Compilación Vite aprobada; se mantiene el aviso de tamaño del chunk principal (518,54 kB). Verificación visual en navegador pendiente.
+
 ## Ajustes globales en curso — 29/11/2026
 
 Implementado: el layout público y privado aplica un único `v-container fluid` con `px-4 px-md-6`. Las páginas principales toman el ancho disponible sin un segundo margen horizontal; el espacio del menú lateral se conserva cuando está visible. El documento de estimación y el simulador distinguen subtotal, IVA pendiente y total orientativo sin IVA, con equivalencia USD/ARS basada en el CCL recibido; 14 pruebas frontend específicas aprobadas. Preguntas y reglas tienen acciones protegidas; el simulador se abre en un panel temporal desde las cuatro pestañas. 33 pruebas PHP relacionadas aprobadas. La revisión visual queda a cargo del usuario según su instrucción.

@@ -211,7 +211,8 @@ const estados = {
 .simulador-cabecera p { margin:0; color:#446075; }
 .simulador-eyebrow { margin:0 0 6px !important; color:#2574a9 !important; font-size:.74rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
 .simulador-servicio { flex:0 1 auto; max-width:40%; padding:6px 10px; border-radius:999px; background:#f5f9fa; color:#446075; font-size:.8rem; overflow-wrap:anywhere; }
-.simulador-columnas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; min-width:0; }
+/* Mantiene las preguntas y el resultado apilados en una columna en todos los anchos. */
+.simulador-columnas { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; min-width:0; }
 .simulador-formulario,.simulador-resultado { box-sizing:border-box; width:100%; max-width:100%; min-width:0; align-self:start; padding:18px; border:1px solid #d3e3e8; border-radius:14px; background:#fff; }
 .simulador-formulario > *,.simulador-resultado > * { min-width:0; }
 .simulador-formulario h3,.simulador-resultado h3 { margin:0 0 14px; color:#153b64; font-size:1.06rem; }

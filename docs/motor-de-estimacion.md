@@ -206,7 +206,7 @@ El importador remoto anterior, que escribía tarifas comerciales, fue retirado y
 
 ## Presentación común del documento
 
-`DocumentoEstimacion.vue` reutiliza la hoja de `DocumentoPresupuesto.vue` para la solicitud del cliente. `presentacionEstimacion.js` formatea su resumen y presenta los renglones recuperados de la instantánea. El proveedor de la solicitud lee los campos comerciales de `Organizacion::datosParaEstimacion()`. El simulador tiene una presentación técnica independiente, descrita abajo.
+`DocumentoEstimacion.vue` reutiliza la hoja de `DocumentoPresupuesto.vue` para la solicitud del cliente. `presentacionEstimacion.js` formatea su resumen y presenta los renglones recuperados de la instantánea. El proveedor de la solicitud lee los campos comerciales de `Organizacion::datosParaEstimacion()`. El simulador tiene una presentación técnica independiente: las preguntas y el resultado se muestran en una sola columna en todos los anchos, sin alterar el cálculo.
 
 `AsistenteEconomico.vue` distribuye ambos paneles en dos columnas cuando hay más de 850 px útiles. En menos espacio, `ResumenDocumentoMovil.vue` activa el diálogo fullscreen de Vuetify, cuyo cuerpo tiene el único desplazamiento. La hoja en edición se ajusta al ancho disponible. Las vistas de versiones emitidas y sus PDF conservan su presentación y su emisor guardado.
 

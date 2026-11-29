@@ -193,13 +193,13 @@ Un concepto vacío y sin uso puede eliminarse junto con sus metadatos de modalid
 
 ### Resultado del simulador — implementado
 
-El botón **Simular estimación** abre un panel temporal a la derecha desde cualquier pestaña del servicio. Conserva las respuestas al cerrar y reabrir el panel; **Reiniciar** limpia la prueba. El simulador presenta **Preguntas y respuestas** junto a **Resultado y desglose**, sin documento comercial, logo ni datos de cliente o proveedor. Elegí las respuestas y pulsá **Calcular simulación**. Si editás las respuestas, conserva el resultado anterior y te pide volver a calcular.
+El botón **Simular estimación** abre un panel temporal a la derecha desde cualquier pestaña del servicio. Conserva las respuestas al cerrar y reabrir el panel; **Reiniciar** limpia la prueba. El simulador presenta **Preguntas y respuestas** y, debajo, **Resultado y desglose** en una sola columna, sin documento comercial, logo ni datos de cliente o proveedor. Elegí las respuestas y pulsá **Calcular simulación**. Si editás las respuestas, conserva el resultado anterior y te pide volver a calcular.
 
-En escritorio, el resultado aparece a la derecha del formulario dentro del panel. En celular, el panel ocupa toda la pantalla y el resultado se ubica debajo. Muestra base, adicionales, cantidades, subtotal, IVA a definir, total orientativo sin IVA, equivalencia USD/ARS y referencia de tarifario/moneda/CCL. La tasa impositiva se define en el presupuesto formal.
+En todos los anchos, el resultado aparece debajo del formulario dentro del panel; en celular, el panel ocupa toda la pantalla. Muestra base, adicionales, cantidades, subtotal, IVA a definir, total orientativo sin IVA, equivalencia USD/ARS y referencia de tarifario/moneda/CCL. La tasa impositiva se define en el presupuesto formal.
 
 Las cuatro pestañas conservan el menú del administrador y el navbar superior; el panel no abandona la edición.
 
-La vista técnica del simulador conserva sus dos columnas y el cálculo manual existente. El panel usa `v-navigation-drawer` y no duplica el motor económico.
+La vista técnica del simulador presenta las preguntas y el resultado en una sola columna en todos los anchos y conserva el cálculo manual existente. El panel usa `v-navigation-drawer` y no duplica el motor económico.
 
 ### Gestión de preguntas y reglas — implementado el 29/11/2026
 
