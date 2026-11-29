@@ -28,7 +28,7 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
              :class="{ 'budget-document-compact': compact, 'documento-estimacion': estimacion,
                  'documento-asistente': vistaAsistente || estimacion }">
         <header class="document-heading">
-            <BrandLogo :with-slogan="false" :variant="vistaAsistente || estimacion ? 'color' : 'white'"/>
+            <BrandLogo :with-slogan="false" variant="white"/>
             <div>
                 <p class="document-label">{{ estimacion ? 'Estimación' : 'Presupuesto' }}</p>
                 <!-- La estimación en curso y la muestra pública se identifican sin numeración oficial. -->
@@ -39,11 +39,10 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
                     {{ budget.version_number ?? 1 }}</p>
             </div>
         </header>
-        <div v-if="estimacion" class="document-dates"><span>Importes orientativos</span><span v-if="estimacion.fecha">Fecha: {{ date(estimacion.fecha) }}</span></div>
+        <div v-if="estimacion" class="document-dates">Importes orientativos</div>
         <div v-else class="document-dates"><span><I name="clock"/>Fecha: {{
                 date(budget.sent_at ?? budget.created_at ?? new Date().toISOString())
             }}</span><span>Válido hasta: {{ date(budget.valid_until) }}</span></div>
-        <p v-if="vistaAsistente && !estimacion" class="document-preparacion">En preparación</p>
         <slot v-if="estimacion" name="estado-estimacion"/>
         <div class="document-content">
             <component :is="estimacion ? 'h3' : 'h2'" class="document-title">{{
@@ -92,9 +91,7 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
                     </thead>
                     <tbody>
                     <tr v-for="(item,index) in budget.items" :key="index">
-                        <td><span v-if="(vistaAsistente || estimacion) && item.tipo" class="document-concepto-tipo">{{
-                            {principal:'Servicio principal', adicional:'Adicional', servicio_adicional:'Servicio adicional'}[item.tipo]
-                        }}</span><strong>{{ concept(item.description) }}</strong>
+                        <td><strong>{{ concept(item.description) }}</strong>
                             <p v-if="(!compact || example || estimacion) && scope(item.description)"
                                class="preserve-lines">
                                 {{ scope(item.description) }}</p></td>
@@ -626,73 +623,6 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
     overflow-wrap: anywhere;
 }
 
-/* La hoja de los tres asistentes comparte una presentación blanca; las versiones emitidas conservan su diseño. */
-.documento-asistente .document-heading {
-    background: #fff;
-    color: #153b64;
-    padding: 24px;
-    border-bottom: 1px solid #1f6f7f22;
-}
-
-.documento-asistente .document-heading :deep(.brand-logo) { width: 100px; }
-.documento-asistente .document-heading p { color: #153b64; }
-.documento-asistente .document-label { font-size: 1.25rem; }
-.documento-asistente .document-number { padding: 0; background: none; color: #446075; }
-.documento-asistente .document-dates {
-    background: #fff;
-    color: #446075;
-    padding: 12px 24px;
-    border-bottom: 1px solid #1f6f7f22;
-}
-
-/* Cada parte ocupa una fila completa, sin tarjetas anidadas ni datos comprimidos. */
-.documento-asistente .document-content { padding: 24px; }
-.documento-asistente .document-title { font: 700 1.2rem/1.4 'Space Grotesk', sans-serif; }
-.documento-asistente .document-parties { gap: 16px; margin-bottom: 24px; }
-.documento-asistente .document-parties section {
-    background: #fff;
-    border: 0;
-    border-bottom: 1px solid #1f6f7f22;
-    border-radius: 0;
-}
-.documento-asistente .document-parties h3 { padding: 0; border: 0; color: #1f6f7f; }
-.documento-asistente .party-content { padding: 8px 0 16px; font-size: .875rem; line-height: 1.5; }
-.documento-asistente .document-preparacion { margin: 12px 24px 0; color: #1f6f7f; font-size: .85rem; }
-.documento-asistente .document-concepto-tipo {
-    display: block;
-    margin-bottom: 4px;
-    color: #1f6f7f;
-    font-size: .75rem;
-    font-weight: 700;
-}
-.documento-asistente .document-items { border: 0; border-radius: 0; }
-.documento-asistente .document-items th:first-child { width: auto; }
-.documento-asistente .document-items td:first-child { text-align: left; }
-.documento-asistente .document-items :is(td, th) { padding-block: 12px; }
-.documento-asistente .document-items td p { font-size: .8rem; line-height: 1.55; }
-
-/* El total es la referencia principal y los equivalentes permanecen inmediatamente debajo. */
-.documento-asistente .document-totals { max-width: none; border: 0; border-radius: 0; }
-.documento-asistente .document-grand-total {
-    display: flex;
-    border-top: 2px solid #1f6f7f;
-    padding: 16px 12px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-.documento-asistente .document-grand-total dd {
-    margin-left: auto;
-    text-align: right;
-    font-size: clamp(1.5rem, 2.2vw, 2rem);
-    color: #153b64;
-    overflow-wrap: anywhere;
-    min-width: 0;
-}
-.documento-asistente .document-conditions,
-.documento-asistente .document-footer { background: #fff; }
-.documento-asistente .document-conditions { padding: 16px 24px; font-size: .8rem; line-height: 1.55; }
-.documento-asistente .document-conditions > div { border: 0; padding: 0; }
-
 @container (max-width: 420px) {
     .document-heading {
         padding: 18px;
@@ -731,9 +661,6 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
     .documento-asistente .document-items table {
         min-width: 0;
     }
-
-    .documento-asistente :is(.document-heading, .document-content, .document-conditions) { padding: 16px; }
-    .documento-asistente .document-dates { padding-inline: 16px; }
 }
 
 .budget-document.budget-document-compact .document-items table {

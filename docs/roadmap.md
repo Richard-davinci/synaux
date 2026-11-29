@@ -210,3 +210,9 @@ Verificación en Chromium a 375 y 1440 px. Se comprobó el retorno del menú al 
 Verificación: compilación; 12 pruebas de presentación frontend; 19 pruebas Laravel específicas (464 aserciones) de simulación y recorridos. Chromium en 375/768/1024/1440 px para los tres flujos: sin desbordamiento horizontal ni errores JavaScript; fullscreen, conservación de campos, altura natural del documento y retorno del menú comprobados. [Capturas y metodología](capturas/asistentes-ancho-completo/README.md). No se repitió la suite completa ni se corrigió la falla frontend preexistente ajena a este ajuste. Sin nuevas migraciones o funciones económicas; etapa 8 no iniciada.
 
 Checklist: código implementado; pruebas específicas; verificación visual; documentación funcional y técnica; índice y roadmap actualizados. Commit de cierre: **ui: refinar asistentes economicos de ancho completo**. Sin push.
+
+## Restauración visual del simulador y del documento — 29/11/2026
+
+Por corrección explícita del usuario, el simulador queda excluido del ancho fluido: restaura el contenedor centrado de 1040 px y su distribución previa. El documento compartido y su adaptador visual vuelven al estado anterior a `3d80900`, con encabezado azul. Estimador del cliente y presupuestador conservan sus ajustes de ancho; menú y visor móvil conservan su comportamiento previo. No hay cambios económicos o de base de datos.
+
+Compilación y 12 pruebas frontend del documento aprobadas. Verificación Chromium del simulador a 1440/375 px: ancho 1040/327 px respectivamente, sin scroll horizontal ni errores JavaScript; apertura/cierre móvil correctos. Verificado el diseño anterior del presupuesto en escritorio. [Evidencia actualizada](capturas/asistentes-ancho-completo/README.md). Documentación funcional y técnica corregida; capturas anteriores identificadas como históricas. Commit de cierre: **ui: restaurar ancho del simulador y documento anterior**. Sin push.

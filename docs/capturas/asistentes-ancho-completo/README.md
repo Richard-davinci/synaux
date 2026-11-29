@@ -2,6 +2,8 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+**Corrección posterior solicitada por el usuario:** las capturas originales de este directorio documentan `3d80900` y ya no representan el diseño vigente del documento ni el ancho del simulador. Se restauraron el contenedor centrado de 1040 px del simulador y la hoja anterior con encabezado azul. Evidencia actual: [simulador en escritorio](simulador-restaurado-1440.png), [simulador móvil](simulador-restaurado-375.png) y [presupuesto](presupuesto-restaurado-1440.png). Comprobado sin scroll horizontal ni errores JavaScript; el visor móvil abre y cierra. El estimador y Gestión conservan el ancho fluido.
+
 Verificado en Chromium contra `http://127.0.0.1:8010/`, en 375, 768, 1024 y 1440 px. Cada flujo tiene capturas del formulario; en 375/768 px se agrega la captura del documento fullscreen. En escritorio se conserva la página completa para consultar encabezado, desglose y total.
 
 - [Estimador, escritorio](cliente-1440.png) · [celular](cliente-375.png) · [documento móvil](cliente-375-documento.png).

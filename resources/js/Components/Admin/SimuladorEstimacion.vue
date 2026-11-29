@@ -121,7 +121,8 @@ const resumenMovil = computed(() => resumenEstimacion(datosDocumento.value.prici
             <span class="simulador-servicio">{{ service.active ? 'Servicio publicado' : 'Servicio en borrador' }}</span>
         </header>
 
-        <AsistenteEconomico titulo="Estimación de la simulación">
+        <!-- El simulador mantiene su presentación anterior; el ancho fluido se reserva a los otros asistentes. -->
+        <AsistenteEconomico titulo="Estimación de la simulación" basico>
             <template #documento>
                 <DocumentoEstimacion v-bind="datosDocumento"/>
             </template>

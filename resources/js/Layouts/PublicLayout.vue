@@ -91,7 +91,8 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
 }, {flush: 'post'});
 </script>
 <template>
-    <v-app class="synaux-app" :class="{'flujo-economico-activo': menuSuspendido}" :data-workspace-role="mostrarPanel ? area : undefined"
+    <!-- Administración conserva su contenedor original durante el simulador. -->
+    <v-app class="synaux-app" :class="{'flujo-economico-activo': menuSuspendido && page.props.screen !== 'admin'}" :data-workspace-role="mostrarPanel ? area : undefined"
            :data-navbar-role="navbarRole || undefined"
            :style="{ '--navbar-height': (showSiteHeader ? headerHeight : 0) + 'px', '--workspace-bar-height': workspaceBarHeight + 'px', '--workspace-panel-width': anchoPanel + 'px' }">
         <!-- Las páginas con encabezado reservan su altura; la landing conserva el salto por teclado. -->
