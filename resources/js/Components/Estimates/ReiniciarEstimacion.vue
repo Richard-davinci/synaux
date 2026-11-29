@@ -2,6 +2,7 @@
 import {ref} from 'vue';
 import {useForm} from '@inertiajs/vue3';
 import B from '../UI/AppButton.vue';
+import I from '../UI/AppIcon.vue';
 import SidePanel from '../UI/SidePanel.vue';
 import {useSubmit} from '../../support/useSubmit';
 
@@ -19,7 +20,7 @@ function reiniciar() {
 <template>
     <SidePanel v-model="abierto" title="Empezar de nuevo" max-width="440" :persistent="form.processing">
         <template #activator="{props: activador}">
-            <B v-bind="activador" variant="ghost" :disabled="deshabilitado">Empezar de nuevo</B>
+            <B v-bind="activador" variant="secondary" :disabled="deshabilitado"><I name="restart" class="reinicio-icono"/>Empezar de nuevo</B>
         </template>
         <section class="reiniciar-estimacion">
             <h2>¿Querés empezar de nuevo?</h2>
@@ -36,6 +37,7 @@ function reiniciar() {
 
 <style scoped>
 /* Las acciones del panel mantienen espacio para envolver en pantallas angostas. */
+.reinicio-icono { width:18px; height:18px; margin-right:8px; flex-shrink:0; }
 .reiniciar-estimacion {
     padding: 24px;
 }

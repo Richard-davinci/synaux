@@ -68,3 +68,9 @@ El documento tiene altura natural, sin scroll interno ni fijación que recorte s
 ### Pies del asistente
 
 El formulario reúne Empezar de nuevo, Anterior, Guardar en Estimaciones y Continuar/Enviar en una sola zona de acciones, según el paso y la sesión. El reinicio conserva su confirmación y el borrador mantiene sus validaciones. Las preguntas pendientes, referencia monetaria y aclaración del presupuesto formal se muestran dentro del único pie del documento, sin otro bloque debajo.
+
+### Presentación de la estimación
+
+El documento muestra el estado y las respuestas pendientes debajo del encabezado. Destaca el total o subtotal conocido en la moneda del cálculo (USD cuando corresponde), seguido del equivalente orientativo en ARS y el CCL utilizado, si están disponibles. El pie conserva únicamente la fuente y la aclaración del presupuesto formal, además del plazo solicitado cuando exista. No tiene desplazamiento interno.
+
+«Empezar de nuevo» utiliza el botón secundario outlined con borde institucional e icono de reinicio a la izquierda en todas sus apariciones; conserva la confirmación, posición y comportamiento.

@@ -7,6 +7,8 @@ defineProps({name: {type: String, default: 'arrow'}});
         <path v-if="name === 'arrow'" d="M5 12h14M13 6l6 6-6 6"/>
         <path v-else-if="name === 'chevron-down'" d="m6 9 6 6 6-6"/>
         <path v-else-if="name === 'check'" d="m5 12 4 4L19 6"/>
+        <!-- Reinicio con el mismo trazo y tamaño de los controles existentes. -->
+        <path v-else-if="name === 'restart'" d="M3 10a9 9 0 1 1 2.6 8M3 3v7h7"/>
         <!-- Calendario para seleccionar fechas del proyecto. -->
         <g v-else-if="name === 'calendar'">
             <rect x="3" y="5" width="18" height="16" rx="2"/>

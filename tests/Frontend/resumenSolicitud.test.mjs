@@ -8,9 +8,11 @@ import vue from '@vitejs/plugin-vue';
 
 // Renderiza el documento real sin red ni SQLite; los importes son respuestas ilustrativas del servidor.
 const server = await createServer({configFile:false, root:fileURLToPath(new URL('../../',import.meta.url)),
-    plugins:[vue()], server:{middlewareMode:true}, appType:'custom'});
+    plugins:[vue()], ssr:{noExternal:['vuetify']}, server:{middlewareMode:true}, appType:'custom'});
 after(()=>server.close());
 const {default: Resumen} = await server.ssrLoadModule('/resources/js/Components/Solicitudes/ResumenSolicitud.vue');
+const {default: Documento} = await server.ssrLoadModule('/resources/js/Components/Estimates/DocumentoEstimacion.vue');
+const {adaptarSimulacionDocumento} = await server.ssrLoadModule('/resources/js/Components/Admin/SimuladorEstimacion.vue');
 const render = props=>renderToString(createSSRApp({render:()=>h(Resumen,props)}));
 function ejemplo() {
     return {form:{title:'Proyecto de prueba',description:'Alcance de ejemplo',desired_deadline:'8 semanas',contact:{name:'Cliente QA'},additional_services:[]},
@@ -37,15 +39,57 @@ test('muestra los datos comerciales del proveedor también en el documento de es
     for(const valor of Object.values(p.issuer))assert.ok(html.includes(valor));
 });
 
-test('integra los avisos y la tarifa en un único pie dentro del documento',async()=>{
+test('muestra estado y respuestas debajo del encabezado y deja la tarifa en el pie',async()=>{
     const p=ejemplo();p.pricing.livePreview.preguntas_pendientes=['Tipo de cliente'];
     p.pricing.livePreview.version_tarifario={nombre:'Tarifa de prueba'};
     const html=await render(p);
     assert.equal((html.match(/class="document-conditions document-conditions-summary"/g)??[]).length,1);
-    for(const texto of ['Completá: Tipo de cliente','Tarifa de prueba','synaux confirmará']) {
+    assert.ok(html.indexOf('Tipo de cliente')>html.indexOf('class="document-heading"'));
+    assert.ok(html.indexOf('Tipo de cliente')<html.indexOf('class="document-content"'));
+    for(const texto of ['Tarifa de prueba','synaux confirmará']) {
         assert.ok(html.indexOf(texto)>html.indexOf('class="document-conditions'));
         assert.ok(html.indexOf(texto)<html.indexOf('</article>'));
     }
+});
+
+test('destaca el total en USD y ubica ARS y CCL inmediatamente debajo, sin repetirlos en el pie',async()=>{
+    const p=ejemplo();p.pricing.livePreview.ccl={valor:1700};
+    p.pricing.livePreview.equivalente_ars={total_minimo:2261000,total_maximo:2261000};
+    const html=await render(p);
+    assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Total estimado · USD/);
+    assert.ok(html.indexOf('Equivalente orientativo en ARS')>html.indexOf('class="document-grand-total"'));
+    assert.ok(html.indexOf('CCL aplicado')<html.indexOf('class="document-conditions'));
+    assert.equal((html.match(/CCL aplicado/g)??[]).length,1);
+});
+
+test('el simulador adapta el contrato y renderiza el mismo documento sin alterar importes del servidor',async()=>{
+    const original={estado:['listo'],preguntas_faltantes:[],moneda:'USD',base:{segmento:'PyME',minimo:800,maximo:800},
+        adicionales:[{component_id:1,name:'Integración QA',quantity:1,unit:'unidad',subtotal_min:150,subtotal_max:150,activado_por:['Respuesta QA']}],
+        subtotal_conocido:{minimo:950,maximo:950},total_estimado:{minimo:950,maximo:950},ccl:{valor:1700}};
+    const antes=JSON.stringify(original);const datos=adaptarSimulacionDocumento(original,{name:'Servicio QA'},{equivalenteTexto:'ARS de prueba'});
+    const html=await renderToString(createSSRApp({render:()=>h(Documento,datos)}));
+    assert.match(html,/Simulación administrativa/);assert.match(html,/Activado por: Respuesta QA/);
+    assert.match(html,/ARS de prueba/);assert.match(html,/documento-estimacion-vista/);
+    assert.equal(datos.pricing.summaryPrice.min,950);assert.equal(datos.pricing.livePreview.adicionales[0].subtotal_minimo,150);
+    assert.equal(JSON.stringify(original),antes);assert.equal((html.match(/<article /g)??[]).length,1);
+});
+
+test('el simulador conserva subtotal, cantidades y advertencia cuando el resultado está desactualizado',async()=>{
+    const datos=adaptarSimulacionDocumento({estado:['conceptos_a_cotizar'],preguntas_faltantes:['Alcance'],moneda:'USD',
+        base:{minimo:800,maximo:800},adicionales:[{name:'Migración',quantity:3,unit:'unidad',modalidad_precio:'cotizacion',subtotal_min:null,subtotal_max:null}],
+        subtotal_conocido:{minimo:800,maximo:800},total_estimado:null},{name:'Servicio QA'},{desactualizado:true});
+    const html=await renderToString(createSSRApp({render:()=>h(Documento,datos)}));
+    assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Subtotal conocido · USD/);assert.match(html,/3 unidad/);assert.match(html,/A cotizar/);
+    assert.match(html,/Volvé a calcular/);assert.match(html,/Alcance/);assert.doesNotMatch(html,/Total estimado/);
+});
+
+test('Empezar de nuevo reutiliza el botón outlined secundario y el icono antes del texto',async()=>{
+    const {default: Reiniciar}=await server.ssrLoadModule('/resources/js/Components/Estimates/ReiniciarEstimacion.vue');
+    const {createVuetify}=await server.ssrLoadModule('vuetify');
+    const components=await server.ssrLoadModule('vuetify/components');
+    const html=await renderToString(createSSRApp({render:()=>h(Reiniciar,{deshabilitado:true})}).use(createVuetify({ssr:true,components})));
+    assert.match(html,/v-btn--variant-outlined/);assert.match(html,/btn-secondary/);assert.match(html,/disabled/);
+    assert.ok(html.indexOf('reinicio-icono')<html.indexOf('Empezar de nuevo'));
 });
 
 test('distingue el subtotal parcial, el concepto a cotizar y el cero explícito',async()=>{

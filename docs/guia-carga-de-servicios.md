@@ -190,3 +190,7 @@ Un concepto vacío y sin uso puede eliminarse junto con sus metadatos de modalid
 ### Ubicación de la visibilidad del servicio
 
 «Mostrar en el catálogo» se encuentra debajo de la descripción de la pantalla, antes de las cuatro pestañas, y permanece visible al cambiar de sección. El control es único y conserva el guardado mediante **Guardar servicio** en Información y alcance; no publica automáticamente al marcarlo. Se mantienen los errores y la restricción de completar los precios antes de publicar un servicio automático nuevo.
+
+### Documento común del simulador
+
+El resultado administrativo utiliza exactamente **DocumentoEstimacion.vue**, el mismo componente visual del asistente del cliente. Un adaptador de presentación renombra los campos de la respuesta administrativa sin cambiar importes ni estados. El simulador sigue requiriendo **Calcular simulación** y conserva el aviso al modificar respuestas; no incorpora cálculo automático nuevo. Estado y pendientes aparecen debajo del encabezado, total/subtotal y equivalente ARS/CCL juntos y un pie simplificado. La distribución se apila cuando el ancho disponible no permite dos columnas legibles.

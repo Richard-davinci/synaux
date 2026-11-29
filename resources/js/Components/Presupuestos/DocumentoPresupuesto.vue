@@ -30,7 +30,7 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
             <div>
                 <p class="document-label">{{ estimacion ? 'Estimación' : 'Presupuesto' }}</p>
                 <!-- La estimación en curso y la muestra pública se identifican sin numeración oficial. -->
-                <p v-if="estimacion" class="document-number">Vista previa en vivo</p>
+                <p v-if="estimacion" class="document-number">{{ estimacion.identificacion || 'Vista previa en vivo' }}</p>
                 <p v-else-if="example" class="document-number">Propuesta de ejemplo</p>
                 <p v-else class="document-number">{{ budget.budget_id ? 'PRE-' + budget.budget_id : 'Borrador' }} ·
                     Versión
@@ -41,6 +41,7 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
         <div v-else class="document-dates"><span><I name="clock"/>Fecha: {{
                 date(budget.sent_at ?? budget.created_at ?? new Date().toISOString())
             }}</span><span>Válido hasta: {{ date(budget.valid_until) }}</span></div>
+        <slot v-if="estimacion" name="estado-estimacion"/>
         <div class="document-content">
             <component :is="estimacion ? 'h3' : 'h2'" class="document-title">{{
                     budget.title || 'Tu proyecto'
@@ -116,10 +117,14 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
             <div v-if="estimacion && budget.items?.length" class="totales-estimacion" role="status" aria-atomic="true">
                 <dl class="document-totals">
                     <div class="document-grand-total">
-                        <dt>{{ estimacion.etiqueta }}</dt>
+                        <dt>{{ estimacion.etiqueta }}<template v-if="estimacion.moneda"> · {{ estimacion.moneda }}</template></dt>
                         <dd>{{ estimacion.importe }}</dd>
                     </div>
                 </dl>
+                <div v-if="estimacion.equivalente || estimacion.ccl != null" class="document-equivalente">
+                    <p v-if="estimacion.equivalente">Equivalente orientativo en ARS: {{ estimacion.equivalente }}</p>
+                    <p v-if="estimacion.ccl != null">CCL aplicado: {{ money(estimacion.ccl, 'ARS') }} por USD</p>
+                </div>
                 <p v-if="estimacion.pendientes" class="document-warning">{{ estimacion.pendientes }}</p>
                 <p v-if="estimacion.recalculo" class="document-warning">{{ estimacion.recalculo }}</p>
             </div>
@@ -585,14 +590,26 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
 }
 
 .documento-estimacion .document-grand-total {
-    flex-wrap: wrap;
+    display:grid;
+    gap:6px;
     border-top: 0;
 }
 
 .documento-estimacion .document-grand-total dd {
-    margin-left: auto;
+    margin:0;
+    color:#153b64;
+    font-size:clamp(1.4rem, 2.2vw, 1.8rem);
+    line-height:1.25;
     overflow-wrap: anywhere;
 }
+
+/* Solo la estimación cambia de escala; los presupuestos formales conservan su diseño. */
+.documento-estimacion .document-content { padding:18px; }
+.documento-estimacion .document-title { font-size:1.15rem; line-height:1.35; margin-bottom:16px; }
+.documento-estimacion .document-totals { max-width:none; margin-top:16px; }
+.documento-estimacion .document-grand-total dt { color:#446075; font-size:.85rem; }
+.documento-estimacion .document-equivalente { padding-top:8px; color:#446075; font-size:.8rem; text-align:right; }
+.document-equivalente p { margin:4px 0 0; line-height:1.45; }
 
 .documento-estimacion .document-warning + .document-warning {
     margin-top: 6px;
@@ -603,6 +620,9 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
 }
 
 @container (max-width: 420px) {
+    .documento-estimacion .document-parties {
+        grid-template-columns: minmax(0, 1fr);
+    }
     .document-heading {
         padding: 18px;
         gap: 12px;

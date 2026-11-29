@@ -1,0 +1,180 @@
+<script setup>
+import {computed} from 'vue';
+import S from '../UI/StatusBadge.vue';
+import DocumentoPresupuesto from '../Presupuestos/DocumentoPresupuesto.vue';
+import {referenceLine} from '../../support/calculoPreciosSolicitud';
+import {date, money} from '../../support/formatters';
+import {modosCobroAdicionales} from '../../support/presentacionAdicionales';
+
+// La vista previa lee los importes del mismo cálculo que usa el formulario.
+const props = defineProps({
+    form: {type: Object, required: true},
+    pricing: {type: Object, required: true},
+    selectedService: Object,
+    issuer: Object,
+    simulacion: Boolean,
+    desactualizado: Boolean,
+    estimacionGuardada: Object,
+    extraName: {type: Function, required: true},
+});
+
+function importe(precio, moneda) {
+    if (precio.min == null || precio.max == null) return 'A cotizar';
+    return precio.min === precio.max
+        ? money(precio.min, moneda)
+        : money(precio.min, moneda) + ' – ' + money(precio.max, moneda);
+}
+
+const documento = computed(() => {
+    const {form, pricing, selectedService, extraName} = props;
+    const moneda = pricing.summaryCurrency;
+    const renglones = [];
+    // El documento presenta el desglose recibido; no vuelve a calcular precios, cantidades ni porcentajes.
+    const vista = pricing.livePreview;
+    if (vista) {
+        renglones.push({description: [selectedService?.name, 'Precio base', vista.principal?.segmento].filter(Boolean).join('\n'),
+            importe: importe({min:vista.base?.minimo, max:vista.base?.maximo}, vista.moneda)});
+        for (const item of vista.adicionales ?? []) {
+            const detalle = item.tipo_importe === 'porcentaje'
+                ? (item.porcentaje == null ? 'Porcentaje pendiente' : item.porcentaje + ' % sobre el precio base · una vez por servicio')
+                : [modosCobroAdicionales.find(m=>m.value===item.modo_cobro)?.label, item.quantity + ' ' + (item.unit ?? 'unidad')].filter(Boolean).join(' · ');
+            renglones.push({description:[item.name, detalle, item.activado_por?.length ? 'Activado por: ' + item.activado_por.join(' · ') : ''].filter(Boolean).join('\n'), importe:item.modalidad_precio === 'cotizacion' ? 'A cotizar'
+                : importe({min:item.subtotal_minimo, max:item.subtotal_maximo}, vista.moneda)});
+        }
+        for (const item of vista.servicios_adicionales ?? []) {
+            const notas = form.additional_services.find(s=>s.service_id == item.service_id)?.notes?.trim();
+            const conceptos = (item.conceptos ?? []).map(c=>[c.name, c.quantity + ' ' + (c.unit ?? 'unidad'),
+                c.modalidad_precio === 'cotizacion' ? 'A cotizar' : 'Precio unitario: ' + importe({min:c.min, max:c.max}, item.moneda)].join(' · '));
+            renglones.push({description:[item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), notas, ...conceptos].filter(Boolean).join('\n'),
+                importe:(item.estado !== 'listo' && item.subtotal_minimo != null ? 'Subtotal conocido: ' : '')
+                    + importe({min:item.subtotal_minimo, max:item.subtotal_maximo}, item.moneda)});
+        }
+        return {title:form.title.trim(), items:renglones};
+    }
+    if (selectedService) {
+        const linea = referenceLine(pricing.reference, 1, null, moneda);
+        const referencia = props.estimacionGuardada
+            ? 'Estimación guardada · ' + date(props.estimacionGuardada.created_at)
+            : linea.segment;
+        renglones.push({
+            description: [selectedService.name, referencia].filter(Boolean).join('\n'),
+            importe: linea.priced ? importe(linea, moneda)
+                : linea.hasKnownAmount ? 'Subtotal conocido: ' + importe(linea, moneda) + ' · saldo a cotizar' : 'A cotizar',
+        });
+    }
+
+    form.additional_services.forEach((servicio, indice) => {
+        // Solo los servicios elegidos tienen un renglón en el documento.
+        if (!servicio.service_id) return;
+        const linea = pricing.additionalPrices[indice];
+        const cantidad = Number(servicio.quantity);
+        const valida = Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 1000;
+        const nombre = extraName(servicio.service_id);
+        // El multiplicador se conserva en el documento si el borrador ya tenía más de una unidad.
+        const concepto = valida && cantidad > 1 ? nombre + ' × ' + cantidad : nombre;
+        const referencia = linea?.preliminar ? ['Referencia preliminar', linea.segment].filter(Boolean).join(' · ') : '';
+        renglones.push({
+            description: [concepto, referencia, servicio.notes?.trim()].filter(Boolean).join('\n'),
+            importe: linea?.priced ? importe(linea, moneda)
+                : linea?.hasKnownAmount ? 'Subtotal conocido: ' + importe(linea, moneda) + ' · saldo a cotizar'
+                    : valida ? 'A cotizar' : 'Completá la cantidad',
+        });
+    });
+
+    return {title: form.title.trim(), items: renglones};
+});
+
+const estimacion = computed(() => {
+    const {pricing, form} = props;
+    const total = pricing.summaryPrice;
+    const preliminar = pricing.preliminaryReference || pricing.pendingExtraCalculation;
+    const pendientes = total.pending && documento.value.items.length ? total.pending : 0;
+
+    return {
+        alcance: form.description.trim(),
+        identificacion: props.simulacion ? 'Simulación administrativa' : 'Vista previa en vivo',
+        moneda: pricing.summaryCurrency,
+        equivalente: equivalente.value,
+        ccl: pricing.livePreview?.ccl?.valor,
+
+        etiqueta: pricing.livePreview ? (pricing.livePreview.completa ? 'Total estimado' : 'Subtotal conocido') : pendientes && total.hasPrice
+            ? (preliminar ? 'Subtotal preliminar' : 'Subtotal estimado')
+            : (preliminar ? 'Importe preliminar' : 'Total estimado'),
+        importe: pricing.previewLoading ? 'Actualizando…' : total.hasPrice ? importe(total, total.currency) : 'A cotizar',
+        pendientes: pricing.livePreview && !pricing.livePreview.completa ? 'El importe es parcial; pueden quedar respuestas o conceptos pendientes de cotización.' : total.hasPrice && pendientes
+            ? (pendientes === 1 ? '1 servicio pendiente queda fuera del subtotal.' : pendientes + ' servicios pendientes quedan fuera del subtotal.')
+            : '',
+        recalculo: preliminar ? 'El importe se recalcula al continuar con tus respuestas.' : '',
+        plazo: form.desired_deadline.trim(),
+    };
+});
+
+const datosDocumento = computed(() => ({
+    budget: documento.value,
+    client: props.form.contact,
+    issuer: props.issuer,
+    estimacion: estimacion.value,
+    compact: true,
+}));
+
+const equivalente = computed(() => {
+    if (props.pricing.equivalenteTexto) return props.pricing.equivalenteTexto;
+    const vista=props.pricing.livePreview;
+    const valores=vista?.equivalente_ars;
+    if (!valores) return '';
+    const min=vista.completa ? valores.total_minimo ?? valores.subtotal_minimo : valores.subtotal_minimo;
+    const max=vista.completa ? valores.total_maximo ?? valores.subtotal_maximo : valores.subtotal_maximo;
+    return min == null || max == null ? '' : importe({min,max},'ARS');
+});
+const etiquetasEstado = {
+    listo:'Estimación completa', respuestas_pendientes:'Faltan respuestas obligatorias',
+    segmento_pendiente:'Elegí un tipo de cliente', segmento_sin_precio:'El precio base requiere cotización',
+    precio_base_sin_configurar:'Falta configurar el precio base', conceptos_sin_precio:'Hay adicionales sin precio',
+    conceptos_pendientes_de_cotizacion:'Hay conceptos pendientes de cotización',
+    conceptos_a_cotizar:'Hay conceptos a cotizar por un profesional', revision_profesional:'Requiere revisión profesional',
+    error_configuracion:'El servicio requiere revisión de configuración',
+};
+const estadosDocumento = computed(() => {
+    const vista=props.pricing.livePreview;
+    return vista ? vista.estado ?? [vista.completa ? 'listo' : 'revision_profesional'] : [];
+});
+</script>
+
+<template>
+    <!-- La solicitud y el simulador comparten exactamente esta presentación, sin scroll ni cálculos económicos propios. -->
+    <DocumentoPresupuesto v-bind="datosDocumento" class="documento-estimacion-vista"
+        aria-label="Documento de estimación en vivo" :aria-busy="pricing.previewLoading">
+        <template #estado-estimacion>
+            <div class="documento-estados">
+                <p v-if="pricing.previewLoading" role="status">Actualizando estimación…</p>
+                <p v-if="pricing.previewError" role="alert">{{ pricing.previewError }}</p>
+                <p v-if="desactualizado" role="status">Cambiaste respuestas. Volvé a calcular para actualizar este resultado.</p>
+                <div v-if="estadosDocumento.length" class="documento-insignias" role="status">
+                    <S v-for="estado in estadosDocumento" :key="estado"
+                       :value="pricing.livePreview.completa ? 'enabled' : 'pending'" :etiqueta="etiquetasEstado[estado] ?? 'Revisión pendiente'"/>
+                </div>
+                <p v-if="!pricing.livePreview && !pricing.previewLoading && !pricing.previewError">
+                    {{ estimacionGuardada ? 'Estimación guardada' : simulacion ? 'Elegí las respuestas y calculá la simulación.' : 'Completá las respuestas para actualizar la estimación.' }}
+                </p>
+                <template v-if="pricing.livePreview?.preguntas_pendientes?.length">
+                    <p>Respuestas pendientes</p>
+                    <ul><li v-for="pregunta in pricing.livePreview.preguntas_pendientes" :key="pregunta">{{ pregunta }}</li></ul>
+                </template>
+                <p v-if="pricing.livePreview && !pricing.livePreview.adicionales?.length && !pricing.livePreview.servicios_adicionales?.length">No se aplicaron adicionales.</p>
+            </div>
+        </template>
+        <template #referencia-estimacion>
+            <p v-if="pricing.livePreview?.version_tarifario">{{ pricing.livePreview.version_tarifario.nombre }} · {{ pricing.livePreview.moneda }}</p>
+        </template>
+    </DocumentoPresupuesto>
+</template>
+
+<style scoped>
+/* Estado y pendientes están debajo del encabezado y se adaptan sin alturas ni anchos fijos. */
+.documento-estados { padding:14px 18px; background:#f5f9fa; border-bottom:1px solid #1f6f7f26; color:#446075; font-size:.85rem; }
+.documento-estados p { margin:0; line-height:1.5; overflow-wrap:anywhere; }
+.documento-estados p + p,.documento-estados ul { margin-top:8px; }
+.documento-estados ul { padding-left:20px; margin-bottom:0; }
+.documento-insignias { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.documento-insignias :deep(.status) { white-space:normal; max-width:100%; }
+</style>
