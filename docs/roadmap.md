@@ -144,3 +144,9 @@ Verificación específica: 13 pruebas de ServiceConfigurationTest (97 aserciones
 - [x] Documentación funcional/técnica y roadmap actualizados.
 - [x] Commit registrado para este ajuste.
 - [ ] Integraciones automáticas de referencias y funcionalidades de etapa 8: pendientes de alcance/autorización.
+
+## Baja de conceptos específicos — 28/11/2026
+
+Implementada la acción Eliminar en Precios y adicionales, reutilizando SweetAlert2 y el endpoint de bajas del catálogo. Permiso administrativo y pertenencia al servicio obligatorios. Borrado definitivo de conceptos sin uso/precios; metadatos vacíos se retiran en la misma transacción. Relaciones activas o inactivas, porcentajes, importes históricos e instantáneas bloquean la baja sin modificar el historial. Compartidos conservan Desvincular. Sin migraciones ni cambios del motor; no se eliminó ningún concepto de la base de trabajo durante la implementación.
+
+Verificación: pruebas específicas de ServiceConfigurationTest y CatalogAdministrationTest, compilación Vite y diff --check. No se repite la suite completa. Documentación funcional/técnica actualizada en la guía y este registro. Commit: **feat: permitir eliminar conceptos especificos sin uso**. No se hizo push ni se inició etapa 8.

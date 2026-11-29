@@ -41,7 +41,8 @@ class CatalogConfigurationController extends Controller
         abort_unless($request->user()->puedeAdministrarSynaux(), 403);
 
         $esServicio = $resource === 'servicios';
-        $tabla = $esServicio ? 'services' : 'service_categories';
+        $esConcepto = $resource === 'componentes';
+        $tabla = $esServicio ? 'services' : ($esConcepto ? 'service_components' : 'service_categories');
         $relaciones = $esServicio ? [
             ['service_components', 'service_id', 'conceptos de estimación'],
             ['estimator_questions', 'service_id', 'preguntas'],
@@ -52,17 +53,47 @@ class CatalogConfigurationController extends Controller
             ['estimates', 'service_id', 'estimaciones'],
             ['project_requests', 'service_id', 'solicitudes'],
             ['budgets', 'direct_service_id', 'presupuestos'],
-        ] : [['services', 'service_category_id', 'servicios']];
+        ] : ($esConcepto ? [
+            ['component_prices', 'service_component_id', 'precios históricos'],
+            ['estimate_items', 'service_component_id', 'estimaciones históricas'],
+            ['estimation_rules', 'service_component_id', 'reglas de respuestas'],
+            ['option_components', 'service_component_id', 'opciones'],
+            ['estimator_questions', 'quantity_component_id', 'preguntas de cantidad'],
+            ['professional_capabilities', 'service_component_id', 'perfiles profesionales'],
+            ['reglas_combinadas', 'service_component_id', 'reglas combinadas'],
+        ] : [['services', 'service_category_id', 'servicios']]);
 
         try {
-            DB::transaction(function () use ($tabla, $id, $relaciones, $esServicio) {
+            DB::transaction(function () use ($tabla, $id, $relaciones, $esServicio, $esConcepto, $request) {
                 $registro = DB::table($tabla)->where('id', $id);
-                $registro->lockForUpdate()->firstOrFail();
+                $fila = $registro->lockForUpdate()->firstOrFail();
+                if ($esConcepto) {
+                    $contexto = $request->validate(['service_id'=>'required|integer'])['service_id'];
+                    abort_unless((int)$fila->service_id === (int)$contexto, 404);
+                    if ($fila->shared_component_id ?? null) throw ValidationException::withMessages(['eliminar_catalogo'=>'Los compartidos se desvinculan del servicio; no se eliminan desde aquí.']);
+                }
                 $vinculos = [];
                 foreach ($relaciones as [$relacion, $columna, $nombre]) {
-                    if (DB::table($relacion)->where($columna, $id)->exists()) {
+                    if (Schema::hasTable($relacion) && DB::table($relacion)->where($columna, $id)->exists()) {
                         $vinculos[] = $nombre;
                     }
+                }
+                if ($esConcepto) {
+                    // Las instantáneas JSON también protegen conceptos a cotizar o sin precio, incluso estimaciones eliminadas de la lista.
+                    $contiene = function(array $datos) use (&$contiene, $id): bool {
+                        foreach ($datos as $clave=>$valor) {
+                            if (in_array($clave, ['component_id','service_component_id'], true) && is_numeric($valor) && (int)$valor === $id) return true;
+                            if (is_array($valor) && $contiene($valor)) return true;
+                        }
+                        return false;
+                    };
+                    foreach (['estimates'=>'items_snapshot', 'project_requests'=>'requested_services'] as $origen=>$columna) {
+                        foreach (DB::table($origen)->whereNotNull($columna)->select('id',$columna)->lazyById() as $historico) {
+                            $datos = json_decode($historico->$columna, true);
+                            if (is_array($datos) && $contiene($datos)) { $vinculos[]='instantáneas históricas'; break 2; }
+                        }
+                    }
+                    if (Schema::hasColumn('modalidades_precio_adicionales','porcentaje') && DB::table('modalidades_precio_adicionales')->where('service_component_id',$id)->whereNotNull('porcentaje')->exists()) $vinculos[]='porcentajes versionados';
                 }
                 if ($esServicio) {
                     // Estas dos listas guardan identificadores dentro de JSON y carecen de clave foránea.
@@ -85,6 +116,8 @@ class CatalogConfigurationController extends Controller
                         'eliminar_catalogo' => 'El registro está vinculado a ' . implode(', ', $vinculos) . '.',
                     ]);
                 }
+                // Solo un concepto sin uso ni precios puede retirar sus metadatos vacíos; nunca se borran importes o snapshots.
+                if ($esConcepto && Schema::hasTable('modalidades_precio_adicionales')) DB::table('modalidades_precio_adicionales')->where('service_component_id',$id)->delete();
                 $registro->delete();
             }, 3);
         } catch (QueryException $error) {
@@ -96,7 +129,7 @@ class CatalogConfigurationController extends Controller
             throw ValidationException::withMessages(['eliminar_catalogo' => 'El registro tiene datos asociados.']);
         }
 
-        return back()->with('notice', $esServicio ? 'Servicio eliminado.' : 'Categoría eliminada.');
+        return back()->with('notice', $esServicio ? 'Servicio eliminado.' : ($esConcepto ? 'Concepto eliminado.' : 'Categoría eliminada.'));
     }
 
     // Valida el recurso permitido y guarda sus cambios solo para una cuenta administrativa.

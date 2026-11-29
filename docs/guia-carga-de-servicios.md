@@ -180,3 +180,9 @@ Ejemplo ilustrativo: base USD 800 + adicional fijo USD 120 + 20 % sobre base (US
 Actualización: 28 de noviembre de 2026. En **Precios y adicionales**, junto a **Editar precios / Configurar precios**, un indicador de advertencia cuenta los conceptos activos sin configuración vigente, aunque todavía no estén vinculados a preguntas. Se actualiza con los datos del servidor después de guardar precios. Excluye **A cotizar por un profesional** y conceptos inactivos; un importe explícito de cero y un porcentaje configurado son válidos. Los compartidos utilizan su precio central vigente, que se configura en Adicionales compartidos.
 
 Al crear un concepto activo pendiente, la notificación existente indica **Servicios → Precios y adicionales → Editar precios**. Los porcentuales configurados y los conceptos a cotizar no generan ese aviso. Es una ayuda administrativa: no cambia validaciones, motor, precios ni snapshots.
+
+## Eliminar un concepto específico
+
+Desde **Precios y adicionales**, cada concepto específico tiene **Eliminar**, con la confirmación SweetAlert2 existente. El borrado es definitivo solo si no tiene precios históricos (incluido cero), porcentajes configurados, reglas simples/combinadas, opciones, preguntas de cantidad, perfiles o estimaciones/solicitudes históricas asociadas. Se consideran también relaciones inactivas e instantáneas JSON, incluidas estimaciones retiradas de la lista. El diálogo indica qué relación impide eliminarlo.
+
+Un concepto vacío y sin uso puede eliminarse junto con sus metadatos de modalidad sin importes. No se borran precios ni snapshots. Para retirar un concepto utilizado, editarlo y desactivarlo conserva el historial. Los compartidos mantienen **Desvincular**: esta acción no elimina la identidad central ni afecta otros servicios. Las vistas de referencia no ejecutan bajas reales.

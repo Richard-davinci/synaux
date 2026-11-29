@@ -2,11 +2,13 @@
 import SidePanel from '../UI/SidePanel.vue';
 import {computed, ref, useId, watch} from 'vue';
 import {VListItem, VSelect, VTooltip} from 'vuetify/components';
-import {router, useForm} from '@inertiajs/vue3';
+import {router, useForm, usePage} from '@inertiajs/vue3';
 import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
 import S from '../UI/StatusBadge.vue';
 import AppIcon from '../UI/AppIcon.vue';
+import {mostrarConfirmacionEliminacion} from '../../support/confirmarEliminacion';
+import {demoNotice} from '../../support/prototype';
 import ImportesServicio from './ImportesServicio.vue';
 import SimuladorEstimacion from './SimuladorEstimacion.vue';
 import TipoImporteAdicional from './TipoImporteAdicional.vue';
@@ -20,6 +22,7 @@ import {useSubmit} from '../../support/useSubmit';
 // La ficha separa lo propio del servicio de las preguntas compartidas por todo el catálogo.
 const props = defineProps({service: Object, administration: Object, section: String});
 const submit = useSubmit();
+const pagina = usePage();
 // Los botones del pie flotante envían su formulario con la validación nativa.
 const idEditor = useId();
 const formularios = {
@@ -377,6 +380,18 @@ const formularioPrecios = useForm({precios: {segmentos: [], conceptos: []}});
 const panelCompartidos = ref(false);
 const formularioVinculo = useForm({shared_component_id: ''});
 const vinculosOcupados = ref(false);
+const eliminacion = useForm({service_id: props.service.id});
+// Reutiliza SweetAlert2 y conserva el motivo del bloqueo dentro de la confirmación existente.
+function eliminarConcepto(concepto) {
+    if (pagina.props.preview) { demoNotice.value='Vista de referencia: no se eliminan registros reales.'; return; }
+    mostrarConfirmacionEliminacion({entidad:'concepto', nombre:concepto.name, eliminar:()=>new Promise(resolve=>{
+        eliminacion.delete(`/admin/catalogo/componentes/${concepto.id}`, {
+            preserveScroll:true, onSuccess:()=>resolve(true),
+            onError:errors=>resolve(errors.eliminar_catalogo ?? 'No se pudo eliminar el concepto.'),
+            onCancel:()=>resolve('Eliminación cancelada.'),
+        });
+    })});
+}
 const disponiblesCompartidos = computed(() => sharedComponents.value.filter(shared => shared.active
     && !components.value.some(component => Number(component.shared_component_id) === Number(shared.id) && component.active)));
 
@@ -629,6 +644,8 @@ function importe(precio) {
                     <div class="acciones-concepto">
                         <B v-if="concepto.component_kind !== 'shared'" compact variant="secondary"
                            :aria-label="'Editar adicional específico ' + concepto.name" @click="edit('componentes', concepto)">Editar</B>
+                        <B v-if="concepto.component_kind !== 'shared'" compact variant="danger" :disabled="eliminacion.processing"
+                           :aria-label="'Eliminar concepto ' + concepto.name" @click="eliminarConcepto(concepto)">Eliminar</B>
                         <B v-else compact variant="secondary" href="/admin/adicionales-compartidos">Administrar central</B>
                         <B v-if="concepto.component_kind === 'shared'" compact variant="secondary"
                            :disabled="vinculosOcupados || reglasDependientes(concepto.id).length > 0 || quantityQuestionsFor(concepto.id).length > 0 || otrosVinculos(concepto.id) > 0"
