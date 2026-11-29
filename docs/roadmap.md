@@ -4,7 +4,9 @@ Actualizado: 29 de noviembre de 2026.
 
 ## Ajustes globales en curso — 29/11/2026
 
-Implementado: el layout público y privado aplica un único `v-container fluid` con `px-4 px-md-6`. Las páginas principales toman el ancho disponible sin un segundo margen horizontal; el espacio del menú lateral se conserva cuando está visible. Compilación Vite aprobada. El documento de estimación y el simulador distinguen subtotal, IVA pendiente y total orientativo sin IVA, con equivalencia USD/ARS basada en el CCL recibido; 14 pruebas frontend específicas aprobadas. Pendientes en este bloque: acciones de configuración y traslado del simulador. La revisión visual queda a cargo del usuario según su instrucción.
+Implementado: el layout público y privado aplica un único `v-container fluid` con `px-4 px-md-6`. Las páginas principales toman el ancho disponible sin un segundo margen horizontal; el espacio del menú lateral se conserva cuando está visible. El documento de estimación y el simulador distinguen subtotal, IVA pendiente y total orientativo sin IVA, con equivalencia USD/ARS basada en el CCL recibido; 14 pruebas frontend específicas aprobadas. Preguntas y reglas tienen acciones protegidas; el simulador se abre en un panel temporal desde las cuatro pestañas. 33 pruebas PHP relacionadas aprobadas. La revisión visual queda a cargo del usuario según su instrucción.
+
+La migración `2026_11_29_000100_desvinculaciones_preguntas_servicio` se aplicó a SQLite local tras un respaldo consistente en `Z:/Proyectos/respaldos-synaux/2026-11-29_antes-desvinculacion-preguntas/database.sqlite`. Integridad y claves foráneas correctas; los hashes y cantidades de servicios, preguntas, reglas, tarifas, estimaciones, solicitudes y presupuestos coincidieron antes y después. No se ejecutaron seeders sobre la base de trabajo. Pendiente: revisión visual manual del usuario, sin capturas automatizadas.
 
 ## Activación local autorizada — 28/11/2026
 

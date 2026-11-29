@@ -90,6 +90,8 @@ class CatalogConfiguration
             'percentagesReady' => Schema::hasColumn('modalidades_precio_adicionales', 'tipo_importe'),
             'priceModesReady' => Schema::hasTable('modalidades_precio_adicionales'),
             'questions' => DB::table('estimator_questions')->orderBy('sort_order')->get()->map(fn($q) => [...((array)$q), 'options' => DB::table('estimator_options')->where('question_id', $q->id)->orderBy('sort_order')->get()]),
+            'questionExclusions' => Schema::hasTable('preguntas_desvinculadas_servicio')
+                ? DB::table('preguntas_desvinculadas_servicio')->get() : collect(),
             // Tarifarios y servicios reutilizan las opciones de la pregunta global de tipo de cliente.
             'clientSegments' => $this->precios->segmentos(),
             'currentCcl' => $this->cotizacion->vigente($vigente),

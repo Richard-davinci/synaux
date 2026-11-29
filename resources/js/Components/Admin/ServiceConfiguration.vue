@@ -7,10 +7,9 @@ import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
 import S from '../UI/StatusBadge.vue';
 import AppIcon from '../UI/AppIcon.vue';
-import {mostrarConfirmacionEliminacion} from '../../support/confirmarEliminacion';
+import {mostrarConfirmacionEliminacion, confirmarAccionConfiguracion} from '../../support/confirmarEliminacion';
 import {demoNotice} from '../../support/prototype';
 import ImportesServicio from './ImportesServicio.vue';
-import SimuladorEstimacion from './SimuladorEstimacion.vue';
 import TipoImporteAdicional from './TipoImporteAdicional.vue';
 import ReglasEconomicasCombinadas from './ReglasEconomicasCombinadas.vue';
 import {conceptosPendientesDePrecio, datosDeImportes, prepararImporte} from './preciosServicio';
@@ -30,7 +29,12 @@ const formularios = {
     configuracion: idEditor + '-configuracion',
     precios: idEditor + '-precios',
 };
-const questions = computed(() => props.administration.questions.filter(q => q.service_id == props.service.id || q.service_id == null));
+const preguntasDesvinculadas = computed(() => (props.administration.questionExclusions ?? [])
+    .filter(v => Number(v.service_id) === Number(props.service.id)).map(v => Number(v.question_id)));
+const questions = computed(() => props.administration.questions.filter(q =>
+    (q.service_id == props.service.id || q.service_id == null) && !preguntasDesvinculadas.value.includes(Number(q.id))));
+const preguntasParaRestaurar = computed(() => props.administration.questions.filter(q =>
+    (q.service_id == props.service.id || q.service_id == null) && preguntasDesvinculadas.value.includes(Number(q.id))));
 const components = computed(() => props.administration.components.filter(c => c.service_id == props.service.id
     && c.slug !== 'segmento-tarifario-2026-11'));
 const sharedComponents = computed(() => props.administration.sharedComponents ?? []);
@@ -67,10 +71,12 @@ const typesWithBinary = computed(() => [...types.slice(0, 1), {value: 'yes_no', 
 const modosCobro = modosCobroAdicionales;
 const titulos = {preguntas: 'pregunta', componentes: 'concepto', reglas: 'regla'};
 const labelFor = type => types.find(t => t.value === type)?.label ?? type;
-const questionFor = optionId => questions.value.find(q => q.options.some(o => o.id == optionId));
+const questionFor = optionId => props.administration.questions.find(q => q.options.some(o => o.id == optionId));
 const optionLabel = id => questionFor(id)?.options.find(o => o.id == id)?.label ?? 'Opción inactiva';
 const componentName = id => components.value.find(c => c.id == id)?.name ?? 'Componente';
-const ruleIsCurrent = rule => rule.active && questionFor(rule.estimator_option_id)?.active && questionFor(rule.estimator_option_id)?.options.some(o => o.id == rule.estimator_option_id && o.active);
+const ruleIsCurrent = rule => rule.active && questionFor(rule.estimator_option_id)?.active
+    && !preguntasDesvinculadas.value.includes(Number(questionFor(rule.estimator_option_id)?.id))
+    && questionFor(rule.estimator_option_id)?.options.some(o => o.id == rule.estimator_option_id && o.active);
 const nombreConceptoCobrado = rule => {
     const componente = components.value.find(item => Number(item.id) === Number(rule.service_component_id));
     const modo = componente?.tipo_importe === 'porcentaje' && componente?.modalidad_precio !== 'cotizacion'
@@ -392,6 +398,31 @@ function eliminarConcepto(concepto) {
         });
     })});
 }
+
+// El servidor decide si el historial o las dependencias permiten la operación; el editor muestra su motivo.
+function operarConfiguracion(tipo, id, accion, nombre = '') {
+    if (pagina.props.preview) { demoNotice.value = 'Vista de referencia: no se modifican registros reales.'; return; }
+    const ruta = tipo === 'pregunta'
+        ? `/admin/servicios/${props.service.id}/preguntas/${id}/accion`
+        : `/admin/servicios/${props.service.id}/reglas/${tipo}/${id}/accion`;
+    const ejecutar = () => new Promise(resolve => router.post(ruta, {accion}, {
+        preserveScroll: true,
+        onSuccess: () => resolve(true),
+        onError: errores => resolve(errores.accion ?? 'No se pudo completar la acción.'),
+        onCancel: () => resolve('Acción cancelada.'),
+    }));
+    const mensaje = accion === 'eliminar' ? `Eliminar ${nombre} definitivamente` : `${accion} ${nombre}`;
+    confirmarAccionConfiguracion({titulo: `¿${mensaje}?`, detalle: accion === 'desvincular'
+        ? 'La pregunta dejará de aparecer solo en este servicio. Las respuestas guardadas se conservan.'
+        : accion === 'desactivar' ? 'Dejará de aplicarse a nuevas estimaciones; el historial se conserva.'
+            : 'Solo se permite si no existen dependencias ni registros históricos.',
+    accion: accion === 'eliminar' ? 'Eliminar' : accion === 'desvincular' ? 'Desvincular' : 'Desactivar', ejecutar});
+}
+
+function restaurarPregunta(pregunta) {
+    if (pagina.props.preview) { demoNotice.value = 'Vista de referencia: no se modifican registros reales.'; return; }
+    router.post(`/admin/servicios/${props.service.id}/preguntas/${pregunta.id}/accion`, {accion:'restaurar'}, {preserveScroll:true});
+}
 const disponiblesCompartidos = computed(() => sharedComponents.value.filter(shared => shared.active
     && !components.value.some(component => Number(component.shared_component_id) === Number(shared.id) && component.active)));
 
@@ -526,9 +557,23 @@ function importe(precio) {
                         </div>
                         <p v-if="question.quantity_component_id">La cantidad se vincula con «{{ componentName(question.quantity_component_id) }}».</p>
                     </div>
-                    <B compact variant="secondary" :aria-label="'Editar pregunta ' + question.question"
-                       @click="edit('preguntas', question)">Editar</B>
+                    <div class="acciones-fila">
+                        <B compact variant="secondary" :aria-label="'Editar pregunta ' + question.question"
+                           @click="edit('preguntas', question)">Editar</B>
+                        <B compact variant="secondary" :aria-label="'Desvincular pregunta ' + question.question"
+                           @click="operarConfiguracion('pregunta', question.id, 'desvincular', question.question)">Desvincular</B>
+                        <B v-if="question.active" compact variant="secondary" :aria-label="'Desactivar pregunta ' + question.question"
+                           @click="operarConfiguracion('pregunta', question.id, 'desactivar', question.question)">Desactivar</B>
+                        <B v-if="question.service_id != null" compact variant="ghost" :aria-label="'Eliminar pregunta ' + question.question"
+                           @click="operarConfiguracion('pregunta', question.id, 'eliminar', question.question)">Eliminar</B>
+                    </div>
                 </article>
+                <div v-if="grupo.id === 'propias' && preguntasParaRestaurar.length" class="preguntas-desvinculadas">
+                    <h3>Desvinculadas de este servicio</h3>
+                    <div v-for="pregunta in preguntasParaRestaurar" :key="pregunta.id" class="configuration-row">
+                        <span>{{ pregunta.question }}</span><B compact variant="secondary" @click="restaurarPregunta(pregunta)">Volver a vincular</B>
+                    </div>
+                </div>
             </v-card>
         </template>
 
@@ -569,13 +614,16 @@ function importe(precio) {
                         <p>{{ questionFor(regla.estimator_option_id)?.question }}</p>
                         <p>Unidades que suma {{ regla.quantity }}</p>
                     </div>
-                    <B compact variant="secondary"
-                       :aria-label="'Editar regla ' + optionLabel(regla.estimator_option_id) + ' a ' + componentName(regla.service_component_id)"
-                       @click="edit('reglas', regla)">Editar</B>
+                    <div class="acciones-fila">
+                        <B compact variant="secondary" :aria-label="'Editar regla ' + regla.id" @click="edit('reglas', regla)">Editar</B>
+                        <B v-if="regla.active" compact variant="secondary" :aria-label="'Desactivar regla ' + regla.id"
+                           @click="operarConfiguracion('simple', regla.id, 'desactivar', 'la regla')">Desactivar</B>
+                        <B compact variant="ghost" :aria-label="'Eliminar regla ' + regla.id"
+                           @click="operarConfiguracion('simple', regla.id, 'eliminar', 'la regla')">Eliminar</B>
+                    </div>
                 </article>
             </v-card>
             <ReglasEconomicasCombinadas :service="service" :questions="questions" :components="components" :administration="administration"/>
-            <SimuladorEstimacion :service="service" :questions="questions"/>
         </template>
 
         <!-- La ficha consulta y cambia los importes de este servicio sin salir del editor. -->
@@ -943,6 +991,9 @@ function importe(precio) {
 }
 
 .opciones-pregunta strong { color: #153b64; }
+.acciones-fila { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px; min-width:0; }
+.preguntas-desvinculadas { margin-top:20px; padding-top:12px; border-top:1px solid #1f6f7f26; }
+.preguntas-desvinculadas h3 { margin:0 0 8px; }
 
 .paso-calculo {
     display: grid;

@@ -1,23 +1,27 @@
 <script setup>
 import {computed, ref} from 'vue';
-import {useForm} from '@inertiajs/vue3';
+import {router, useForm, usePage} from '@inertiajs/vue3';
 import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
 import S from '../UI/StatusBadge.vue';
 import SidePanel from '../UI/SidePanel.vue';
 import {cantidadConNombre} from '../../support/presentacionAdicionales';
 import {useSubmit} from '../../support/useSubmit';
+import {confirmarAccionConfiguracion} from '../../support/confirmarEliminacion';
+import {demoNotice} from '../../support/prototype';
 
 // La pantalla administra predicados; el resultado económico siempre se obtiene del simulador del servidor.
 const props = defineProps({service: Object, questions: Array, components: Array, administration: Object});
 const abierto = ref(false);
+const pagina = usePage();
 const enviar = useSubmit();
 const form = useForm({id:null, nombre:'', service_component_id:null, quantity:1, combinador:'and', active:true, condiciones:[]});
 const reglas = computed(() => (props.administration.combinedRules ?? []).filter(r => Number(r.service_id) === Number(props.service.id)));
 const preguntas = computed(() => props.questions.filter(q => q.active && ['single_choice','multiple_choice'].includes(q.input_type)));
 const opcionesPregunta = computed(() => preguntas.value.map(q => ({value:q.id,label:q.question})));
 const opcionesConcepto = computed(() => props.components.filter(c => c.active).map(c => ({value:c.id,label:c.name})));
-const pregunta = id => props.questions.find(q => Number(q.id) === Number(id));
+const pregunta = id => props.questions.find(q => Number(q.id) === Number(id))
+    ?? props.administration.questions.find(q => Number(q.id) === Number(id));
 const respuestas = id => (pregunta(id)?.options ?? []).filter(o => o.active).map(o => ({value:o.id,label:o.label}));
 const operadores = id => pregunta(id)?.input_type === 'multiple_choice'
     ? [{value:'contains',label:'Incluye'},{value:'not_contains',label:'No incluye'}]
@@ -35,6 +39,17 @@ function editar(r=null){
     form.resetAndClearErrors(); if(!form.condiciones.length){agregar();agregar();} abierto.value=true;
 }
 function guardar(){ enviar(form,`/admin/servicios/${props.service.id}/reglas-combinadas`,{onSuccess:()=>{abierto.value=false;}}); }
+// La regla combinada conserva sus condiciones al desactivarse; el servidor protege el borrado histórico.
+function operarRegla(regla, accion) {
+    if (pagina.props.preview) { demoNotice.value = 'Vista de referencia: no se modifican registros reales.'; return; }
+    confirmarAccionConfiguracion({titulo:`¿${accion === 'eliminar' ? 'Eliminar' : 'Desactivar'} ${regla.nombre}?`,
+        detalle: accion === 'eliminar' ? 'Solo se elimina si no existe historial del servicio.' : 'Dejará de aplicarse a nuevas estimaciones.',
+        accion: accion === 'eliminar' ? 'Eliminar' : 'Desactivar',
+        ejecutar: () => new Promise(resolve => router.post(`/admin/servicios/${props.service.id}/reglas/combinada/${regla.id}/accion`, {accion}, {
+            preserveScroll:true, onSuccess:()=>resolve(true), onError:errores=>resolve(errores.accion ?? 'No se pudo modificar la regla.'),
+            onCancel:()=>resolve('Acción cancelada.'),
+        }))});
+}
 </script>
 
 <template>
@@ -48,7 +63,11 @@ function guardar(){ enviar(form,`/admin/servicios/${props.service.id}/reglas-com
                 <p>{{ nombreConcepto(r.service_component_id) }} · {{ cantidadConNombre(Number(r.quantity), 'unidad', 'unidades') }} una vez por regla cumplida</p>
                 <p><strong>{{ r.combinador === 'and' ? 'Todas las condiciones (AND)' : 'Al menos una condición (OR)' }}</strong></p>
                 <ul><li v-for="c in r.condiciones" :key="c.id">{{ describir(c) }}</li></ul></div>
-            <B compact variant="secondary" :aria-label="'Editar regla combinada ' + r.nombre" @click="editar(r)">Editar</B>
+            <div class="regla-acciones">
+                <B compact variant="secondary" :aria-label="'Editar regla combinada ' + r.nombre" @click="editar(r)">Editar</B>
+                <B v-if="r.active" compact variant="secondary" @click="operarRegla(r,'desactivar')">Desactivar</B>
+                <B compact variant="ghost" @click="operarRegla(r,'eliminar')">Eliminar</B>
+            </div>
         </article>
         <SidePanel v-model="abierto" :title="form.id ? 'Editar regla combinada' : 'Agregar regla combinada'" :persistent="form.processing">
             <form id="regla-combinada-form" class="regla-form" @submit.prevent="guardar">
@@ -80,6 +99,7 @@ function guardar(){ enviar(form,`/admin/servicios/${props.service.id}/reglas-com
 .reglas-cabecera h2,.regla-estado h3 { margin:0; color:#163b65; }
 .reglas-cabecera p,.regla-fila p { color:#446075; margin:6px 0; }
 .regla-fila { padding:18px 0; border-top:1px solid #2574a930; align-items:flex-start; }
+.regla-acciones { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .regla-fila > div { min-width:0; flex:1 1 260px; overflow-wrap:anywhere; }
 .regla-fila ul { padding-left:20px; color:#446075; }
 .regla-form { display:grid; gap:16px; padding:20px 24px; min-width:0; }

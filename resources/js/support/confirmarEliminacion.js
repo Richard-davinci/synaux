@@ -41,3 +41,21 @@ export function mostrarConfirmacionEliminacion({entidad, nombre, eliminar}) {
         },
     });
 }
+
+// Confirma cambios de configuración reversibles y muestra el bloqueo que devuelve el servidor.
+export function confirmarAccionConfiguracion({titulo, detalle, accion, ejecutar}) {
+    return Swal.fire({
+        title: titulo, text: detalle, icon: 'warning', iconColor: '#1f6f7f', width: 440,
+        showCancelButton: true, confirmButtonText: accion, cancelButtonText: 'Cancelar',
+        reverseButtons: true, focusCancel: true, showLoaderOnConfirm: true, buttonsStyling: false,
+        customClass: {popup:'synaux-alerta', title:'synaux-alerta-titulo', htmlContainer:'synaux-alerta-texto',
+            actions:'synaux-alerta-acciones', confirmButton:'synaux-alerta-confirmar', cancelButton:'synaux-alerta-cancelar',
+            validationMessage:'synaux-alerta-error'},
+        preConfirm: async () => {
+            const resultado = await ejecutar();
+            if (resultado === true) return true;
+            Swal.showValidationMessage(resultado || 'No se pudo completar la acción.');
+            return false;
+        },
+    });
+}

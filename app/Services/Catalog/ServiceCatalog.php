@@ -204,7 +204,11 @@ class ServiceCatalog
     // Carga preguntas y opciones activas del servicio en el orden configurado.
     public function questions(int $serviceId, bool $specificOnly = false): array
     {
+        // Una exclusión local no altera el ID, los demás servicios ni las respuestas guardadas.
         return DB::table('estimator_questions')->where('active', 1)
+            ->when(\Illuminate\Support\Facades\Schema::hasTable('preguntas_desvinculadas_servicio'),
+                fn($consulta) => $consulta->whereNotIn('id', DB::table('preguntas_desvinculadas_servicio')
+                    ->where('service_id', $serviceId)->select('question_id')))
             ->where(fn($q) => $q->where('service_id', $serviceId)->when(!$specificOnly, fn($query) => $query->orWhereNull('service_id')))
             ->orderBy('sort_order')->orderBy('id')->get()->map(fn($q) => [
                 ...((array)$q),

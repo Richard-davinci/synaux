@@ -60,7 +60,7 @@ Guardar una ficha automática nueva abre Precios y adicionales y la mantiene sin
 1. **Información y alcance:** ficha, prestaciones incluidas, no incluidas, condiciones y publicación. Las exclusiones son aclaraciones comerciales y no generan cobros por sí mismas.
 2. **Precios y adicionales:** precios base por Particular, PyME y Empresa; adicionales específicos y vínculos a compartidos.
 3. **Preguntas:** configuración propia, general y del sistema, con asociaciones económicas por respuesta.
-4. **Estimación:** explicación de composición, reglas existentes y simulador sobre configuración guardada.
+4. **Estimación:** explicación de composición y reglas existentes. El simulador se abre desde cualquier pestaña con **Simular estimación**.
 
 ### 4. Configurar conceptos y preguntas
 
@@ -193,10 +193,16 @@ Un concepto vacío y sin uso puede eliminarse junto con sus metadatos de modalid
 
 ### Resultado del simulador — implementado
 
-El simulador presenta **Preguntas y respuestas** junto a **Resultado y desglose**, sin documento comercial, logo ni datos de cliente o proveedor. Elegí las respuestas y pulsá **Calcular simulación**. Si editás las respuestas, conserva el resultado anterior y te pide volver a calcular. **Reiniciar** limpia la prueba.
+El botón **Simular estimación** abre un panel temporal a la derecha desde cualquier pestaña del servicio. Conserva las respuestas al cerrar y reabrir el panel; **Reiniciar** limpia la prueba. El simulador presenta **Preguntas y respuestas** junto a **Resultado y desglose**, sin documento comercial, logo ni datos de cliente o proveedor. Elegí las respuestas y pulsá **Calcular simulación**. Si editás las respuestas, conserva el resultado anterior y te pide volver a calcular.
 
-En escritorio, el resultado aparece a la derecha del formulario. En celular, se ubica debajo y se recorre con el scroll de la página. Muestra base, adicionales, cantidades, total o subtotal orientativo, equivalente ARS y referencia de tarifario/moneda/CCL. No utiliza visor fullscreen.
+En escritorio, el resultado aparece a la derecha del formulario dentro del panel. En celular, el panel ocupa toda la pantalla y el resultado se ubica debajo. Muestra base, adicionales, cantidades, subtotal, IVA a definir, total orientativo sin IVA, equivalencia USD/ARS y referencia de tarifario/moneda/CCL. La tasa impositiva se define en el presupuesto formal.
 
-La pestaña **Estimación** conserva el menú del administrador y el navbar superior, igual que las otras pestañas.
+Las cuatro pestañas conservan el menú del administrador y el navbar superior; el panel no abandona la edición.
 
-El simulador conserva su contenedor centrado, con máximo de 1040 px, y dos columnas iguales en escritorio. Queda excluido del ajuste de ancho completo del estimador y del presupuestador. Por indicación del usuario del 29/11/2026 se restauró el componente de `0eb086e`, inmediatamente anterior a la unificación documental de `b806763`; el motor económico actual permanece intacto.
+La vista técnica del simulador conserva sus dos columnas y el cálculo manual existente. El panel usa `v-navigation-drawer` y no duplica el motor económico.
+
+### Gestión de preguntas y reglas — implementado el 29/11/2026
+
+Desde **Preguntas**, editar cambia el contenido; **Desvincular** oculta la pregunta solo en el servicio abierto y deja una opción **Volver a vincular**. La pregunta general permanece disponible en los demás servicios. **Desactivar** conserva la identidad y el historial. **Eliminar** se ofrece solo a preguntas locales sin respuestas, reglas, precios ni condiciones dependientes; el servidor explica el bloqueo. La pregunta de sistema de tipo de cliente está protegida. Las acciones piden confirmación.
+
+Desde **Estimación**, una regla simple o combinada puede desactivarse. Eliminar una regla solo se permite cuando el servicio no tiene estimaciones ni solicitudes históricas; una regla simple es el vínculo respuesta–concepto, de modo que su baja segura también la desvincula. Las reglas combinadas retiran sus condiciones en la misma transacción. Las respuestas y snapshots históricos se conservan.

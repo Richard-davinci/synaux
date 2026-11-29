@@ -114,6 +114,8 @@ El simulador requiere Administración y permite probar servicios sin publicar. E
 
 Solo Administración puede decidir si un específico o compartido usa tarifario o cotización profesional. Cambiarla publica otra versión económica. Gestión consulta conceptos y cantidades pendientes en la solicitud y origen del presupuesto sin necesitar permiso administrativo para valorar el trabajo en el documento formal. El cliente ve el subtotal parcial y envía el pedido con validaciones completas. No se cambiaron permisos de acceso al recorrido comercial.
 
+Desde el 29/11/2026, solo Administración puede desvincular, desactivar o eliminar preguntas y reglas de un servicio. El simulador se abre desde las cuatro pestañas de la ficha y conserva las respuestas al cerrar el panel; el cálculo sigue siendo manual y administrativo.
+
 ## Administración económica avanzada — etapa 6.4
 
 Solo Administración guarda grupos AND/OR y configura tasas específicas o compartidas. El endpoint valida el servicio, las preguntas propias o generales y las opciones activas; no se pueden modificar grupos de otro servicio cambiando IDs. Gestión consulta el desglose histórico de solicitudes, incluidas las reglas que activaron conceptos y los porcentajes, sin adquirir permisos de configuración. El cliente recibe la explicación comercial y el resultado del servidor. No se habilitó a cuentas internas el recorrido reservado a clientes. 000800 y 000900 están aplicadas en SQLite local, sin cambios de permisos; ver [registro operativo](aplicacion-migraciones-6-4.md).

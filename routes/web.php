@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivacionCuentaController;
 use App\Http\Controllers\Admin\CatalogConfigurationController;
+use App\Http\Controllers\Admin\AccionesConfiguracionEconomicaController;
 use App\Http\Controllers\Admin\AdicionalCompartidoController;
 use App\Http\Controllers\Admin\DirectorioUsuariosController;
 use App\Http\Controllers\Admin\OrganizacionController;
@@ -150,6 +151,10 @@ Route::middleware('auth')->group(function () {
         // La vista previa está separada de los recorridos comerciales y solo la opera Administración.
         // Las reglas combinadas son configuración administrativa local, independiente de la visibilidad.
         Route::post('/admin/servicios/{service}/reglas-combinadas', [ReglaCombinadaController::class, 'save'])->whereNumber('service')->middleware('throttle:60,1');
+        Route::post('/admin/servicios/{service}/preguntas/{question}/accion', [AccionesConfiguracionEconomicaController::class, 'pregunta'])
+            ->whereNumber(['service', 'question'])->middleware('throttle:30,1');
+        Route::post('/admin/servicios/{service}/reglas/{tipo}/{id}/accion', [AccionesConfiguracionEconomicaController::class, 'regla'])
+            ->whereNumber(['service', 'id'])->whereIn('tipo', ['simple', 'combinada'])->middleware('throttle:30,1');
         Route::post('/admin/servicios/{service}/simular', [SimuladorEstimacionesController::class, 'preview'])
             ->whereNumber('service')->middleware('throttle:30,1');
         // Las referencias externas son consulta administrativa; su importación no publica tarifas comerciales.

@@ -1,9 +1,11 @@
 <script setup>
 import {computed, ref, useId, watch} from 'vue';
-import {VTab, VTabs} from 'vuetify/components';
+import {VNavigationDrawer, VTab, VTabs} from 'vuetify/components';
+import {useDisplay} from 'vuetify';
 import MigasNavegacion from '../../Components/Navigation/MigasNavegacion.vue';
 import {useForm, usePage} from '@inertiajs/vue3';
 import ServiceConfiguration from '../../Components/Admin/ServiceConfiguration.vue';
+import SimuladorEstimacion from '../../Components/Admin/SimuladorEstimacion.vue';
 import B from '../../Components/UI/AppButton.vue';
 import F from '../../Components/UI/FormField.vue';
 import T from '../../Components/UI/PageTitle.vue';
@@ -21,6 +23,15 @@ const tabs = [
     ['estimacion', 'Estimación'],
 ];
 const configurationTab = ref('informacion');
+const simuladorAbierto = ref(false);
+const {xs} = useDisplay();
+// El panel se conserva montado al cerrarlo para mantener las respuestas hasta abandonar el servicio.
+const preguntasSimulador = computed(() => {
+    const excluidas = new Set((catalog.value.questionExclusions ?? [])
+        .filter(v => Number(v.service_id) === serviceId.value).map(v => Number(v.question_id)));
+    return catalog.value.questions.filter(q => (q.service_id == null || Number(q.service_id) === serviceId.value)
+        && !excluidas.has(Number(q.id)));
+});
 // Los identificadores relacionan cada pestaña con su región de contenido.
 const editorId = useId();
 const idFormularioServicio = editorId + '-formulario-servicio';
@@ -93,6 +104,9 @@ function guardar() {
             <p>Los cambios se aplican al guardar el servicio.</p>
             <p v-if="service.estimation_mode === 'automatic'">Completá los precios orientativos antes de publicar. Guardá primero la ficha, cargá los importes y después activá la publicación.</p>
         </v-card>
+        <div v-if="selected" class="acciones-simulador">
+            <B variant="secondary" @click="simuladorAbierto = true">Simular estimación</B>
+        </div>
         <!-- Vuetify gestiona el teclado y el desplazamiento de la barra en pantallas angostas. -->
         <VTabs v-if="selected" v-model="configurationTab" class="service-tabs" color="primary"
                slider-color="#1f6f7f" show-arrows aria-label="Configuración del servicio">
@@ -159,10 +173,25 @@ function guardar() {
                 </div>
             </form>
         </div>
+        <VNavigationDrawer v-if="selected" v-model="simuladorAbierto" temporary location="right"
+                           :width="xs ? '100vw' : 600" class="panel-simulador" aria-label="Simulador de estimación">
+            <div class="panel-simulador-cabecera">
+                <strong>Prueba interna del servicio</strong>
+                <B compact variant="secondary" @click="simuladorAbierto = false">Cerrar</B>
+            </div>
+            <SimuladorEstimacion :key="selected.id" :service="selected" :questions="preguntasSimulador"/>
+        </VNavigationDrawer>
     </section>
 </template>
 
 <style scoped>
+/* El acceso permanece junto a las pestañas y el drawer desplaza solo su propio contenido. */
+.acciones-simulador { display:flex; justify-content:flex-end; margin:8px 0 14px; }
+.panel-simulador { padding:0 16px 24px; }
+.panel-simulador-cabecera { position:sticky; top:0; z-index:2; display:flex; align-items:center;
+    justify-content:space-between; gap:12px; padding:12px 0; background:#fff; border-bottom:1px solid #1f6f7f26; }
+.panel-simulador :deep(.simulador-estimacion) { margin-top:16px; box-shadow:none; }
+@media (max-width:599px) { .panel-simulador { padding-inline:16px; } }
 /* La ficha usa una columna amplia con grupos de campos que se apilan en móvil. */
 .catalog-admin.catalog-editor { min-width: 0; }
 

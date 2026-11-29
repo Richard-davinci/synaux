@@ -46,6 +46,7 @@ class CatalogConfigurationController extends Controller
         $relaciones = $esServicio ? [
             ['service_components', 'service_id', 'conceptos de estimación'],
             ['estimator_questions', 'service_id', 'preguntas'],
+            ['preguntas_desvinculadas_servicio', 'service_id', 'preguntas desvinculadas'],
             ['option_services', 'service_id', 'opciones de estimación'],
             ['service_prices', 'service_id', 'tarifarios'],
             ['professional_services', 'service_id', 'perfiles profesionales'],
@@ -248,9 +249,13 @@ class CatalogConfigurationController extends Controller
                 }
             }
             if ($resource === 'reglas') {
-                $option = DB::table('estimator_options as o')->join('estimator_questions as q', 'q.id', '=', 'o.question_id')->where('o.id', $data['estimator_option_id'])->select('q.service_id')->firstOrFail();
+                $option = DB::table('estimator_options as o')->join('estimator_questions as q', 'q.id', '=', 'o.question_id')->where('o.id', $data['estimator_option_id'])->select('q.id as question_id', 'q.service_id')->firstOrFail();
                 $component = DB::table('service_components')->where('id', $data['service_component_id'])->firstOrFail();
                 abort_if($option->service_id && $option->service_id !== $component->service_id, 422, 'La opción y el componente deben pertenecer al mismo servicio.');
+                if (Schema::hasTable('preguntas_desvinculadas_servicio') && DB::table('preguntas_desvinculadas_servicio')
+                    ->where('service_id', $component->service_id)->where('question_id', $option->question_id)->exists()) {
+                    throw ValidationException::withMessages(['estimator_option_id' => 'La pregunta está desvinculada de este servicio. Volvé a vincularla antes de crear una regla.']);
+                }
                 $duplicate = DB::table($table)->where('estimator_option_id', $data['estimator_option_id'])->where('service_component_id', $data['service_component_id'])->when($id, fn($q) => $q->where('id', '!=', $id))->exists();
                 abort_if($duplicate, 422, 'Esta relación ya existe.');
             }
