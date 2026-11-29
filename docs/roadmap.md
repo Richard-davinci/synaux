@@ -162,3 +162,9 @@ Reemplazado el bloque «Tu estimación» por DocumentoPresupuesto en modo estima
 Verificación: cinco pruebas frontend nuevas del documento aprobadas, ocho pruebas funcionales de RecorridoSolicitudTest/RecorridoEtapaUnoTest aprobadas (377 aserciones), compilación y diff --check correctos. En las cinco pruebas frontend anteriores de calculoPreciosSolicitud, cuatro pasan y una falla: «suma principal y adicionales del mismo segmento y se actualiza al quitar o cambiar cantidades» (esperado 1.861.880; obtenido 1.352.720). Se reprodujo el mismo fallo con los archivos originales de HEAD, en una carpeta temporal, antes de este ajuste; queda pendiente revisar esa prueba en un alcance separado, sin cambiar aquí la lógica económica ni sus expectativas. No se ejecutó la suite completa ni se modificaron datos reales.
 
 Commit: **ui: mostrar documento unico en el asistente de solicitud**. Sin push; etapa 8 no iniciada.
+
+## Proveedor y documento sin scroll interno — 28/11/2026
+
+Completada la identidad comercial del proveedor en el documento de solicitud mediante una lista explícita de campos de la organización. CUIT visible también en modo estimación. Se conserva el emisor guardado de presupuestos formales; no se modifican snapshots, datos económicos, guardado ni envío. Retirada la altura máxima y el desplazamiento interno del documento.
+
+Verificación: seis pruebas frontend del documento y nueve del recorrido aprobadas (386 aserciones PHP), compilación y diff --check correctos. Comprobación del DOM en 375/1440 px: un documento, overflow vertical visible y altura igual al contenido, sin scroll interno. La base de trabajo solo se consultó mediante el recorrido público; fixtures automatizados en SQLite aislada. Documentación funcional/técnica actualizada. Commit: **fix: completar proveedor y quitar scroll interno de la estimacion**. Sin push ni inicio de etapa 8.

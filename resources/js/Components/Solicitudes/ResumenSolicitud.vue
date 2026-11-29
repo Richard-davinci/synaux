@@ -9,6 +9,7 @@ const props = defineProps({
     form: {type: Object, required: true},
     pricing: {type: Object, required: true},
     selectedService: Object,
+    issuer: Object,
     estimacionGuardada: Object,
     extraName: {type: Function, required: true},
 });
@@ -102,6 +103,7 @@ const estimacion = computed(() => {
 const datosDocumento = computed(() => ({
     budget: documento.value,
     client: props.form.contact,
+    issuer: props.issuer,
     estimacion: estimacion.value,
     compact: true,
 }));
@@ -125,19 +127,13 @@ const datosDocumento = computed(() => ({
 </template>
 
 <style scoped>
-/* Conserva el documento existente, con scroll propio en escritorio y altura natural en móvil. */
+/* El documento completo se recorre con la página; no crea un segundo desplazamiento interno. */
 .documento-solicitud {
-    --tope-vista-previa: calc(var(--navbar-height, 108px) + var(--workspace-bar-height, 0px) + var(--steps-height) + 16px);
-    position: sticky;
-    top: var(--tope-vista-previa);
     grid-column: 2;
     grid-row: 2;
     min-width: 0;
-    max-height: calc(100dvh - var(--tope-vista-previa) - 16px);
     border-radius: 12px;
     box-shadow: var(--card-shadow);
-    overflow: auto;
-    overscroll-behavior: contain;
 }
 .documento-solicitud:focus-visible { outline:2px solid #1f6f7f; outline-offset:3px; }
 .documento-estado, .documento-referencia { margin:0; padding:12px 16px; color:#446075; background:#f5f9fa; font-size:.85rem; overflow-wrap:anywhere; }

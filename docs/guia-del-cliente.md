@@ -58,3 +58,9 @@ El equivalente ARS usa el CCL informado por el cálculo. La estimación guardada
 En los tres pasos (Servicios, Proyecto y Confirmar y enviar) se muestra directamente un único documento de estimación. En escritorio permanece en la columna lateral; en móvil se integra debajo del formulario, sin botón de apertura ni desplegable «Ver documento de estimación». Conserva diseño, contacto, alcance, base, conceptos, servicios adicionales y total/subtotal recibido del servidor. El documento informa actualizaciones, errores, preguntas pendientes y equivalencia orientativa cuando están disponibles.
 
 No se modificaron el cálculo, las respuestas, la recuperación de estimaciones guardadas, el guardado de borradores ni el envío. La solicitud enviada sigue requiriendo el presupuesto formal de Gestión.
+
+### Identidad del proveedor y desplazamiento
+
+El documento de la solicitud muestra los datos de emisión configurados en **Administración → Datos de la organización**: razón social, CUIT, correo comercial, teléfono y domicilio. No utiliza la identidad del cliente ni datos personales del equipo o bancarios. Los datos configurados quedan visibles directamente en el área Proveedor. Los presupuestos formales siguen mostrando su emisor histórico guardado.
+
+El documento tiene altura natural, sin scroll interno ni fijación que recorte su contenido: se recorre con el desplazamiento de la página en escritorio y móvil.

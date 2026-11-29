@@ -31,6 +31,12 @@ test('muestra un único documento directo con base, adicionales y total, sin el 
     assert.match(html,/Documento de estimación en vivo/);
 });
 
+test('muestra los datos comerciales del proveedor también en el documento de estimación',async()=>{
+    const p=ejemplo();p.issuer={name:'Organización QA',cuit:'30-00000000-0',email:'comercial@example.test',phone:'Teléfono QA',address:'Domicilio comercial QA'};
+    const html=await render(p);
+    for(const valor of Object.values(p.issuer))assert.ok(html.includes(valor));
+});
+
 test('distingue el subtotal parcial, el concepto a cotizar y el cero explícito',async()=>{
     const p=ejemplo();p.pricing.livePreview.completa=false;
     p.pricing.livePreview.adicionales=[{name:'Migración',modalidad_precio:'cotizacion',quantity:1},

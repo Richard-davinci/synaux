@@ -152,6 +152,15 @@ class RecorridoSolicitudTest extends TestCase
         $this->assertDatabaseCount('project_requests', 0);
     }
 
+    // El documento recibe únicamente la identidad comercial de la organización, sin datos personales del equipo.
+    public function test_request_document_receives_the_organization_issuer_details(): void
+    {
+        DB::table('organizaciones')->where('slug','synaux')->update(['razon_social'=>'Proveedor QA','cuit'=>'30-00000000-0',
+            'correo'=>'comercial@example.test','telefono'=>'Teléfono QA','domicilio'=>'Domicilio QA']);
+        $this->get('/solicitudes/nueva')->assertOk()->assertInertia(fn(Assert $page)=>$page
+            ->where('requestIssuer',['name'=>'Proveedor QA','cuit'=>'30-00000000-0','email'=>'comercial@example.test','phone'=>'Teléfono QA','address'=>'Domicilio QA']));
+    }
+
     public function test_guest_project_survives_login_and_only_creates_records_after_confirmation(): void
     {
         $client = User::factory()->create();

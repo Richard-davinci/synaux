@@ -213,7 +213,7 @@ function save(publish) {
             </li>
         </ol>
         <RequestSummary :form="form" :pricing="pricing" :selected-service="selectedService"
-                        :estimacion-guardada="estimate" :extra-name="extraName"/>
+                        :estimacion-guardada="estimate" :extra-name="extraName" :issuer="data.requestIssuer"/>
         <div class="request-main">
             <v-card class="card request-card">
                 <h2 class="request-step-title">{{ titulos[step - 1] }}</h2>

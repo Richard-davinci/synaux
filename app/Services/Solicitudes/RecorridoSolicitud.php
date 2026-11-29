@@ -2,6 +2,7 @@
 
 namespace App\Services\Solicitudes;
 
+use App\Models\Organizacion;
 use App\Services\Catalog\ServiceCatalog;
 use App\Services\Catalog\EconomiaEstimada;
 use App\Services\Catalog\TipoCliente;
@@ -67,7 +68,11 @@ class RecorridoSolicitud
         $initialAnswers = array_replace($initialAnswers, TipoCliente::preseleccion(
             $map[$service['database_id'] ?? 0] ?? [], $request->query('cliente'),
         ));
+        // La estimación identifica a la organización proveedora, sin exponer cuentas personales ni datos bancarios.
+        $proveedor = Organizacion::principal();
         return [...$data, 'screen' => 'publicar', 'area' => $data['area'] ?? ($request->user() ? 'cliente' : 'public'),
+            'requestIssuer' => ['name'=>$proveedor->razon_social ?: 'synaux', 'cuit'=>$proveedor->cuit,
+                'email'=>$proveedor->correo, 'phone'=>$proveedor->telefono, 'address'=>$proveedor->domicilio],
             'accountContact' => $request->user()?->contactDetails(), 'requestQuestions' => $map,
             'requestServiceId' => $service['database_id'] ?? null,
             'requestDraft' => $resume ? $pending['form'] : null,
