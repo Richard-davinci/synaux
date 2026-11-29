@@ -164,10 +164,7 @@ function guardar() {
 
 <style scoped>
 /* La ficha usa una columna amplia con grupos de campos que se apilan en móvil. */
-.catalog-admin.catalog-editor {
-    max-width: 1040px;
-    margin-inline: auto;
-}
+.catalog-admin.catalog-editor { min-width: 0; }
 
 .catalog-editor .editor-migas {
     width: 100%;

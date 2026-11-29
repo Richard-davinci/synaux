@@ -2,6 +2,8 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+El [roadmap](roadmap.md#ajustes-globales-en-curso--29112026) registra la centralización del contenedor fluido y los ajustes funcionales en curso.
+
 Esta documentación describe el código vigente. Las funcionalidades sujetas a migración o decisión se identifican expresamente.
 
 - [Carga de servicios](guia-carga-de-servicios.md): pasos de Administración, precios, preguntas, adicionales y publicación.

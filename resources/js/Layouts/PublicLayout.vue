@@ -124,11 +124,10 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
             </aside>
             <v-main id="contenido" class="workspace-content" tabindex="-1">
                 <MigasNavegacion v-if="marcoPrivado && migasPanel.length" class="workspace-migas" :niveles="migasPanel"/>
-                <!-- El estimador usa los márgenes horizontales de Vuetify; la vista conserva su espaciado vertical. -->
-                <v-container v-if="page.props.screen === 'publicar'" fluid class="px-4 px-md-6 py-0">
+                <!-- El layout administra una sola vez el margen horizontal de las pantallas. -->
+                <v-container fluid class="contenedor-principal px-4 px-md-6 py-0">
                     <slot/>
                 </v-container>
-                <slot v-else/>
             </v-main>
         </div>
         <!-- En pantallas privadas angostas, el mismo panel se abre desde el menú de la sección. -->
@@ -222,6 +221,19 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
     width: 100%;
 }
 
+/* Las páginas toman el ancho disponible dentro del contenedor fluido, sin sumar márgenes de .shell. */
+.workspace-content :deep(.contenedor-principal > .page),
+.workspace-content :deep(.contenedor-principal > .shell) {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+}
+
+.workspace-content :deep(.contenedor-principal > .page > *) {
+    min-width: 0;
+}
+
 /* Cada pantalla recupera su contenedor centrado habitual; se conserva el aire bajo título y pasos. */
 .flujo-economico-activo .workspace-content :deep(.page-title),
 .flujo-economico-activo .workspace-content :deep(.pasos-asistente) {
@@ -247,9 +259,9 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
     padding-block: 40px 72px;
 }
 
-/* Las migas mantienen la misma separación del contenido cuando el estimador pasa por v-container. */
+/* Las migas mantienen la misma separación del contenido dentro del contenedor único. */
 .workspace-privado :deep(.migas-navegacion + .page),
-.workspace-privado :deep(.migas-navegacion + .v-container > .nueva-solicitud) {
+.workspace-privado :deep(.migas-navegacion + .v-container > .page) {
     padding-top: 12px;
 }
 

@@ -2,6 +2,10 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Ajustes globales en curso — 29/11/2026
+
+Implementado: el layout público y privado aplica un único `v-container fluid` con `px-4 px-md-6`. Las páginas principales toman el ancho disponible sin un segundo margen horizontal; el espacio del menú lateral se conserva cuando está visible. Compilación Vite aprobada. Pendientes en este bloque: desglose económico, acciones de configuración y traslado del simulador. La revisión visual queda a cargo del usuario según su instrucción.
+
 ## Activación local autorizada — 28/11/2026
 
 La autorización posterior al commit 5dd17de permitió aplicar exclusivamente 001000 e importar el JSON inicial en la SQLite local. **001000 aplicada, lote 35; una importación, 62 servicios externos y 186 referencias, sin duplicados.** Se repitió la importación para comprobar idempotencia y no se agregaron registros. Se conservaron 182 observadas, tres convertidas y una confirmada, y 62 precios por segmento.

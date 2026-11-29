@@ -13,10 +13,7 @@
     h1 {
         font-size: clamp(2.1rem, 4vw, 4rem);
     }
-    /* El estimador toma su ancho del v-container fluido del layout. */
-    .page:not(:where(.nueva-solicitud)) {
-        width: min(1180px, calc(100% - 48px));
-    }
+    /* El ancho de cada página lo define el contenedor fluido del layout. */
     .page {
         padding-block: 64px 100px;
     }

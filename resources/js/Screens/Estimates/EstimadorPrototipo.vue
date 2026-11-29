@@ -213,10 +213,6 @@ function save(toRequest) {
 </template>
 <style scoped>
 /* Los pasos mantienen etiquetas visibles y controles cómodos en escritorio y móvil. */
-.estimator {
-    max-width: 1180px;
-}
-
 .estimator h2, .estimator h3 {
     font-weight: 700;
 }

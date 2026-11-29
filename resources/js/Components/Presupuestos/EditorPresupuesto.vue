@@ -335,9 +335,6 @@ function save(send) {
 }
 
 .budget-editor {
-    width: min(1400px, calc(100% - 48px));
-    max-width: none;
-    margin-inline: auto;
     padding-block: clamp(24px, 4vw, 48px) 64px;
 }
 
@@ -421,10 +418,4 @@ function save(send) {
     margin-right: 6px;
 }
 
-@media (max-width: 600px) {
-    .budget-editor {
-        width: min(100% - 28px, 1180px);
-        margin-inline: auto;
-    }
-}
 </style>
