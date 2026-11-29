@@ -124,7 +124,11 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
             </aside>
             <v-main id="contenido" class="workspace-content" tabindex="-1">
                 <MigasNavegacion v-if="marcoPrivado && migasPanel.length" class="workspace-migas" :niveles="migasPanel"/>
-                <slot/>
+                <!-- El estimador usa los márgenes horizontales de Vuetify; la vista conserva su espaciado vertical. -->
+                <v-container v-if="page.props.screen === 'publicar'" fluid class="px-4 px-md-6 py-0">
+                    <slot/>
+                </v-container>
+                <slot v-else/>
             </v-main>
         </div>
         <!-- En pantallas privadas angostas, el mismo panel se abre desde el menú de la sección. -->
@@ -243,7 +247,9 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
     padding-block: 40px 72px;
 }
 
-.workspace-privado :deep(.migas-navegacion + .page) {
+/* Las migas mantienen la misma separación del contenido cuando el estimador pasa por v-container. */
+.workspace-privado :deep(.migas-navegacion + .page),
+.workspace-privado :deep(.migas-navegacion + .v-container > .nueva-solicitud) {
     padding-top: 12px;
 }
 

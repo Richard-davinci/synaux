@@ -2,7 +2,7 @@
 
 Actualizado: 29 de noviembre de 2026.
 
-Restaurado el contenedor centrado de máximo 1180 px del estimador. Categoría, servicio y campos de Proyecto/Contacto se apilan en una columna. En escritorio el documento sigue a la derecha; en móvil conserva el acceso fullscreen. Las tarjetas Particular/PyME/Empresa reutilizan los radios existentes y las claves estables, con los precios publicados y equivalente USD cuando hay CCL. En anchos pequeños se apilan.
+Estas capturas registran el contenedor centrado de máximo 1180 px de `2a058e8`. Consultá la [guía del cliente](../../guia-del-cliente.md) para ver la distribución vigente. Categoría, servicio y campos de Proyecto/Contacto se apilan en una columna. En escritorio el documento sigue a la derecha; en móvil conserva el acceso fullscreen. Las tarjetas Particular/PyME/Empresa reutilizan los radios existentes y las claves estables, con los precios publicados y equivalente USD cuando hay CCL. En anchos pequeños se apilan.
 
 - [Escritorio, 1440 px](servicios-1440.png).
 - [Celular, 375 px](servicios-375.png).

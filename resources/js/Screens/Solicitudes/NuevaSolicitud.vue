@@ -7,7 +7,8 @@ defineProps({data: {type: Object, required: true}});
 </script>
 
 <template>
-    <section class="page shell workspace-view nueva-solicitud">
+    <!-- El layout aporta el ancho y los márgenes laterales del estimador. -->
+    <section class="page workspace-view nueva-solicitud">
         <T title="Nueva estimación"
            :description="data.area === 'cliente' ? 'Elegí los servicios y completá los datos del proyecto. Podés guardar la preparación en Estimaciones; al enviarla, pasará a Solicitudes para que synaux la revise.'
                : 'Elegí los servicios y completá los datos del proyecto. Podés revisar la estimación antes de enviarla.'"/>

@@ -13,8 +13,11 @@
     h1 {
         font-size: clamp(2.1rem, 4vw, 4rem);
     }
-    .page {
+    /* El estimador toma su ancho del v-container fluido del layout. */
+    .page:not(:where(.nueva-solicitud)) {
         width: min(1180px, calc(100% - 48px));
+    }
+    .page {
         padding-block: 64px 100px;
     }
     .page-title {
