@@ -118,14 +118,16 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
             <!-- La estimación puede contener rangos o conceptos pendientes; el documento emitido muestra subtotal, IVA y total. -->
             <div v-if="estimacion && budget.items?.length" class="totales-estimacion" role="status" aria-atomic="true">
                 <dl class="document-totals">
+                    <div><dt>Subtotal orientativo · {{ estimacion.moneda }}</dt><dd>{{ estimacion.subtotal || 'A cotizar' }}</dd></div>
+                    <div><dt>IVA</dt><dd>{{ estimacion.iva }}</dd></div>
                     <div class="document-grand-total">
-                        <dt>{{ estimacion.etiqueta }}<template v-if="estimacion.moneda"> · {{ estimacion.moneda }}</template></dt>
-                        <dd>{{ estimacion.importe }}</dd>
+                        <dt>{{ estimacion.totalOrientativo ? 'Total orientativo sin IVA' : estimacion.etiqueta }}<template v-if="estimacion.moneda"> · {{ estimacion.moneda }}</template></dt>
+                        <dd>{{ estimacion.totalOrientativo || estimacion.importe }}</dd>
                     </div>
                 </dl>
                 <div v-if="estimacion.equivalente || estimacion.ccl != null" class="document-equivalente">
-                    <p v-if="estimacion.equivalente">Equivalente orientativo en ARS: {{ estimacion.equivalente }}</p>
-                    <p v-if="estimacion.ccl != null">CCL aplicado: {{ money(estimacion.ccl, 'ARS') }} por USD</p>
+                    <p v-if="estimacion.equivalente">Equivalente orientativo en {{ estimacion.monedaEquivalente }}: {{ estimacion.equivalente }}</p>
+                    <p v-if="estimacion.ccl != null">CCL aplicado: {{ money(estimacion.ccl, 'ARS') }} por USD<template v-if="estimacion.fuenteCcl"> · {{ estimacion.fuenteCcl }}</template></p>
                 </div>
                 <p v-if="estimacion.pendientes" class="document-warning">{{ estimacion.pendientes }}</p>
                 <p v-if="estimacion.recalculo" class="document-warning">{{ estimacion.recalculo }}</p>

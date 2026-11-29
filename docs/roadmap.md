@@ -4,7 +4,7 @@ Actualizado: 29 de noviembre de 2026.
 
 ## Ajustes globales en curso — 29/11/2026
 
-Implementado: el layout público y privado aplica un único `v-container fluid` con `px-4 px-md-6`. Las páginas principales toman el ancho disponible sin un segundo margen horizontal; el espacio del menú lateral se conserva cuando está visible. Compilación Vite aprobada. Pendientes en este bloque: desglose económico, acciones de configuración y traslado del simulador. La revisión visual queda a cargo del usuario según su instrucción.
+Implementado: el layout público y privado aplica un único `v-container fluid` con `px-4 px-md-6`. Las páginas principales toman el ancho disponible sin un segundo margen horizontal; el espacio del menú lateral se conserva cuando está visible. Compilación Vite aprobada. El documento de estimación y el simulador distinguen subtotal, IVA pendiente y total orientativo sin IVA, con equivalencia USD/ARS basada en el CCL recibido; 14 pruebas frontend específicas aprobadas. Pendientes en este bloque: acciones de configuración y traslado del simulador. La revisión visual queda a cargo del usuario según su instrucción.
 
 ## Activación local autorizada — 28/11/2026
 

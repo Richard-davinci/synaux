@@ -27,7 +27,7 @@ function ejemplo() {
 test('muestra un único documento directo con base, adicionales y total, sin el bloque ni el desplegable anteriores',async()=>{
     const html=await render(ejemplo());
     assert.equal((html.match(/<article /g)??[]).length,1);
-    for(const nombre of ['Precio base','Tecnología','Logotipo','Imágenes','Secciones','Total estimado'])assert.ok(html.includes(nombre));
+    for(const nombre of ['Precio base','Tecnología','Logotipo','Imágenes','Secciones','Subtotal orientativo','IVA','Total orientativo sin IVA'])assert.ok(html.includes(nombre));
     assert.match(html,/1\.330/);
     assert.doesNotMatch(html,/Tu estimación|Ver documento de estimación|Ver estimación|<details class="documento-estimacion-desplegable"/);
     assert.doesNotMatch(html, /<th>(?:Cant\.|Precio unit\.)<\/th>/);
@@ -57,7 +57,7 @@ test('destaca el total en USD y ubica ARS y CCL inmediatamente debajo, sin repet
     const p=ejemplo();p.pricing.livePreview.ccl={valor:1700};
     p.pricing.livePreview.equivalente_ars={total_minimo:2261000,total_maximo:2261000};
     const html=await render(p);
-    assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Total estimado · USD/);
+    assert.match(html.replace(/<!--[\s\S]*?-->/g,''),/Total orientativo sin IVA · USD/);
     assert.ok(html.indexOf('Equivalente orientativo en ARS')>html.indexOf('class="document-grand-total"'));
     assert.ok(html.indexOf('CCL aplicado')<html.indexOf('class="document-conditions'));
     assert.equal((html.match(/CCL aplicado/g)??[]).length,1);
@@ -112,7 +112,7 @@ test('conserva los servicios adicionales, su cantidad y conceptos, sin crear otr
     const p=ejemplo();p.pricing.livePreview.servicios_adicionales=[{service_id:9,name:'Soporte QA',quantity:2,estado:'listo',moneda:'USD',
         subtotal_minimo:100,subtotal_maximo:100,conceptos:[{name:'Mantenimiento',quantity:1,unit:'hora',min:50,max:50}]}];
     const html=await render(p);assert.match(html,/Soporte QA × 2/);assert.match(html,/Mantenimiento/);
-    assert.equal((html.match(/Total estimado/g)??[]).length,1);
+    assert.equal((html.match(/Total orientativo sin IVA/g)??[]).length,1);
 });
 
 test('mantiene el documento durante la carga, los errores y la recuperación de una estimación guardada',async()=>{

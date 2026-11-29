@@ -6,6 +6,7 @@ import {referenceLine} from '../../support/calculoPreciosSolicitud';
 import {date} from '../../support/formatters';
 import {modosCobroAdicionales} from '../../support/presentacionAdicionales';
 import {importeEstimado as importe, resumenEstimacion, renglonesEstimacionGuardada} from '../../support/presentacionEstimacion';
+import {equivalenciaCcl} from '../../support/equivalenciaCcl';
 
 // La vista previa lee los importes del mismo cálculo que usa el formulario.
 const props = defineProps({
@@ -96,8 +97,15 @@ const estimacion = computed(() => {
         alcance: form.description.trim(),
         identificacion: props.simulacion ? 'Simulación administrativa' : 'Vista previa en vivo',
         moneda: pricing.summaryCurrency,
-        equivalente: equivalente.value,
-        ccl: pricing.livePreview?.ccl?.valor,
+        equivalente: equivalente.value?.texto,
+        monedaEquivalente: equivalente.value?.moneda,
+        ccl: pricing.livePreview?.ccl?.valor ?? props.estimacionGuardada?.ccl_rate_snapshot ?? null,
+        fuenteCcl: pricing.livePreview?.ccl?.fuente ?? props.estimacionGuardada?.ccl_source_snapshot ?? null,
+        subtotal: total.hasPrice ? importe(total, pricing.summaryCurrency) : null,
+        iva: 'A definir en el presupuesto formal',
+        totalOrientativo: !pricing.previewLoading && !props.desactualizado
+            && (pricing.livePreview?.completa || props.estimacionGuardada?.price_min != null)
+            ? (total.hasPrice ? importe(total, pricing.summaryCurrency) : null) : null,
 
         ...resumenEstimacion(pricing, documento.value.items.length),
         pendientes: pricing.livePreview && !pricing.livePreview.completa ? 'El importe es parcial; pueden quedar respuestas o conceptos pendientes de cotización.' : total.hasPrice && pendientes
@@ -116,13 +124,11 @@ const datosDocumento = computed(() => ({
 }));
 
 const equivalente = computed(() => {
-    if (props.pricing.equivalenteTexto) return props.pricing.equivalenteTexto;
-    const vista=props.pricing.livePreview;
-    const valores=vista?.equivalente_ars;
-    if (!valores) return '';
-    const min=vista.completa ? valores.total_minimo ?? valores.subtotal_minimo : valores.subtotal_minimo;
-    const max=vista.completa ? valores.total_maximo ?? valores.subtotal_maximo : valores.subtotal_maximo;
-    return min == null || max == null ? '' : importe({min,max},'ARS');
+    const vista = props.pricing.livePreview;
+    const total = props.pricing.summaryPrice;
+    return equivalenciaCcl({min: total.hasPrice ? total.min : null, max: total.hasPrice ? total.max : null,
+        moneda: props.pricing.summaryCurrency,
+        ccl: vista?.ccl?.valor ?? props.estimacionGuardada?.ccl_rate_snapshot});
 });
 const etiquetasEstado = {
     listo:'Estimación completa', respuestas_pendientes:'Faltan respuestas obligatorias',

@@ -2,6 +2,7 @@
 import {computed, reactive, ref, watch} from 'vue';
 import axios from 'axios';
 import {money} from '../../support/formatters';
+import {equivalenciaCcl} from '../../support/equivalenciaCcl';
 import F from '../UI/FormField.vue';
 import SelectorSiNo from '../UI/SelectorSiNo.vue';
 import {preguntasVisibles as resolverVisibilidad} from '../../support/preguntasVisibles';
@@ -64,11 +65,10 @@ function opciones(pregunta) {
 function moneda(valor, codigo) {
     return valor === null || valor === undefined ? 'Pendiente de cotización' : money(valor, codigo);
 }
-// El equivalente orientativo se calcula con la cotización que devolvió el mismo cálculo del servidor.
-function equivalenteEnPesos(valor) {
-    const ccl = Number(resultado.value?.ccl?.valor);
-    return resultado.value?.moneda === 'USD' && Number.isFinite(ccl) && valor !== null && valor !== undefined
-        ? money(Number(valor) * ccl, 'ARS') : null;
+// La conversión usa solamente el CCL devuelto por esta simulación, en cualquiera de las dos monedas.
+function equivalenteDe(rango) {
+    return equivalenciaCcl({min: rango?.minimo, max: rango?.maximo,
+        moneda: resultado.value?.moneda, ccl: resultado.value?.ccl?.valor});
 }
 function modoCobro(valor) {
     return ({unico: 'Cargo único', acumulativo: 'Cargo acumulativo', cantidad: 'Por cantidad', heredado: 'Cálculo heredado'})[valor]
@@ -172,28 +172,28 @@ const estados = {
                     <p v-else class="simulador-vacio">No se aplicaron adicionales.</p>
                     <dl class="simulador-totales">
                         <div><dt>{{ resultado.total_adicionales.parcial ? 'Adicionales conocidos · parcial' : 'Total de adicionales' }}</dt><dd>{{ moneda(resultado.total_adicionales.minimo, resultado.moneda) }}<template v-if="resultado.total_adicionales.minimo !== resultado.total_adicionales.maximo"> a {{ moneda(resultado.total_adicionales.maximo, resultado.moneda) }}</template></dd></div>
+                        <div v-if="resultado.subtotal_conocido"><dt>Subtotal orientativo · {{ resultado.moneda }}</dt><dd>{{ moneda(resultado.subtotal_conocido.minimo, resultado.moneda) }}<template v-if="resultado.subtotal_conocido.minimo !== resultado.subtotal_conocido.maximo"> a {{ moneda(resultado.subtotal_conocido.maximo, resultado.moneda) }}</template></dd></div>
+                        <div v-if="resultado.subtotal_conocido"><dt>IVA</dt><dd>A definir en el presupuesto formal</dd></div>
                         <div v-if="resultado.subtotal_conocido && !resultado.total_estimado" class="simulador-total-final simulador-subtotal-parcial">
                             <dt>Subtotal orientativo</dt>
                             <dd>
                                 <strong>{{ moneda(resultado.subtotal_conocido.minimo, resultado.moneda) }}<template v-if="resultado.subtotal_conocido.minimo !== resultado.subtotal_conocido.maximo"> a {{ moneda(resultado.subtotal_conocido.maximo, resultado.moneda) }}</template></strong>
-                                <span v-if="equivalenteEnPesos(resultado.subtotal_conocido.minimo)" class="simulador-equivalente">Equivalente orientativo en ARS: {{ equivalenteEnPesos(resultado.subtotal_conocido.minimo) }}<template v-if="resultado.subtotal_conocido.minimo !== resultado.subtotal_conocido.maximo"> a {{ equivalenteEnPesos(resultado.subtotal_conocido.maximo) }}</template></span>
+                                <span v-if="equivalenteDe(resultado.subtotal_conocido)" class="simulador-equivalente">Equivalente orientativo en {{ equivalenteDe(resultado.subtotal_conocido).moneda }}: {{ equivalenteDe(resultado.subtotal_conocido).texto }}</span>
                                 <span v-if="pendientesCotizacion" class="simulador-equivalente">{{ pendientesCotizacion }} {{ pendientesCotizacion === 1 ? 'concepto pendiente' : 'conceptos pendientes' }} de cotización</span>
                             </dd>
                         </div>
                         <div v-if="resultado.total_estimado" class="simulador-total-final">
-                            <dt>Total estimado</dt>
+                            <dt>Total orientativo sin IVA</dt>
                             <dd>
                                 <strong>{{ moneda(resultado.total_estimado.minimo, resultado.moneda) }}<template v-if="resultado.total_estimado.minimo !== resultado.total_estimado.maximo"> a {{ moneda(resultado.total_estimado.maximo, resultado.moneda) }}</template></strong>
-                                <span v-if="equivalenteEnPesos(resultado.total_estimado.minimo)" class="simulador-equivalente">
-                                    Equivalente orientativo: {{ equivalenteEnPesos(resultado.total_estimado.minimo) }}<template v-if="resultado.total_estimado.minimo !== resultado.total_estimado.maximo"> a {{ equivalenteEnPesos(resultado.total_estimado.maximo) }}</template>
-                                </span>
+                                <span v-if="equivalenteDe(resultado.total_estimado)" class="simulador-equivalente">Equivalente orientativo en {{ equivalenteDe(resultado.total_estimado).moneda }}: {{ equivalenteDe(resultado.total_estimado).texto }}</span>
                             </dd>
                         </div>
                     </dl>
                     <footer class="simulador-fuente" aria-label="Referencia de precios utilizada">
                         <div><span>Tarifario</span><strong>{{ resultado.version_tarifario?.nombre ?? 'Sin versión vigente' }}</strong></div>
                         <div><span>Moneda</span><strong>{{ resultado.moneda }}</strong></div>
-                        <div v-if="resultado.ccl"><span>CCL aplicado</span><strong>{{ moneda(resultado.ccl.valor, 'ARS') }} por USD</strong></div>
+                        <div v-if="resultado.ccl"><span>CCL aplicado</span><strong>{{ moneda(resultado.ccl.valor, 'ARS') }} por USD<template v-if="resultado.ccl.fuente"> · {{ resultado.ccl.fuente }}</template></strong></div>
                     </footer>
                 </template>
                 <p v-else-if="!error" class="simulador-vacio">Elegí las respuestas y calculá para ver el precio base, los adicionales y cualquier revisión pendiente.</p>
