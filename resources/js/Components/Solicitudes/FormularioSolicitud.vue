@@ -239,7 +239,8 @@ function save(publish) {
                             <ServicePicker v-else v-model="form.service_id" :services="data.services"
                                            :disabled="!!form.estimate_id" :error="form.errors.service_id"/>
                             <RequestQuestions v-if="!estimate" v-model="form.answers" :questions="questions"
-                                              :errors="form.errors" prefix="answers."/>
+                                              :errors="form.errors" prefix="answers."
+                                              :referencia-precios="data.references?.[selectedService?.id]"/>
                             <section v-if="estimateAnswers.length" class="request-answers"><h3>Respuestas de tu
                                 estimación</h3>
                                 <dl>
@@ -373,11 +374,16 @@ function save(publish) {
     line-height: 1.2;
 }
 
-/* Los campos relacionados comparten fila y las acciones se alinean al pie de la tarjeta. */
+/* Todos los campos del pedido se leen en una sola columna; las tarjetas de tipos de cliente forman su propio grupo. */
 .request-fields {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     column-gap: 16px;
+}
+
+.request-card :deep(.service-picker) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
 }
 
 .request-note {

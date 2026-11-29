@@ -1,13 +1,13 @@
 <script setup>
 import F from '../UI/FormField.vue';
-import SelectorSegmentado from '../UI/SelectorSegmentado.vue';
+import TarjetasTipoCliente from '../Catalog/TarjetasTipoCliente.vue';
 import SelectorSiNo from '../UI/SelectorSiNo.vue';
 import {computed, watch} from 'vue';
 import {preguntasVisibles as resolverVisibilidad} from '../../support/preguntasVisibles';
 import {esSelectorTipoCliente} from '../../support/visualizacionPregunta';
 
 // Las preguntas usan las mismas entradas para el servicio principal y cada adicional.
-const props = defineProps({questions: Array, errors: Object, prefix: String});
+const props = defineProps({questions: Array, errors: Object, prefix: String, referenciaPrecios: Object});
 const answers = defineModel({type: Object, required: true});
 const visibles = computed(() => resolverVisibilidad(props.questions ?? [], answers.value));
 // Al ocultarse una pregunta, se borra su respuesta para evitar validaciones y cargos residuales.
@@ -31,10 +31,10 @@ watch(visibles, lista => {
                         errors[prefix + question.id]
                     }}</small>
             </fieldset>
-            <SelectorSegmentado v-else-if="esSelectorTipoCliente(question)"
-                                v-model="answers[question.id]" :label="question.question"
-                                :options="question.options" :error="errors[prefix + question.id]"
-                                :required="Boolean(question.required ?? true)"/>
+            <!-- Solo el tipo del servicio principal recibe la referencia publicada; los adicionales heredan su selección. -->
+            <TarjetasTipoCliente v-else-if="esSelectorTipoCliente(question)"
+                                v-model="answers[question.id]" :pregunta="question" :referencia="referenciaPrecios"
+                                :error="errors[prefix + question.id]"/>
             <F v-else v-model="answers[question.id]" :label="question.question"
                :type="question.input_type === 'single_choice' ? 'select' : question.input_type === 'number' ? 'number' : 'textarea'"
                :options="question.options" :min="question.input_type === 'number' ? 1 : undefined"

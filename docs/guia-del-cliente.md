@@ -51,7 +51,9 @@ En los tres pasos (Servicios, Proyecto y Confirmar y enviar), escritorio muestra
 
 Al iniciar o editar una preparación, el menú lateral libera su espacio y el navbar superior permanece visible. El menú vuelve al salir. La hoja muestra Cliente y Proveedor en dos columnas; cuando la hoja mide hasta 420 px se apilan para conservar la legibilidad.
 
-Estos procesos aprovechan todo el ancho, con márgenes de 40 px en escritorio y 24 px en celular. Formulario y documento se distribuyen en proporción 55/45, descontando la separación. La hoja conserva el diseño anterior con encabezado azul, logo original y desglose recibido; debajo del importe muestra ARS y CCL cuando están disponibles. Solo se desplaza la página o, al abrir el documento móvil, la pantalla completa del visor. El simulador administrativo mantiene su ancho centrado anterior.
+El estimador recupera su contenedor centrado de hasta 1180 px. Los campos de los tres pasos se organizan en una sola columna; en escritorio, el documento permanece a la derecha. Particular, PyME y Empresa muestran su precio orientativo, equivalente en USD cuando hay CCL y descripción, con la tarjeta elegida identificada. Son las referencias publicadas del servicio seleccionado; al cambiar de servicio cambian las tarjetas. Si falta un precio, indican **A cotizar**; un cero explícito se conserva.
+
+Formulario y documento se distribuyen en proporción 55/45, descontando la separación. La hoja conserva el diseño anterior con encabezado azul, logo original y desglose recibido; debajo del importe muestra ARS y CCL cuando están disponibles. Solo se desplaza la página o, al abrir el documento móvil, la pantalla completa del visor. El simulador administrativo mantiene su vista y ancho anteriores.
 
 El documento muestra contacto, alcance, base, adicionales y total o subtotal del cálculo automático. Al retomar una estimación guardada, el desglose del servicio principal usa la base, los adicionales y la moneda capturados al guardarla.
 
@@ -75,4 +77,4 @@ El cierre del estimador aparece a la derecha con fondo azul institucional y text
 
 ### Distribución del navbar
 
-Actualización: 29 de noviembre de 2026. El navbar utiliza todo el ancho: logotipo a la izquierda y navegación/acciones de cuenta agrupadas a la derecha. Mantiene 20 px de margen lateral mínimo y respeta las áreas seguras del dispositivo. Conserva alturas, estilos, permisos y menú móvil. El contenido principal conserva sus contenedores habituales, salvo el estimador del cliente y el presupuestador de ancho fluido.
+Actualización: 29 de noviembre de 2026. El navbar utiliza todo el ancho: logotipo a la izquierda y navegación/acciones de cuenta agrupadas a la derecha. Mantiene 20 px de margen lateral mínimo y respeta las áreas seguras del dispositivo. Conserva alturas, estilos, permisos y menú móvil. El contenido principal utiliza los contenedores centrados propios de cada pantalla.

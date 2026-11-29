@@ -8,6 +8,7 @@ Esta documentación describe el código vigente. Las funcionalidades sujetas a m
 - [Motor de estimación](motor-de-estimacion.md): arquitectura, cálculo, endpoints y snapshots.
 - [Presentación económica](motor-de-estimacion.md#presentación-común-del-documento): documento del estimador y Gestión, y vista técnica independiente del simulador administrativo.
 - [Capturas de los asistentes](capturas/asistentes-ancho-completo/README.md): verificación de ancho fluido, proporción 55/45 y visor móvil.
+- [Estimador centrado y tipos de cliente](capturas/estimador-contenido/README.md): distribución vigente, formulario en una columna y tarjetas con precios.
 - [Guía del cliente](guia-del-cliente.md): catálogo, estimaciones, solicitudes, presupuestos, pagos y proyectos.
 - [Roles y capacidades](roles-y-capacidades.md): permisos actuales y separación de áreas.
 - [Reglas del ciclo de proyecto](reglas-del-ciclo-de-proyecto.md): aceptación, responsable, pagos, avance y cierre.

@@ -5,13 +5,14 @@ defineProps({
     options: {type: Array, default: () => []},
     error: {type: String, default: ''},
     required: {type: Boolean, default: true},
+    tarjetas: Boolean,
 });
 
 const emit = defineEmits(['update:modelValue']);
 </script>
 
 <template>
-    <fieldset class="selector-segmentado" :aria-invalid="!!error">
+    <fieldset class="selector-segmentado" :class="{'selector-segmentado-tarjetas': tarjetas}" :aria-invalid="!!error">
         <legend>{{ label }}{{ required ? ' *' : ' (opcional)' }}</legend>
         <div class="selector-segmentado-opciones" role="radiogroup" :aria-label="label">
             <label v-for="option in options" :key="option.id"
@@ -20,7 +21,10 @@ const emit = defineEmits(['update:modelValue']);
                 <input type="radio" :name="'segmento-' + label" :value="String(option.id)"
                        :checked="String(modelValue) === String(option.id)"
                        @change="emit('update:modelValue', String(option.id))">
-                <span>{{ option.label }}</span>
+                <!-- El contenido ampliado reutiliza la selección nativa y conserva los identificadores de opción. -->
+                <slot name="opcion" :opcion="option" :seleccionada="String(modelValue) === String(option.id)">
+                    <span>{{ option.label }}</span>
+                </slot>
             </label>
         </div>
         <small v-if="error" class="error" role="alert">{{ error }}</small>
@@ -97,8 +101,35 @@ const emit = defineEmits(['update:modelValue']);
     margin-top: 6px;
 }
 
+/* La variante de tarjetas agrega precios sin alterar el selector compacto de otros formularios. */
+.selector-segmentado-tarjetas { container: tarjetas-cliente / inline-size; }
+.selector-segmentado-tarjetas .selector-segmentado-opciones {
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.selector-segmentado-tarjetas .selector-segmentado-opcion {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 12px;
+    border: 1px solid #1f6f7f33;
+    border-radius: 10px;
+    color: #153b64;
+    text-align: left;
+}
+.selector-segmentado-tarjetas .selector-segmentado-opcion.esta-seleccionada {
+    border-color: #1f6f7f;
+    background: #2db3a31a;
+    box-shadow: none;
+}
+
 @media (max-width: 480px) {
     .selector-segmentado-opciones { gap: 2px; }
     .selector-segmentado-opcion { padding-inline: 5px; font-size: .82rem; }
+}
+
+@container tarjetas-cliente (max-width: 420px) {
+    .selector-segmentado-opciones { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 </style>
