@@ -1,10 +1,6 @@
 <script setup>
-import {computed, ref, watch} from 'vue';
-import {useDisplay} from 'vuetify';
-import DocumentoEstimacionDesplegable from '../Estimates/DocumentoEstimacionDesplegable.vue';
-import AppIcon from '../UI/AppIcon.vue';
-import SidePanel from '../UI/SidePanel.vue';
-import PrevisualizacionCliente from '../Estimates/PrevisualizacionCliente.vue';
+import {computed} from 'vue';
+import DocumentoPresupuesto from '../Presupuestos/DocumentoPresupuesto.vue';
 import {referenceLine} from '../../support/calculoPreciosSolicitud';
 import {date, money} from '../../support/formatters';
 
@@ -17,14 +13,8 @@ const props = defineProps({
     extraName: {type: Function, required: true},
 });
 
-const {width} = useDisplay();
-const movil = computed(() => width.value <= 900);
-const abierto = ref(false);
-watch(movil, (esMovil) => {
-    if (!esMovil) abierto.value = false;
-});
-
 function importe(precio, moneda) {
+    if (precio.min == null || precio.max == null) return 'A cotizar';
     return precio.min === precio.max
         ? money(precio.min, moneda)
         : money(precio.min, moneda) + ' – ' + money(precio.max, moneda);
@@ -34,6 +24,28 @@ const documento = computed(() => {
     const {form, pricing, selectedService, extraName} = props;
     const moneda = pricing.summaryCurrency;
     const renglones = [];
+    // El documento presenta el desglose recibido; no vuelve a calcular precios, cantidades ni porcentajes.
+    const vista = pricing.livePreview;
+    if (vista) {
+        renglones.push({description: [selectedService?.name, 'Precio base', vista.principal?.segmento].filter(Boolean).join('\n'),
+            importe: importe({min:vista.base?.minimo, max:vista.base?.maximo}, vista.moneda)});
+        for (const item of vista.adicionales ?? []) {
+            const detalle = item.tipo_importe === 'porcentaje'
+                ? (item.porcentaje == null ? 'Porcentaje pendiente' : item.porcentaje + ' % sobre el precio base · una vez por servicio')
+                : item.quantity + ' ' + (item.unit ?? 'unidad');
+            renglones.push({description:[item.name, detalle].join('\n'), importe:item.modalidad_precio === 'cotizacion' ? 'A cotizar'
+                : importe({min:item.subtotal_minimo, max:item.subtotal_maximo}, vista.moneda)});
+        }
+        for (const item of vista.servicios_adicionales ?? []) {
+            const notas = form.additional_services.find(s=>s.service_id == item.service_id)?.notes?.trim();
+            const conceptos = (item.conceptos ?? []).map(c=>[c.name, c.quantity + ' ' + (c.unit ?? 'unidad'),
+                c.modalidad_precio === 'cotizacion' ? 'A cotizar' : 'Precio unitario: ' + importe({min:c.min, max:c.max}, item.moneda)].join(' · '));
+            renglones.push({description:[item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), notas, ...conceptos].filter(Boolean).join('\n'),
+                importe:(item.estado !== 'listo' && item.subtotal_minimo != null ? 'Subtotal conocido: ' : '')
+                    + importe({min:item.subtotal_minimo, max:item.subtotal_maximo}, item.moneda)});
+        }
+        return {title:form.title.trim(), items:renglones};
+    }
     if (selectedService) {
         const linea = referenceLine(pricing.reference, 1, null, moneda);
         const referencia = props.estimacionGuardada
@@ -75,11 +87,11 @@ const estimacion = computed(() => {
 
     return {
         alcance: form.description.trim(),
-        etiqueta: pendientes && total.hasPrice
+        etiqueta: pricing.livePreview ? (pricing.livePreview.completa ? 'Total estimado' : 'Subtotal conocido') : pendientes && total.hasPrice
             ? (preliminar ? 'Subtotal preliminar' : 'Subtotal estimado')
             : (preliminar ? 'Importe preliminar' : 'Total estimado'),
-        importe: total.hasPrice ? importe(total, total.currency) : 'A cotizar',
-        pendientes: total.hasPrice && pendientes
+        importe: pricing.previewLoading ? 'Actualizando…' : total.hasPrice ? importe(total, total.currency) : 'A cotizar',
+        pendientes: pricing.livePreview && !pricing.livePreview.completa ? 'El importe es parcial; pueden quedar respuestas o conceptos pendientes de cotización.' : total.hasPrice && pendientes
             ? (pendientes === 1 ? '1 servicio pendiente queda fuera del subtotal.' : pendientes + ' servicios pendientes quedan fuera del subtotal.')
             : '',
         recalculo: preliminar ? 'El importe se recalcula al continuar con tus respuestas.' : '',
@@ -96,36 +108,25 @@ const datosDocumento = computed(() => ({
 </script>
 
 <template>
-    <!-- En pantallas chicas el mismo documento se abre sin desplazar la etapa del formulario. -->
-    <div v-if="movil" class="acceso-vista-previa">
-        <SidePanel v-model="abierto" title="Vista previa de tu estimación" max-width="580"
-                   body-label="Documento de tu estimación" close-label="Cerrar vista previa">
-            <template #activator="{ props: activador }">
-                <button v-bind="activador" type="button" class="boton-vista-previa">
-                    <AppIcon name="file" aria-hidden="true"/>
-                    <span>Ver estimación</span>
-                    <AppIcon name="arrow" aria-hidden="true"/>
-                </button>
-            </template>
-            <div class="documento-en-panel">
-                <PrevisualizacionCliente :preview="pricing.livePreview" :loading="pricing.previewLoading"
-                                         :error="pricing.previewError" :requested="pricing.previewRequested"
-                                         empty-message="Elegí un servicio para ver el cálculo actualizado."/>
-                <DocumentoEstimacionDesplegable :datos="datosDocumento"/>
-            </div>
-        </SidePanel>
-    </div>
-    <aside v-else class="vista-previa-escritorio" aria-label="Vista previa de tu estimación" tabindex="0">
-        <PrevisualizacionCliente :preview="pricing.livePreview" :loading="pricing.previewLoading"
-                                 :error="pricing.previewError" :requested="pricing.previewRequested"
-                                 empty-message="Elegí un servicio para ver el cálculo actualizado."/>
-        <DocumentoEstimacionDesplegable :datos="datosDocumento"/>
+    <!-- Un solo documento, visible en los tres pasos: lateral en escritorio e integrado en la página móvil. -->
+    <aside class="documento-solicitud" aria-label="Documento de estimación en vivo" :aria-busy="pricing.previewLoading" tabindex="0">
+        <p v-if="pricing.previewLoading" class="documento-estado" role="status">Actualizando estimación…</p>
+        <p v-if="pricing.previewError" class="documento-estado" role="alert">{{ pricing.previewError }}</p>
+        <DocumentoPresupuesto v-bind="datosDocumento"/>
+        <div v-if="pricing.livePreview" class="documento-referencia">
+            <p v-if="pricing.livePreview.preguntas_pendientes?.length">Completá: {{ pricing.livePreview.preguntas_pendientes.join(', ') }}.</p>
+            <p v-if="pricing.livePreview.equivalente_ars?.subtotal_minimo != null">Equivalente orientativo en ARS:
+                {{ importe({min:pricing.livePreview.equivalente_ars.subtotal_minimo, max:pricing.livePreview.equivalente_ars.subtotal_maximo}, 'ARS') }}
+                <span v-if="pricing.livePreview.ccl"> · CCL {{ money(pricing.livePreview.ccl.valor, 'ARS') }} por USD</span>
+            </p>
+            <p v-if="pricing.livePreview.version_tarifario">{{ pricing.livePreview.version_tarifario.nombre }} · {{ pricing.livePreview.moneda }}</p>
+        </div>
     </aside>
 </template>
 
 <style scoped>
-/* El documento se mantiene debajo de los pasos y se desplaza si se agregan muchos servicios. */
-.vista-previa-escritorio {
+/* Conserva el documento existente, con scroll propio en escritorio y altura natural en móvil. */
+.documento-solicitud {
     --tope-vista-previa: calc(var(--navbar-height, 108px) + var(--workspace-bar-height, 0px) + var(--steps-height) + 16px);
     position: sticky;
     top: var(--tope-vista-previa);
@@ -138,49 +139,11 @@ const datosDocumento = computed(() => ({
     overflow: auto;
     overscroll-behavior: contain;
 }
-
-.vista-previa-escritorio :deep(.estimate-live) {
-    margin: 12px;
-}
-
-.boton-vista-previa {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-height: 44px;
-    gap: 8px;
-    padding: 8px 14px;
-    border: 1px solid #1f6f7f4d;
-    border-radius: 8px;
-    color: #153b64;
-    font-weight: 700;
-    background: #f5f9fa;
-    cursor: pointer;
-}
-
-.boton-vista-previa:hover {
-    border-color: #1f6f7f;
-}
-
-.boton-vista-previa:focus-visible, .vista-previa-escritorio:focus-visible {
-    outline: 2px solid #1f6f7f;
-    outline-offset: 3px;
-}
-
-.boton-vista-previa .icon {
-    width: 18px;
-    height: 18px;
-}
-
-.boton-vista-previa .icon:last-child {
-    margin-left: auto;
-}
-
-.documento-en-panel {
-    padding: 16px;
-}
-
-.documento-en-panel :deep(.estimate-live) {
-    margin-bottom: 16px;
+.documento-solicitud:focus-visible { outline:2px solid #1f6f7f; outline-offset:3px; }
+.documento-estado, .documento-referencia { margin:0; padding:12px 16px; color:#446075; background:#f5f9fa; font-size:.85rem; overflow-wrap:anywhere; }
+.documento-referencia p { margin:0; }
+.documento-referencia p + p { margin-top:8px; }
+@media(max-width:900px) {
+    .documento-solicitud { position:static; grid-column:1; grid-row:3; max-height:none; }
 }
 </style>

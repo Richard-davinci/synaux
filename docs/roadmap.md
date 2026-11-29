@@ -154,3 +154,11 @@ Verificación: pruebas específicas de ServiceConfigurationTest y CatalogAdminis
 ## Visibilidad al ingresar al editor — 28/11/2026
 
 Reubicado el control único «Mostrar en el catálogo» debajo de la descripción y antes de las pestañas. Mantiene su asociación al formulario de Información y alcance y el guardado existente. Sin cambios en permisos, motor o base de trabajo. Compilación y cinco pruebas de CatalogAdministrationTest aprobadas (150 aserciones); diff --check correcto. Documentación funcional actualizada. Commit: **ui: mostrar visibilidad del servicio antes de las pestanas**. Sin push ni inicio de etapa 8.
+
+## Documento único del asistente de solicitud — 28/11/2026
+
+Reemplazado el bloque «Tu estimación» por DocumentoPresupuesto en modo estimación, directamente visible en los tres pasos. Retirado el componente desplegable que solo utilizaba este asistente y la apertura móvil mediante panel. Se presenta el desglose de la respuesta existente del servidor, sin duplicar importes ni modificar usePreciosSolicitud, cálculo, guardado o envío. Documento lateral en escritorio e integrado en móvil. Documentación funcional actualizada en la guía del cliente.
+
+Verificación: cinco pruebas frontend nuevas del documento aprobadas, ocho pruebas funcionales de RecorridoSolicitudTest/RecorridoEtapaUnoTest aprobadas (377 aserciones), compilación y diff --check correctos. En las cinco pruebas frontend anteriores de calculoPreciosSolicitud, cuatro pasan y una falla: «suma principal y adicionales del mismo segmento y se actualiza al quitar o cambiar cantidades» (esperado 1.861.880; obtenido 1.352.720). Se reprodujo el mismo fallo con los archivos originales de HEAD, en una carpeta temporal, antes de este ajuste; queda pendiente revisar esa prueba en un alcance separado, sin cambiar aquí la lógica económica ni sus expectativas. No se ejecutó la suite completa ni se modificaron datos reales.
+
+Commit: **ui: mostrar documento unico en el asistente de solicitud**. Sin push; etapa 8 no iniciada.

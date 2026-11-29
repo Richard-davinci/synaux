@@ -52,3 +52,9 @@ Algunas prestaciones pueden depender de varias respuestas. Al cambiar o deselecc
 Un adicional porcentual muestra su tasa comercial: por ejemplo, **Entrega prioritaria · 20 % sobre el precio base · US$ 160**. El porcentaje se calcula sobre la base de tu tipo de cliente, sin incluir otros adicionales. No aumenta porque varias respuestas activen ese mismo concepto. Si falta una tasa o una base aplicable, el importe queda pendiente; no se interpreta como gratuito.
 
 El equivalente ARS usa el CCL informado por el cálculo. La estimación guardada conserva tasa, base, importe y versión originales. Un presupuesto formal posterior confirma los importes y condiciones; esta etapa no cambia pagos ni aceptación.
+
+## Documento visible durante la solicitud
+
+En los tres pasos (Servicios, Proyecto y Confirmar y enviar) se muestra directamente un único documento de estimación. En escritorio permanece en la columna lateral; en móvil se integra debajo del formulario, sin botón de apertura ni desplegable «Ver documento de estimación». Conserva diseño, contacto, alcance, base, conceptos, servicios adicionales y total/subtotal recibido del servidor. El documento informa actualizaciones, errores, preguntas pendientes y equivalencia orientativa cuando están disponibles.
+
+No se modificaron el cálculo, las respuestas, la recuperación de estimaciones guardadas, el guardado de borradores ni el envío. La solicitud enviada sigue requiriendo el presupuesto formal de Gestión.
