@@ -78,10 +78,19 @@ watch(() => page.url, () => {
 </template>
 
 <style scoped>
-/* Tres bloques mantienen el menú centrado independientemente del ancho del logo o de las acciones. */
+/* Solo el navbar ocupa todo el ancho: marca a la izquierda y navegación/cuenta agrupadas a la derecha. */
 .header {
+    --navbar-padding-left: max(20px, env(safe-area-inset-left, 0px));
+    --navbar-padding-right: max(20px, env(safe-area-inset-right, 0px));
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-left: var(--navbar-padding-left);
+    padding-right: var(--navbar-padding-right);
     display: grid;
-    grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
 }
 
 .header .logo-button {
@@ -93,7 +102,7 @@ watch(() => page.url, () => {
 .header .main-nav {
     grid-column: 2;
     grid-row: 1;
-    justify-self: center;
+    justify-self: end;
 }
 
 .header-account {
@@ -156,6 +165,8 @@ watch(() => page.url, () => {
         align-items: stretch;
         gap: 4px;
         padding: 18px 20px 24px;
+        padding-left: var(--navbar-padding-left);
+        padding-right: var(--navbar-padding-right);
         background: #fff;
         box-shadow: var(--navbar-shadow);
     }

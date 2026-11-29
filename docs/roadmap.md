@@ -190,3 +190,9 @@ Documentación funcional/técnica actualizada. Commit: **ui: unificar documento 
 Verificación en Chromium con una SQLite aislada a 375, 768, 1024 y 1440 px según el recorrido. Se comprobaron los pasos, la conservación de campos, el desplazamiento del diálogo, el cálculo automático y manual, el borrador de Gestión, su emisión y la descarga del PDF. Laravel aprobó 218 pruebas (4312 aserciones). Frontend aprobó 24 de 25, incluidas las 12 pruebas de presentación. Sigue pendiente la falla previa de `calculoPreciosSolicitud.test.mjs` detallada arriba. Compilación y `git diff --check` correctos.
 
 Sin migraciones para este bloque. Documentación actualizada en [guía del cliente](guia-del-cliente.md), [carga de servicios](guia-carga-de-servicios.md), [reglas del ciclo](reglas-del-ciclo-de-proyecto.md) y [motor de estimación](motor-de-estimacion.md). Commit: **ui: integrar estimaciones y presupuestos en sus asistentes**.
+
+## Navbar de ancho completo — 29/11/2026
+
+Ajuste CSS limitado a SiteHeader.vue: retirado el centrado efectivo producido por el padding dependiente de 1180 px; ancho 100 %, máximo sin restricción, marca a la izquierda y navegación/cuenta a la derecha. Padding lateral uniforme de al menos 20 px con safe-area-inset. Sin cambios de navegación, altura, colores, tipografía, iconos o contenedores principales.
+
+Verificación comparativa antes/después en 375/768/1024/1440/1920 px: mismas alturas del encabezado, mismas dimensiones del logo y mismas medidas completas del contenedor principal; sin scroll horizontal. Menú móvil abre y cierra en las resoluciones correspondientes. Compilación y diff --check aprobados. Documentación actualizada. Commit: **ui: distribuir navbar en todo el ancho disponible**. Sin push.

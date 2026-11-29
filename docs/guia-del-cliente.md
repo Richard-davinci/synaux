@@ -66,3 +66,7 @@ El formulario reúne Empezar de nuevo, Anterior, Guardar en Estimaciones y Conti
 El documento muestra el estado y las respuestas pendientes debajo del encabezado. Destaca el total o subtotal conocido en la moneda del cálculo, seguido del equivalente orientativo en ARS y el CCL utilizado, si están disponibles. El pie incluye la fuente, la aclaración del presupuesto formal y el plazo solicitado cuando se indicó.
 
 «Empezar de nuevo» utiliza el botón secundario outlined con borde institucional e icono de reinicio a la izquierda en todas sus apariciones; conserva la confirmación, posición y comportamiento.
+
+### Distribución del navbar
+
+Actualización: 29 de noviembre de 2026. El navbar utiliza todo el ancho: logotipo a la izquierda y navegación/acciones de cuenta agrupadas a la derecha. Mantiene 20 px de margen lateral mínimo y respeta las áreas seguras del dispositivo. Conserva alturas, estilos, permisos y menú móvil. Los contenedores del contenido principal mantienen sus anchos y centrado anteriores.
