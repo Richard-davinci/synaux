@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\Catalog\TipoCliente;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -65,12 +66,18 @@ final class AccionesConfiguracionEconomicaController extends Controller
                 }
             }
         }
-        DB::transaction(function () use ($service, $question) {
-            DB::table('estimator_questions')->where('id', $question)->lockForUpdate()->firstOrFail();
-            DB::table('preguntas_desvinculadas_servicio')->where('service_id', $service)->where('question_id', $question)->delete();
-            DB::table('estimator_options')->where('question_id', $question)->delete();
-            DB::table('estimator_questions')->where('id', $question)->delete();
-        }, 3);
+        try {
+            DB::transaction(function () use ($service, $question) {
+                DB::table('estimator_questions')->where('id', $question)->lockForUpdate()->firstOrFail();
+                DB::table('preguntas_desvinculadas_servicio')->where('service_id', $service)->where('question_id', $question)->delete();
+                DB::table('estimator_options')->where('question_id', $question)->delete();
+                DB::table('estimator_questions')->where('id', $question)->delete();
+            }, 3);
+        } catch (QueryException $error) {
+            // La FK protege cualquier relación agregada entre la validación y el borrado.
+            if (!$this->esClaveForanea($error)) throw $error;
+            throw ValidationException::withMessages(['accion' => 'No se puede eliminar: apareció una relación asociada. Desactivá o desvinculá la pregunta.']);
+        }
         return back()->with('notice', 'Pregunta eliminada definitivamente.');
     }
 
@@ -82,7 +89,8 @@ final class AccionesConfiguracionEconomicaController extends Controller
         $accion = $request->validate(['accion' => ['required', Rule::in(['desactivar', 'eliminar'])]])['accion'];
         $tabla = $tipo === 'simple' ? 'estimation_rules' : 'reglas_combinadas';
         abort_unless(Schema::hasTable($tabla), 503);
-        DB::transaction(function () use ($tabla, $tipo, $service, $id, $accion) {
+        try {
+            DB::transaction(function () use ($tabla, $tipo, $service, $id, $accion) {
             $regla = DB::table($tabla)->where('id', $id)->lockForUpdate()->firstOrFail();
             $concepto = DB::table('service_components')->where('id', $regla->service_component_id)->firstOrFail();
             abort_unless((int)$concepto->service_id === $service && ($tipo !== 'combinada' || (int)$regla->service_id === $service), 404);
@@ -96,7 +104,11 @@ final class AccionesConfiguracionEconomicaController extends Controller
             }
             if ($tipo === 'combinada') DB::table('condiciones_regla')->where('regla_combinada_id', $id)->delete();
             DB::table($tabla)->where('id', $id)->delete();
-        }, 3);
+            }, 3);
+        } catch (QueryException $error) {
+            if (!$this->esClaveForanea($error)) throw $error;
+            throw ValidationException::withMessages(['accion' => 'No se puede eliminar la regla: tiene relaciones asociadas. Desactivala para conservar el historial.']);
+        }
         return back()->with('notice', $accion === 'desactivar' ? 'Regla desactivada.' : 'Regla eliminada definitivamente.');
     }
 
@@ -116,5 +128,11 @@ final class AccionesConfiguracionEconomicaController extends Controller
             && (array_key_exists('question', $datos) || array_key_exists('value', $datos))) return true;
         foreach ($datos as $valor) if (is_array($valor) && $this->contienePregunta($valor, $question)) return true;
         return false;
+    }
+
+    private function esClaveForanea(QueryException $error): bool
+    {
+        return (int)($error->errorInfo[1] ?? 0) === 1451
+            || str_contains($error->errorInfo[2] ?? '', 'FOREIGN KEY constraint failed');
     }
 }
