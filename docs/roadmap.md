@@ -2,6 +2,10 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Caso demostrativo LiliTech — 29/11/2026
+
+Implementado en la SQLite local: nuevo servicio publicado de tienda online con tres segmentos USD, nueve adicionales específicos, vínculo al logotipo compartido, 11 preguntas propias y un recorrido de estimación → solicitud → presupuesto rechazado por cambio → versión aceptada → proyecto pendiente. Seeder transaccional e idempotente; tarifa nueva 20, sin alterar precios previos ni snapshots históricos. Ver [configuración y registros](casos/lilitech.md). Verificación técnica aislada y local: USD 1.135/1.085, dos obligaciones pendientes de USD 542,50, integridad correcta y repetición sin duplicados. Sin pruebas visuales por indicación del usuario.
+
 ## Altura ajustable en alcance del servicio — 29/11/2026
 
 Implementado: los cuatro campos largos de Información y alcance admiten redimensionado vertical manual. `FormField.vue` conserva el crecimiento automático en los demás formularios y lo desactiva solo al recibir `alturaAjustable`. Sin migraciones ni cambios de datos. Prueba frontend específica aprobada; revisión visual manual pendiente.

@@ -7,6 +7,7 @@ El [roadmap](roadmap.md#ajustes-globales-en-curso--29112026) registra la central
 Esta documentación describe el código vigente. Las funcionalidades sujetas a migración o decisión se identifican expresamente.
 
 - [Carga de servicios](guia-carga-de-servicios.md): pasos de Administración, precios, preguntas, adicionales y publicación.
+- [Caso demostrativo LiliTech](casos/lilitech.md): carga idempotente local de tienda online, estimación, dos versiones de presupuesto y proyecto inicial.
 - [Motor de estimación](motor-de-estimacion.md): arquitectura, cálculo, endpoints y snapshots.
 - [Presentación económica](motor-de-estimacion.md#presentación-común-del-documento): documento del estimador y Gestión, y vista técnica del simulador administrativo en una columna.
 - [Capturas de los asistentes](capturas/asistentes-ancho-completo/README.md): verificación de ancho fluido, proporción 55/45 y visor móvil.

@@ -4,6 +4,8 @@
 
 **Alcance:** procedimiento de Administración y comportamiento real del catálogo y el estimador en synaux.
 
+El [caso demostrativo LiliTech](casos/lilitech.md) muestra una carga transaccional de servicio, preguntas, precios versionados y recorrido comercial, sin modificar el motor ni las cuentas.
+
 En **Información y alcance**, podés arrastrar hacia abajo la esquina de los campos Descripción completa, Prestaciones incluidas, Prestaciones no incluidas y Condiciones y limitaciones para leer o editar textos extensos. El ajuste de altura es local a la vista; no cambia el contenido guardado.
 
 En el simulador, las preguntas Sí/No reutilizan el selector del estimador del cliente. Sus radios mantienen los identificadores de opción y un tamaño compacto independiente de los estilos globales de inputs.
