@@ -312,9 +312,22 @@ function save(publish) {
                            hint="Se completa con el domicilio guardado en Mi perfil. Podés editarlo para este pedido."
                            maxlength="500" :error="form.errors['contact.address']"/>
                     </template>
-                    <div v-if="step !== 3 || authenticated" class="form-actions">
+                    <!-- Una sola zona de acciones conserva navegación, borrador y reinicio sin cajas adicionales. -->
+                    <p v-if="step >= 2 && authenticated" class="draft-help">
+                        Si guardás ahora, vas a encontrar la preparación en Estimaciones. Al enviarla a synaux, pasará a Solicitudes.
+                    </p>
+                    <p v-if="step >= 2 && authenticated && !canSaveDraft" class="draft-help">Completá el título y la descripción para guardar el borrador.</p>
+                    <div v-if="step !== 3 || authenticated || puedeReiniciar" class="form-actions">
+                        <div v-if="puedeReiniciar" class="accion-reinicio">
+                            <ReiniciarEstimacion :deshabilitado="form.processing || handoff.processing"/>
+                        </div>
+                        <template v-if="step !== 3 || authenticated">
                         <B v-if="step > 1" variant="secondary" :disabled="form.processing || handoff.processing"
                            @click="step -= 1">Anterior</B>
+                        <B v-if="step >= 2 && authenticated" variant="secondary"
+                           :disabled="form.processing || handoff.processing || !canSaveDraft" @click="save(false)">
+                            {{ form.processing && !form.publish ? 'Guardando…' : 'Guardar en Estimaciones' }}
+                        </B>
                         <B type="submit" arrow :disabled="!selectedService || form.processing || handoff.processing
                             || (step === 2 && pricing.previewLoading)
                             || (step === 3 && necesitaRevisionActual && (pricing.previewLoading || !form.preview_revision))">
@@ -324,27 +337,9 @@ function save(publish) {
                             </template>
                             <template v-else>Continuar</template>
                         </B>
+                        </template>
                     </div>
                 </form>
-
-                <!-- El reinicio se ofrece en el flujo nuevo, con confirmación si hay datos para descartar. -->
-                <div class="acciones-borrador" v-if="(step >= 2 && authenticated) || puedeReiniciar">
-                    <p v-if="step >= 2 && authenticated" class="draft-help">
-                        Si guardás ahora, vas a encontrar la preparación en Estimaciones. Al enviarla a synaux, pasará a
-                        Solicitudes.
-                    </p>
-                    <div class="acciones-borrador-botones">
-                        <B v-if="step >= 2 && authenticated" variant="secondary"
-                           :disabled="form.processing || handoff.processing || !canSaveDraft"
-                           @click="save(false)">{{
-                                form.processing && !form.publish ? 'Guardando…' : 'Guardar en Estimaciones'
-                            }}</B>
-                        <ReiniciarEstimacion v-if="puedeReiniciar"
-                                             :deshabilitado="form.processing || handoff.processing"/>
-                    </div>
-                </div>
-                <p v-if="step >= 2 && authenticated && !canSaveDraft" class="draft-help">Completá el título y la
-                    descripción para guardar el borrador.</p>
             </v-card>
         </div>
     </div>
@@ -479,24 +474,8 @@ function save(publish) {
     font-weight: 700;
 }
 
-.acciones-borrador {
-    display: grid;
-    gap: 12px;
-    margin-top: 16px;
-    padding: 14px 16px;
-    border: 1px solid #1f6f7f2e;
-    border-left: 3px solid #1f6f7f;
-    border-radius: 10px;
-    background: #f5f9fa;
-}
-
-.acciones-borrador-botones {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 8px;
-}
+/* El reinicio queda como acción secundaria a la izquierda, dentro del mismo pie de navegación. */
+.accion-reinicio { margin-right: auto; }
 
 @media (max-width: 900px) {
     .request-wizard {
@@ -561,13 +540,7 @@ function save(publish) {
 }
 
 @media (max-width: 520px) {
-    .acciones-borrador-botones {
-        justify-content: stretch;
-    }
-
-    .acciones-borrador-botones :deep(.btn) {
-        flex: 1 1 auto;
-    }
+    .accion-reinicio { flex-basis:100%; }
 }
 
 @media (max-width: 600px) {

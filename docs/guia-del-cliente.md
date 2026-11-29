@@ -64,3 +64,7 @@ No se modificaron el cálculo, las respuestas, la recuperación de estimaciones 
 El documento de la solicitud muestra los datos de emisión configurados en **Administración → Datos de la organización**: razón social, CUIT, correo comercial, teléfono y domicilio. No utiliza la identidad del cliente ni datos personales del equipo o bancarios. Los datos configurados quedan visibles directamente en el área Proveedor. Los presupuestos formales siguen mostrando su emisor histórico guardado.
 
 El documento tiene altura natural, sin scroll interno ni fijación que recorte su contenido: se recorre con el desplazamiento de la página en escritorio y móvil.
+
+### Pies del asistente
+
+El formulario reúne Empezar de nuevo, Anterior, Guardar en Estimaciones y Continuar/Enviar en una sola zona de acciones, según el paso y la sesión. El reinicio conserva su confirmación y el borrador mantiene sus validaciones. Las preguntas pendientes, referencia monetaria y aclaración del presupuesto formal se muestran dentro del único pie del documento, sin otro bloque debajo.

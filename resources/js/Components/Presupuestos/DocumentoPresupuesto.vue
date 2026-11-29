@@ -144,6 +144,8 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
         <!-- La landing resume las condiciones; las vistas de trabajo conservan el documento completo. -->
         <section v-if="estimacion" class="document-conditions document-conditions-summary">
             <p v-if="estimacion.plazo"><strong>Plazo deseado</strong> · {{ estimacion.plazo }}</p>
+            <!-- Los avisos del cálculo se integran al mismo pie, sin otra tarjeta debajo del documento. -->
+            <slot name="referencia-estimacion"/>
             <p>synaux confirmará el precio, los plazos y las condiciones en el presupuesto formal.</p>
         </section>
         <section v-else-if="compact" class="document-conditions document-conditions-summary">

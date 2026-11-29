@@ -114,15 +114,18 @@ const datosDocumento = computed(() => ({
     <aside class="documento-solicitud" aria-label="Documento de estimación en vivo" :aria-busy="pricing.previewLoading" tabindex="0">
         <p v-if="pricing.previewLoading" class="documento-estado" role="status">Actualizando estimación…</p>
         <p v-if="pricing.previewError" class="documento-estado" role="alert">{{ pricing.previewError }}</p>
-        <DocumentoPresupuesto v-bind="datosDocumento"/>
-        <div v-if="pricing.livePreview" class="documento-referencia">
+        <DocumentoPresupuesto v-bind="datosDocumento">
+            <template #referencia-estimacion>
+            <template v-if="pricing.livePreview">
             <p v-if="pricing.livePreview.preguntas_pendientes?.length">Completá: {{ pricing.livePreview.preguntas_pendientes.join(', ') }}.</p>
             <p v-if="pricing.livePreview.equivalente_ars?.subtotal_minimo != null">Equivalente orientativo en ARS:
                 {{ importe({min:pricing.livePreview.equivalente_ars.subtotal_minimo, max:pricing.livePreview.equivalente_ars.subtotal_maximo}, 'ARS') }}
                 <span v-if="pricing.livePreview.ccl"> · CCL {{ money(pricing.livePreview.ccl.valor, 'ARS') }} por USD</span>
             </p>
             <p v-if="pricing.livePreview.version_tarifario">{{ pricing.livePreview.version_tarifario.nombre }} · {{ pricing.livePreview.moneda }}</p>
-        </div>
+            </template>
+            </template>
+        </DocumentoPresupuesto>
     </aside>
 </template>
 
@@ -136,9 +139,7 @@ const datosDocumento = computed(() => ({
     box-shadow: var(--card-shadow);
 }
 .documento-solicitud:focus-visible { outline:2px solid #1f6f7f; outline-offset:3px; }
-.documento-estado, .documento-referencia { margin:0; padding:12px 16px; color:#446075; background:#f5f9fa; font-size:.85rem; overflow-wrap:anywhere; }
-.documento-referencia p { margin:0; }
-.documento-referencia p + p { margin-top:8px; }
+.documento-estado { margin:0; padding:12px 16px; color:#446075; background:#f5f9fa; font-size:.85rem; overflow-wrap:anywhere; }
 @media(max-width:900px) {
     .documento-solicitud { position:static; grid-column:1; grid-row:3; max-height:none; }
 }

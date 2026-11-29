@@ -168,3 +168,9 @@ Commit: **ui: mostrar documento unico en el asistente de solicitud**. Sin push; 
 Completada la identidad comercial del proveedor en el documento de solicitud mediante una lista explícita de campos de la organización. CUIT visible también en modo estimación. Se conserva el emisor guardado de presupuestos formales; no se modifican snapshots, datos económicos, guardado ni envío. Retirada la altura máxima y el desplazamiento interno del documento.
 
 Verificación: seis pruebas frontend del documento y nueve del recorrido aprobadas (386 aserciones PHP), compilación y diff --check correctos. Comprobación del DOM en 375/1440 px: un documento, overflow vertical visible y altura igual al contenido, sin scroll interno. La base de trabajo solo se consultó mediante el recorrido público; fixtures automatizados en SQLite aislada. Documentación funcional/técnica actualizada. Commit: **fix: completar proveedor y quitar scroll interno de la estimacion**. Sin push ni inicio de etapa 8.
+
+## Unificación de pies del asistente — 28/11/2026
+
+Retirada la caja aislada de reinicio/borrador: acciones agrupadas dentro del formulario, conservando eventos, condiciones y confirmación. Referencias y avisos integrados mediante un slot opcional en el pie existente del documento; los presupuestos sin ese slot conservan su presentación. Sin cambios de cálculo, guardado, envío o datos comerciales.
+
+Verificación: siete pruebas frontend del documento, nueve del recorrido (386 aserciones PHP), compilación y diff --check aprobados. DOM en 375/1440 px: una zona de acciones, un pie del documento, cero cajas de borrador separadas y sin desbordamiento horizontal. Documentación funcional/técnica actualizada. Commit: **ui: unificar pies de acciones y documento de estimacion**. Sin push ni inicio de etapa 8.

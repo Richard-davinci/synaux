@@ -37,6 +37,17 @@ test('muestra los datos comerciales del proveedor también en el documento de es
     for(const valor of Object.values(p.issuer))assert.ok(html.includes(valor));
 });
 
+test('integra los avisos y la tarifa en un único pie dentro del documento',async()=>{
+    const p=ejemplo();p.pricing.livePreview.preguntas_pendientes=['Tipo de cliente'];
+    p.pricing.livePreview.version_tarifario={nombre:'Tarifa de prueba'};
+    const html=await render(p);
+    assert.equal((html.match(/class="document-conditions document-conditions-summary"/g)??[]).length,1);
+    for(const texto of ['Completá: Tipo de cliente','Tarifa de prueba','synaux confirmará']) {
+        assert.ok(html.indexOf(texto)>html.indexOf('class="document-conditions'));
+        assert.ok(html.indexOf(texto)<html.indexOf('</article>'));
+    }
+});
+
 test('distingue el subtotal parcial, el concepto a cotizar y el cero explícito',async()=>{
     const p=ejemplo();p.pricing.livePreview.completa=false;
     p.pricing.livePreview.adicionales=[{name:'Migración',modalidad_precio:'cotizacion',quantity:1},
