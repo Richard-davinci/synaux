@@ -174,3 +174,9 @@ En Estimación → Agregar regla combinada, elegir nombre, concepto activo, unid
 **A cotizar por un profesional** sigue siendo independiente. En esa modalidad se conservan las cantidades y no se inventa un importe porcentual. Al volver a tarifario se utiliza el tipo y la tasa conservados, si están configurados.
 
 Ejemplo ilustrativo: base USD 800 + adicional fijo USD 120 + 20 % sobre base (USD 160) = USD 1080. Dos tasas de 20 % y 10 % suman USD 160 y USD 80 sobre la misma base; no se capitalizan. Si la base es USD 800–1000, el 20 % produce USD 160–200. Ver [informe 6.4](informe-etapa-6-4.md).
+
+## Aviso de conceptos sin precio vigente
+
+Actualización: 28 de noviembre de 2026. En **Precios y adicionales**, junto a **Editar precios / Configurar precios**, un indicador de advertencia cuenta los conceptos activos sin configuración vigente, aunque todavía no estén vinculados a preguntas. Se actualiza con los datos del servidor después de guardar precios. Excluye **A cotizar por un profesional** y conceptos inactivos; un importe explícito de cero y un porcentaje configurado son válidos. Los compartidos utilizan su precio central vigente, que se configura en Adicionales compartidos.
+
+Al crear un concepto activo pendiente, la notificación existente indica **Servicios → Precios y adicionales → Editar precios**. Los porcentuales configurados y los conceptos a cotizar no generan ese aviso. Es una ayuda administrativa: no cambia validaciones, motor, precios ni snapshots.

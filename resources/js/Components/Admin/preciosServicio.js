@@ -10,3 +10,13 @@ export function datosDeImportes(precios) {
         grupo, filas.map(({id, min, max}) => ({id, min, max})),
     ]));
 }
+
+// Solo advierte configuraciones activas pendientes; cero es un precio válido y una tasa configurada no exige importe monetario.
+export function conceptosPendientesDePrecio(conceptos, obtenerPrecio) {
+    return conceptos.filter(c => {
+        if (!c.active || c.modalidad_precio === 'cotizacion') return false;
+        if (c.tipo_importe === 'porcentaje') return c.porcentaje == null;
+        const precio = obtenerPrecio(c.id);
+        return precio?.price_min == null || precio?.price_max == null;
+    });
+}

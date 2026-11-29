@@ -51,6 +51,32 @@ class ServiceConfigurationTest extends TestCase
         }
     }
 
+    // La notificación usa el mecanismo existente y solo orienta cuando el concepto nuevo necesita configuración económica.
+    public function test_new_unpriced_component_notice_points_to_service_price_editor(): void
+    {
+        $service = DB::table('services')->value('id');
+        $data = ['service_id'=>$service, 'catalog_service_id'=>$service, 'name'=>'Adicional pendiente QA',
+            'slug'=>'pendiente-qa', 'description'=>'Concepto de prueba aislada', 'unit_code'=>'unidad',
+            'active'=>true, 'is_default'=>false, 'default_quantity'=>1, 'modalidad_precio'=>'tarifario'];
+        $this->post('/admin/guardar/componentes', $data)->assertSessionHasNoErrors()
+            ->assertSessionHas('notice', fn($text) => str_contains($text, 'sin precio vigente') && str_contains($text, 'Precios y adicionales → Editar precios'));
+        $id = DB::table('service_components')->where('slug','pendiente-qa')->value('id');
+        $this->post('/admin/guardar/componentes', [...$data, 'id'=>$id, 'name'=>'Adicional editado'])->assertSessionHasNoErrors()
+            ->assertSessionHas('notice', 'Configuración guardada.');
+    }
+
+    public function test_quote_and_configured_percentage_creation_do_not_warn_about_missing_price(): void
+    {
+        $service = DB::table('services')->value('id');
+        foreach ([['cotizacion','importe',null], ['tarifario','porcentaje',20], ['tarifario','porcentaje',0]] as $i=>[$modalidad,$tipo,$porcentaje]) {
+            $this->post('/admin/guardar/componentes', ['service_id'=>$service, 'catalog_service_id'=>$service,
+                'name'=>'Adicional configurado '.$i, 'slug'=>'configurado-qa-'.$i, 'description'=>'Prueba aislada',
+                'unit_code'=>'unidad', 'active'=>true, 'is_default'=>false, 'default_quantity'=>1,
+                'modalidad_precio'=>$modalidad, 'tipo_importe'=>$tipo, 'porcentaje'=>$porcentaje])
+                ->assertSessionHasNoErrors()->assertSessionHas('notice', 'Configuración guardada.');
+        }
+    }
+
     // Una binaria mantiene sus opciones estructurales aun con un envío manipulado o incompleto.
     public function test_yes_no_cannot_drop_replace_or_convert_structural_options(): void
     {

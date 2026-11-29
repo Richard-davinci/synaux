@@ -133,3 +133,14 @@ La comparación por nombre de los 186 casos de c916fcc conserva los 183 aprobado
 Capturas y verificaciones responsive en 375/768/1024/1440 px, con datos aislados en 8010. Documentación funcional/técnica y archivo original actualizados; ver [informe y checklist](informe-etapa-7.md). Commit de implementación: el que incorpora este informe, identificado por su título en Git. No se hizo push ni se inició etapa 8.
 
 Pendientes: revisar nuevas fuentes y sus unidades/alcances antes de importar; evaluar integraciones automáticas en una etapa posterior. 001000 y la carga inicial ya se completaron con autorización. Las etapas técnicas no modifican el alcance académico descrito en [etapa dos](etapa-dos-plataforma.md).
+
+## Avisos administrativos de precios pendientes — 28/11/2026
+
+Implementado el indicador reactivo junto a Editar precios y la orientación al crear conceptos sin precio. Se reutilizan StatusBadge y las notificaciones existentes. Se excluyen cotización profesional/inactivos y se reconocen cero explícito, porcentuales y precios compartidos. Sin migraciones ni cambios del motor o datos de trabajo.
+
+Verificación específica: 13 pruebas de ServiceConfigurationTest (97 aserciones), cuatro pruebas frontend de conteo/reactividad y compilación Vite aprobadas. No se repitió la suite completa ni se efectuó una nueva revisión visual con cuentas; se conserva el componente de advertencia existente. Documentación funcional actualizada en la guía de carga. Commit: **fix: advertir conceptos sin precio vigente en servicios**. Sin push; etapa 8 no iniciada.
+
+- [x] Código y pruebas específicas.
+- [x] Documentación funcional/técnica y roadmap actualizados.
+- [x] Commit registrado para este ajuste.
+- [ ] Integraciones automáticas de referencias y funcionalidades de etapa 8: pendientes de alcance/autorización.

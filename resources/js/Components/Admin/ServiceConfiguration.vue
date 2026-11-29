@@ -11,7 +11,7 @@ import ImportesServicio from './ImportesServicio.vue';
 import SimuladorEstimacion from './SimuladorEstimacion.vue';
 import TipoImporteAdicional from './TipoImporteAdicional.vue';
 import ReglasEconomicasCombinadas from './ReglasEconomicasCombinadas.vue';
-import {datosDeImportes, prepararImporte} from './preciosServicio';
+import {conceptosPendientesDePrecio, datosDeImportes, prepararImporte} from './preciosServicio';
 import {tipoAdicional, cantidadConNombre, modosCobroAdicionales} from '../../support/presentacionAdicionales';
 import {modalidadesPrecio, ayudaCotizacion} from '../../support/modalidadesPrecio';
 import {money} from '../../support/formatters';
@@ -356,6 +356,8 @@ const precioConcepto = id => {
     }
     return currentTariff.value?.components.find(p => p.service_component_id == id);
 };
+// Las nuevas props de Inertia después de guardar recalculan el aviso sin mantener un contador paralelo.
+const pendientesDePrecio = computed(() => conceptosPendientesDePrecio(components.value, precioConcepto));
 const preciosPorSegmento = computed(() => props.administration.clientSegments.map(segment => ({
     ...segment,
     price: currentTariff.value?.segments?.find(price => price.service_id == props.service.id && price.estimator_option_id == segment.id),
@@ -570,6 +572,9 @@ function importe(precio) {
                     <p v-else>Este servicio se cotiza a medida y no publica un precio base.</p>
                 </div>
                 <div class="acciones-configuracion">
+                    <span v-if="pendientesDePrecio.length" role="status" aria-live="polite">
+                        <S value="pending" :etiqueta="cantidadConNombre(pendientesDePrecio.length, 'concepto sin precio vigente', 'conceptos sin precio vigente')"/>
+                    </span>
                     <B v-if="automatica" compact @click="editarPrecios">
                         {{ tienePreciosVigentes ? 'Editar precios' : 'Configurar precios' }}
                     </B>

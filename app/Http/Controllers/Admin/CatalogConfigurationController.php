@@ -328,6 +328,12 @@ class CatalogConfigurationController extends Controller
         }, 3);
 
         $mensaje = 'Configuración guardada.';
+        // El alta de un específico no carga importes: orienta hacia el editor existente sin cambiar la notificación global.
+        if ($resource === 'componentes' && !$id && $data['active']
+            && ($configuracionEconomica['modalidad_precio'] ?? 'tarifario') !== 'cotizacion'
+            && (($configuracionEconomica['tipo_importe'] ?? 'importe') !== 'porcentaje' || ($configuracionEconomica['porcentaje'] ?? null) === null)) {
+            $mensaje = 'Concepto creado sin precio vigente. Configurá su precio en Servicios → Precios y adicionales → Editar precios.';
+        }
         if ($resource === 'servicios' && $request->boolean('configure_after_save')) {
             $seccion = $data['estimation_mode'] === 'automatic' ? 'precios' : 'preguntas';
             $mensaje = $data['estimation_mode'] === 'automatic'
