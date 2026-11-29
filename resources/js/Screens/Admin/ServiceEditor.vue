@@ -23,6 +23,7 @@ const tabs = [
 const configurationTab = ref('informacion');
 // Los identificadores relacionan cada pestaña con su región de contenido.
 const editorId = useId();
+const idFormularioServicio = editorId + '-formulario-servicio';
 const idPestana = seccion => editorId + '-pestana-' + seccion;
 const idContenido = seccion => editorId + '-contenido-' + seccion;
 const serviceId = computed(() => Number(props.data.preview
@@ -84,6 +85,14 @@ function guardar() {
         <MigasNavegacion class="editor-migas" :niveles="migas" dentro-de-contenedor/>
         <T :title="selected ? selected.name : 'Nuevo servicio'"
            :description="selected ? 'Editá la ficha pública, las preguntas y los precios de este servicio.' : 'Definí el alcance del servicio y cómo se va a cotizar.'"/>
+        <!-- La publicación permanece visible antes de las pestañas y conserva el guardado del formulario de la ficha. -->
+        <v-card tag="section" class="card catalog-section catalog-publicacion" aria-label="Visibilidad en el catálogo">
+            <label class="select-row"><input v-model="service.active" type="checkbox" :form="idFormularioServicio"
+                :disabled="service.estimation_mode === 'automatic' && !selected">Mostrar en el catálogo</label>
+            <p v-if="service.errors.active" role="alert">{{ service.errors.active }}</p>
+            <p>Los cambios se aplican al guardar el servicio.</p>
+            <p v-if="service.estimation_mode === 'automatic'">Completá los precios orientativos antes de publicar. Guardá primero la ficha, cargá los importes y después activá la publicación.</p>
+        </v-card>
         <!-- Vuetify gestiona el teclado y el desplazamiento de la barra en pantallas angostas. -->
         <VTabs v-if="selected" v-model="configurationTab" class="service-tabs" color="primary"
                slider-color="#1f6f7f" show-arrows aria-label="Configuración del servicio">
@@ -101,7 +110,7 @@ function guardar() {
         <div v-show="!selected || configurationTab === 'informacion'"
              :id="selected ? idContenido('informacion') : undefined" :role="selected ? 'tabpanel' : undefined"
              :aria-labelledby="selected ? idPestana('informacion') : undefined">
-            <form class="catalog-form" @submit.prevent="guardar">
+            <form :id="idFormularioServicio" class="catalog-form" @submit.prevent="guardar">
                 <v-card tag="section" class="card catalog-section" aria-labelledby="ficha-general">
                     <h2 id="ficha-general">Información general</h2>
                     <div class="catalog-fields">
@@ -143,14 +152,6 @@ function guardar() {
                        :hint="service.estimation_mode === 'manual'
                            ? 'El cliente envía su pedido y Gestión define el precio al revisar el alcance.'
                            : 'El cliente ve una referencia según su tipo de cliente. Gestión confirma el importe en el presupuesto formal.'"/>
-                </v-card>
-                <v-card tag="section" class="card catalog-section" aria-labelledby="ficha-publicacion">
-                    <h2 id="ficha-publicacion">Publicación</h2>
-                    <label class="select-row"><input v-model="service.active" type="checkbox"
-                        :disabled="service.estimation_mode === 'automatic' && !selected">Mostrar en el
-                        catálogo</label>
-                    <p v-if="service.errors.active" role="alert">{{ service.errors.active }}</p>
-                    <p v-if="service.estimation_mode === 'automatic'">Completá los precios orientativos antes de publicar. Guardá primero la ficha, cargá los importes y después activá la publicación.</p>
                 </v-card>
                 <div class="form-actions">
                     <B type="submit"
@@ -214,6 +215,11 @@ function guardar() {
 
 .catalog-section p {
     margin: 8px 0 0;
+}
+
+/* La misma visibilidad queda disponible en todas las pestañas, sin duplicar el control. */
+.catalog-publicacion {
+    margin-bottom: 24px;
 }
 
 .catalog-price-fields { margin-top: 16px; max-width: 640px; }

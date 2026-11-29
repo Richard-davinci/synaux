@@ -150,3 +150,7 @@ Verificación específica: 13 pruebas de ServiceConfigurationTest (97 aserciones
 Implementada la acción Eliminar en Precios y adicionales, reutilizando SweetAlert2 y el endpoint de bajas del catálogo. Permiso administrativo y pertenencia al servicio obligatorios. Borrado definitivo de conceptos sin uso/precios; metadatos vacíos se retiran en la misma transacción. Relaciones activas o inactivas, porcentajes, importes históricos e instantáneas bloquean la baja sin modificar el historial. Compartidos conservan Desvincular. Sin migraciones ni cambios del motor; no se eliminó ningún concepto de la base de trabajo durante la implementación.
 
 Verificación: pruebas específicas de ServiceConfigurationTest y CatalogAdministrationTest, compilación Vite y diff --check. No se repite la suite completa. Documentación funcional/técnica actualizada en la guía y este registro. Commit: **feat: permitir eliminar conceptos especificos sin uso**. No se hizo push ni se inició etapa 8.
+
+## Visibilidad al ingresar al editor — 28/11/2026
+
+Reubicado el control único «Mostrar en el catálogo» debajo de la descripción y antes de las pestañas. Mantiene su asociación al formulario de Información y alcance y el guardado existente. Sin cambios en permisos, motor o base de trabajo. Compilación y cinco pruebas de CatalogAdministrationTest aprobadas (150 aserciones); diff --check correcto. Documentación funcional actualizada. Commit: **ui: mostrar visibilidad del servicio antes de las pestanas**. Sin push ni inicio de etapa 8.

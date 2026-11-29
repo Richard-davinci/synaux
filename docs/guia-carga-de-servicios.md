@@ -186,3 +186,7 @@ Al crear un concepto activo pendiente, la notificación existente indica **Servi
 Desde **Precios y adicionales**, cada concepto específico tiene **Eliminar**, con la confirmación SweetAlert2 existente. El borrado es definitivo solo si no tiene precios históricos (incluido cero), porcentajes configurados, reglas simples/combinadas, opciones, preguntas de cantidad, perfiles o estimaciones/solicitudes históricas asociadas. Se consideran también relaciones inactivas e instantáneas JSON, incluidas estimaciones retiradas de la lista. El diálogo indica qué relación impide eliminarlo.
 
 Un concepto vacío y sin uso puede eliminarse junto con sus metadatos de modalidad sin importes. No se borran precios ni snapshots. Para retirar un concepto utilizado, editarlo y desactivarlo conserva el historial. Los compartidos mantienen **Desvincular**: esta acción no elimina la identidad central ni afecta otros servicios. Las vistas de referencia no ejecutan bajas reales.
+
+### Ubicación de la visibilidad del servicio
+
+«Mostrar en el catálogo» se encuentra debajo de la descripción de la pantalla, antes de las cuatro pestañas, y permanece visible al cambiar de sección. El control es único y conserva el guardado mediante **Guardar servicio** en Información y alcance; no publica automáticamente al marcarlo. Se mantienen los errores y la restricción de completar los precios antes de publicar un servicio automático nuevo.
