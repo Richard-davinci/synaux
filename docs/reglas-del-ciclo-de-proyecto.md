@@ -23,6 +23,7 @@ Los diagramas describen el recorrido funcional. La tabla distingue lo que ya hac
 | Aceptación | Aceptar la versión vigente cierra la solicitud de origen y crea un único proyecto vinculado a esa versión aceptada. | Implementado |
 | Pagos | El proyecto conserva el plan de pago de la versión aceptada. El cliente puede presentar comprobantes y Gestión puede confirmarlos u observarlos. | Implementado |
 | Responsable interno | Los presupuestos de Gestión crean el proyecto pendiente. Gestión asigna al responsable de ejecución; puede asignárselo a sí misma o elegir a un profesional interno activo. | Implementado |
+| Equipo del proyecto | Hay una persona de seguimiento, una responsable principal de ejecución y varios colaboradores internos activos. Gestión puede reasignar y desvincular; el historial conserva cada cambio. | Implementado, etapa 8.1 |
 | Propuesta aceptada | Si el presupuesto proviene de una propuesta aceptada, quien la presentó queda registrado como responsable inicial. | Implementado |
 | Inicio | El proyecto no puede pasar a «En desarrollo» si falta responsable. Si el plan incluye seña, Gestión debe confirmarla antes del inicio. | Implementado |
 | Checklist y avance | Cuando hay tareas, el porcentaje se calcula según las tareas completadas. Un proyecto con tareas incompletas no puede marcarse como completado. | Implementado |
@@ -32,6 +33,14 @@ Los diagramas describen el recorrido funcional. La tabla distingue lo que ya hac
 | Entrega y revisión | Registrar una entrega formal, permitir que el cliente la revise y ordenar el cierre según las condiciones acordadas. | Pendiente |
 
 ## Recorrido desde la estimación hasta el inicio
+
+### Asignación del equipo — implementado en etapa 8.1
+
+En **Gestión → Proyectos → Equipo del proyecto**, Gestión puede reasignar el seguimiento a otra cuenta activa de Gestión, asignar o cambiar al responsable principal y agregar, reasignar o desvincular colaboradores internos activos. El mismo profesional no puede figurar a la vez como responsable principal y colaborador. Si se promueve a un colaborador al puesto principal, se retira su vínculo secundario en la misma operación.
+
+Solo hay un responsable principal por proyecto. Se puede dejar vacante mientras el proyecto está pendiente; una vez iniciado debe reasignarse antes de retirarlo. Los colaboradores ven el alcance y el checklist del proyecto en su panel profesional, pero no reciben acceso a presupuestos, pagos, datos comerciales ni permisos de Gestión. Solo Gestión y el responsable principal modifican las tareas. Los roles globales permanecen iguales. Las altas, bajas y reasignaciones quedan en `proyecto_asignaciones`; `proyecto_colaboradores` contiene únicamente vínculos activos y evita duplicados.
+
+La migración incremental `2026_11_29_000200_equipos_de_proyecto` se aplicó en SQLite local después de una copia verificada. PRY-4 LiliTech conservó su supervisor, responsable principal e historial. La seña y los demás requisitos para pasar a «En desarrollo» no cambiaron. La asignación individual de tareas queda pendiente.
 
 ```mermaid
 flowchart TD

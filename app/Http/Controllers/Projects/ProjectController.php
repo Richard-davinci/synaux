@@ -28,6 +28,8 @@ class ProjectController extends Controller
 
             return Inertia::render('EspacioTrabajo', [
                 'screen' => 'proyecto', 'area' => 'profesional', 'selected' => $proyecto,
+                // Colaborar concede lectura del alcance y del checklist; solo el responsable principal modifica tareas.
+                'puedeEditarTareas' => DB::table('projects')->where('id', $id)->where('responsable_id', $user->id)->exists(),
                 'tareas' => DB::table('project_tasks as tarea')->leftJoin('users as alta', 'alta.id', '=', 'tarea.created_by')
                     ->leftJoin('users as cierre', 'cierre.id', '=', 'tarea.completed_by')->where('tarea.project_id', $id)->orderBy('tarea.id')
                     ->get(['tarea.id', 'tarea.title', 'tarea.etapa', 'tarea.completed', 'tarea.completed_at', 'alta.name as agregada_por', 'cierre.name as completada_por']),
@@ -74,11 +76,18 @@ class ProjectController extends Controller
             $editable = in_array($proyecto->status, ['pending', 'in_progress'], true);
             $asignacion = [
                 'editable' => $editable,
+                'estado' => $proyecto->status,
                 'supervisor' => $supervisor ? DB::table('users')->where('id', $supervisor)->value('name') : null,
                 'responsable' => $proyecto->responsable_id
                     ? DB::table('users')->where('id', $proyecto->responsable_id)->first(['id', 'name']) : null,
+                'colaboradores' => $asignaciones->colaboradores($id),
+                'gestores' => $editable ? $asignaciones->gestores()->orderBy('users.name')
+                    ->get(['users.id', 'users.name'])->map(fn($persona) => $persona->only('id', 'name')) : [],
                 'profesionales' => $editable ? $asignaciones->profesionales()->orderBy('users.name')
                     ->get(['users.id', 'users.name'])->map(fn($persona) => $persona->only('id', 'name')) : [],
+                'historial' => DB::table('proyecto_asignaciones as cambio')->leftJoin('users as persona', 'persona.id', '=', 'cambio.responsable_id')
+                    ->where('cambio.project_id', $id)->orderByDesc('cambio.id')->limit(20)
+                    ->get(['cambio.id', 'cambio.tipo', 'cambio.accion', 'cambio.created_at', 'persona.name']),
             ];
         }
         $notifications->readEntity($user, 'proyecto', $id);
@@ -108,6 +117,43 @@ class ProjectController extends Controller
         $asignaciones->guardar($request->user(), $id, (int)$datos['responsable_id']);
 
         return back()->with('notice', 'Responsable del proyecto actualizado.');
+    }
+
+    // Solo Gestión modifica el equipo; cada operación valida pertenencia y estado en el servicio transaccional.
+    public function asignarSeguimiento(Request $request, AsignacionesProyecto $asignaciones, int $id)
+    {
+        abort_unless($request->user()->puedeGestionarSynaux(), 403);
+        $datos = $request->validate(['supervisor_id' => 'required|integer|min:1']);
+        $asignaciones->guardarSeguimiento($request->user(), $id, (int)$datos['supervisor_id']);
+        return back()->with('notice', 'Responsable de seguimiento actualizado.');
+    }
+
+    public function quitarResponsable(Request $request, AsignacionesProyecto $asignaciones, int $id)
+    {
+        $asignaciones->quitarResponsable($request->user(), $id);
+        return back()->with('notice', 'Responsable de ejecución desvinculado.');
+    }
+
+    public function agregarColaborador(Request $request, AsignacionesProyecto $asignaciones, int $id)
+    {
+        abort_unless($request->user()->puedeGestionarSynaux(), 403);
+        $datos = $request->validate(['user_id' => 'required|integer|min:1']);
+        $asignaciones->agregarColaborador($request->user(), $id, (int)$datos['user_id']);
+        return back()->with('notice', 'Colaborador agregado al proyecto.');
+    }
+
+    public function reemplazarColaborador(Request $request, AsignacionesProyecto $asignaciones, int $id, int $profesional)
+    {
+        abort_unless($request->user()->puedeGestionarSynaux(), 403);
+        $datos = $request->validate(['user_id' => 'required|integer|min:1']);
+        $asignaciones->reemplazarColaborador($request->user(), $id, $profesional, (int)$datos['user_id']);
+        return back()->with('notice', 'Colaborador reasignado.');
+    }
+
+    public function quitarColaborador(Request $request, AsignacionesProyecto $asignaciones, int $id, int $profesional)
+    {
+        $asignaciones->quitarColaborador($request->user(), $id, $profesional);
+        return back()->with('notice', 'Colaborador desvinculado.');
     }
 
     // El responsable y Gestión mantienen el checklist agrupado; al cambiar su total se recalcula el avance.

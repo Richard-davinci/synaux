@@ -94,6 +94,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/presupuestos/{id}', [PresupuestoController::class, 'show'])->whereNumber('id');
     Route::get('/proyectos/{id}', [ProjectController::class, 'show'])->whereNumber('id');
     Route::patch('/proyectos/{id}/responsable', [ProjectController::class, 'asignar'])->whereNumber('id')->middleware('throttle:30,1');
+    // Gestión administra seguimiento, ejecutor y colaboradores sin cambiar los roles globales.
+    Route::patch('/proyectos/{id}/seguimiento', [ProjectController::class, 'asignarSeguimiento'])->whereNumber('id')->middleware('throttle:30,1');
+    Route::delete('/proyectos/{id}/responsable', [ProjectController::class, 'quitarResponsable'])->whereNumber('id')->middleware('throttle:30,1');
+    Route::post('/proyectos/{id}/colaboradores', [ProjectController::class, 'agregarColaborador'])->whereNumber('id')->middleware('throttle:30,1');
+    Route::patch('/proyectos/{id}/colaboradores/{profesional}', [ProjectController::class, 'reemplazarColaborador'])
+        ->whereNumber(['id', 'profesional'])->middleware('throttle:30,1');
+    Route::delete('/proyectos/{id}/colaboradores/{profesional}', [ProjectController::class, 'quitarColaborador'])
+        ->whereNumber(['id', 'profesional'])->middleware('throttle:30,1');
     Route::post('/proyectos/{id}/tareas', [ProjectController::class, 'agregarTarea'])->whereNumber('id')->middleware('throttle:60,1');
     Route::patch('/proyectos/{id}/tareas/{tarea}', [ProjectController::class, 'completarTarea'])
         ->whereNumber(['id', 'tarea'])->middleware('throttle:60,1');

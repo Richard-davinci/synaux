@@ -2,6 +2,14 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Etapa 8.1 — Equipo del proyecto — 29/11/2026
+
+Implementado: una persona de seguimiento, una responsable principal de ejecución y varios colaboradores internos activos por proyecto. Gestión puede agregar, reasignar y desvincular con validación de pertenencia y sin duplicados. El historial anterior se conserva y registra los nuevos movimientos. Los colaboradores reciben acceso limitado al alcance y al checklist; no pueden modificar tareas, presupuestos, pagos ni roles globales. Las reglas de seña e inicio permanecen iguales.
+
+La migración incremental `2026_11_29_000200_equipos_de_proyecto` se probó sobre una copia aislada y se aplicó a SQLite local. Respaldo: `Z:/Proyectos/respaldos-synaux/2026-11-29_antes-equipo-81/database.sqlite`. Integridad correcta, sin infracciones de claves foráneas ni cambios en los registros previos de LiliTech, presupuestos, pagos y estimaciones. Cinco pruebas específicas de proyectos y la compilación Vite aprobaron. Revisión visual manual pendiente por indicación del usuario. También queda pendiente asignar tareas individualmente.
+
+La configuración completa del catálogo se posterga como tarea comercial posterior; no forma parte de esta etapa.
+
 ## Caso demostrativo LiliTech — 29/11/2026
 
 Implementado en la SQLite local: nuevo servicio publicado de tienda online con tres segmentos USD, nueve adicionales específicos, vínculo al logotipo compartido, 11 preguntas propias y un recorrido de estimación → solicitud → presupuesto rechazado por cambio → versión aceptada → proyecto pendiente. Seeder transaccional e idempotente; tarifa nueva 20, sin alterar precios previos ni snapshots históricos. Ver [configuración y registros](casos/lilitech.md). Verificación técnica aislada y local: USD 1.135/1.085, dos obligaciones pendientes de USD 542,50, integridad correcta y repetición sin duplicados. Sin pruebas visuales por indicación del usuario.

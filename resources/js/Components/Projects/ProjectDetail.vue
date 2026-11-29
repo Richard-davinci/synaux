@@ -31,7 +31,8 @@ const estadoPagosPosteriores = computed(() => {
             : `${cantidadPagosPendientes.value} ${cantidadPagosPendientes.value === 1 ? 'pago pendiente' : 'pagos pendientes'}`;
 });
 const puedeEditarTareas = computed(() => props.data.area === 'gestion'
-    || (props.data.area === 'profesional' && project.value.status !== 'completed' && project.value.status !== 'cancelled'));
+    || (props.data.area === 'profesional' && props.data.puedeEditarTareas === true
+        && project.value.status !== 'completed' && project.value.status !== 'cancelled'));
 // Gestión reutiliza el formulario de seguimiento desde el detalle del proyecto.
 const updating = ref(false);
 const guidance = computed(() => ({

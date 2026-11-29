@@ -24,7 +24,10 @@ class ProjectQueries
     // Una asignación concede la lectura del proyecto, con una selección acotada de sus campos operativos.
     public function asignados(int $usuario, ?int $proyecto = null): array
     {
-        return DB::table('projects')->where('responsable_id', $usuario)
+        // El profesional consulta proyectos donde ejecuta o colabora; el historial no concede acceso.
+        return DB::table('projects')->where(fn($consulta) => $consulta->where('responsable_id', $usuario)
+            ->orWhereExists(fn($equipo) => $equipo->selectRaw('1')->from('proyecto_colaboradores')
+                ->whereColumn('proyecto_colaboradores.project_id', 'projects.id')->where('user_id', $usuario)))
             ->when($proyecto !== null, fn($consulta) => $consulta->where('id', $proyecto))
             ->orderByDesc('id')->get(['id', 'title', 'status', 'progress', 'start_date', 'end_date',
                 'next_steps', 'notes', 'created_at', 'accepted_budget_version_id'])

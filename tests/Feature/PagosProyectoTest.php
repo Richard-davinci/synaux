@@ -140,6 +140,83 @@ class PagosProyectoTest extends TestCase
         $this->get('/profesional/proyectos')->assertInertia(fn(Assert $pagina) => $pagina->has('projects', 0));
     }
 
+    // La colaboración concede lectura privada y deja intactos el ejecutor, la seña y los permisos comerciales.
+    public function test_equipo_colaboradores_reasignaciones_y_permisos(): void
+    {
+        [$cliente, $supervisor, $datos] = $this->prepararPedido();
+        $principal = User::factory()->create();
+        $primero = User::factory()->create();
+        $segundo = User::factory()->create();
+        $organizacion = Organizacion::principal();
+        $organizacion->miembros()->attach([$principal->id, $primero->id, $segundo->id], ['rol' => 'profesional']);
+
+        $this->actingAs($supervisor);
+        $version = $this->emitir([...$datos, 'modalidad_pago' => 'sena_saldo', 'porcentaje_sena' => 50,
+            'instrucciones_transferencia' => 'Titular de prueba. Alias: prueba.synaux']);
+        $proyecto = $this->actingAs($cliente)->aceptar($version);
+        $ruta = "/proyectos/$proyecto";
+        $this->actingAs($supervisor)->patch("$ruta/responsable", ['responsable_id' => $principal->id])->assertSessionHasNoErrors();
+
+        $this->actingAs($cliente)->post("$ruta/colaboradores", ['user_id' => $primero->id])->assertForbidden();
+        $this->actingAs($supervisor)->post("$ruta/colaboradores", ['user_id' => $principal->id])
+            ->assertSessionHasErrors('user_id');
+        $this->post("$ruta/colaboradores", ['user_id' => $primero->id])->assertSessionHasNoErrors();
+        $this->post("$ruta/colaboradores", ['user_id' => $primero->id])->assertSessionHasErrors('user_id');
+        $this->assertDatabaseCount('proyecto_colaboradores', 1);
+        $this->assertDatabaseHas('projects', ['id' => $proyecto, 'responsable_id' => $principal->id,
+            'supervisor_id' => $supervisor->id, 'status' => 'pending']);
+
+        $this->actingAs($primero)->get('/profesional/proyectos')->assertInertia(fn(Assert $pagina) => $pagina
+            ->has('projects', 1)->where('projects.0.id', $proyecto));
+        $this->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina->where('area', 'profesional')
+            ->where('puedeEditarTareas', false)->missing('quotes')->missing('pagos')->missing('asignacion'));
+        $this->post("$ruta/tareas", ['title' => 'Tarea privada', 'etapa' => 'Diseño'])->assertForbidden();
+        $this->post('/acciones/proyecto', ['id' => $proyecto, 'status' => 'in_progress', 'progress' => 0])->assertForbidden();
+        $this->patch("$ruta/seguimiento", ['supervisor_id' => $primero->id])->assertForbidden();
+
+        $this->actingAs($supervisor)->patch("$ruta/colaboradores/$primero->id", ['user_id' => $segundo->id])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('proyecto_colaboradores', ['project_id' => $proyecto, 'user_id' => $primero->id]);
+        $this->assertDatabaseHas('proyecto_colaboradores', ['project_id' => $proyecto, 'user_id' => $segundo->id]);
+        $this->actingAs($primero)->get($ruta)->assertNotFound();
+        $this->actingAs($segundo)->get($ruta)->assertOk();
+
+        $this->actingAs($supervisor)->delete("$ruta/colaboradores/$segundo->id")->assertSessionHasNoErrors();
+        $this->actingAs($segundo)->get($ruta)->assertNotFound();
+        $this->assertDatabaseHas('proyecto_asignaciones', ['project_id' => $proyecto,
+            'responsable_id' => $segundo->id, 'tipo' => 'colaborador', 'accion' => 'desvinculado']);
+        $this->assertDatabaseHas('organizacion_miembros', ['user_id' => $segundo->id, 'rol' => 'profesional']);
+        $this->assertDatabaseHas('proyecto_pagos', ['project_id' => $proyecto, 'estado' => 'pendiente']);
+    }
+
+    // El seguimiento puede pasar a otro gestor; desvincular al ejecutor pendiente no inicia el proyecto por accidente.
+    public function test_seguimiento_y_ejecucion_conservan_sus_restricciones(): void
+    {
+        [$cliente, $supervisor, $datos] = $this->prepararPedido();
+        $otroGestor = User::factory()->create();
+        $profesional = User::factory()->create();
+        Organizacion::principal()->miembros()->attach($otroGestor->id, ['rol' => 'supervisor']);
+        Organizacion::principal()->miembros()->attach($profesional->id, ['rol' => 'profesional']);
+
+        $this->actingAs($supervisor);
+        $version = $this->emitir($datos);
+        $proyecto = $this->actingAs($cliente)->aceptar($version);
+        $ruta = "/proyectos/$proyecto";
+        $this->actingAs($supervisor)->patch("$ruta/seguimiento", ['supervisor_id' => $profesional->id])
+            ->assertSessionHasErrors('supervisor_id');
+        $this->patch("$ruta/seguimiento", ['supervisor_id' => $otroGestor->id])->assertSessionHasNoErrors();
+        $this->patch("$ruta/responsable", ['responsable_id' => $profesional->id])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('projects', ['id' => $proyecto, 'supervisor_id' => $otroGestor->id,
+            'responsable_id' => $profesional->id]);
+        $this->delete("$ruta/responsable")->assertSessionHasNoErrors();
+        $this->actingAs($profesional)->get($ruta)->assertNotFound();
+        $this->actingAs($supervisor)->post('/acciones/proyecto', [
+            'id' => $proyecto, 'status' => 'in_progress', 'progress' => 0,
+        ])->assertSessionHasErrors('status');
+        $this->assertDatabaseHas('proyecto_asignaciones', ['project_id' => $proyecto,
+            'responsable_id' => $profesional->id, 'tipo' => 'ejecucion', 'accion' => 'desvinculado']);
+    }
+
     // Los datos de prueba representan una organización, un supervisor y una solicitud enviada.
     private function prepararPedido(): array
     {
