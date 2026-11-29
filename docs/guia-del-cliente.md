@@ -7,6 +7,8 @@ Actualizado: 29 de noviembre de 2026.
 1. Abrí `/plataforma`, filtrá servicios y consultá su ficha en `/servicios/{slug}`.
 2. Revisá prestaciones incluidas, exclusiones y condiciones. Elegí tu tipo de cliente y moneda de visualización; el equivalente en pesos muestra el CCL aplicado.
 3. Iniciá la estimación. En Servicios, respondé las preguntas activas. Las condicionales aparecen cuando corresponde; cambiar una respuesta elimina el impacto de las preguntas ocultas.
+
+Las preguntas Sí/No usan opciones compactas con selección por radio; la respuesta elegida se conserva al continuar de paso.
 4. Podés agregar otros servicios con sus preguntas. Heredan el tipo de cliente principal.
 5. La previsualización se actualiza consultando al servidor. Si faltan respuestas o precios muestra pendientes y, cuando existe, subtotal conocido parcial. Un faltante no significa un adicional gratis.
 6. Continuá a Proyecto y completá título, descripción, habilidades, presupuesto orientativo y plazo deseado cuando corresponda.

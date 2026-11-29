@@ -4,6 +4,8 @@
 
 **Alcance:** procedimiento de Administración y comportamiento real del catálogo y el estimador en synaux.
 
+En el simulador, las preguntas Sí/No reutilizan el selector del estimador del cliente. Sus radios mantienen los identificadores de opción y un tamaño compacto independiente de los estilos globales de inputs.
+
 **Etapa 7:** Administración incorpora **Precios → Referencias tarifarias** para consultar fuentes externas y comparar correspondencias explícitas. Su migración y la carga inicial siguen pendientes de autorización en la base de trabajo. Los precios propios continúan cargándose en el servicio o adicional correspondiente; importar referencias no modifica la ficha, los precios, la publicación ni las estimaciones. Ver [procedimiento de importación y comparación](referencias-tarifarias-externas.md).
 
 ## Resumen del modelo

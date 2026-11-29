@@ -2,6 +2,10 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Selector Sí/No compacto — 29/11/2026
+
+Implementado: los radios compartidos del simulador administrativo y el estimador del cliente tienen un control de 16 px dentro de opciones de 40 px de alto. El estilo global de inputs ya no agranda estas opciones; los identificadores y la selección no cambian. El editor de presupuestos formales no presenta preguntas Sí/No; conserva su interruptor de IVA. Sin cambios económicos ni migraciones. Verificación visual manual pendiente.
+
 ## Simulador administrativo en una columna — 29/11/2026
 
 Implementado: **Preguntas y respuestas** y **Resultado y desglose** se presentan en una sola columna en todos los anchos. No cambia el cálculo, los permisos, la persistencia ni el tratamiento de precios orientativos. Documentación funcional y técnica actualizada; sin migraciones. Compilación Vite aprobada; se mantiene el aviso de tamaño del chunk principal (518,54 kB). Verificación visual en navegador pendiente.
