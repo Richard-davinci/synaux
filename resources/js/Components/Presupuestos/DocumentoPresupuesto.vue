@@ -591,22 +591,29 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
     width: 34%;
 }
 
+/* El cierre orientativo se alinea a la derecha y usa azul institucional, sin afectar al presupuesto o al simulador. */
 .documento-estimacion .document-grand-total {
     display:grid;
+    justify-content:stretch;
     gap:6px;
     border-top: 0;
+    background:#153b64;
+    color:#fff;
+    text-align:right;
 }
+
+.documento-estimacion .document-grand-total dt { color:#fff; }
 
 .documento-estimacion .document-grand-total dd {
     margin:0;
-    color:#153b64;
+    color:#fff;
     font-size:clamp(1.4rem, 2.2vw, 1.8rem);
     line-height:1.25;
     overflow-wrap: anywhere;
 }
 
 /* Los rangos orientativos pueden necesitar más espacio que el total formal. */
-.documento-estimacion .document-totals { max-width:none; }
+.documento-estimacion .document-totals { max-width:360px; }
 .documento-estimacion .document-equivalente { padding-top:8px; color:#446075; font-size:.8rem; text-align:right; }
 .document-equivalente p { margin:4px 0 0; line-height:1.45; }
 

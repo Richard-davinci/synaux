@@ -69,6 +69,8 @@ El formulario reúne Empezar de nuevo, Anterior, Guardar en Estimaciones y Conti
 
 El documento muestra el estado y las respuestas pendientes debajo del encabezado. Destaca el total o subtotal conocido en la moneda del cálculo, seguido del equivalente orientativo en ARS y el CCL utilizado, si están disponibles. El pie incluye la fuente, la aclaración del presupuesto formal y el plazo solicitado cuando se indicó.
 
+El cierre del estimador aparece a la derecha con fondo azul institucional y texto blanco, tanto para el total como para el subtotal parcial. En las tarjetas del catálogo y el detalle del servicio se conservan importes, equivalentes y CCL aplicado, sin la leyenda «Fuente CCL: DolarApi». La procedencia de la cotización sigue disponible en Administración.
+
 «Empezar de nuevo» utiliza el botón secundario outlined con borde institucional e icono de reinicio a la izquierda en todas sus apariciones; conserva la confirmación, posición y comportamiento.
 
 ### Distribución del navbar

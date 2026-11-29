@@ -230,3 +230,7 @@ Por indicación del usuario, la hoja del estimador y del presupuestador vuelve a
 ## Aire exterior de la vista económica — 29/11/2026
 
 Ajuste solicitado para toda la pantalla, no para los bloques de Cliente/Proveedor: márgenes laterales de 40 px en escritorio y 24 px hasta 760 px; separación de 32 px entre formulario y documento (16 px en celular); 24 px bajo el encabezado y los pasos. Se conserva la proporción 55/45. El simulador, el navbar y el interior del documento no se modifican. Compilación aprobada; verificados estimador y presupuestador en Chromium a 375/1024/1440 px, con márgenes simétricos y sin desplazamiento horizontal. Documentación funcional y técnica actualizada. Commit: **ui: dar aire exterior a las vistas economicas**. Sin push.
+
+## Cierre azul del estimador y tarjetas sin atribución externa — 29/11/2026
+
+Retirada la leyenda «Fuente CCL: DolarApi» de las tarjetas del catálogo y del detalle público, conservando importes, equivalentes y CCL aplicado. Administración mantiene la procedencia. Total/subtotal del estimador a la derecha, máximo 360 px, con fondo azul y texto blanco; ARS/CCL debajo. Sin cambios en cálculos, precios, presupuesto formal o simulador. Compilación y 12 pruebas frontend aprobadas; Chromium a 1440/375 px, estados completo/parcial, alineación y contraste verificados, sin desbordamiento ni errores JavaScript. Verificada la ausencia de la leyenda en catálogo/detalle. Documentación funcional y técnica actualizada. Commit: **ui: destacar subtotal y simplificar referencias publicas**. Sin push.
