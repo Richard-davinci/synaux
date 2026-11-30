@@ -2,6 +2,10 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Etapa 8.4 — Comunicación del proyecto — 29/11/2026
+
+Implementado: notas internas del equipo y actualizaciones visibles para el cliente en el seguimiento existente. Gestión y el responsable principal pueden publicar ambos tipos; los colaboradores activos solo notas internas. El cliente recibe exclusivamente las actualizaciones públicas de sus proyectos, filtradas en el servidor también para respuestas JSON. El historial muestra autor, fecha, tipo y un filtro por publicación; las actualizaciones anteriores conservan visibilidad pública. Migración incremental `2026_11_29_000500_tipo_publicaciones_proyecto` aplicada en SQLite local tras el respaldo verificado `Z:/Proyectos/respaldos-synaux/2026-11-29_antes-notas-84/database.sqlite`. La copia aislada confirmó que un registro anterior conserva `client_update`. Integridad y relaciones correctas; no se tocaron estados, tareas, presupuestos ni pagos. Catorce pruebas específicas (638 aserciones), una prueba de compatibilidad adicional (75 aserciones) y compilación correctas. Verificación visual manual pendiente por indicación del usuario.
+
 ## Ajuste de distribución de la landing — 29/11/2026
 
 La portada `/` usa el contenedor fluido del layout y columnas de Vuetify para el contenido principal. Sus secciones
@@ -157,6 +161,7 @@ plataforma multiempresa finalizada.
 | 8.1. Equipo del proyecto                             | Implementada, `580ebdd`.                                                                                                                                                                           |
 | 8.2. Asignación individual de tareas                 | Implementada, `4dd2daa`.                                                                                                                                                                           |
 | 8.3. Prioridades y fechas límite                     | Implementada, `52ff037`.                                                                                                                                                                           |
+| 8.4. Notas internas y comunicación                    | Implementada, `f35313f`.                                                                                                                                                                          |
 
 Los hashes anteriores son referencias de entregas, no una autorización para aplicar migraciones pendientes.
 

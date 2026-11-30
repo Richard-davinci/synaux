@@ -31,7 +31,7 @@ completar. Cuando cambie una regla, actualizar primero esta referencia junto con
 | Prioridad y fecha límite        | Cada tarea tiene prioridad baja, media o alta; media es la predeterminada. La fecha límite es opcional. Una tarea vencida pendiente se destaca, pero puede completarse.                                              | Implementado, etapa 8.3 |
 | Proyectos anteriores sin tareas | Conservan la actualización manual del avance; pendiente corresponde a 0 % y completado a 100 %.                                                                                                                      | Implementado            |
 | Comunicación al cliente         | Las notas de avance y los próximos pasos registrados en el seguimiento son visibles para el cliente.                                                                                                                 | Implementado            |
-| Notas internas                  | Separar las notas internas de Gestión de las actualizaciones visibles para el cliente.                                                                                                                               | Pendiente               |
+| Notas internas                  | Gestión y el equipo activo consultan notas privadas; solo Gestión y el responsable principal publican actualizaciones para el cliente.                                                                                 | Implementado, etapa 8.4 |
 | Entrega y revisión              | Registrar una entrega formal, permitir que el cliente la revise y ordenar el cierre según las condiciones acordadas.                                                                                                 | Pendiente               |
 
 ## Recorrido desde la estimación hasta el inicio
@@ -79,6 +79,10 @@ prioridad o por fecha más próxima; «Orden original» recupera la secuencia gu
 se guarda automáticamente `completed_at` y la persona que realizó la acción; al reabrir se limpian esos campos del
 estado vigente. El historial de avances del proyecto existente se mantiene. No cambian la fórmula de avance ni las
 condiciones de inicio y cierre.
+
+### Comunicación del proyecto — implementada en etapa 8.4
+
+Las publicaciones del seguimiento conservan autor, fecha, tipo y una instantánea del estado y avance. Las anteriores a esta etapa siguen siendo públicas. Gestión y el responsable principal pueden crear notas internas o actualizaciones para el cliente; los colaboradores activos pueden crear notas internas y consultar las publicaciones del equipo. Al desvincularse, pierden ese acceso. Los clientes consultan solo las actualizaciones públicas de sus proyectos; la consulta de base filtra las notas antes de construir las respuestas HTML o JSON. Una nota interna no modifica el último avance comunicado, los próximos pasos públicos ni genera un aviso para el cliente. Las publicaciones se muestran de la más reciente a la más antigua y se pueden filtrar por tipo. El registro no cambia el estado ni el porcentaje de avance.
 
 ```mermaid
 flowchart TD

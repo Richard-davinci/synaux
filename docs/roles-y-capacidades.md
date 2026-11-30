@@ -1,6 +1,6 @@
 # Roles y capacidades en synaux
 
-**Actualizado:** 28 de noviembre de 2026
+**Actualizado:** 29 de noviembre de 2026
 
 **Alcance:** permisos que existen hoy para la organización principal de synaux. Esta referencia describe el
 comportamiento real de las rutas y validaciones, no permisos futuros.
@@ -38,6 +38,9 @@ trabaja con su propio perfil. El cliente consulta sus propios registros.
 | Consultar alcance y checklist de un proyecto asignado                | Sí            | Sí         | Sí, como responsable o colaborador               | Solo sus proyectos |
 | Crear, editar, asignar y eliminar tareas; definir prioridad y plazo  | Sí            | Sí         | Sí, solo responsable principal                   | No                 |
 | Completar o reabrir una tarea propia                                 | Sí            | Sí         | Sí, responsable principal o colaborador asignado | No                 |
+| Crear y consultar notas internas de un proyecto                      | Sí            | Sí         | Sí, si integra activamente el equipo              | No                 |
+| Publicar actualizaciones visibles para el cliente                   | Sí            | Sí         | Sí, solo responsable principal                   | No                 |
+| Consultar actualizaciones públicas de un proyecto propio            | Sí            | Sí         | Sí, si integra activamente el equipo              | Sí                 |
 | Revisar comprobantes de pago                                         | Sí            | Sí         | No                                               | No                 |
 | Presentar comprobante de un pago propio                              | No            | No         | No                                               | Sí                 |
 | Administrar trabajos del portfolio de synaux                         | Sí            | Sí         | No                                               | No                 |
@@ -56,6 +59,8 @@ reasignaciones y bajas permanecen en el historial; el equipo activo no se deriva
 La etapa 8.3 permite a Gestión y al responsable principal cambiar prioridades y fechas límite. Los colaboradores siguen
 pudiendo modificar solo el estado de sus tareas propias, incluso si están vencidas. Los filtros y el orden de la lista
 no conceden permisos nuevos.
+
+La etapa 8.4 distingue notas internas de comunicaciones públicas sin ampliar los roles globales. Los colaboradores solo pueden escribir notas internas mientras integran el proyecto; el responsable principal también puede publicar al cliente. El cliente no recibe notas internas en el detalle, los listados ni las respuestas JSON, y no puede publicar. Los registros anteriores mantienen su visibilidad pública.
 
 Las referencias tarifarias de la etapa 7 requieren el permiso real de Administración, incluso para consultar el detalle
 o previsualizar archivos. No son visibles para clientes, profesionales ni supervisores. Su importación conserva
