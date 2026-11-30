@@ -10,7 +10,7 @@ import WorkspaceNavigation from '../Components/Navigation/WorkspaceNavigation.vu
 import MigasNavegacion from '../Components/Navigation/MigasNavegacion.vue';
 import I from '../Components/UI/AppIcon.vue';
 import {demoNotice} from '../support/prototype';
-// El navbar mantiene los enlaces públicos; el panel lateral organiza el área privada de la sesión.
+// El navbar muestra navegación pública o accesos a áreas; el panel lateral organiza la sección privada activa.
 const props = defineProps({
     homeUrl: {type: String, default: '/'},
     platformUrl: {type: String, default: '/plataforma'},
@@ -122,7 +122,7 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
             <aside v-if="mostrarPanel" class="workspace-sidebar">
                 <div class="workspace-panel-surface workspace-sidebar-sticky">
                     <WorkspaceNavigation :area="area" :current="currentSection" :items="nav"
-                                         :show-area-switch="showAreaSwitch" :title="workspaceTitle"/>
+                                         :title="workspaceTitle"/>
                 </div>
             </aside>
             <v-main id="contenido" class="workspace-content" tabindex="-1">
@@ -140,7 +140,7 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
                   class="workspace-mobile-dialog" @after-leave="restoreWorkspaceFocus">
             <div id="workspace-mobile-panel" class="synaux-app workspace-panel-surface">
                 <WorkspaceNavigation :area="area" :current="currentSection" :items="nav"
-                                     :show-area-switch="showAreaSwitch" :title="workspaceTitle"
+                                     :title="workspaceTitle"
                                      titulo-id="workspace-mobile-title"
                                      @navigate="workspaceOpen = false">
                     <template #accion-encabezado>

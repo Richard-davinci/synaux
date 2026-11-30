@@ -22,6 +22,11 @@ El administrador reúne dos ámbitos: **Administración** y **Gestión**. El sup
 las opciones de configuración reservadas a Administración. El profesional interno ve los proyectos que tiene asignados y
 trabaja con su propio perfil. El cliente consulta sus propios registros.
 
+En las páginas públicas, las cuentas con acceso a áreas de trabajo entran desde el menú de la cuenta. Dentro de Gestión
+y Administración, el navbar reemplaza los enlaces públicos por accesos directos a las áreas habilitadas y marca la
+actual. El panel lateral contiene solo las secciones del área abierta; el menú de la cuenta conserva las acciones
+personales. Estos enlaces no modifican los permisos comprobados por las rutas.
+
 ## Matriz de permisos
 
 | Capacidad                                                            | Administrador | Supervisor | Profesional interno                              | Cliente            |

@@ -61,6 +61,14 @@ watch(() => page.url, () => {
             </div>
         </nav>
 
+        <!-- Las áreas privadas sustituyen la navegación pública y muestran dónde está la cuenta. -->
+        <nav v-if="ocultarNavegacionPublica && (gestionActive || adminView)"
+             class="main-nav area-nav" aria-label="Áreas de trabajo">
+            <a :aria-current="gestionActive ? 'page' : undefined" :href="referenceHref('/gestion', page.props)">Gestión</a>
+            <a v-if="showAreaSwitch" :aria-current="adminView ? 'page' : undefined"
+               :href="referenceHref('/admin/servicios', page.props)">Administración</a>
+        </nav>
+
         <!-- Los accesos de la cuenta y sus notificaciones comparten el grupo de la derecha. -->
         <div v-if="!page.props.preview || accountName" :class="{ 'guest-account': !page.props.auth && !page.props.preview }"
              class="header-account">
@@ -72,7 +80,8 @@ watch(() => page.url, () => {
                 <div class="header-session-actions">
                     <NotificationCenter v-if="!page.props.preview"/>
                     <MenuCuenta :admin-view="adminView" :gestion-active="gestionActive" :nombre="accountName"
-                                :panel-cuenta="panelCuenta" :rol="accountRole" :show-area-switch="showAreaSwitch"/>
+                                :mostrar-areas="!(gestionActive || adminView)" :panel-cuenta="panelCuenta"
+                                :rol="accountRole" :show-area-switch="showAreaSwitch"/>
                 </div>
             </template>
         </div>
@@ -175,6 +184,25 @@ watch(() => page.url, () => {
 
     .header .main-nav.mobile-open {
         display: flex;
+    }
+
+    /* En móvil los accesos privados siguen visibles debajo del logo y la cuenta. */
+    .header .area-nav {
+        position: static;
+        order: 2;
+        display: flex;
+        flex: 0 0 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .header .area-nav a {
+        white-space: nowrap;
     }
 
     .header .mobile-auth {

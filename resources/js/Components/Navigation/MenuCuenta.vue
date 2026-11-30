@@ -9,6 +9,7 @@ import {demoNotice, referenceHref} from '../../support/prototype';
 const props = defineProps({
     nombre: String,
     rol: String,
+    mostrarAreas: {type: Boolean, default: true},
     showAreaSwitch: Boolean,
     panelCuenta: String,
     gestionActive: Boolean,
@@ -20,6 +21,8 @@ const salida = useForm({});
 
 // El menú cambia de sección con los permisos vigentes de la cuenta.
 const areas = computed(() => {
+    // En las pantallas privadas las áreas ya están en el navbar; el menú queda para la cuenta.
+    if (!props.mostrarAreas) return [];
     if (props.panelCuenta === '/gestion' || props.showAreaSwitch) {
         const gestion = {nombre: 'Gestión', ruta: '/gestion', icono: 'layout', activa: props.gestionActive};
         return props.showAreaSwitch ? [gestion,

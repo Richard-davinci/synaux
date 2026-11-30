@@ -567,3 +567,10 @@ aprobadas (365 aserciones). Chrome verificó `/estimador` y `/solicitudes/nueva`
 con márgenes de 16/24 px y sin desbordamiento horizontal. Se verificaron los 12 px de separación de las migas con la
 estructura del panel privado simulada en el navegador. `/contacto` conserva la distribución habitual. Sin migraciones.
 Commit de cierre **ui: usar el contenedor fluido de Vuetify en el estimador**.
+
+## Navegación entre Gestión y Administración — 30/11/2026
+
+**Implementado.** En las páginas públicas se conservan los enlaces del sitio y la entrada a las áreas desde el menú de
+cuenta. Dentro de Gestión y Administración, el navbar muestra accesos directos a las áreas permitidas y resalta la
+actual. Se retiran esos accesos duplicados del pie del panel lateral y del menú de cuenta privado. La navegación móvil
+mantiene ambos accesos visibles. Sin cambios de permisos, rutas ni datos. Verificación: compilación del frontend.
