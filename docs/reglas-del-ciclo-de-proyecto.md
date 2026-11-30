@@ -27,6 +27,7 @@ Los diagramas describen el recorrido funcional. La tabla distingue lo que ya hac
 | Propuesta aceptada | Si el presupuesto proviene de una propuesta aceptada, quien la presentó queda registrado como responsable inicial. | Implementado |
 | Inicio | El proyecto no puede pasar a «En desarrollo» si falta responsable. Si el plan incluye seña, Gestión debe confirmarla antes del inicio. | Implementado |
 | Checklist y avance | Cada tarea puede quedar sin responsable o asignarse a un integrante activo. Cuando hay tareas, el porcentaje se calcula según las completadas. Un proyecto con tareas incompletas no puede marcarse como completado. | Implementado, etapa 8.2 |
+| Prioridad y fecha límite | Cada tarea tiene prioridad baja, media o alta; media es la predeterminada. La fecha límite es opcional. Una tarea vencida pendiente se destaca, pero puede completarse. | Implementado, etapa 8.3 |
 | Proyectos anteriores sin tareas | Conservan la actualización manual del avance; pendiente corresponde a 0 % y completado a 100 %. | Implementado |
 | Comunicación al cliente | Las notas de avance y los próximos pasos registrados en el seguimiento son visibles para el cliente. | Implementado |
 | Notas internas | Separar las notas internas de Gestión de las actualizaciones visibles para el cliente. | Pendiente |
@@ -47,6 +48,12 @@ La migración incremental `2026_11_29_000200_equipos_de_proyecto` se aplicó en 
 Gestión y el responsable principal pueden crear tareas con o sin responsable, cambiar título, etapa o asignación, y retirarlas del checklist. Solo se puede asignar a quien integra activamente el equipo del proyecto. Cada tarea tiene como máximo un responsable. El colaborador consulta el checklist completo y, cuando el proyecto está en desarrollo, solo puede completar o reabrir una tarea asignada a su cuenta. No puede editarla, eliminarla ni cambiar tareas ajenas.
 
 Al desvincular o reemplazar a un colaborador, sus tareas pendientes quedan sin responsable. La misma regla se aplica al responsable principal que deja el proyecto. Las tareas completas conservan su asignación histórica. Cada cambio de responsable y los nombres visibles anteriores quedan en `project_task_assignments`; la eliminación del checklist es lógica para conservar ese historial. Las tareas anteriores a esta etapa no reciben un responsable inventado. El porcentaje de avance usa solo tareas visibles y conserva las condiciones previas de inicio y finalización.
+
+### Prioridades y vencimientos — implementados en etapa 8.3
+
+Gestión y el responsable principal pueden elegir prioridad **baja**, **media** o **alta** y una fecha límite opcional al crear o editar una tarea. Las tareas anteriores reciben prioridad media y conservan sus responsables, estado y fecha de finalización. La fecha civil se interpreta según Buenos Aires: una tarea está vencida cuando su plazo es anterior al día actual y todavía está pendiente. El vencimiento no bloquea completarla.
+
+La vista permite combinar filtros de responsable y estado con prioridad y vencimiento. También permite ordenar por prioridad o por fecha más próxima; «Orden original» recupera la secuencia guardada sin reordenar registros. Al completar se guarda automáticamente `completed_at` y la persona que realizó la acción; al reabrir se limpian esos campos del estado vigente. El historial de avances del proyecto existente se mantiene. No cambian la fórmula de avance ni las condiciones de inicio y cierre.
 
 ```mermaid
 flowchart TD

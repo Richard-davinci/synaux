@@ -2,9 +2,17 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Etapa 8.3 — Prioridades y fechas límite — 29/11/2026
+
+Implementado: prioridades baja, media y alta (media predeterminada), fecha límite opcional, marca de tareas vencidas pendientes, filtros por prioridad y vencimiento, y orden por prioridad o fecha con retorno al orden original. Gestión y responsable principal pueden editar esos campos; colaboradores conservan exclusivamente el cambio de estado de tareas propias. El vencimiento no bloquea completar. Se reutiliza `completed_at` y el historial de avance existente. Sin entregas, avisos nuevos ni notas internas.
+
+Migración incremental `2026_11_29_000400_prioridad_y_vencimiento_tareas` aplicada en SQLite local después de verificar el respaldo `Z:/Proyectos/respaldos-synaux/2026-11-29_antes-tareas-83/database.sqlite`. La migración se probó en una copia con una tarea ilustrativa anterior: conservó responsable y finalización, agregó prioridad media y dejó el plazo vacío. Integridad y relaciones correctas; LiliTech conserva proyecto, presupuestos y pagos. Verificación visual manual pendiente por instrucción del usuario.
+
+Verificaciones específicas: 12 pruebas PHP (415 aserciones), tres pruebas del orden y filtros, y compilación Vite correctas. Implementación: `52ff037`.
+
 ## Etapa 8.2 — Asignación individual de tareas — 29/11/2026
 
-Implementado: una persona responsable opcional por tarea, seleccionada entre integrantes activos del proyecto. Gestión y responsable principal administran el checklist; colaboradores cambian únicamente el estado de sus tareas propias. Filtros por responsable y estado, identificación de tareas propias y sin asignar, foto privada cuando existe. Las bajas del equipo liberan tareas pendientes y conservan un registro por cambio de asignación. Las tareas eliminadas se retiran del checklist sin borrar el historial. El avance, la seña y el inicio mantienen sus reglas. No se incorporaron prioridades, vencimientos, entregas ni avisos nuevos.
+Implementado: una persona responsable opcional por tarea, seleccionada entre integrantes activos del proyecto. Gestión y responsable principal administran el checklist; colaboradores cambian únicamente el estado de sus tareas propias. Filtros por responsable y estado, identificación de tareas propias y sin asignar, foto privada cuando existe. Las bajas del equipo liberan tareas pendientes y conservan un registro por cambio de asignación. Las tareas eliminadas se retiran del checklist sin borrar el historial. El avance, la seña y el inicio mantienen sus reglas. Prioridades y vencimientos, pendientes en ese cierre, se incorporaron en 8.3; entregas y avisos nuevos siguen pendientes.
 
 Migraciones incrementales `2026_11_29_000300_asignar_tareas_de_proyecto` y `2026_11_29_000301_conservar_nombres_responsables_de_tareas`, probadas en copia aislada y aplicadas en SQLite local. Respaldo previo verificado: `Z:/Proyectos/respaldos-synaux/2026-11-29_antes-tareas-82/database.sqlite`. Integridad correcta y cero relaciones rotas; LiliTech conserva proyecto pendiente, responsables, dos pagos y dos versiones de presupuesto. No tenía tareas previas; cualquier tarea existente en otras bases queda sin responsable inicial. Once pruebas específicas de proyectos y avisos (387 aserciones) y compilación Vite correctas. Verificación visual manual pendiente por indicación del usuario.
 
@@ -76,6 +84,7 @@ La primera etapa de la tesis abarca la operación de synaux: catálogo, categor�
 | 7. Referencias tarifarias externas | Implementada y verificada en entorno aislado. Migración 001000 aplicada en lote 35 e importación inicial autorizada completada: 62 servicios / 186 referencias. Ver [informe](informe-etapa-7.md). |
 | 8.1. Equipo del proyecto | Implementada, `580ebdd`. |
 | 8.2. Asignación individual de tareas | Implementada, `4dd2daa`. |
+| 8.3. Prioridades y fechas límite | Implementada, `52ff037`. |
 
 Los hashes anteriores son referencias de entregas, no una autorización para aplicar migraciones pendientes.
 

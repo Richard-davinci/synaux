@@ -14,7 +14,7 @@ Esta documentación describe el código vigente. Las funcionalidades sujetas a m
 - [Estimador del cliente](guia-del-cliente.md#catálogo-y-estimación--implementado) — Ancho fluido, formulario en una columna y tarjetas por tipo de cliente.
 - [Guía del cliente](guia-del-cliente.md): catálogo, estimaciones, solicitudes, presupuestos, pagos y proyectos.
 - [Roles y capacidades](roles-y-capacidades.md): permisos actuales y separación de áreas.
-- [Reglas del ciclo de proyecto](reglas-del-ciclo-de-proyecto.md): aceptación, equipo, asignación de tareas, pagos, avance y cierre.
+- [Reglas del ciclo de proyecto](reglas-del-ciclo-de-proyecto.md): aceptación, equipo, tareas, prioridades, fechas límite, pagos, avance y cierre.
 - [Etapa académica dos](etapa-dos-plataforma.md): planificación multiempresa y marketplace.
 - [Roadmap](roadmap.md): etapas técnicas, deuda, migraciones, verificaciones y checklist.
 - [Informe de etapa 6.2](informe-etapa-6-2.md): decisiones, evidencias y límites de la implementación.
