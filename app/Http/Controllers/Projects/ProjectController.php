@@ -164,7 +164,8 @@ class ProjectController extends Controller
             ->leftJoin('users as cierre', 'cierre.id', '=', 'tarea.completed_by')
             ->leftJoin('users as asignado', 'asignado.id', '=', 'tarea.assigned_to')
             ->where('tarea.project_id', $id)->whereNull('tarea.deleted_at')->orderBy('tarea.id')
-            ->get(['tarea.id', 'tarea.title', 'tarea.etapa', 'tarea.completed', 'tarea.completed_at',
+            ->get(['tarea.id', 'tarea.title', 'tarea.etapa', 'tarea.priority', 'tarea.due_date',
+                'tarea.completed', 'tarea.completed_at',
                 'tarea.assigned_to', 'alta.name as agregada_por', 'cierre.name as completada_por',
                 'asignado.name as responsable_nombre', 'asignado.foto_perfil as responsable_foto',
                 'asignado.updated_at as responsable_actualizado'])
@@ -203,6 +204,8 @@ class ProjectController extends Controller
             'title' => 'required|string|max:180',
             'etapa' => ['required', 'string', Rule::in(['Planificación', 'Diseño', 'Desarrollo', 'Revisión', 'Entrega', 'Ejecución', 'Otros'])],
             'assigned_to' => 'nullable|integer|min:1',
+            'priority' => ['sometimes', Rule::in(['baja', 'media', 'alta'])],
+            'due_date' => 'nullable|date_format:Y-m-d',
         ]);
         DB::transaction(function () use ($request, $notifications, $asignaciones, $id, $datos) {
             $proyecto = DB::table('projects')->where('id', $id)->lockForUpdate()->firstOrFail();
@@ -212,6 +215,7 @@ class ProjectController extends Controller
             $tareaId = DB::table('project_tasks')->insertGetId([
                 'project_id' => $id, 'created_by' => $request->user()->id, 'title' => $datos['title'],
                 'etapa' => $datos['etapa'], 'completed' => false, 'assigned_to' => null,
+                'priority' => $datos['priority'] ?? 'media', 'due_date' => $datos['due_date'] ?? null,
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             $asignaciones->asignarTarea($id, $tareaId, null,
@@ -221,7 +225,7 @@ class ProjectController extends Controller
         return back()->with('notice', 'Tarea agregada al proyecto.');
     }
 
-    // Cada marca conserva quién la hizo y sincroniza el porcentaje, el historial y los avisos del proyecto.
+    // Cada marca conserva quién la hizo y cuándo; el plazo vencido no bloquea la finalización.
     public function completarTarea(Request $request, NotificationCenter $notifications, int $id, int $tarea)
     {
         $completada = false;
@@ -248,7 +252,7 @@ class ProjectController extends Controller
         return back()->with('notice', $completada ? 'Tarea completada.' : 'Tarea reabierta.');
     }
 
-    // Editar título, etapa o responsable no altera el estado ni el avance de la tarea.
+    // Editar alcance, prioridad, fecha o responsable no altera el estado ni el avance de la tarea.
     public function editarTarea(Request $request, AsignacionesProyecto $asignaciones, int $id, int $tarea)
     {
         abort_unless($request->user()->puedeGestionarSynaux() || $request->user()->esProfesionalInterno(), 403);
@@ -256,6 +260,8 @@ class ProjectController extends Controller
             'title' => 'required|string|max:180',
             'etapa' => ['required', 'string', Rule::in(['Planificación', 'Diseño', 'Desarrollo', 'Revisión', 'Entrega', 'Ejecución', 'Otros'])],
             'assigned_to' => 'present|nullable|integer|min:1',
+            'priority' => ['sometimes', Rule::in(['baja', 'media', 'alta'])],
+            'due_date' => 'sometimes|nullable|date_format:Y-m-d',
         ]);
         DB::transaction(function () use ($request, $asignaciones, $id, $tarea, $datos) {
             $proyecto = DB::table('projects')->where('id', $id)->lockForUpdate()->firstOrFail();
@@ -264,7 +270,9 @@ class ProjectController extends Controller
             $registro = DB::table('project_tasks')->where('project_id', $id)->where('id', $tarea)
                 ->whereNull('deleted_at')->lockForUpdate()->firstOrFail();
             DB::table('project_tasks')->where('id', $tarea)->update([
-                'title' => $datos['title'], 'etapa' => $datos['etapa'], 'updated_at' => now(),
+                'title' => $datos['title'], 'etapa' => $datos['etapa'],
+                ...array_intersect_key($datos, array_flip(['priority', 'due_date'])),
+                'updated_at' => now(),
             ]);
             $asignaciones->asignarTarea($id, $tarea, $registro->assigned_to,
                 $datos['assigned_to'] === null ? null : (int)$datos['assigned_to'], $request->user()->id);

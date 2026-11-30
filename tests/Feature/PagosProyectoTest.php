@@ -313,6 +313,59 @@ class PagosProyectoTest extends TestCase
         $this->actingAs($colaborador)->get($ruta)->assertNotFound();
     }
 
+    // Prioridad y plazo no cambian permisos, inicio, avance ni el registro automático de finalización.
+    public function test_prioridades_vencimientos_y_finalizacion_de_tareas(): void
+    {
+        [$cliente, $supervisor, $datos] = $this->prepararPedido();
+        $principal = User::factory()->create();
+        $colaborador = User::factory()->create();
+        Organizacion::principal()->miembros()->attach([$principal->id, $colaborador->id], ['rol' => 'profesional']);
+        $version = $this->actingAs($supervisor)->emitir($datos);
+        $proyecto = $this->actingAs($cliente)->aceptar($version);
+        $ruta = "/proyectos/$proyecto";
+        $ayer = today()->subDay()->toDateString();
+        $manana = today()->addDay()->toDateString();
+        $this->actingAs($supervisor)->patch("$ruta/responsable", ['responsable_id' => $principal->id])->assertSessionHasNoErrors();
+        $this->post("$ruta/colaboradores", ['user_id' => $colaborador->id])->assertSessionHasNoErrors();
+
+        $this->post("$ruta/tareas", ['title' => 'Sin fecha', 'etapa' => 'Diseño'])->assertSessionHasNoErrors();
+        $sinFecha = DB::table('project_tasks')->where('project_id', $proyecto)->value('id');
+        $this->assertDatabaseHas('project_tasks', ['id' => $sinFecha, 'priority' => 'media', 'due_date' => null]);
+        $this->post("$ruta/tareas", ['title' => 'Vencida', 'etapa' => 'Desarrollo',
+            'assigned_to' => $colaborador->id, 'priority' => 'alta', 'due_date' => $ayer])->assertSessionHasNoErrors();
+        $vencida = DB::table('project_tasks')->where('project_id', $proyecto)->max('id');
+        $this->assertDatabaseHas('project_tasks', ['id' => $vencida, 'priority' => 'alta', 'due_date' => $ayer]);
+        $this->post("$ruta/tareas", ['title' => 'Inválida', 'etapa' => 'Diseño', 'priority' => 'urgente'])
+            ->assertSessionHasErrors('priority');
+        $this->post("$ruta/tareas", ['title' => 'Inválida', 'etapa' => 'Diseño', 'due_date' => 'mañana'])
+            ->assertSessionHasErrors('due_date');
+        $this->assertDatabaseCount('project_tasks', 2);
+
+        $this->actingAs($principal)->put("$ruta/tareas/$sinFecha", [
+            'title' => 'Con fecha', 'etapa' => 'Diseño', 'assigned_to' => $principal->id,
+            'priority' => 'baja', 'due_date' => $manana,
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('project_tasks', ['id' => $sinFecha, 'priority' => 'baja',
+            'due_date' => $manana, 'assigned_to' => $principal->id]);
+        $this->actingAs($colaborador)->put("$ruta/tareas/$vencida", [
+            'title' => 'Cambio indebido', 'etapa' => 'Desarrollo', 'assigned_to' => $colaborador->id,
+            'priority' => 'baja', 'due_date' => $manana,
+        ])->assertForbidden();
+        $this->assertDatabaseHas('project_tasks', ['id' => $vencida, 'priority' => 'alta', 'due_date' => $ayer]);
+
+        $this->actingAs($supervisor)->post('/acciones/proyecto', [
+            'id' => $proyecto, 'status' => 'in_progress', 'progress' => 0,
+        ])->assertSessionHasNoErrors();
+        $this->actingAs($colaborador)->patch("$ruta/tareas/$vencida")->assertSessionHasNoErrors();
+        $this->assertNotNull(DB::table('project_tasks')->where('id', $vencida)->value('completed_at'));
+        $this->assertDatabaseHas('projects', ['id' => $proyecto, 'progress' => 50]);
+        $this->patch("$ruta/tareas/$vencida")->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('project_tasks', ['id' => $vencida, 'completed' => false,
+            'completed_at' => null, 'priority' => 'alta', 'due_date' => $ayer]);
+        $this->assertDatabaseHas('projects', ['id' => $proyecto, 'progress' => 0]);
+        $this->assertGreaterThanOrEqual(2, DB::table('project_updates')->where('project_id', $proyecto)->count());
+    }
+
     // Los datos de prueba representan una organización, un supervisor y una solicitud enviada.
     private function prepararPedido(): array
     {
