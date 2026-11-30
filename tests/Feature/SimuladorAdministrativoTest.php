@@ -19,81 +19,36 @@ class SimuladorAdministrativoTest extends TestCase
     private int $tariffId;
     private array $segmentOptionIds;
 
-    protected function setUp(): void
+    public function test_only_an_administrator_can_open_the_simulator_endpoint(): void
     {
-        parent::setUp();
-        $this->seed([SynauxCatalogSeeder::class, SynauxInstitutionalTariffSeeder::class]);
-        $this->serviceId = (int)DB::table('services')->where('slug', 'sitio-institucional')->value('id');
-        DB::table('service_components')->where('service_id', $this->serviceId)->update(['active' => false]);
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
-        $this->configurarTarifa(['particular' => 410, 'pyme' => 800, 'empresa' => 1200]);
+        auth()->logout();
+        $this->postJson("/admin/servicios/{$this->serviceId}/simular", ['answers' => []])->assertUnauthorized();
+        $this->actingAs(User::factory()->create());
+        $this->postJson("/admin/servicios/{$this->serviceId}/simular", ['answers' => []])->assertForbidden();
     }
 
     // Aísla una tarifa USD de prueba con segmentos reales y evita usar los importes del entorno de desarrollo.
-    private function configurarTarifa(array $precios): void
+
+    public function test_draft_service_calculates_each_segment_using_only_its_base_price(): void
     {
-        DB::table('tariff_versions')->update(['active' => false]);
-        $this->tariffId = (int)DB::table('tariff_versions')->insertGetId([
-            'name' => 'Tarifa aislada para simulador', 'currency_code' => 'USD', 'effective_from' => now(),
-            'active' => true, 'created_at' => now(),
-        ]);
-        DB::table('service_prices')->insert([
-            'tariff_version_id' => $this->tariffId, 'service_id' => $this->serviceId, 'price_min' => 0, 'price_max' => 0,
-        ]);
-        $this->segmentOptionIds = [];
-        foreach (TipoCliente::opcionesActivas() as $opcion) {
-            $this->segmentOptionIds[$opcion->clave_segmento] = (int)$opcion->id;
-            if (array_key_exists($opcion->clave_segmento, $precios)) {
-                DB::table('service_segment_prices')->insert([
-                    'tariff_version_id' => $this->tariffId, 'service_id' => $this->serviceId,
-                    'estimator_option_id' => $opcion->id, 'price_min' => $precios[$opcion->clave_segmento],
-                    'price_max' => $precios[$opcion->clave_segmento],
-                ]);
-            }
+        DB::table('services')->where('id', $this->serviceId)->update(['active' => false]);
+        foreach (['particular' => 410, 'pyme' => 800, 'empresa' => 1200] as $segment => $expected) {
+            $this->simular($this->respuestas($segment))->assertOk()->assertJsonPath('estado.0', 'listo')
+                ->assertJsonPath('base.segmento', TipoCliente::ETIQUETAS[$segment])
+                ->assertJsonPath('total_estimado.minimo', $expected)
+                ->assertJsonPath('total_estimado.maximo', $expected)
+                ->assertJsonPath('adicionales', []);
         }
+        $this->assertDatabaseHas('services', ['id' => $this->serviceId, 'active' => false]);
     }
 
     // Agrega preguntas y conceptos temporales vinculados solo al servicio de esta base aislada.
-    private function preguntaOpciones(string $texto, array $opciones, string $tipo = 'single_choice', ?int $concepto = null): array
+
+    private function simular(array $answers)
     {
-        $pregunta = (int)DB::table('estimator_questions')->insertGetId([
-            'service_id' => $this->serviceId, 'question' => $texto, 'input_type' => $tipo,
-            'sort_order' => 90, 'active' => true, 'required' => false, 'quantity_component_id' => $concepto,
-        ]);
-        $ids = [];
-        foreach ($opciones as $orden => $etiqueta) {
-            $ids[] = (int)DB::table('estimator_options')->insertGetId([
-                'question_id' => $pregunta, 'label' => $etiqueta, 'sort_order' => $orden, 'active' => true,
-            ]);
-        }
-        return [$pregunta, $ids];
+        return $this->postJson("/admin/servicios/{$this->serviceId}/simular", ['answers' => $answers]);
     }
 
-    private function concepto(string $nombre, string $slug, string $modo, ?float $importe): int
-    {
-        $id = (int)DB::table('service_components')->insertGetId([
-            'service_id' => $this->serviceId, 'name' => $nombre, 'slug' => $slug,
-            'description' => 'Concepto exclusivo de la prueba del simulador', 'unit_code' => 'unidad',
-            'is_default' => false, 'default_quantity' => 1, 'modo_cobro' => $modo, 'active' => true,
-        ]);
-        if ($importe !== null) {
-            DB::table('component_prices')->insert([
-                'tariff_version_id' => $this->tariffId, 'service_component_id' => $id,
-                'price_min' => $importe, 'price_max' => $importe,
-            ]);
-        }
-        return $id;
-    }
-
-    private function regla(int $opcionId, int $conceptoId, float $cantidad = 1): void
-    {
-        DB::table('estimation_rules')->insert([
-            'estimator_option_id' => $opcionId, 'service_component_id' => $conceptoId,
-            'quantity' => $cantidad, 'active' => true,
-        ]);
-    }
-
-    // Completa las preguntas obligatorias del servicio y selecciona el segmento pedido para el caso de prueba.
     private function respuestas(string $segmento = 'particular'): array
     {
         $catalog = app(ServiceCatalog::class);
@@ -118,32 +73,6 @@ class SimuladorAdministrativoTest extends TestCase
         return $answers;
     }
 
-    private function simular(array $answers)
-    {
-        return $this->postJson("/admin/servicios/{$this->serviceId}/simular", ['answers' => $answers]);
-    }
-
-    public function test_only_an_administrator_can_open_the_simulator_endpoint(): void
-    {
-        auth()->logout();
-        $this->postJson("/admin/servicios/{$this->serviceId}/simular", ['answers' => []])->assertUnauthorized();
-        $this->actingAs(User::factory()->create());
-        $this->postJson("/admin/servicios/{$this->serviceId}/simular", ['answers' => []])->assertForbidden();
-    }
-
-    public function test_draft_service_calculates_each_segment_using_only_its_base_price(): void
-    {
-        DB::table('services')->where('id', $this->serviceId)->update(['active' => false]);
-        foreach (['particular' => 410, 'pyme' => 800, 'empresa' => 1200] as $segment => $expected) {
-            $this->simular($this->respuestas($segment))->assertOk()->assertJsonPath('estado.0', 'listo')
-                ->assertJsonPath('base.segmento', TipoCliente::ETIQUETAS[$segment])
-                ->assertJsonPath('total_estimado.minimo', $expected)
-                ->assertJsonPath('total_estimado.maximo', $expected)
-                ->assertJsonPath('adicionales', []);
-        }
-        $this->assertDatabaseHas('services', ['id' => $this->serviceId, 'active' => false]);
-    }
-
     public function test_an_explicit_zero_component_price_is_not_treated_as_missing(): void
     {
         $concepto = $this->concepto('Ajuste gratuito confirmado', 'ajuste-cero', 'unico', 0);
@@ -155,6 +84,47 @@ class SimuladorAdministrativoTest extends TestCase
         $this->simular($answers)->assertOk()->assertJsonPath('estado.0', 'listo')
             ->assertJsonPath('adicionales.0.min', 0)->assertJsonPath('adicionales.0.subtotal_min', 0)
             ->assertJsonPath('total_estimado.minimo', 410);
+    }
+
+    // Completa las preguntas obligatorias del servicio y selecciona el segmento pedido para el caso de prueba.
+
+    private function concepto(string $nombre, string $slug, string $modo, ?float $importe): int
+    {
+        $id = (int)DB::table('service_components')->insertGetId([
+            'service_id' => $this->serviceId, 'name' => $nombre, 'slug' => $slug,
+            'description' => 'Concepto exclusivo de la prueba del simulador', 'unit_code' => 'unidad',
+            'is_default' => false, 'default_quantity' => 1, 'modo_cobro' => $modo, 'active' => true,
+        ]);
+        if ($importe !== null) {
+            DB::table('component_prices')->insert([
+                'tariff_version_id' => $this->tariffId, 'service_component_id' => $id,
+                'price_min' => $importe, 'price_max' => $importe,
+            ]);
+        }
+        return $id;
+    }
+
+    private function preguntaOpciones(string $texto, array $opciones, string $tipo = 'single_choice', ?int $concepto = null): array
+    {
+        $pregunta = (int)DB::table('estimator_questions')->insertGetId([
+            'service_id' => $this->serviceId, 'question' => $texto, 'input_type' => $tipo,
+            'sort_order' => 90, 'active' => true, 'required' => false, 'quantity_component_id' => $concepto,
+        ]);
+        $ids = [];
+        foreach ($opciones as $orden => $etiqueta) {
+            $ids[] = (int)DB::table('estimator_options')->insertGetId([
+                'question_id' => $pregunta, 'label' => $etiqueta, 'sort_order' => $orden, 'active' => true,
+            ]);
+        }
+        return [$pregunta, $ids];
+    }
+
+    private function regla(int $opcionId, int $conceptoId, float $cantidad = 1): void
+    {
+        DB::table('estimation_rules')->insert([
+            'estimator_option_id' => $opcionId, 'service_component_id' => $conceptoId,
+            'quantity' => $cantidad, 'active' => true,
+        ]);
     }
 
     public function test_unique_charges_do_not_duplicate_and_accumulative_charges_add_units(): void
@@ -279,5 +249,38 @@ class SimuladorAdministrativoTest extends TestCase
         $this->simular($answers)->assertOk()->assertJsonPath('total_estimado.minimo', 1330)
             ->assertJsonPath('total_estimado.maximo', 1330)->assertJsonPath('moneda', 'USD')
             ->assertJsonPath('estado', ['listo']);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([SynauxCatalogSeeder::class, SynauxInstitutionalTariffSeeder::class]);
+        $this->serviceId = (int)DB::table('services')->where('slug', 'sitio-institucional')->value('id');
+        DB::table('service_components')->where('service_id', $this->serviceId)->update(['active' => false]);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->configurarTarifa(['particular' => 410, 'pyme' => 800, 'empresa' => 1200]);
+    }
+
+    private function configurarTarifa(array $precios): void
+    {
+        DB::table('tariff_versions')->update(['active' => false]);
+        $this->tariffId = (int)DB::table('tariff_versions')->insertGetId([
+            'name' => 'Tarifa aislada para simulador', 'currency_code' => 'USD', 'effective_from' => now(),
+            'active' => true, 'created_at' => now(),
+        ]);
+        DB::table('service_prices')->insert([
+            'tariff_version_id' => $this->tariffId, 'service_id' => $this->serviceId, 'price_min' => 0, 'price_max' => 0,
+        ]);
+        $this->segmentOptionIds = [];
+        foreach (TipoCliente::opcionesActivas() as $opcion) {
+            $this->segmentOptionIds[$opcion->clave_segmento] = (int)$opcion->id;
+            if (array_key_exists($opcion->clave_segmento, $precios)) {
+                DB::table('service_segment_prices')->insert([
+                    'tariff_version_id' => $this->tariffId, 'service_id' => $this->serviceId,
+                    'estimator_option_id' => $opcion->id, 'price_min' => $precios[$opcion->clave_segmento],
+                    'price_max' => $precios[$opcion->clave_segmento],
+                ]);
+            }
+        }
     }
 }

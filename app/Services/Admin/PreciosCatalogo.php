@@ -2,8 +2,8 @@
 
 namespace App\Services\Admin;
 
-use App\Services\Catalog\TipoCliente;
 use App\Services\Catalog\ModalidadPrecio;
+use App\Services\Catalog\TipoCliente;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
@@ -11,29 +11,23 @@ use Illuminate\Validation\ValidationException;
 class PreciosCatalogo
 {
     // El catálogo y la administración consultan el mismo tarifario publicado.
-    public function vigente()
+    public static function reglas(): array
     {
-        return DB::table('tariff_versions')->where('active', 1)->where('effective_from', '<=', now())
-            ->orderByDesc('effective_from')->orderByDesc('id')->first();
+        $importe = 'required|numeric|decimal:0,2|min:0|max:100000000';
+
+        return [
+            'precios' => 'required|array:segmentos,conceptos',
+            'precios.segmentos' => 'required|array|max:100',
+            'precios.conceptos' => 'present|array|max:1000',
+            'precios.segmentos.*.id' => 'required|integer|distinct',
+            'precios.segmentos.*.min' => $importe,
+            'precios.segmentos.*.max' => $importe,
+            'precios.conceptos.*.id' => 'required|integer|distinct',
+            'precios.conceptos.*.min' => 'nullable|numeric|decimal:0,2|min:0|max:100000000',
+            'precios.conceptos.*.max' => 'nullable|numeric|decimal:0,2|min:0|max:100000000',
+        ];
     }
 
-    public function segmentos()
-    {
-        return TipoCliente::opcionesActivas();
-    }
-
-    private function conceptos(int $servicio, bool $soloIncluidos = false)
-    {
-        $modalidades = ModalidadPrecio::deVersion($this->vigente()?->id);
-        return DB::table('service_components')->where('service_id', $servicio)->where('active', 1)
-            ->when(Schema::hasColumn('service_components', 'shared_component_id'), fn($query) => $query->whereNull('shared_component_id'))
-            ->where('slug', '!=', TipoCliente::CONCEPTO_HEREDADO)
-            ->when($soloIncluidos, fn($consulta) => $consulta->where('is_default', 1))->get()
-            ->reject(fn($concepto) => ModalidadPrecio::resolver($concepto, $modalidades) === ModalidadPrecio::COTIZACION || ModalidadPrecio::configuracion($concepto, $modalidades)['tipo_importe'] === 'porcentaje')
-            ->pluck('id');
-    }
-
-    // Cambiar modalidad publica otra tarifa y conserva todos los precios, incluso cuando temporalmente no se usan.
     public function guardarModalidad(int $id, bool $compartido, string $modalidad, array $configuracion = []): void
     {
         if (!in_array($modalidad, [ModalidadPrecio::TARIFARIO, ModalidadPrecio::COTIZACION], true)) {
@@ -63,7 +57,57 @@ class PreciosCatalogo
         DB::table('modalidades_precio_adicionales')->updateOrInsert(['tariff_version_id' => $version, $clave => $id], ['modalidad' => $modalidad, ...($tieneEsquema ? ['tipo_importe' => $tipo, 'porcentaje' => $porcentaje] : [])]);
     }
 
+    public function vigente()
+    {
+        return DB::table('tariff_versions')->where('active', 1)->where('effective_from', '<=', now())
+            ->orderByDesc('effective_from')->orderByDesc('id')->first();
+    }
+
+    // Cambiar modalidad publica otra tarifa y conserva todos los precios, incluso cuando temporalmente no se usan.
+
+    private function copiarVersion($vigente, ?int $servicio = null): int
+    {
+        $ahora = now();
+        DB::table('tariff_versions')->where('active', 1)->where('effective_from', '<=', $ahora)->update(['active' => false]);
+        // La versión nueva hereda moneda, CCL y procedencia, pero recibe una fecha y vigencia propias.
+        $datosVersion = $vigente ? (array)$vigente : [];
+        unset($datosVersion['id'], $datosVersion['source_fingerprint']);
+        $datosVersion = array_intersect_key($datosVersion, array_flip(Schema::getColumnListing('tariff_versions')));
+        $datosVersion = [...$datosVersion, 'name' => $vigente->name ?? 'Precios del catálogo',
+            'currency_code' => $vigente->currency_code ?? 'USD', 'effective_from' => $ahora,
+            'active' => true, 'created_at' => $ahora];
+        $version = DB::table('tariff_versions')->insertGetId($datosVersion);
+        if (!$vigente) return $version;
+
+        $columnas = ['price_min', 'price_max'];
+        foreach ([
+                     'service_prices' => ['service_id'],
+                     'service_segment_prices' => ['service_id', 'estimator_option_id'],
+                     'component_prices' => ['service_component_id'],
+                 ] as $tabla => $claves) {
+            $origen = DB::table($tabla)->where('tariff_version_id', $vigente->id)
+                ->selectRaw('? as tariff_version_id', [$version])->addSelect([...$claves, ...$columnas]);
+            if ($servicio !== null && $tabla === 'component_prices') {
+                $cotizables = ModalidadPrecio::deVersion($vigente->id)->filter(fn($m) => $m->modalidad === ModalidadPrecio::COTIZACION || ($m->tipo_importe ?? 'importe') === 'porcentaje')->pluck('service_component_id')->filter();
+                $origen->where(fn($q) => $q->whereNotIn('service_component_id', DB::table('service_components')->where('service_id', $servicio)->select('id'))
+                    ->orWhereIn('service_component_id', $cotizables));
+            } elseif ($servicio !== null) {
+                $origen->where('service_id', '!=', $servicio);
+            }
+            DB::table($tabla)->insertUsing(['tariff_version_id', ...$claves, ...$columnas], $origen);
+        }
+        // Los precios de conceptos compartidos se copian una sola vez, no por cada servicio vinculado.
+        if (Schema::hasTable('shared_component_prices')) {
+            $compartidos = DB::table('shared_component_prices')->where('tariff_version_id', $vigente->id)
+                ->selectRaw('? as tariff_version_id', [$version])->addSelect(['shared_component_id', ...$columnas]);
+            DB::table('shared_component_prices')->insertUsing(['tariff_version_id', 'shared_component_id', ...$columnas], $compartidos);
+        }
+        $this->copiarModalidades($vigente->id, $version);
+        return $version;
+    }
+
     // Todas las publicaciones reutilizan el mismo copiado de metadatos, manteniendo una fuente central por identidad.
+
     public function copiarModalidades(?int $origen, int $destino): void
     {
         if (!$origen || !Schema::hasTable('modalidades_precio_adicionales')) return;
@@ -105,30 +149,13 @@ class PreciosCatalogo
         return $version;
     }
 
-    public static function reglas(): array
-    {
-        $importe = 'required|numeric|decimal:0,2|min:0|max:100000000';
-
-        return [
-            'precios' => 'required|array:segmentos,conceptos',
-            'precios.segmentos' => 'required|array|max:100',
-            'precios.conceptos' => 'present|array|max:1000',
-            'precios.segmentos.*.id' => 'required|integer|distinct',
-            'precios.segmentos.*.min' => $importe,
-            'precios.segmentos.*.max' => $importe,
-            'precios.conceptos.*.id' => 'required|integer|distinct',
-            'precios.conceptos.*.min' => 'nullable|numeric|decimal:0,2|min:0|max:100000000',
-            'precios.conceptos.*.max' => 'nullable|numeric|decimal:0,2|min:0|max:100000000',
-        ];
-    }
-
-    // Las operaciones comparten el bloqueo de la primera versión para copiar siempre la última publicada.
     public function bloquearVersiones(): void
     {
         DB::table('tariff_versions')->orderBy('id')->lockForUpdate()->first();
     }
 
-    // Una edición de importes crea una versión de precios para conservar el cálculo histórico.
+    // Las operaciones comparten el bloqueo de la primera versión para copiar siempre la última publicada.
+
     public function guardarServicio(int $servicio, array $precios): void
     {
         $vigente = $this->vigente();
@@ -177,6 +204,24 @@ class PreciosCatalogo
         }
     }
 
+    // Una edición de importes crea una versión de precios para conservar el cálculo histórico.
+
+    public function segmentos()
+    {
+        return TipoCliente::opcionesActivas();
+    }
+
+    private function conceptos(int $servicio, bool $soloIncluidos = false)
+    {
+        $modalidades = ModalidadPrecio::deVersion($this->vigente()?->id);
+        return DB::table('service_components')->where('service_id', $servicio)->where('active', 1)
+            ->when(Schema::hasColumn('service_components', 'shared_component_id'), fn($query) => $query->whereNull('shared_component_id'))
+            ->where('slug', '!=', TipoCliente::CONCEPTO_HEREDADO)
+            ->when($soloIncluidos, fn($consulta) => $consulta->where('is_default', 1))->get()
+            ->reject(fn($concepto) => ModalidadPrecio::resolver($concepto, $modalidades) === ModalidadPrecio::COTIZACION || ModalidadPrecio::configuracion($concepto, $modalidades)['tipo_importe'] === 'porcentaje')
+            ->pluck('id');
+    }
+
     public function tieneCobertura(int $servicio): bool
     {
         $version = $this->vigente()?->id;
@@ -205,46 +250,5 @@ class PreciosCatalogo
             && $segmentos->count() === count(TipoCliente::ETIQUETAS) && $segmentos->diff($cargados)->isEmpty()
             && $this->conceptos($servicio, soloIncluidos: true)->diff($conceptos)->isEmpty()
             && $requeridos->diff($compartidos)->isEmpty();
-    }
-
-    private function copiarVersion($vigente, ?int $servicio = null): int
-    {
-        $ahora = now();
-        DB::table('tariff_versions')->where('active', 1)->where('effective_from', '<=', $ahora)->update(['active' => false]);
-        // La versión nueva hereda moneda, CCL y procedencia, pero recibe una fecha y vigencia propias.
-        $datosVersion = $vigente ? (array)$vigente : [];
-        unset($datosVersion['id'], $datosVersion['source_fingerprint']);
-        $datosVersion = array_intersect_key($datosVersion, array_flip(Schema::getColumnListing('tariff_versions')));
-        $datosVersion = [...$datosVersion, 'name' => $vigente->name ?? 'Precios del catálogo',
-            'currency_code' => $vigente->currency_code ?? 'USD', 'effective_from' => $ahora,
-            'active' => true, 'created_at' => $ahora];
-        $version = DB::table('tariff_versions')->insertGetId($datosVersion);
-        if (!$vigente) return $version;
-
-        $columnas = ['price_min', 'price_max'];
-        foreach ([
-            'service_prices' => ['service_id'],
-            'service_segment_prices' => ['service_id', 'estimator_option_id'],
-            'component_prices' => ['service_component_id'],
-        ] as $tabla => $claves) {
-            $origen = DB::table($tabla)->where('tariff_version_id', $vigente->id)
-                ->selectRaw('? as tariff_version_id', [$version])->addSelect([...$claves, ...$columnas]);
-            if ($servicio !== null && $tabla === 'component_prices') {
-                $cotizables = ModalidadPrecio::deVersion($vigente->id)->filter(fn($m) => $m->modalidad === ModalidadPrecio::COTIZACION || ($m->tipo_importe ?? 'importe') === 'porcentaje')->pluck('service_component_id')->filter();
-                $origen->where(fn($q) => $q->whereNotIn('service_component_id', DB::table('service_components')->where('service_id', $servicio)->select('id'))
-                    ->orWhereIn('service_component_id', $cotizables));
-            } elseif ($servicio !== null) {
-                $origen->where('service_id', '!=', $servicio);
-            }
-            DB::table($tabla)->insertUsing(['tariff_version_id', ...$claves, ...$columnas], $origen);
-        }
-        // Los precios de conceptos compartidos se copian una sola vez, no por cada servicio vinculado.
-        if (Schema::hasTable('shared_component_prices')) {
-            $compartidos = DB::table('shared_component_prices')->where('tariff_version_id', $vigente->id)
-                ->selectRaw('? as tariff_version_id', [$version])->addSelect(['shared_component_id', ...$columnas]);
-            DB::table('shared_component_prices')->insertUsing(['tariff_version_id', 'shared_component_id', ...$columnas], $compartidos);
-        }
-        $this->copiarModalidades($vigente->id, $version);
-        return $version;
     }
 }

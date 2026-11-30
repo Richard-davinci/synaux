@@ -38,15 +38,16 @@ const description = computed(() => props.service.id === 'sitio-institucional'
         </div>
         <component :is="headingTag" class="catalog-service-title">{{ service.name }}</component>
         <p class="service-description">{{ description }}</p>
-        <ul v-if="service.includes?.length" class="service-deliverables" aria-label="Incluye">
+        <ul v-if="service.includes?.length" aria-label="Incluye" class="service-deliverables">
             <li v-for="item in service.includes.slice(0, 3)" :key="item">
                 <AppIcon name="check"/>
                 <span>{{ item }}</span>
             </li>
         </ul>
-        <CatalogServicePrice v-model="segment" :reference="reference" :service-name="service.name" :currency="displayCurrency"/>
+        <CatalogServicePrice v-model="segment" :currency="displayCurrency" :reference="reference"
+                             :service-name="service.name"/>
         <div class="card-link">
-            <AppButton compact :href="detailHref" :aria-label="'Ver detalles de ' + service.name" arrow>Ver detalles
+            <AppButton :aria-label="'Ver detalles de ' + service.name" :href="detailHref" arrow compact>Ver detalles
             </AppButton>
         </div>
     </v-card>

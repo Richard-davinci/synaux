@@ -26,7 +26,9 @@ const editorPresupuesto = computed(() => page.props.screen === 'editor-presupues
 const asistentesActivos = ref(0);
 provide(suspenderMenuLateral, () => {
     asistentesActivos.value += 1;
-    return () => { asistentesActivos.value -= 1; };
+    return () => {
+        asistentesActivos.value -= 1;
+    };
 });
 const menuSuspendido = computed(() => editorPresupuesto.value || asistentesActivos.value > 0);
 const workspaceOpen = ref(false);
@@ -91,64 +93,65 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
 }, {flush: 'post'});
 </script>
 <template>
-    <v-app class="synaux-app" :class="{'flujo-economico-activo': menuSuspendido}" :data-workspace-role="mostrarPanel ? area : undefined"
-           :data-navbar-role="navbarRole || undefined"
-           :style="{ '--navbar-height': (showSiteHeader ? headerHeight : 0) + 'px', '--workspace-bar-height': workspaceBarHeight + 'px', '--workspace-panel-width': anchoPanel + 'px' }">
+    <v-app :class="{'flujo-economico-activo': menuSuspendido}" :data-navbar-role="navbarRole || undefined"
+           :data-workspace-role="mostrarPanel ? area : undefined"
+           :style="{ '--navbar-height': (showSiteHeader ? headerHeight : 0) + 'px', '--workspace-bar-height': workspaceBarHeight + 'px', '--workspace-panel-width': anchoPanel + 'px' }"
+           class="synaux-app">
         <!-- Las páginas con encabezado reservan su altura; la landing conserva el salto por teclado. -->
         <template v-if="showSiteHeader">
             <div ref="fixedHeader" class="fixed-header">
-                <SiteHeader :gestion-active="paginaDePanel && area === 'gestion' && !adminView"
-                            :admin-view="adminView" :ocultar-navegacion-publica="ocultarNavegacionPublica"
-                            :show-area-switch="showAreaSwitch"
-                            :account-name="hasWorkspace ? accountName : ''" :account-role="accountRole"
-                            :panel-cuenta="panelCuenta"/>
+                <SiteHeader :account-name="hasWorkspace ? accountName : ''"
+                            :account-role="accountRole" :admin-view="adminView"
+                            :gestion-active="paginaDePanel && area === 'gestion' && !adminView"
+                            :ocultar-navegacion-publica="ocultarNavegacionPublica" :panel-cuenta="panelCuenta"
+                            :show-area-switch="showAreaSwitch"/>
             </div>
-            <div class="navbar-space" aria-hidden="true"></div>
+            <div aria-hidden="true" class="navbar-space"></div>
         </template>
         <a v-else class="skip-link" href="#contenido">Saltar al contenido</a>
         <!-- El componente compartido anuncia resultados y errores sin perderse al desplazar la página. -->
-        <FlashMessages :message="demoNotice || $page.props.notice" :errors="$page.props.errors" :page-key="$page.url"
+        <FlashMessages :errors="$page.props.errors" :message="demoNotice || $page.props.notice" :page-key="$page.url"
                        @close-message="demoNotice = ''"/>
         <!-- El panel reserva espacio únicamente dentro del área privada. -->
         <div v-if="mostrarPanel" ref="workspaceBar" class="workspace-mobile-bar"><span>{{ workspaceTitle }}</span>
-            <button type="button" :aria-expanded="workspaceOpen" aria-haspopup="dialog"
-                    aria-controls="workspace-mobile-panel" @click="abrirPanel"><I name="menu"/>Menú del panel
+            <button :aria-expanded="workspaceOpen" aria-controls="workspace-mobile-panel" aria-haspopup="dialog"
+                    type="button" @click="abrirPanel"><I name="menu"/>Menú del panel
             </button>
         </div>
         <div :class="['workspace-layout', { 'workspace-privado': marcoPrivado, 'with-workspace': mostrarPanel }]">
             <aside v-if="mostrarPanel" class="workspace-sidebar">
                 <div class="workspace-panel-surface workspace-sidebar-sticky">
-                    <WorkspaceNavigation :items="nav" :area="area" :current="currentSection"
-                                         :title="workspaceTitle" :show-area-switch="showAreaSwitch"/>
+                    <WorkspaceNavigation :area="area" :current="currentSection" :items="nav"
+                                         :show-area-switch="showAreaSwitch" :title="workspaceTitle"/>
                 </div>
             </aside>
             <v-main id="contenido" class="workspace-content" tabindex="-1">
                 <!-- Las migas comparten el margen del contenido fluido; así comienzan junto al título de cada vista. -->
-                <v-container fluid class="contenedor-principal px-4 px-md-6 py-0">
-                    <MigasNavegacion v-if="marcoPrivado && migasPanel.length" class="workspace-migas"
-                                     :niveles="migasPanel" dentro-de-contenedor/>
+                <v-container class="contenedor-principal px-4 px-md-6 py-0" fluid>
+                    <MigasNavegacion v-if="marcoPrivado && migasPanel.length" :niveles="migasPanel"
+                                     class="workspace-migas" dentro-de-contenedor/>
                     <slot/>
                 </v-container>
             </v-main>
         </div>
         <!-- En pantallas privadas angostas, el mismo panel se abre desde el menú de la sección. -->
-        <v-dialog v-if="mostrarPanel" v-model="workspaceOpen" class="workspace-mobile-dialog" :max-width="anchoPanel"
-                  :style="{ '--navbar-height': headerHeight + 'px', '--workspace-panel-width': anchoPanel + 'px' }"
-                  @after-leave="restoreWorkspaceFocus" aria-labelledby="workspace-mobile-title">
+        <v-dialog v-if="mostrarPanel" v-model="workspaceOpen" :max-width="anchoPanel" :style="{ '--navbar-height': headerHeight + 'px', '--workspace-panel-width': anchoPanel + 'px' }"
+                  aria-labelledby="workspace-mobile-title"
+                  class="workspace-mobile-dialog" @after-leave="restoreWorkspaceFocus">
             <div id="workspace-mobile-panel" class="synaux-app workspace-panel-surface">
-                <WorkspaceNavigation :items="nav" :area="area" :current="currentSection"
-                                     :title="workspaceTitle" :show-area-switch="showAreaSwitch"
+                <WorkspaceNavigation :area="area" :current="currentSection" :items="nav"
+                                     :show-area-switch="showAreaSwitch" :title="workspaceTitle"
                                      titulo-id="workspace-mobile-title"
                                      @navigate="workspaceOpen = false">
                     <template #accion-encabezado>
-                        <button type="button" class="workspace-close" aria-label="Cerrar menú del panel"
+                        <button aria-label="Cerrar menú del panel" class="workspace-close" type="button"
                                 @click="workspaceOpen = false"><I name="close"/></button>
                     </template>
                 </WorkspaceNavigation>
             </div>
         </v-dialog>
         <!-- El área privada conserva su espacio de trabajo continuo; el pie público queda en páginas abiertas. -->
-        <SiteFooter v-if="!marcoPrivado && !editorPresupuesto" :year="year" :landing="landing"/>
+        <SiteFooter v-if="!marcoPrivado && !editorPresupuesto" :landing="landing" :year="year"/>
     </v-app>
 </template>
 

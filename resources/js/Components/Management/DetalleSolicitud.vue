@@ -33,9 +33,18 @@ const currency = computed(() => request.value.pricing_reference?.currency
     ?? request.value.pricing_partial?.currency ?? request.value.pricing_breakdown?.currency
     ?? extras.value.find(item => item.pricing_reference)?.pricing_reference.currency ?? 'ARS');
 const services = computed(() => [
-    {name: request.value.service_name, quantity: 1, pricing_reference: request.value.pricing_reference, pricing_partial: request.value.pricing_partial, pricing_breakdown: request.value.pricing_breakdown},
+    {
+        name: request.value.service_name,
+        quantity: 1,
+        pricing_reference: request.value.pricing_reference,
+        pricing_partial: request.value.pricing_partial,
+        pricing_breakdown: request.value.pricing_breakdown
+    },
     ...extras.value,
-].map(item => ({...item, price: referenceLine(item.pricing_reference ?? item.pricing_partial, item.quantity, null, currency.value)})));
+].map(item => ({
+    ...item,
+    price: referenceLine(item.pricing_reference ?? item.pricing_partial, item.quantity, null, currency.value)
+})));
 const amounts = computed(() => summarizePrices(services.value.map(item => item.price), currency.value));
 
 function priceText({min, max}) {
@@ -89,18 +98,18 @@ function changeStatus(status) {
 
 <template>
     <section class="page shell workspace-view">
-        <MigasNavegacion :niveles="migas" dentro-de-contenedor class="review-breadcrumbs"/>
-        <T eyebrow="Revisión de solicitud" :title="request.title">
+        <MigasNavegacion :niveles="migas" class="review-breadcrumbs" dentro-de-contenedor/>
+        <T :title="request.title" eyebrow="Revisión de solicitud">
             <div class="review-heading-meta">
-                <S :status="estadoRevision?.status ?? request.status" :request="!presupuesto"
-                   :etiqueta="estadoRevision?.etiqueta"/>
+                <S :etiqueta="estadoRevision?.etiqueta" :request="!presupuesto"
+                   :status="estadoRevision?.status ?? request.status"/>
                 <span>Registrada el {{ date(request.created_at) }}</span>
             </div>
         </T>
 
         <div class="review-layout">
             <div class="review-content">
-                <section class="card review-card" aria-labelledby="review-scope">
+                <section aria-labelledby="review-scope" class="card review-card">
                     <h2 id="review-scope">Alcance de la solicitud</h2>
                     <p class="preserve-lines">{{ request.description }}</p>
                     <dl class="review-facts">
@@ -122,7 +131,7 @@ function changeStatus(status) {
                         }}</p>
                 </section>
 
-                <section class="card review-card" aria-labelledby="review-services">
+                <section aria-labelledby="review-services" class="card review-card">
                     <h2 id="review-services">Servicios solicitados</h2>
                     <article v-for="(item, index) in services" :key="item.service_id ?? 'principal'"
                              class="review-service">
@@ -146,15 +155,15 @@ function changeStatus(status) {
                 </section>
             </div>
 
-            <aside class="review-content" aria-label="Acciones y datos del cliente">
-                <section class="card review-card review-action-card" aria-labelledby="review-action">
+            <aside aria-label="Acciones y datos del cliente" class="review-content">
+                <section aria-labelledby="review-action" class="card review-card review-action-card">
                     <h2 id="review-action">Revisión y acciones</h2>
                     <p>{{ textoRevision }}</p>
                     <div v-if="open" class="review-actions">
                         <B v-if="budgetAction" :href="budgetAction.href" arrow>{{ budgetAction.label }}</B>
                         <B v-if="data.area === 'gestion' && !request.reviewed_at" :disabled="state.processing"
                            @click="markingReviewed = true">Marcar revisada</B>
-                        <B variant="danger" :disabled="state.processing" @click="closing = true">Cerrar solicitud</B>
+                        <B :disabled="state.processing" variant="danger" @click="closing = true">Cerrar solicitud</B>
                     </div>
                     <div v-else-if="budgetAction" class="review-actions">
                         <B :href="budgetAction.href" arrow>{{ budgetAction.label }}</B>
@@ -162,7 +171,7 @@ function changeStatus(status) {
                     <p v-else class="review-muted">La solicitud ya no está abierta para cotizar.</p>
                 </section>
 
-                <section class="card review-card" aria-labelledby="review-reference">
+                <section aria-labelledby="review-reference" class="card review-card">
                     <h2 id="review-reference">{{
                             amounts.hasPrice && amounts.pending ? 'Subtotal orientativo' : 'Estimación orientativa'
                         }}</h2>
@@ -172,8 +181,8 @@ function changeStatus(status) {
                         no están incluidos en este importe.</p>
                 </section>
 
-                <section v-if="request.contact" class="card review-card review-contact"
-                         aria-labelledby="review-contact-title">
+                <section v-if="request.contact" aria-labelledby="review-contact-title"
+                         class="card review-card review-contact">
                     <h2 id="review-contact-title">Contacto</h2>
                     <strong>{{ request.contact.name }}</strong>
                     <p v-if="request.contact.company">{{ request.contact.company }}</p>
@@ -185,23 +194,23 @@ function changeStatus(status) {
             </aside>
         </div>
 
-        <SidePanel v-model="closing" title="Cerrar solicitud" max-width="460" :persistent="state.processing">
+        <SidePanel v-model="closing" :persistent="state.processing" max-width="460" title="Cerrar solicitud">
             <section class="solicitud-confirmacion">
                 <h2>¿Querés cerrar esta solicitud?</h2>
                 <p>La solicitud dejará de estar disponible para preparar un presupuesto.</p>
             </section>
             <template #footer>
-                <B variant="secondary" :disabled="state.processing" @click="closing = false">Cancelar</B>
-                <B variant="danger" :disabled="state.processing" @click="changeStatus('closed')">Cerrar solicitud</B>
+                <B :disabled="state.processing" variant="secondary" @click="closing = false">Cancelar</B>
+                <B :disabled="state.processing" variant="danger" @click="changeStatus('closed')">Cerrar solicitud</B>
             </template>
         </SidePanel>
-        <SidePanel v-model="markingReviewed" title="Marcar revisada" max-width="460" :persistent="state.processing">
+        <SidePanel v-model="markingReviewed" :persistent="state.processing" max-width="460" title="Marcar revisada">
             <section class="solicitud-confirmacion">
                 <h2>¿Confirmás que la solicitud está revisada?</h2>
                 <p>La solicitud quedará marcada como revisada y seguirá disponible para avanzar con el presupuesto.</p>
             </section>
             <template #footer>
-                <B variant="secondary" :disabled="state.processing" @click="markingReviewed = false">Cancelar</B>
+                <B :disabled="state.processing" variant="secondary" @click="markingReviewed = false">Cancelar</B>
                 <B :disabled="state.processing" @click="changeStatus('review')">Confirmar revisión</B>
             </template>
         </SidePanel>

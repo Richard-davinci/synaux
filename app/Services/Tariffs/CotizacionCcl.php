@@ -54,11 +54,18 @@ class CotizacionCcl
                 throw new RuntimeException('DolarApi entregó una cotización CCL fuera de fecha.');
             }
 
-            return ['valor' => round((float) $valor, 4), 'fecha_fuente' => $fecha->toISOString()];
+            return ['valor' => round((float)$valor, 4), 'fecha_fuente' => $fecha->toISOString()];
         });
     }
 
     // Manual y API comparten el registro aplicado, con fechas y origen independientes.
+
+    private function fechaUtilizable(Carbon $fecha): bool
+    {
+        // Permite fines de semana y feriados sin admitir una cotización demasiado vieja o futura.
+        return $fecha->betweenIncluded(now()->subDays(7), now()->addMinutes(5));
+    }
+
     public function aplicar(string|float $valor, string $fuente, ?Carbon $fecha = null): bool
     {
         return DB::transaction(function () use ($valor, $fuente, $fecha) {
@@ -67,7 +74,7 @@ class CotizacionCcl
             if ($fecha && (!$this->fechaUtilizable($fecha) || ($fechaAnterior && $fecha->lt($fechaAnterior)))) {
                 throw ValidationException::withMessages(['cotizacion' => 'La cotización consultada quedó desactualizada. Volvé a consultar.']);
             }
-            if ((float) $vigente->valor === (float) $valor && $vigente->fuente === $fuente
+            if ((float)$vigente->valor === (float)$valor && $vigente->fuente === $fuente
                 && (!$fecha || $fechaAnterior?->equalTo($fecha))) {
                 return false;
             }
@@ -80,11 +87,5 @@ class CotizacionCcl
             ]);
             return true;
         }, 3);
-    }
-
-    private function fechaUtilizable(Carbon $fecha): bool
-    {
-        // Permite fines de semana y feriados sin admitir una cotización demasiado vieja o futura.
-        return $fecha->betweenIncluded(now()->subDays(7), now()->addMinutes(5));
     }
 }

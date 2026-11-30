@@ -135,32 +135,32 @@ function destino(registro) {
 
 <template>
     <section class="page shell workspace-view listado-cliente">
-        <PageTitle :eyebrow="data.area === 'profesional' ? 'Área profesional' : 'Área cliente'"
-                   :title="listado.titulo" :description="listado.descripcion">
+        <PageTitle :description="listado.descripcion"
+                   :eyebrow="data.area === 'profesional' ? 'Área profesional' : 'Área cliente'" :title="listado.titulo">
             <AppButton v-if="listado.crear" :href="listado.crear.href" arrow>{{ listado.crear.etiqueta }}</AppButton>
         </PageTitle>
         <FiltrosRegistros v-if="registros.length || filtrosActivos" v-model:buscar="busqueda" v-model:estado="estado"
-                          :opciones-estado="opcionesEstado"
-                          :etiqueta-estado="agrupaPresupuestos ? 'Estado actual' : 'Estado'" tarjeta/>
+                          :etiqueta-estado="agrupaPresupuestos ? 'Estado actual' : 'Estado'"
+                          :opciones-estado="opcionesEstado" tarjeta/>
 
-        <ul v-if="filas.length" class="card filas-registros" :aria-label="listado.titulo">
+        <ul v-if="filas.length" :aria-label="listado.titulo" class="card filas-registros">
             <li v-for="registro in filas" :key="registro.claveGrupo ?? registro.id" class="fila-registro">
                 <div class="fila-identidad">
                     <small>{{ identificador(registro) }} · {{ date(registro.sent_at ?? registro.created_at) }}</small>
                     <div class="record-heading">
                         <h2>{{ registro.title ?? registro.summary }}</h2>
-                        <NewBadge v-if="listado.aviso" :type="listado.aviso" :id="registro.id"/>
+                        <NewBadge v-if="listado.aviso" :id="registro.id" :type="listado.aviso"/>
                     </div>
                     <p v-if="detalle(registro)">{{ detalle(registro) }}</p>
                     <div v-if="seccion === 'proyectos'" class="fila-avance">
                         <span>Avance · {{ registro.progress }}%</span>
-                        <progress max="100" :value="registro.progress" :aria-label="'Avance de ' + registro.title"/>
+                        <progress :aria-label="'Avance de ' + registro.title" :value="registro.progress" max="100"/>
                         <p v-if="registro.next_steps">{{ registro.next_steps }}</p>
                     </div>
                 </div>
-                <StatusBadge :status="registro.display_status ?? registro.status" :request="seccion === 'solicitudes'"/>
+                <StatusBadge :request="seccion === 'solicitudes'" :status="registro.display_status ?? registro.status"/>
                 <div class="fila-acciones">
-                    <AppButton :href="destino(registro)" variant="ghost" compact>
+                    <AppButton :href="destino(registro)" compact variant="ghost">
                         {{
                             registro.request_id ? 'Continuar preparación' : agrupaPresupuestos ? 'Ver presupuesto' : 'Ver detalle'
                         }}
@@ -173,12 +173,12 @@ function destino(registro) {
             </li>
         </ul>
 
-        <EmptyState v-else-if="filtrosActivos" title="Sin resultados"
-                    text="Probá con otro título, identificador o estado."/>
-        <EmptyState v-else-if="tienePresupuestosEnProyectos" title="No hay presupuestos para revisar"
-                    text="Consultá los presupuestos aceptados y sus versiones en Mis proyectos."
-                    href="/cliente/proyectos" action="Ir a Mis proyectos"/>
-        <EmptyState v-else :title="'Todavía no tenés ' + seccion" :text="listado.vacio"/>
+        <EmptyState v-else-if="filtrosActivos" text="Probá con otro título, identificador o estado."
+                    title="Sin resultados"/>
+        <EmptyState v-else-if="tienePresupuestosEnProyectos" action="Ir a Mis proyectos"
+                    href="/cliente/proyectos"
+                    text="Consultá los presupuestos aceptados y sus versiones en Mis proyectos." title="No hay presupuestos para revisar"/>
+        <EmptyState v-else :text="listado.vacio" :title="'Todavía no tenés ' + seccion"/>
     </section>
 </template>
 

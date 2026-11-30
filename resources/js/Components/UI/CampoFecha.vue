@@ -24,23 +24,23 @@ function seleccionar(fecha) {
 <template>
     <div class="field campo-fecha">
         <label :for="id">{{ label }}<span v-if="required" aria-hidden="true"> *</span></label>
-        <VMenu v-model="abierto" :close-on-content-click="false" :offset="6" :min-width="0" :max-width="344"
+        <VMenu v-model="abierto" :close-on-content-click="false" :max-width="344" :min-width="0" :offset="6"
                location="bottom start">
             <template #activator="{props: activador}">
-                <button v-bind="activador" :id="id" type="button" class="fecha-activador"
-                        :aria-label="label + ', ' + texto" :aria-invalid="Boolean(error)"
-                        :aria-required="required || undefined"
-                        :aria-describedby="error ? id + '-error' : undefined">
+                <button :id="id" :aria-describedby="error ? id + '-error' : undefined" :aria-invalid="Boolean(error)" :aria-label="label + ', ' + texto"
+                        :aria-required="required || undefined" class="fecha-activador"
+                        type="button"
+                        v-bind="activador">
                     {{ texto }}<I name="calendar"/>
                 </button>
             </template>
             <v-card class="selector-fecha">
-                <VDatePicker :model-value="fecha" :min="min" color="primary" hide-header width="320"
-                             :first-day-of-week="1"
-                             show-adjacent-months @update:model-value="seleccionar"/>
+                <VDatePicker :first-day-of-week="1" :min="min" :model-value="fecha" color="primary" hide-header
+                             show-adjacent-months
+                             width="320" @update:model-value="seleccionar"/>
                 <div class="selector-fecha-acciones">
-                    <B variant="ghost" compact :disabled="!valor" @click="seleccionar('')">Borrar fecha</B>
-                    <B variant="secondary" compact @click="abierto = false">Cerrar</B>
+                    <B :disabled="!valor" compact variant="ghost" @click="seleccionar('')">Borrar fecha</B>
+                    <B compact variant="secondary" @click="abierto = false">Cerrar</B>
                 </div>
             </v-card>
         </VMenu>

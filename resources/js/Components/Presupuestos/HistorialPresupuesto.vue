@@ -25,7 +25,7 @@ function textoEstadoActual(version) {
 </script>
 
 <template>
-    <details class="historial-presupuestos" :aria-label="titulo">
+    <details :aria-label="titulo" class="historial-presupuestos">
         <summary class="historial-resumen">
             <span class="historial-titulo">{{ titulo }} <span>· {{
                     versiones.length
@@ -35,17 +35,17 @@ function textoEstadoActual(version) {
         <ol>
             <li v-for="version in versiones" :key="version.id"
                 :class="{'version-borrador': version.status === 'draft'}">
-                <a class="historial-version" :href="destino(version)"
+                <a :aria-current="String(version.id) === String(idActual) ? 'page' : undefined" :aria-label="'Ver versión ' + version.version_number + ', ' + (version.display_status ?? version.status)"
                    :class="{'version-en-pantalla': String(version.id) === String(idActual)}"
-                   :aria-current="String(version.id) === String(idActual) ? 'page' : undefined"
-                   :aria-label="'Ver versión ' + version.version_number + ', ' + (version.display_status ?? version.status)">
-                    <span class="historial-marcador" aria-hidden="true"></span>
+                   :href="destino(version)"
+                   class="historial-version">
+                    <span aria-hidden="true" class="historial-marcador"></span>
                     <span class="historial-contenido">
                         <span class="historial-encabezado">
                             <strong>Versión {{ version.version_number }}</strong>
                             <span class="historial-estados">
                                 <S :status="version.display_status ?? version.status"/>
-                                <NewBadge v-if="notificaciones" type="presupuesto" :id="version.id"/>
+                                <NewBadge v-if="notificaciones" :id="version.id" type="presupuesto"/>
                             </span>
                         </span>
                         <span class="historial-detalle">

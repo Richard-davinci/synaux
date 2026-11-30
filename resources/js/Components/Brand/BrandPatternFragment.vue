@@ -36,7 +36,7 @@ onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-    <svg ref="surface" width="100%" height="180" aria-hidden="true" focusable="false">
+    <svg ref="surface" aria-hidden="true" focusable="false" height="180" width="100%">
         <g :transform="`scale(${scale})`" opacity="0.8">
             <path v-for="piece in visiblePieces" :key="piece.d" :d="piece.d" :fill="piece.fill"/>
         </g>

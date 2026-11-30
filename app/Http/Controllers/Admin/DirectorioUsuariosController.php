@@ -23,11 +23,6 @@ class DirectorioUsuariosController extends Controller
         return $this->listado($request, equipo: true);
     }
 
-    public function clientes(Request $request)
-    {
-        return $this->listado($request, equipo: false);
-    }
-
     private function listado(Request $request, bool $equipo)
     {
         $organizacion = Organizacion::principal();
@@ -40,7 +35,7 @@ class DirectorioUsuariosController extends Controller
                 ->orWhereLike('users.email', '%' . $search . '%')))
             ->latest('users.id');
         // La opción Todos usa el total filtrado; las demás cantidades quedan limitadas a valores permitidos.
-        $limite = $tamanoPagina === 'todos' ? max(1, (clone $consulta)->count()) : (int) $tamanoPagina;
+        $limite = $tamanoPagina === 'todos' ? max(1, (clone $consulta)->count()) : (int)$tamanoPagina;
         $users = $consulta
             ->paginate($limite, ['users.id', 'users.name', 'users.email', 'users.is_admin', 'users.created_at', 'users.activacion_pendiente'])
             ->appends(array_filter([
@@ -65,7 +60,31 @@ class DirectorioUsuariosController extends Controller
         ])->toResponse($request)->header('Cache-Control', 'private, no-store');
     }
 
+    private function busqueda(Request $request): string
+    {
+        $query = $request->query('buscar');
+
+        return is_string($query) ? Str::substr(trim($query), 0, 120) : '';
+    }
+
     // Un miembro nuevo siempre recibe una cuenta corporativa independiente.
+
+    private function tamanoPagina(Request $request): string
+    {
+        $valor = $request->query('por_pagina');
+
+        return in_array($valor, ['5', '10', '15', '20', 'todos'], true) ? $valor : '20';
+    }
+
+    // El identificador de la URL fija la cuenta. El correo y los datos personales quedan fuera de esta operación.
+
+    public function clientes(Request $request)
+    {
+        return $this->listado($request, equipo: false);
+    }
+
+    // Quita la membresía y revoca cualquier enlace pendiente. La cuenta queda disponible para su historial.
+
     public function guardarMiembro(Request $request)
     {
         $data = $request->validate([
@@ -96,7 +115,8 @@ class DirectorioUsuariosController extends Controller
             ->with('notice', 'Cuenta creada. Usá Compartir para entregar el enlace de activación.');
     }
 
-    // El identificador de la URL fija la cuenta. El correo y los datos personales quedan fuera de esta operación.
+    // Solo un alta pendiente del espacio puede recibir un enlace. Compartir uno nuevo revoca el anterior.
+
     public function cambiarRol(Request $request, User $user)
     {
         $data = $request->validate([
@@ -111,7 +131,8 @@ class DirectorioUsuariosController extends Controller
         return back()->with('notice', 'Actualizamos el rol en el equipo.');
     }
 
-    // Quita la membresía y revoca cualquier enlace pendiente. La cuenta queda disponible para su historial.
+    // La ficha y sus proyectos se entregan únicamente para clientes vinculados a la organización.
+
     public function quitarMiembro(User $user)
     {
         DB::transaction(function () use ($user) {
@@ -124,7 +145,6 @@ class DirectorioUsuariosController extends Controller
         return back()->with('notice', 'Quitamos la cuenta del equipo.');
     }
 
-    // Solo un alta pendiente del espacio puede recibir un enlace. Compartir uno nuevo revoca el anterior.
     public function compartirActivacion(User $user)
     {
         $organizacion = Organizacion::principal();
@@ -143,7 +163,8 @@ class DirectorioUsuariosController extends Controller
         ])->header('Cache-Control', 'private, no-store');
     }
 
-    // La ficha y sus proyectos se entregan únicamente para clientes vinculados a la organización.
+    // Acepta solamente los tamaños expuestos en la interfaz y conserva veinte como valor inicial.
+
     public function show(Request $request, User $user, ProjectQueries $projects)
     {
         abort_unless(Organizacion::principal()->clientes()->whereKey($user->id)->exists(), 404);
@@ -179,20 +200,5 @@ class DirectorioUsuariosController extends Controller
             'clientProjects' => $projects->forClient($user->id)->appends($projectFilters),
             'userDirectoryUrl' => route('gestion.clientes.index', $directoryFilters, absolute: false),
         ])->toResponse($request)->header('Cache-Control', 'private, no-store');
-    }
-
-    private function busqueda(Request $request): string
-    {
-        $query = $request->query('buscar');
-
-        return is_string($query) ? Str::substr(trim($query), 0, 120) : '';
-    }
-
-    // Acepta solamente los tamaños expuestos en la interfaz y conserva veinte como valor inicial.
-    private function tamanoPagina(Request $request): string
-    {
-        $valor = $request->query('por_pagina');
-
-        return in_array($valor, ['5', '10', '15', '20', 'todos'], true) ? $valor : '20';
     }
 }

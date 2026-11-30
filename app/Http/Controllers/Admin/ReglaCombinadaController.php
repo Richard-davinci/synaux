@@ -48,7 +48,7 @@ final class ReglaCombinadaController extends Controller
                     throw ValidationException::withMessages(["condiciones.$i.question_id" => 'Revisá la pregunta, su operador y una respuesta activa de esa pregunta.']);
                 }
                 if (Schema::hasTable('preguntas_desvinculadas_servicio') && DB::table('preguntas_desvinculadas_servicio')
-                    ->where('service_id', $service)->where('question_id', $pregunta->id)->exists()) {
+                        ->where('service_id', $service)->where('question_id', $pregunta->id)->exists()) {
                     throw ValidationException::withMessages(["condiciones.$i.question_id" => 'La pregunta está desvinculada de este servicio.']);
                 }
                 $clave = implode(':', [$condicion['question_id'], $condicion['option_id'], $condicion['operador']]);

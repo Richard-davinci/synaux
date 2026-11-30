@@ -12,17 +12,17 @@ const emit = defineEmits(['update:modelValue']);
 </script>
 
 <template>
-    <fieldset class="selector-segmentado" :class="{'selector-segmentado-tarjetas': tarjetas}" :aria-invalid="!!error">
+    <fieldset :aria-invalid="!!error" :class="{'selector-segmentado-tarjetas': tarjetas}" class="selector-segmentado">
         <legend>{{ label }}{{ required ? ' *' : ' (opcional)' }}</legend>
-        <div class="selector-segmentado-opciones" role="radiogroup" :aria-label="label">
+        <div :aria-label="label" class="selector-segmentado-opciones" role="radiogroup">
             <label v-for="option in options" :key="option.id"
-                   class="selector-segmentado-opcion"
-                   :class="{ 'esta-seleccionada': String(modelValue) === String(option.id) }">
-                <input type="radio" :name="'segmento-' + label" :value="String(option.id)"
-                       :checked="String(modelValue) === String(option.id)"
+                   :class="{ 'esta-seleccionada': String(modelValue) === String(option.id) }"
+                   class="selector-segmentado-opcion">
+                <input :checked="String(modelValue) === String(option.id)" :name="'segmento-' + label" :value="String(option.id)"
+                       type="radio"
                        @change="emit('update:modelValue', String(option.id))">
                 <!-- El contenido ampliado reutiliza la selección nativa y conserva los identificadores de opción. -->
-                <slot name="opcion" :opcion="option" :seleccionada="String(modelValue) === String(option.id)">
+                <slot :opcion="option" :seleccionada="String(modelValue) === String(option.id)" name="opcion">
                     <span>{{ option.label }}</span>
                 </slot>
             </label>
@@ -102,13 +102,17 @@ const emit = defineEmits(['update:modelValue']);
 }
 
 /* La variante de tarjetas agrega precios sin alterar el selector compacto de otros formularios. */
-.selector-segmentado-tarjetas { container: tarjetas-cliente / inline-size; }
+.selector-segmentado-tarjetas {
+    container: tarjetas-cliente / inline-size;
+}
+
 .selector-segmentado-tarjetas .selector-segmentado-opciones {
     gap: 10px;
     padding: 0;
     border: 0;
     background: transparent;
 }
+
 .selector-segmentado-tarjetas .selector-segmentado-opcion {
     align-items: flex-start;
     justify-content: flex-start;
@@ -118,6 +122,7 @@ const emit = defineEmits(['update:modelValue']);
     color: #153b64;
     text-align: left;
 }
+
 .selector-segmentado-tarjetas .selector-segmentado-opcion.esta-seleccionada {
     border-color: #1f6f7f;
     background: #2db3a31a;
@@ -125,11 +130,20 @@ const emit = defineEmits(['update:modelValue']);
 }
 
 @media (max-width: 480px) {
-    .selector-segmentado-opciones { gap: 2px; }
-    .selector-segmentado-opcion { padding-inline: 5px; font-size: .82rem; }
+    .selector-segmentado-opciones {
+        gap: 2px;
+    }
+
+    .selector-segmentado-opcion {
+        padding-inline: 5px;
+        font-size: .82rem;
+    }
 }
 
 @container tarjetas-cliente (max-width: 420px) {
-    .selector-segmentado-opciones { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .selector-segmentado-opciones {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
 }
 </style>

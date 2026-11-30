@@ -9,7 +9,7 @@ return new class extends Migration {
     public function up(): void
     {
         // Los precios conservan sus claves foráneas. Solo se identifican las filas existentes.
-        Schema::table('estimator_questions', fn (Blueprint $tabla) => $tabla->string('clave_sistema', 32)->nullable()->unique());
+        Schema::table('estimator_questions', fn(Blueprint $tabla) => $tabla->string('clave_sistema', 32)->nullable()->unique());
         Schema::table('estimator_options', function (Blueprint $tabla) {
             $tabla->string('clave_segmento', 16)->nullable();
             $tabla->unique(['question_id', 'clave_segmento'], 'estimator_option_segmento_unique');

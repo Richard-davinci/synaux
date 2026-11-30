@@ -54,7 +54,10 @@ const icons = {
 // Los grupos organizan el catálogo, los precios y las cuentas; el prototipo solo muestra sus secciones de referencia.
 const administration = computed(() => [
     {title: 'Catálogo', items: [['Servicios', 'servicios', 'grid'], ['Categorías', 'categorias', 'tag']]},
-    {title: 'Precios', items: [['Cotización CCL', 'tarifario', 'calculator'], ['Adicionales compartidos', 'adicionales-compartidos', 'receipt'], ['Referencias tarifarias', 'referencias-tarifarias', 'file']]},
+    {
+        title: 'Precios',
+        items: [['Cotización CCL', 'tarifario', 'calculator'], ['Adicionales compartidos', 'adicionales-compartidos', 'receipt'], ['Referencias tarifarias', 'referencias-tarifarias', 'file']]
+    },
     ...(page.props.preview ? [] : [{
         title: 'Organización',
         items: [['Datos de la organización', 'organizacion', 'file'], ['Equipo', 'usuarios', 'user']]
@@ -69,7 +72,7 @@ function isActive(href) {
 </script>
 
 <template>
-    <div class="workspace-navigation" :data-role="isAdminView ? 'admin' : area">
+    <div :data-role="isAdminView ? 'admin' : area" class="workspace-navigation">
         <!-- El título y el icono dan contexto al menú mientras se desplazan las secciones. -->
         <header class="workspace-heading">
             <I :name="iconoArea"/>
@@ -79,10 +82,10 @@ function isActive(href) {
         <div class="workspace-sections">
             <nav v-if="!isAdminView" :aria-label="'Secciones de ' + title.toLowerCase()">
                 <a v-for="[label, href] in items.filter(([label]) => label !== 'Mi perfil')" :key="href"
-                   :href="referenceHref(href, page.props)" :aria-current="isActive(href) ? 'page' : undefined"
+                   :aria-current="isActive(href) ? 'page' : undefined" :href="referenceHref(href, page.props)"
                    @click="emit('navigate')"><I :name="icons[label] ?? 'folder'"/><span>{{ label }}</span><span
-                    v-if="unreadFor(label)" class="workspace-unread"
-                    :aria-label="`${unreadFor(label)} sin leer`">{{ unreadFor(label) }}</span></a>
+                    v-if="unreadFor(label)" :aria-label="`${unreadFor(label)} sin leer`"
+                    class="workspace-unread">{{ unreadFor(label) }}</span></a>
             </nav>
             <!-- Administración muestra sus propios grupos de navegación. -->
             <div v-else class="workspace-admin">
@@ -91,8 +94,8 @@ function isActive(href) {
                      class="workspace-group">
                     <h3 class="workspace-group-title">{{ group.title }}</h3>
                     <a v-for="[label, section, icon] in group.items" :key="section"
-                       :href="referenceHref('/admin/' + section, page.props)"
                        :aria-current="activeAdminSection === section ? 'page' : undefined"
+                       :href="referenceHref('/admin/' + section, page.props)"
                        @click="emit('navigate')">
                         <I :name="icon"/><span>{{ label }}</span>
                     </a>
@@ -100,7 +103,7 @@ function isActive(href) {
             </div>
         </div>
         <!-- El acceso se mantiene visible aunque la lista de secciones tenga desplazamiento. -->
-        <nav v-if="area === 'gestion' && showAreaSwitch" class="workspace-area-switch" aria-label="Cambiar de área">
+        <nav v-if="area === 'gestion' && showAreaSwitch" aria-label="Cambiar de área" class="workspace-area-switch">
             <a :href="referenceHref(otraArea.ruta, page.props)" @click="emit('navigate')">
                 <I :name="otraArea.icono"/><span>{{ otraArea.nombre }}</span><I class="workspace-area-arrow"
                                                                                 name="arrow"/>

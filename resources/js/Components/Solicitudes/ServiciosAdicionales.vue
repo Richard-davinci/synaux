@@ -60,14 +60,14 @@ function addService() {
 </script>
 
 <template>
-    <section class="request-additional" :aria-labelledby="extrasId + '-titulo'">
+    <section :aria-labelledby="extrasId + '-titulo'" class="request-additional">
         <h3 :id="extrasId + '-titulo'">Servicios adicionales</h3>
-        <div v-for="(item, index) in form.additional_services" :key="claveFila(item)" class="request-extra"
-             :class="{ 'is-expanded': expandedExtra === item }">
+        <div v-for="(item, index) in form.additional_services" :key="claveFila(item)" :class="{ 'is-expanded': expandedExtra === item }"
+             class="request-extra">
             <!-- El encabezado permite editar o quitar sin desplegar todos los campos de la lista. -->
             <div class="request-extra-heading">
-                <button type="button" class="request-extra-toggle" :aria-expanded="expandedExtra === item"
-                        :aria-controls="extrasId + '-' + index"
+                <button :aria-controls="extrasId + '-' + index" :aria-expanded="expandedExtra === item" class="request-extra-toggle"
+                        type="button"
                         @click="expandedExtra = expandedExtra === item ? null : item">
                     <I name="arrow"/>
                     <span>
@@ -92,28 +92,28 @@ function addService() {
                         </small>
                     </span>
                 </button>
-                <B variant="ghost" class="remove-extra" :aria-label="'Quitar servicio adicional ' + (index + 1)"
+                <B :aria-label="'Quitar servicio adicional ' + (index + 1)" class="remove-extra" variant="ghost"
                    @click="form.additional_services.splice(index, 1)"><I name="close"/>Quitar</B>
             </div>
             <div v-show="expandedExtra === item" :id="extrasId + '-' + index" class="request-extra-body"
                  @invalid.capture="revealExtra($event, item)">
-                <ServicePicker :model-value="item.service_id" :services="extraOptions(index)"
-                               :label="'Servicio adicional ' + (index + 1)" category-placeholder="Seleccione una opción"
-                               :error="form.errors['additional_services.' + index + '.service_id']"
+                <ServicePicker :error="form.errors['additional_services.' + index + '.service_id']" :label="'Servicio adicional ' + (index + 1)"
+                               :model-value="item.service_id" :services="extraOptions(index)"
+                               category-placeholder="Seleccione una opción"
                                @update:model-value="changeExtra(item, $event)"/>
                 <fieldset v-if="extraQuestions(item.service_id).length" class="request-extra-questions">
                     <legend>Preguntas de {{ extraName(item.service_id) }}</legend>
-                    <RequestQuestions v-model="item.answers" :questions="extraQuestions(item.service_id)"
-                                      :errors="form.errors" :prefix="'additional_services.' + index + '.answers.'"/>
+                    <RequestQuestions v-model="item.answers" :errors="form.errors"
+                                      :prefix="'additional_services.' + index + '.answers.'" :questions="extraQuestions(item.service_id)"/>
                 </fieldset>
-                <F v-model="item.notes" label="Qué necesitás de este servicio (opcional)" type="textarea"
+                <F v-model="item.notes" :error="form.errors['additional_services.' + index + '.notes']" label="Qué necesitás de este servicio (opcional)"
                    maxlength="2000"
-                   :error="form.errors['additional_services.' + index + '.notes']"/>
+                   type="textarea"/>
             </div>
         </div>
         <!-- Agregar es una acción de la lista; queda separada del avance al siguiente paso. -->
-        <div class="request-add-row"><B variant="secondary" compact
-                                        :disabled="form.additional_services.length >= Math.min(extras.length, 20)"
+        <div class="request-add-row"><B :disabled="form.additional_services.length >= Math.min(extras.length, 20)" compact
+                                        variant="secondary"
                                         @click="addService"><I name="plus"/>Agregar servicio</B></div>
     </section>
 </template>

@@ -4,7 +4,8 @@
 
 **Propósito:** mantener en un solo lugar las reglas acordadas para pasar de una estimación al cierre de un proyecto.
 
-Los diagramas describen el recorrido funcional. La tabla distingue lo que ya hace la aplicación de lo que queda por completar. Cuando cambie una regla, actualizar primero esta referencia junto con la implementación correspondiente.
+Los diagramas describen el recorrido funcional. La tabla distingue lo que ya hace la aplicación de lo que queda por
+completar. Cuando cambie una regla, actualizar primero esta referencia junto con la implementación correspondiente.
 
 ## Estados
 
@@ -14,46 +15,70 @@ Los diagramas describen el recorrido funcional. La tabla distingue lo que ya hac
 
 ## Reglas acordadas y estado actual
 
-| Etapa | Regla | Estado |
-| --- | --- | --- |
-| Estimación y solicitud | El cliente prepara una estimación y la envía a Gestión como solicitud. La estimación orientativa y el presupuesto formal son documentos y pasos distintos. | Implementado |
-| Revisión | Gestión revisa la solicitud antes de preparar el presupuesto formal. | Implementado |
-| Versiones de presupuesto | Cada versión conserva sus propios importes y condiciones. Solo la versión vigente enviada puede aceptarse. | Implementado |
-| Rechazo | El cliente debe indicar el motivo. La versión queda rechazada y el motivo se conserva para consulta. | Implementado |
-| Aceptación | Aceptar la versión vigente cierra la solicitud de origen y crea un único proyecto vinculado a esa versión aceptada. | Implementado |
-| Pagos | El proyecto conserva el plan de pago de la versión aceptada. El cliente puede presentar comprobantes y Gestión puede confirmarlos u observarlos. | Implementado |
-| Responsable interno | Los presupuestos de Gestión crean el proyecto pendiente. Gestión asigna al responsable de ejecución; puede asignárselo a sí misma o elegir a un profesional interno activo. | Implementado |
-| Equipo del proyecto | Hay una persona de seguimiento, una responsable principal de ejecución y varios colaboradores internos activos. Gestión puede reasignar y desvincular; el historial conserva cada cambio. | Implementado, etapa 8.1 |
-| Propuesta aceptada | Si el presupuesto proviene de una propuesta aceptada, quien la presentó queda registrado como responsable inicial. | Implementado |
-| Inicio | El proyecto no puede pasar a «En desarrollo» si falta responsable. Si el plan incluye seña, Gestión debe confirmarla antes del inicio. | Implementado |
-| Checklist y avance | Cada tarea puede quedar sin responsable o asignarse a un integrante activo. Cuando hay tareas, el porcentaje se calcula según las completadas. Un proyecto con tareas incompletas no puede marcarse como completado. | Implementado, etapa 8.2 |
-| Prioridad y fecha límite | Cada tarea tiene prioridad baja, media o alta; media es la predeterminada. La fecha límite es opcional. Una tarea vencida pendiente se destaca, pero puede completarse. | Implementado, etapa 8.3 |
-| Proyectos anteriores sin tareas | Conservan la actualización manual del avance; pendiente corresponde a 0 % y completado a 100 %. | Implementado |
-| Comunicación al cliente | Las notas de avance y los próximos pasos registrados en el seguimiento son visibles para el cliente. | Implementado |
-| Notas internas | Separar las notas internas de Gestión de las actualizaciones visibles para el cliente. | Pendiente |
-| Entrega y revisión | Registrar una entrega formal, permitir que el cliente la revise y ordenar el cierre según las condiciones acordadas. | Pendiente |
+| Etapa                           | Regla                                                                                                                                                                                                                | Estado                  |
+|---------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------|
+| Estimación y solicitud          | El cliente prepara una estimación y la envía a Gestión como solicitud. La estimación orientativa y el presupuesto formal son documentos y pasos distintos.                                                           | Implementado            |
+| Revisión                        | Gestión revisa la solicitud antes de preparar el presupuesto formal.                                                                                                                                                 | Implementado            |
+| Versiones de presupuesto        | Cada versión conserva sus propios importes y condiciones. Solo la versión vigente enviada puede aceptarse.                                                                                                           | Implementado            |
+| Rechazo                         | El cliente debe indicar el motivo. La versión queda rechazada y el motivo se conserva para consulta.                                                                                                                 | Implementado            |
+| Aceptación                      | Aceptar la versión vigente cierra la solicitud de origen y crea un único proyecto vinculado a esa versión aceptada.                                                                                                  | Implementado            |
+| Pagos                           | El proyecto conserva el plan de pago de la versión aceptada. El cliente puede presentar comprobantes y Gestión puede confirmarlos u observarlos.                                                                     | Implementado            |
+| Responsable interno             | Los presupuestos de Gestión crean el proyecto pendiente. Gestión asigna al responsable de ejecución; puede asignárselo a sí misma o elegir a un profesional interno activo.                                          | Implementado            |
+| Equipo del proyecto             | Hay una persona de seguimiento, una responsable principal de ejecución y varios colaboradores internos activos. Gestión puede reasignar y desvincular; el historial conserva cada cambio.                            | Implementado, etapa 8.1 |
+| Propuesta aceptada              | Si el presupuesto proviene de una propuesta aceptada, quien la presentó queda registrado como responsable inicial.                                                                                                   | Implementado            |
+| Inicio                          | El proyecto no puede pasar a «En desarrollo» si falta responsable. Si el plan incluye seña, Gestión debe confirmarla antes del inicio.                                                                               | Implementado            |
+| Checklist y avance              | Cada tarea puede quedar sin responsable o asignarse a un integrante activo. Cuando hay tareas, el porcentaje se calcula según las completadas. Un proyecto con tareas incompletas no puede marcarse como completado. | Implementado, etapa 8.2 |
+| Prioridad y fecha límite        | Cada tarea tiene prioridad baja, media o alta; media es la predeterminada. La fecha límite es opcional. Una tarea vencida pendiente se destaca, pero puede completarse.                                              | Implementado, etapa 8.3 |
+| Proyectos anteriores sin tareas | Conservan la actualización manual del avance; pendiente corresponde a 0 % y completado a 100 %.                                                                                                                      | Implementado            |
+| Comunicación al cliente         | Las notas de avance y los próximos pasos registrados en el seguimiento son visibles para el cliente.                                                                                                                 | Implementado            |
+| Notas internas                  | Separar las notas internas de Gestión de las actualizaciones visibles para el cliente.                                                                                                                               | Pendiente               |
+| Entrega y revisión              | Registrar una entrega formal, permitir que el cliente la revise y ordenar el cierre según las condiciones acordadas.                                                                                                 | Pendiente               |
 
 ## Recorrido desde la estimación hasta el inicio
 
 ### Asignación del equipo — implementado en etapa 8.1
 
-En **Gestión → Proyectos → Equipo del proyecto**, Gestión puede reasignar el seguimiento a otra cuenta activa de Gestión, asignar o cambiar al responsable principal y agregar, reasignar o desvincular colaboradores internos activos. El mismo profesional no puede figurar a la vez como responsable principal y colaborador. Si se promueve a un colaborador al puesto principal, se retira su vínculo secundario en la misma operación.
+En **Gestión → Proyectos → Equipo del proyecto**, Gestión puede reasignar el seguimiento a otra cuenta activa de
+Gestión, asignar o cambiar al responsable principal y agregar, reasignar o desvincular colaboradores internos activos.
+El mismo profesional no puede figurar a la vez como responsable principal y colaborador. Si se promueve a un colaborador
+al puesto principal, se retira su vínculo secundario en la misma operación.
 
-Solo hay un responsable principal por proyecto. Se puede dejar vacante mientras el proyecto está pendiente; una vez iniciado debe reasignarse antes de retirarlo. Los colaboradores ven el alcance y el checklist del proyecto en su panel profesional, pero no reciben acceso a presupuestos, pagos, datos comerciales ni permisos de Gestión. Gestión y el responsable principal administran el checklist; cada colaborador solo cambia el estado de sus tareas propias. Los roles globales permanecen iguales. Las altas, bajas y reasignaciones del equipo quedan en `proyecto_asignaciones`; `proyecto_colaboradores` contiene únicamente vínculos activos y evita duplicados.
+Solo hay un responsable principal por proyecto. Se puede dejar vacante mientras el proyecto está pendiente; una vez
+iniciado debe reasignarse antes de retirarlo. Los colaboradores ven el alcance y el checklist del proyecto en su panel
+profesional, pero no reciben acceso a presupuestos, pagos, datos comerciales ni permisos de Gestión. Gestión y el
+responsable principal administran el checklist; cada colaborador solo cambia el estado de sus tareas propias. Los roles
+globales permanecen iguales. Las altas, bajas y reasignaciones del equipo quedan en `proyecto_asignaciones`;
+`proyecto_colaboradores` contiene únicamente vínculos activos y evita duplicados.
 
-La migración incremental `2026_11_29_000200_equipos_de_proyecto` se aplicó en SQLite local después de una copia verificada. PRY-4 LiliTech conservó su supervisor, responsable principal e historial. La seña y los demás requisitos para pasar a «En desarrollo» no cambiaron.
+La migración incremental `2026_11_29_000200_equipos_de_proyecto` se aplicó en SQLite local después de una copia
+verificada. PRY-4 LiliTech conservó su supervisor, responsable principal e historial. La seña y los demás requisitos
+para pasar a «En desarrollo» no cambiaron.
 
 ### Asignación individual de tareas — implementada en etapa 8.2
 
-Gestión y el responsable principal pueden crear tareas con o sin responsable, cambiar título, etapa o asignación, y retirarlas del checklist. Solo se puede asignar a quien integra activamente el equipo del proyecto. Cada tarea tiene como máximo un responsable. El colaborador consulta el checklist completo y, cuando el proyecto está en desarrollo, solo puede completar o reabrir una tarea asignada a su cuenta. No puede editarla, eliminarla ni cambiar tareas ajenas.
+Gestión y el responsable principal pueden crear tareas con o sin responsable, cambiar título, etapa o asignación, y
+retirarlas del checklist. Solo se puede asignar a quien integra activamente el equipo del proyecto. Cada tarea tiene
+como máximo un responsable. El colaborador consulta el checklist completo y, cuando el proyecto está en desarrollo, solo
+puede completar o reabrir una tarea asignada a su cuenta. No puede editarla, eliminarla ni cambiar tareas ajenas.
 
-Al desvincular o reemplazar a un colaborador, sus tareas pendientes quedan sin responsable. La misma regla se aplica al responsable principal que deja el proyecto. Las tareas completas conservan su asignación histórica. Cada cambio de responsable y los nombres visibles anteriores quedan en `project_task_assignments`; la eliminación del checklist es lógica para conservar ese historial. Las tareas anteriores a esta etapa no reciben un responsable inventado. El porcentaje de avance usa solo tareas visibles y conserva las condiciones previas de inicio y finalización.
+Al desvincular o reemplazar a un colaborador, sus tareas pendientes quedan sin responsable. La misma regla se aplica al
+responsable principal que deja el proyecto. Las tareas completas conservan su asignación histórica. Cada cambio de
+responsable y los nombres visibles anteriores quedan en `project_task_assignments`; la eliminación del checklist es
+lógica para conservar ese historial. Las tareas anteriores a esta etapa no reciben un responsable inventado. El
+porcentaje de avance usa solo tareas visibles y conserva las condiciones previas de inicio y finalización.
 
 ### Prioridades y vencimientos — implementados en etapa 8.3
 
-Gestión y el responsable principal pueden elegir prioridad **baja**, **media** o **alta** y una fecha límite opcional al crear o editar una tarea. Las tareas anteriores reciben prioridad media y conservan sus responsables, estado y fecha de finalización. La fecha civil se interpreta según Buenos Aires: una tarea está vencida cuando su plazo es anterior al día actual y todavía está pendiente. El vencimiento no bloquea completarla.
+Gestión y el responsable principal pueden elegir prioridad **baja**, **media** o **alta** y una fecha límite opcional al
+crear o editar una tarea. Las tareas anteriores reciben prioridad media y conservan sus responsables, estado y fecha de
+finalización. La fecha civil se interpreta según Buenos Aires: una tarea está vencida cuando su plazo es anterior al día
+actual y todavía está pendiente. El vencimiento no bloquea completarla.
 
-La vista permite combinar filtros de responsable y estado con prioridad y vencimiento. También permite ordenar por prioridad o por fecha más próxima; «Orden original» recupera la secuencia guardada sin reordenar registros. Al completar se guarda automáticamente `completed_at` y la persona que realizó la acción; al reabrir se limpian esos campos del estado vigente. El historial de avances del proyecto existente se mantiene. No cambian la fórmula de avance ni las condiciones de inicio y cierre.
+La vista permite combinar filtros de responsable y estado con prioridad y vencimiento. También permite ordenar por
+prioridad o por fecha más próxima; «Orden original» recupera la secuencia guardada sin reordenar registros. Al completar
+se guarda automáticamente `completed_at` y la persona que realizó la acción; al reabrir se limpian esos campos del
+estado vigente. El historial de avances del proyecto existente se mantiene. No cambian la fórmula de avance ni las
+condiciones de inicio y cierre.
 
 ```mermaid
 flowchart TD
@@ -79,20 +104,29 @@ flowchart TD
 
 ### Preparación del presupuesto en Gestión — implementado
 
-El asistente muestra el presupuesto junto al formulario en Cliente o Solicitud, Servicios y Condiciones. En celular, el resumen de cada paso tiene el botón **Ver presupuesto** y **Cerrar** te devuelve al formulario con tus cambios.
+El asistente muestra el presupuesto junto al formulario en Cliente o Solicitud, Servicios y Condiciones. En celular, el
+resumen de cada paso tiene el botón **Ver presupuesto** y **Cerrar** te devuelve al formulario con tus cambios.
 
-Durante el alta y la edición, el asistente ocupa el espacio habitual del menú lateral y conserva el navbar superior. El menú vuelve al salir. La vista previa muestra cliente y proveedor en dos columnas, apiladas cuando la hoja mide hasta 420 px.
+Durante el alta y la edición, el asistente ocupa el espacio habitual del menú lateral y conserva el navbar superior. El
+menú vuelve al salir. La vista previa muestra cliente y proveedor en dos columnas, apiladas cuando la hoja mide hasta
+420 px.
 
-La página recupera su contenedor centrado original, de hasta 1400 px en escritorio. Reparte el espacio 55/45 entre formulario y hoja, descontando la separación. El documento conserva su diseño anterior con encabezado azul, subtotal, IVA, total, plazos, condiciones y plan de pago; no tiene scroll interno. Las versiones emitidas y los PDF mantienen su presentación anterior.
+La página recupera su contenedor centrado original, de hasta 1400 px en escritorio. Reparte el espacio 55/45 entre
+formulario y hoja, descontando la separación. El documento conserva su diseño anterior con encabezado azul, subtotal,
+IVA, total, plazos, condiciones y plan de pago; no tiene scroll interno. Las versiones emitidas y los PDF mantienen su
+presentación anterior.
 
-Podés guardar el borrador desde el pie del paso. En Condiciones, confirmá **Enviar presupuesto** para un pedido existente o **Emitir presupuesto** para un destinatario externo. Luego podés descargar el PDF desde el detalle de la versión. Los importes vacíos quedan por definir y los ceros ingresados expresamente se muestran como cero.
+Podés guardar el borrador desde el pie del paso. En Condiciones, confirmá **Enviar presupuesto** para un pedido
+existente o **Emitir presupuesto** para un destinatario externo. Luego podés descargar el PDF desde el detalle de la
+versión. Los importes vacíos quedan por definir y los ceros ingresados expresamente se muestran como cero.
 
 ### Detalles del plan de pago
 
 - El plan y las fechas o hitos se acuerdan en el presupuesto y quedan asociados a su versión.
 - Si existe seña, el comprobante enviado no equivale a pago confirmado: Gestión debe revisarlo.
 - El proyecto permanece pendiente hasta tener responsable y hasta confirmar la seña, cuando corresponda.
-- El importe de la seña y el reparto del saldo deben leerse desde la versión aceptada; no recalcular ni cambiar las condiciones de un presupuesto aceptado.
+- El importe de la seña y el reparto del saldo deben leerse desde la versión aceptada; no recalcular ni cambiar las
+  condiciones de un presupuesto aceptado.
 
 ## Seguimiento y cierre
 
@@ -116,12 +150,14 @@ flowchart TD
     M -. Pendiente .-> N[Cerrar el proyecto según lo acordado]
 ```
 
-La finalización técnica actual es el estado **Completado**. La entrega formal al cliente, su revisión y la conformidad todavía no forman un flujo integrado; no deben darse por hechas al marcar el proyecto como completado.
+La finalización técnica actual es el estado **Completado**. La entrega formal al cliente, su revisión y la conformidad
+todavía no forman un flujo integrado; no deben darse por hechas al marcar el proyecto como completado.
 
 ## Cómo mantener este documento
 
 1. Al acordar una regla nueva o cambiar una existente, actualizar la fila correspondiente y los diagramas afectados.
-2. Marcarla como **Pendiente** hasta que esté implementada; luego pasarla a **Implementado** o **Parcial** según corresponda.
+2. Marcarla como **Pendiente** hasta que esté implementada; luego pasarla a **Implementado** o **Parcial** según
+   corresponda.
 3. Registrar la fecha de actualización y el cambio de código relacionado en el historial de Git.
 4. No presentar una regla pendiente como una capacidad ya disponible en la aplicación.
 
@@ -131,14 +167,24 @@ La finalización técnica actual es el estado **Completado**. La entrega formal 
 
 ## Integridad económica del pedido
 
-Las respuestas ocultas no generan cargos. Los seleccionados sin precio llevan a revisión con subtotal parcial. El tipo de cliente se hereda a servicios adicionales. Cada snapshot conserva tarifa, moneda y CCL disponibles; no se recalcula con el catálogo actual. El cargo único compartido se limita a cada servicio; cobrarlo una vez por solicitud requiere decisión comercial. Ver [Motor](motor-de-estimacion.md).
+Las respuestas ocultas no generan cargos. Los seleccionados sin precio llevan a revisión con subtotal parcial. El tipo
+de cliente se hereda a servicios adicionales. Cada snapshot conserva tarifa, moneda y CCL disponibles; no se recalcula
+con el catálogo actual. El cargo único compartido se limita a cada servicio; cobrarlo una vez por solicitud requiere
+decisión comercial. Ver [Motor](motor-de-estimacion.md).
 
 ## Valoración profesional de conceptos — 6.3
 
-Un concepto intencionalmente a cotizar permite enviar el pedido con respuestas válidas, conservando unidades. Gestión recibe el desglose persistido y lo consulta al preparar el presupuesto. Base y conceptos calculables se muestran como subtotal parcial; el total se acuerda en el presupuesto formal. Precio sin configurar es un motivo diferente. Cambiar modalidad después no reescribe snapshots ni condiciones aceptadas.
+Un concepto intencionalmente a cotizar permite enviar el pedido con respuestas válidas, conservando unidades. Gestión
+recibe el desglose persistido y lo consulta al preparar el presupuesto. Base y conceptos calculables se muestran como
+subtotal parcial; el total se acuerda en el presupuesto formal. Precio sin configurar es un motivo diferente. Cambiar
+modalidad después no reescribe snapshots ni condiciones aceptadas.
 
-Implementación disponible; migración 000700 aplicada con autorización y verificada en SQLite local durante la etapa 6.3.1. Las reglas de aceptación, pagos, responsables y proyecto se conservan.
+Implementación disponible; migración 000700 aplicada con autorización y verificada en SQLite local durante la etapa
+6.3.1. Las reglas de aceptación, pagos, responsables y proyecto se conservan.
 
 ## Reglas económicas previas al presupuesto — etapa 6.4
 
-Las estimaciones nuevas pueden incluir reglas AND/OR y adicionales porcentuales sobre su base, con las migraciones 000800 y 000900 ya aplicadas en SQLite local. Las solicitudes conservan reglas activadas, tasa, base e importes del snapshot. Gestión puede consultar esa explicación y los conceptos por valorar; el presupuesto formal conserva su valoración y versionado propios. No se modificaron aceptación, asignación, seña, pagos, avance ni cierre de proyectos.
+Las estimaciones nuevas pueden incluir reglas AND/OR y adicionales porcentuales sobre su base, con las migraciones
+000800 y 000900 ya aplicadas en SQLite local. Las solicitudes conservan reglas activadas, tasa, base e importes del
+snapshot. Gestión puede consultar esa explicación y los conceptos por valorar; el presupuesto formal conserva su
+valoración y versionado propios. No se modificaron aceptación, asignación, seña, pagos, avance ni cierre de proyectos.

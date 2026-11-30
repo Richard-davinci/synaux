@@ -21,24 +21,24 @@ function closeMessage() {
 <template>
     <!-- Los avisos permanecen visibles al desplazarse y hasta que la persona decide cerrarlos. -->
     <div class="synaux-notifications">
-        <section v-if="message && !messageClosed" class="synaux-notification" role="status" aria-live="polite"
-                 aria-atomic="true">
+        <section v-if="message && !messageClosed" aria-atomic="true" aria-live="polite" class="synaux-notification"
+                 role="status">
             <span class="notification-symbol"><AppIcon name="check"/></span>
             <div class="notification-copy"><strong>Operación realizada</strong>
                 <p>{{ message }}</p></div>
-            <button type="button" class="notification-close" aria-label="Cerrar notificación" @click="closeMessage">
+            <button aria-label="Cerrar notificación" class="notification-close" type="button" @click="closeMessage">
                 <AppIcon name="close"/>
             </button>
         </section>
-        <section v-if="Object.keys(errors ?? {}).length && !errorsClosed" class="synaux-notification notification-error"
-                 role="alert" aria-atomic="true">
+        <section v-if="Object.keys(errors ?? {}).length && !errorsClosed" aria-atomic="true"
+                 class="synaux-notification notification-error" role="alert">
             <span class="notification-symbol"><AppIcon name="info"/></span>
             <div class="notification-copy"><strong>Revisá los datos antes de continuar</strong>
                 <ul>
                     <li v-for="(error, key) in errors" :key="key">{{ error }}</li>
                 </ul>
             </div>
-            <button type="button" class="notification-close" aria-label="Cerrar aviso de errores"
+            <button aria-label="Cerrar aviso de errores" class="notification-close" type="button"
                     @click="errorsClosed = true">
                 <AppIcon name="close"/>
             </button>

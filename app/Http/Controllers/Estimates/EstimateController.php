@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Estimates;
 
 use App\Http\Controllers\Controller;
 use App\Services\Catalog\ServiceCatalog;
-use App\Services\Estimates\RevisionPrevisualizacion;
 use App\Services\Estimates\EstimateStore;
+use App\Services\Estimates\RevisionPrevisualizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 class EstimateController extends Controller
 {
@@ -70,8 +70,8 @@ class EstimateController extends Controller
         ]);
         $result = $catalog->calculate($data['service'], $data['answers']);
         if (!empty($data['preview_revision']) && !hash_equals(
-            RevisionPrevisualizacion::generar($result), $data['preview_revision'],
-        )) {
+                RevisionPrevisualizacion::generar($result), $data['preview_revision'],
+            )) {
             throw ValidationException::withMessages([
                 'pricing_revision' => 'El tarifario o la cotización CCL cambió. Actualizamos la referencia; revisala antes de confirmar.',
             ]);

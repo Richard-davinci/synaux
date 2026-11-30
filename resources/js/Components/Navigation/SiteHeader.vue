@@ -44,15 +44,17 @@ watch(() => page.url, () => {
     </div>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <header class="header">
-        <a :href="referenceHref('/inicio', page.props)" class="logo-button" aria-label="synaux: inicio">
-            <img :src="navbarLogo" class="brand-logo" width="405" height="140" alt="synaux">
+        <a :href="referenceHref('/inicio', page.props)" aria-label="synaux: inicio" class="logo-button">
+            <img :src="navbarLogo" alt="synaux" class="brand-logo" height="140" width="405">
         </a>
-        <button v-if="!ocultarNavegacionPublica" class="mobile-toggle" :aria-expanded="mobileOpen" aria-label="Abrir navegación"
+        <button v-if="!ocultarNavegacionPublica" :aria-expanded="mobileOpen" aria-label="Abrir navegación"
+                class="mobile-toggle"
                 @click="mobileOpen = !mobileOpen">☰
         </button>
-        <nav v-if="!ocultarNavegacionPublica" :class="['main-nav', { 'mobile-open': mobileOpen }]" aria-label="Navegación principal">
-            <a v-for="[label, href] in publicNav" :key="href" :href="referenceHref(href, page.props)"
-               :aria-current="page.url.split('?')[0] === href ? 'page' : undefined">{{ label }}</a>
+        <nav v-if="!ocultarNavegacionPublica" :class="['main-nav', { 'mobile-open': mobileOpen }]"
+             aria-label="Navegación principal">
+            <a v-for="[label, href] in publicNav" :key="href" :aria-current="page.url.split('?')[0] === href ? 'page' : undefined"
+               :href="referenceHref(href, page.props)">{{ label }}</a>
             <div v-if="!page.props.auth && !page.props.preview" class="nav-actions mobile-auth">
                 <AppButton compact href="/ingresar" variant="ghost">Ingresar</AppButton>
                 <AppButton compact href="/crear-cuenta">Crear cuenta</AppButton>
@@ -60,8 +62,8 @@ watch(() => page.url, () => {
         </nav>
 
         <!-- Los accesos de la cuenta y sus notificaciones comparten el grupo de la derecha. -->
-        <div v-if="!page.props.preview || accountName" class="header-account"
-             :class="{ 'guest-account': !page.props.auth && !page.props.preview }">
+        <div v-if="!page.props.preview || accountName" :class="{ 'guest-account': !page.props.auth && !page.props.preview }"
+             class="header-account">
             <template v-if="!page.props.preview && !page.props.auth">
                 <AppButton compact href="/ingresar" variant="ghost">Ingresar</AppButton>
                 <AppButton compact href="/crear-cuenta">Crear cuenta</AppButton>
@@ -69,8 +71,8 @@ watch(() => page.url, () => {
             <template v-else-if="accountName">
                 <div class="header-session-actions">
                     <NotificationCenter v-if="!page.props.preview"/>
-                    <MenuCuenta :nombre="accountName" :rol="accountRole" :show-area-switch="showAreaSwitch"
-                                :gestion-active="gestionActive" :admin-view="adminView" :panel-cuenta="panelCuenta"/>
+                    <MenuCuenta :admin-view="adminView" :gestion-active="gestionActive" :nombre="accountName"
+                                :panel-cuenta="panelCuenta" :rol="accountRole" :show-area-switch="showAreaSwitch"/>
                 </div>
             </template>
         </div>

@@ -50,6 +50,9 @@
 
 ## Documentación permanente
 
-- Cada implementación actualiza documentos funcionales y técnicos de docs/, contrastados con código, rutas y reglas reales. Conservar enlaces relativos y diagramas Mermaid. Usar español argentino, fecha de actualización y estados implementado/parcial/pendiente. No incluir credenciales ni datos privados.
+- Cada implementación actualiza documentos funcionales y técnicos de docs/, contrastados con código, rutas y reglas
+  reales. Conservar enlaces relativos y diagramas Mermaid. Usar español argentino, fecha de actualización y estados
+  implementado/parcial/pendiente. No incluir credenciales ni datos privados.
 - Mantener docs/README.md y docs/roadmap.md con etapas, pruebas, migraciones, deuda, decisiones y commits.
-- Checklist de cierre: código; pruebas automatizadas; verificación visual cuando corresponda; documentación funcional; documentación técnica; roadmap; commit registrado. Una etapa con documentación desactualizada no está cerrada.
+- Checklist de cierre: código; pruebas automatizadas; verificación visual cuando corresponda; documentación funcional;
+  documentación técnica; roadmap; commit registrado. Una etapa con documentación desactualizada no está cerrada.

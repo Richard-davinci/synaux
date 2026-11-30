@@ -78,12 +78,12 @@ function restoreImageFocus() {
 </script>
 
 <template>
-    <section data-public-screen class="page shell public-editorial public-typography">
-        <B href="/portfolio" variant="ghost" compact class="project-back">← Volver al portfolio</B>
-        <T class="public-page-heading case-heading" :eyebrow="selected.category" :title="selected.title"
-           :description="selected.description"/>
+    <section class="page shell public-editorial public-typography" data-public-screen>
+        <B class="project-back" compact href="/portfolio" variant="ghost">← Volver al portfolio</B>
+        <T :description="selected.description" :eyebrow="selected.category" :title="selected.title"
+           class="public-page-heading case-heading"/>
         <div v-if="selected.live_url || selected.year" class="case-links">
-            <B v-if="selected.live_url" :href="selected.live_url" arrow target="_blank" rel="noopener">
+            <B v-if="selected.live_url" :href="selected.live_url" arrow rel="noopener" target="_blank">
                 {{ siteLabel }}
             </B>
             <span v-if="selected.year" class="case-year">Año {{ selected.year }}</span>
@@ -100,14 +100,14 @@ function restoreImageFocus() {
             </section>
         </div>
 
-        <section v-if="galleryImages.length" class="case-gallery" aria-labelledby="case-gallery-title">
+        <section v-if="galleryImages.length" aria-labelledby="case-gallery-title" class="case-gallery">
             <h2 id="case-gallery-title">Galería del trabajo</h2>
             <div class="case-gallery-grid">
                 <figure v-for="(image, indice) in galleryImages" :key="image.id">
-                    <button type="button" class="case-image"
-                            :aria-label="'Ampliar ' + (image.alt_text || 'imagen de la galería')"
+                    <button :aria-label="'Ampliar ' + (image.alt_text || 'imagen de la galería')" class="case-image"
+                            type="button"
                             @click="showImage(indice, $event)">
-                        <img :src="image.image_path" :alt="image.alt_text ?? ''" loading="lazy">
+                        <img :alt="image.alt_text ?? ''" :src="image.image_path" loading="lazy">
                     </button>
                     <figcaption>
                         <span v-if="image.alt_text">{{ image.alt_text }}</span>
@@ -118,27 +118,27 @@ function restoreImageFocus() {
         </section>
 
         <div class="case-contact">
-            <B href="/contacto" variant="secondary" arrow>Hablemos de tu proyecto</B>
+            <B arrow href="/contacto" variant="secondary">Hablemos de tu proyecto</B>
         </div>
 
-        <v-dialog v-model="imageOpen" fullscreen class="case-gallery-dialog" aria-labelledby="case-viewer-title"
-                  :content-props="{ onKeydown: navegarConTeclado }" @after-leave="restoreImageFocus">
+        <v-dialog v-model="imageOpen" :content-props="{ onKeydown: navegarConTeclado }" aria-labelledby="case-viewer-title" class="case-gallery-dialog"
+                  fullscreen @after-leave="restoreImageFocus">
             <div v-if="imagenActiva" class="case-viewer">
                 <div class="case-viewer-header">
                     <h2 id="case-viewer-title">{{ tituloImagen }}</h2>
                     <B compact variant="ghost" @click="imageOpen = false">Cerrar</B>
                 </div>
-                <div class="case-viewer-content" @pointerdown="iniciarDeslizamiento"
-                     @pointerup="terminarDeslizamiento" @lostpointercapture="cancelarDeslizamiento">
-                    <img :src="imagenActiva.image_path" :alt="tituloImagen" draggable="false">
+                <div class="case-viewer-content" @lostpointercapture="cancelarDeslizamiento"
+                     @pointerdown="iniciarDeslizamiento" @pointerup="terminarDeslizamiento">
+                    <img :alt="tituloImagen" :src="imagenActiva.image_path" draggable="false">
                 </div>
-                <nav v-if="galleryImages.length > 1" class="case-viewer-navigation" aria-label="Navegación de imágenes">
-                    <button type="button" class="case-viewer-arrow" aria-label="Imagen anterior"
+                <nav v-if="galleryImages.length > 1" aria-label="Navegación de imágenes" class="case-viewer-navigation">
+                    <button aria-label="Imagen anterior" class="case-viewer-arrow" type="button"
                             @click="moverImagen(-1)">
-                        <AppIcon name="arrow" class="case-viewer-arrow-back"/>
+                        <AppIcon class="case-viewer-arrow-back" name="arrow"/>
                     </button>
                     <span role="status">Imagen {{ indiceActivo + 1 }} de {{ galleryImages.length }}</span>
-                    <button type="button" class="case-viewer-arrow" aria-label="Imagen siguiente"
+                    <button aria-label="Imagen siguiente" class="case-viewer-arrow" type="button"
                             @click="moverImagen(1)">
                         <AppIcon name="arrow"/>
                     </button>

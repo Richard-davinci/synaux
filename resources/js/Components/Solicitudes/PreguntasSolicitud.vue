@@ -19,13 +19,13 @@ watch(visibles, lista => {
 
 <template>
     <template v-for="question in visibles" :key="question.id">
-        <SelectorSiNo v-if="question.is_yes_no" v-model="answers[question.id]" :question="question"
-                      :required="Boolean(question.required ?? true)" :error="errors[prefix + question.id]"/>
+        <SelectorSiNo v-if="question.is_yes_no" v-model="answers[question.id]" :error="errors[prefix + question.id]"
+                      :question="question" :required="Boolean(question.required ?? true)"/>
         <template v-else>
             <fieldset v-if="question.input_type === 'multiple_choice'" class="request-question">
                 <legend>{{ question.question }}{{ Boolean(question.required ?? true) ? ' *' : ' (opcional)' }}</legend>
                 <label v-for="option in question.options" :key="option.id" class="select-row">
-                    <input v-model="answers[question.id]" type="checkbox" :value="String(option.id)">{{ option.label }}
+                    <input v-model="answers[question.id]" :value="String(option.id)" type="checkbox">{{ option.label }}
                 </label>
                 <small v-if="errors[prefix + question.id]" class="error" role="alert">{{
                         errors[prefix + question.id]
@@ -33,13 +33,13 @@ watch(visibles, lista => {
             </fieldset>
             <!-- Solo el tipo del servicio principal recibe la referencia publicada; los adicionales heredan su selección. -->
             <TarjetasTipoCliente v-else-if="esSelectorTipoCliente(question)"
-                                v-model="answers[question.id]" :pregunta="question" :referencia="referenciaPrecios"
-                                :error="errors[prefix + question.id]"/>
-            <F v-else v-model="answers[question.id]" :label="question.question"
-               :type="question.input_type === 'single_choice' ? 'select' : question.input_type === 'number' ? 'number' : 'textarea'"
-               :options="question.options" :min="question.input_type === 'number' ? 1 : undefined"
-               :max="question.input_type === 'number' ? 10000 : undefined"
-               maxlength="5000" :error="errors[prefix + question.id]" :required="Boolean(question.required ?? true)"/>
+                                 v-model="answers[question.id]" :error="errors[prefix + question.id]" :pregunta="question"
+                                 :referencia="referenciaPrecios"/>
+            <F v-else v-model="answers[question.id]" :error="errors[prefix + question.id]"
+               :label="question.question"
+               :max="question.input_type === 'number' ? 10000 : undefined" :min="question.input_type === 'number' ? 1 : undefined"
+               :options="question.options"
+               :required="Boolean(question.required ?? true)" :type="question.input_type === 'single_choice' ? 'select' : question.input_type === 'number' ? 'number' : 'textarea'" maxlength="5000"/>
         </template>
     </template>
 </template>

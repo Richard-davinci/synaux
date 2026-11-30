@@ -7,30 +7,30 @@ import I from '../../Components/UI/AppIcon.vue';
 
 <template>
     <!-- La presentación explica cómo trabaja synaux con los recursos visuales de la landing. -->
-    <section data-public-screen class="page shell public-editorial public-typography">
+    <section class="page shell public-editorial public-typography" data-public-screen>
         <div class="about-hero">
             <div>
-                <T class="public-page-heading" eyebrow="Nosotros" title="De la estrategia a la entrega"
-                   description="En synaux conectamos estrategia, diseño y desarrollo para que puedas avanzar con un objetivo y un alcance claros."/>
-                <div class="editorial-actions"><B href="/contacto" arrow>Hablemos de tu proyecto</B><B href="/portfolio"
+                <T class="public-page-heading" description="En synaux conectamos estrategia, diseño y desarrollo para que puedas avanzar con un objetivo y un alcance claros." eyebrow="Nosotros"
+                   title="De la estrategia a la entrega"/>
+                <div class="editorial-actions"><B arrow href="/contacto">Hablemos de tu proyecto</B><B href="/portfolio"
                                                                                                        variant="secondary">Ver
                     portfolio</B></div>
             </div>
-            <figure class="about-image"><img src="/images/landing/planificacion.webp"
-                                             alt="Planificación de un sitio web con bocetos y una computadora.">
+            <figure class="about-image"><img alt="Planificación de un sitio web con bocetos y una computadora."
+                                             src="/images/landing/planificacion.webp">
             </figure>
         </div>
         <div class="about-principles">
             <h2>Cómo trabajamos</h2>
             <div class="principles-grid">
-                <article class="editorial-panel"><I name="user" class="editorial-icon"/>
+                <article class="editorial-panel"><I class="editorial-icon" name="user"/>
                     <h3>Partimos de tu objetivo</h3>
                     <p>Revisamos qué querés resolver, qué recursos ya tenés y qué resultado esperás.</p></article>
-                <article class="editorial-panel"><I name="file" class="editorial-icon"/>
+                <article class="editorial-panel"><I class="editorial-icon" name="file"/>
                     <h3>Acordamos el alcance</h3>
                     <p>La propuesta reúne los entregables, el precio y las condiciones para que puedas revisarlos antes
                         de decidir.</p></article>
-                <article class="editorial-panel"><I name="check" class="editorial-icon"/>
+                <article class="editorial-panel"><I class="editorial-icon" name="check"/>
                     <h3>Dejamos registro del avance</h3>
                     <p>Desde tu cuenta podés consultar el presupuesto y seguir los próximos pasos del proyecto.</p>
                 </article>

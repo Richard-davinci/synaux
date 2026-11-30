@@ -102,18 +102,18 @@ function decide() {
 </script>
 
 <template>
-    <section class="page shell" :class="{ 'workspace-view': data.area === 'cliente' }">
+    <section :class="{ 'workspace-view': data.area === 'cliente' }" class="page shell">
         <div class="client-budget">
-            <MigasNavegacion :niveles="migas" dentro-de-contenedor class="budget-breadcrumbs"/>
+            <MigasNavegacion :niveles="migas" class="budget-breadcrumbs" dentro-de-contenedor/>
             <T :eyebrow="data.area === 'cliente' ? undefined : 'Presupuesto formal'" :title="record.title">
                 <S :status="record.display_status ?? record.status"/></T>
-            <div class="budget-state" :class="'budget-state--' + record.status" role="status"><I :name="state.icon"/>
+            <div :class="'budget-state--' + record.status" class="budget-state" role="status"><I :name="state.icon"/>
                 <div><strong>{{ state.title }}</strong>
                     <p>{{ state.text }}</p>
                 </div>
             </div>
-            <section v-if="record.status === 'rejected'" class="rejection-reason"
-                     aria-labelledby="rejection-reason-title">
+            <section v-if="record.status === 'rejected'" aria-labelledby="rejection-reason-title"
+                     class="rejection-reason">
                 <div class="rejection-reason-heading">
                     <I name="info"/>
                     <h2 id="rejection-reason-title">Motivo del rechazo · Versión {{ record.version_number }}</h2>
@@ -142,7 +142,7 @@ function decide() {
                                 variant="secondary" @click="decision = 'rejected'">Rechazar presupuesto</B></template>
                             <B v-if="project && record.status === 'accepted'" :href="'/proyectos/' + project.id" arrow>Ver
                                 proyecto</B>
-                            <B v-else-if="record.status === 'accepted'" href="/cliente/proyectos" arrow>Ir a mis
+                            <B v-else-if="record.status === 'accepted'" arrow href="/cliente/proyectos">Ir a mis
                                 proyectos</B>
                             <B v-if="canEdit && record.status !== 'draft'" :href="'/editor/presupuesto/' + record.id">
                                 Preparar nueva versión
@@ -154,14 +154,14 @@ function decide() {
                             solicitar una actualización, contactá a synaux indicando PRE-{{ record.budget_id }}.</p>
                     </v-card>
                     <v-card class="card historial-en-detalle">
-                        <HistorialPresupuesto :versiones="versiones" :id-actual="record.id"
-                                              :enlace-version="enlaceVersionHistorial" :notificaciones="false"/>
+                        <HistorialPresupuesto :enlace-version="enlaceVersionHistorial" :id-actual="record.id"
+                                              :notificaciones="false" :versiones="versiones"/>
                     </v-card>
                 </aside>
             </div>
             <!-- La decisión se envía solamente desde la confirmación y nunca al abrir el diálogo. -->
-            <SidePanel title="Confirmar decisión" :model-value="!!decision && canDecide" :persistent="form.processing"
-                       max-width="480" @update:model-value="decision = $event ? decision : ''">
+            <SidePanel :model-value="!!decision && canDecide" :persistent="form.processing" max-width="480"
+                       title="Confirmar decisión" @update:model-value="decision = $event ? decision : ''">
                 <div class="synaux-app">
                     <v-card class="card modal-card budget-decision">
                         <p class="eyebrow">Confirmar decisión · Versión {{ record.version_number }}</p>
@@ -187,20 +187,20 @@ function decide() {
                                 </div>
                             </dl>
                         </div>
-                        <F v-if="decision === 'rejected'" v-model="form.motivo_rechazo" label="Motivo del rechazo"
-                           type="textarea" maxlength="1000" required :disabled="form.processing"
-                           :error="form.errors.motivo_rechazo"
-                           hint="Por ejemplo, si necesitás ajustar el importe, el plazo o el alcance."/>
-                        <div v-if="otrosErrores.length" role="alert" class="notice">
+                        <F v-if="decision === 'rejected'" v-model="form.motivo_rechazo" :disabled="form.processing"
+                           :error="form.errors.motivo_rechazo" hint="Por ejemplo, si necesitás ajustar el importe, el plazo o el alcance." label="Motivo del rechazo" maxlength="1000"
+                           required
+                           type="textarea"/>
+                        <div v-if="otrosErrores.length" class="notice" role="alert">
                             <ul>
                                 <li v-for="[campo, error] in otrosErrores" :key="campo">{{ error }}</li>
                             </ul>
                         </div>
-                        <label class="decision-check"><input v-model="form.confirmed" type="checkbox"
-                                                             :disabled="form.processing"><span>{{
+                        <label class="decision-check"><input v-model="form.confirmed" :disabled="form.processing"
+                                                             type="checkbox"><span>{{
                                 decision === 'accepted' ? 'Revisé el alcance, el total, los plazos y las condiciones y acepto esta versión.' : 'Confirmo que quiero rechazar esta versión del presupuesto.'
                             }}</span></label>
-                        <div class="form-actions"><B variant="secondary" :disabled="form.processing"
+                        <div class="form-actions"><B :disabled="form.processing" variant="secondary"
                                                      @click="decision = ''">Volver al presupuesto</B><B
                             :disabled="!puedeConfirmar" @click="decide">{{
                                 form.processing ? 'Guardando decisión…' : decision === 'accepted' ? 'Confirmar aceptación' : 'Confirmar rechazo'

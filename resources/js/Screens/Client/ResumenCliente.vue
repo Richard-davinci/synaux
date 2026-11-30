@@ -26,18 +26,18 @@ const recientes = computed(() => (props.data.requests ?? []).filter(request => r
 
 <template>
     <section class="page shell workspace-view">
-        <PageTitle eyebrow="Área cliente" :title="nombre ? 'Hola, ' + nombre : 'Resumen'"
-                   description="Revisá tus solicitudes, presupuestos y proyectos.">
-            <AppButton href="/solicitudes/nueva" arrow>Nueva estimación</AppButton>
+        <PageTitle :title="nombre ? 'Hola, ' + nombre : 'Resumen'" description="Revisá tus solicitudes, presupuestos y proyectos."
+                   eyebrow="Área cliente">
+            <AppButton arrow href="/solicitudes/nueva">Nueva estimación</AppButton>
         </PageTitle>
 
-        <IndicadoresPanel :indicadores="indicadores" ruta-base="/cliente" :contexto="data"/>
+        <IndicadoresPanel :contexto="data" :indicadores="indicadores" ruta-base="/cliente"/>
 
         <!-- La actividad presenta solicitudes recientes y distingue la acción de los borradores. -->
-        <section class="card solicitudes-recientes" aria-labelledby="titulo-solicitudes-recientes">
+        <section aria-labelledby="titulo-solicitudes-recientes" class="card solicitudes-recientes">
             <div class="section-head">
                 <h2 id="titulo-solicitudes-recientes">Solicitudes recientes</h2>
-                <AppButton v-if="recientes.length" compact variant="secondary" href="/cliente/solicitudes">
+                <AppButton v-if="recientes.length" compact href="/cliente/solicitudes" variant="secondary">
                     Ver todas
                 </AppButton>
             </div>
@@ -47,12 +47,12 @@ const recientes = computed(() => (props.data.requests ?? []).filter(request => r
                         <small>SOL-{{ solicitud.id }} · {{ date(solicitud.created_at) }}</small>
                         <div class="record-heading">
                             <h3>{{ solicitud.title }}</h3>
-                            <NewBadge type="solicitud" :id="solicitud.id"/>
+                            <NewBadge :id="solicitud.id" type="solicitud"/>
                         </div>
                     </div>
                     <StatusBadge :status="solicitud.status" request/>
-                    <AppButton :href="'/solicitudes/' + solicitud.id" variant="ghost" compact
-                               :aria-label="(solicitud.status === 'draft' ? 'Continuar borrador de ' : 'Ver detalle de ') + solicitud.title">
+                    <AppButton :aria-label="(solicitud.status === 'draft' ? 'Continuar borrador de ' : 'Ver detalle de ') + solicitud.title" :href="'/solicitudes/' + solicitud.id" compact
+                               variant="ghost">
                         {{ solicitud.status === 'draft' ? 'Continuar borrador' : 'Ver detalle' }}
                     </AppButton>
                 </li>

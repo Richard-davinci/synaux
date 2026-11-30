@@ -62,38 +62,7 @@ class TipoClienteTest extends TestCase
     }
 
     // La migración identifica las filas del catálogo y las pruebas agregan precios exclusivamente en SQLite en memoria.
-    private function catalogo(): array
-    {
-        $categoria = DB::table('service_categories')->insertGetId([
-            'name' => 'Prueba de estimación', 'slug' => 'prueba-estimacion', 'description' => 'Categoría de prueba', 'active' => true,
-        ]);
-        $version = DB::table('tariff_versions')->insertGetId([
-            'name' => 'Tarifario de prueba', 'currency_code' => 'USD', 'effective_from' => now()->subDay(), 'active' => true,
-        ]);
-        $opciones = TipoCliente::opcionesActivas()->keyBy('clave_segmento');
-        $this->assertCount(3, $opciones);
-        $servicios = [];
-        foreach (['principal' => self::PRINCIPAL, 'adicional' => self::ADICIONAL] as $slug => $importes) {
-            $servicio = DB::table('services')->insertGetId([
-                'service_category_id' => $categoria, 'name' => ucfirst($slug), 'slug' => $slug,
-                'description' => 'Servicio de prueba', 'estimation_mode' => 'automatic', 'active' => true,
-            ]);
-            DB::table('service_prices')->insert([
-                'tariff_version_id' => $version, 'service_id' => $servicio, 'price_min' => 0, 'price_max' => 0,
-            ]);
-            foreach ($importes as $clave => $monto) {
-                DB::table('service_segment_prices')->insert([
-                    'tariff_version_id' => $version, 'service_id' => $servicio,
-                    'estimator_option_id' => $opciones[$clave]->id, 'price_min' => $monto, 'price_max' => $monto,
-                ]);
-            }
-            $servicios[$slug] = $servicio;
-        }
 
-        return [$version, $opciones, $servicios];
-    }
-
-    // Cambiar la pregunta y permutar los rótulos no cambia ninguna relación ni las estimaciones ya guardadas.
     public function test_renaming_customer_type_preserves_prices_ids_and_existing_estimates(): void
     {
         [$version, $opciones, $servicios] = $this->catalogo();
@@ -136,7 +105,41 @@ class TipoClienteTest extends TestCase
             ->where('requestQuestions.' . $servicios['principal'] . '.0.clave_sistema', TipoCliente::PREGUNTA));
     }
 
+    // Cambiar la pregunta y permutar los rótulos no cambia ninguna relación ni las estimaciones ya guardadas.
+
+    private function catalogo(): array
+    {
+        $categoria = DB::table('service_categories')->insertGetId([
+            'name' => 'Prueba de estimación', 'slug' => 'prueba-estimacion', 'description' => 'Categoría de prueba', 'active' => true,
+        ]);
+        $version = DB::table('tariff_versions')->insertGetId([
+            'name' => 'Tarifario de prueba', 'currency_code' => 'USD', 'effective_from' => now()->subDay(), 'active' => true,
+        ]);
+        $opciones = TipoCliente::opcionesActivas()->keyBy('clave_segmento');
+        $this->assertCount(3, $opciones);
+        $servicios = [];
+        foreach (['principal' => self::PRINCIPAL, 'adicional' => self::ADICIONAL] as $slug => $importes) {
+            $servicio = DB::table('services')->insertGetId([
+                'service_category_id' => $categoria, 'name' => ucfirst($slug), 'slug' => $slug,
+                'description' => 'Servicio de prueba', 'estimation_mode' => 'automatic', 'active' => true,
+            ]);
+            DB::table('service_prices')->insert([
+                'tariff_version_id' => $version, 'service_id' => $servicio, 'price_min' => 0, 'price_max' => 0,
+            ]);
+            foreach ($importes as $clave => $monto) {
+                DB::table('service_segment_prices')->insert([
+                    'tariff_version_id' => $version, 'service_id' => $servicio,
+                    'estimator_option_id' => $opciones[$clave]->id, 'price_min' => $monto, 'price_max' => $monto,
+                ]);
+            }
+            $servicios[$slug] = $servicio;
+        }
+
+        return [$version, $opciones, $servicios];
+    }
+
     // Una variante incompleta y el cero técnico nunca se ofrecen como importe comercial.
+
     public function test_missing_segment_or_price_routes_to_professional_review(): void
     {
         [$version, $opciones, $servicios] = $this->catalogo();

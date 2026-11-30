@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\Admin\PreciosCatalogo;
-use App\Services\Catalog\ServiceCatalog;
 use App\Services\Catalog\ModoCobro;
+use App\Services\Catalog\ServiceCatalog;
 use App\Services\Catalog\TipoCliente;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -69,9 +69,9 @@ class CatalogConfigurationController extends Controller
                 $registro = DB::table($tabla)->where('id', $id);
                 $fila = $registro->lockForUpdate()->firstOrFail();
                 if ($esConcepto) {
-                    $contexto = $request->validate(['service_id'=>'required|integer'])['service_id'];
+                    $contexto = $request->validate(['service_id' => 'required|integer'])['service_id'];
                     abort_unless((int)$fila->service_id === (int)$contexto, 404);
-                    if ($fila->shared_component_id ?? null) throw ValidationException::withMessages(['eliminar_catalogo'=>'Los compartidos se desvinculan del servicio; no se eliminan desde aquí.']);
+                    if ($fila->shared_component_id ?? null) throw ValidationException::withMessages(['eliminar_catalogo' => 'Los compartidos se desvinculan del servicio; no se eliminan desde aquí.']);
                 }
                 $vinculos = [];
                 foreach ($relaciones as [$relacion, $columna, $nombre]) {
@@ -81,20 +81,23 @@ class CatalogConfigurationController extends Controller
                 }
                 if ($esConcepto) {
                     // Las instantáneas JSON también protegen conceptos a cotizar o sin precio, incluso estimaciones eliminadas de la lista.
-                    $contiene = function(array $datos) use (&$contiene, $id): bool {
-                        foreach ($datos as $clave=>$valor) {
-                            if (in_array($clave, ['component_id','service_component_id'], true) && is_numeric($valor) && (int)$valor === $id) return true;
+                    $contiene = function (array $datos) use (&$contiene, $id): bool {
+                        foreach ($datos as $clave => $valor) {
+                            if (in_array($clave, ['component_id', 'service_component_id'], true) && is_numeric($valor) && (int)$valor === $id) return true;
                             if (is_array($valor) && $contiene($valor)) return true;
                         }
                         return false;
                     };
-                    foreach (['estimates'=>'items_snapshot', 'project_requests'=>'requested_services'] as $origen=>$columna) {
-                        foreach (DB::table($origen)->whereNotNull($columna)->select('id',$columna)->lazyById() as $historico) {
+                    foreach (['estimates' => 'items_snapshot', 'project_requests' => 'requested_services'] as $origen => $columna) {
+                        foreach (DB::table($origen)->whereNotNull($columna)->select('id', $columna)->lazyById() as $historico) {
                             $datos = json_decode($historico->$columna, true);
-                            if (is_array($datos) && $contiene($datos)) { $vinculos[]='instantáneas históricas'; break 2; }
+                            if (is_array($datos) && $contiene($datos)) {
+                                $vinculos[] = 'instantáneas históricas';
+                                break 2;
+                            }
                         }
                     }
-                    if (Schema::hasColumn('modalidades_precio_adicionales','porcentaje') && DB::table('modalidades_precio_adicionales')->where('service_component_id',$id)->whereNotNull('porcentaje')->exists()) $vinculos[]='porcentajes versionados';
+                    if (Schema::hasColumn('modalidades_precio_adicionales', 'porcentaje') && DB::table('modalidades_precio_adicionales')->where('service_component_id', $id)->whereNotNull('porcentaje')->exists()) $vinculos[] = 'porcentajes versionados';
                 }
                 if ($esServicio) {
                     // Estas dos listas guardan identificadores dentro de JSON y carecen de clave foránea.
@@ -118,7 +121,7 @@ class CatalogConfigurationController extends Controller
                     ]);
                 }
                 // Solo un concepto sin uso ni precios puede retirar sus metadatos vacíos; nunca se borran importes o snapshots.
-                if ($esConcepto && Schema::hasTable('modalidades_precio_adicionales')) DB::table('modalidades_precio_adicionales')->where('service_component_id',$id)->delete();
+                if ($esConcepto && Schema::hasTable('modalidades_precio_adicionales')) DB::table('modalidades_precio_adicionales')->where('service_component_id', $id)->delete();
                 $registro->delete();
             }, 3);
         } catch (QueryException $error) {
@@ -253,7 +256,7 @@ class CatalogConfigurationController extends Controller
                 $component = DB::table('service_components')->where('id', $data['service_component_id'])->firstOrFail();
                 abort_if($option->service_id && $option->service_id !== $component->service_id, 422, 'La opción y el componente deben pertenecer al mismo servicio.');
                 if (Schema::hasTable('preguntas_desvinculadas_servicio') && DB::table('preguntas_desvinculadas_servicio')
-                    ->where('service_id', $component->service_id)->where('question_id', $option->question_id)->exists()) {
+                        ->where('service_id', $component->service_id)->where('question_id', $option->question_id)->exists()) {
                     throw ValidationException::withMessages(['estimator_option_id' => 'La pregunta está desvinculada de este servicio. Volvé a vincularla antes de crear una regla.']);
                 }
                 $duplicate = DB::table($table)->where('estimator_option_id', $data['estimator_option_id'])->where('service_component_id', $data['service_component_id'])->when($id, fn($q) => $q->where('id', '!=', $id))->exists();
@@ -281,7 +284,7 @@ class CatalogConfigurationController extends Controller
                 $options = $data['options_text'] ?? '';
                 unset($data['options_text']);
                 if ($data['is_yes_no'] && (!$opcionesEditadas || count($opcionesEditadas) !== 2
-                    || array_map(fn($opcion) => mb_strtolower(trim($opcion['label'])), $opcionesEditadas) !== ['sí', 'no'])) {
+                        || array_map(fn($opcion) => mb_strtolower(trim($opcion['label'])), $opcionesEditadas) !== ['sí', 'no'])) {
                     throw ValidationException::withMessages(['options' => 'Una pregunta Sí/No debe conservar exactamente las respuestas Sí y No.']);
                 }
                 if ($anterior?->is_yes_no) {
@@ -383,44 +386,37 @@ class CatalogConfigurationController extends Controller
     }
 
     // Valida la visibilidad por pregunta y opción estable; una dependencia solo puede apuntar hacia atrás.
-    private function validarCondicionPregunta(array $datos, ?object $anterior, ?int $contexto): void
-    {
-        $origenId = $datos['visibility_question_id'] ?? null;
-        $operador = $datos['visibility_operator'] ?? null;
-        $opcionId = $datos['visibility_option_id'] ?? null;
-        $camposVacios = $origenId === null && $operador === null && $opcionId === null;
-        if ($camposVacios) return;
-        if (!$origenId || !$operador || !$opcionId || !$contexto
-            || (array_key_exists('service_id', $datos) && $datos['service_id'] === null)) {
-            throw ValidationException::withMessages(['visibility_question_id' => 'Completá la pregunta, la condición y la respuesta que la muestra.']);
-        }
-        if (($datos['clave_sistema'] ?? null) === TipoCliente::PREGUNTA || $anterior?->clave_sistema === TipoCliente::PREGUNTA) {
-            throw ValidationException::withMessages(['visibility_question_id' => 'La pregunta del tipo de cliente siempre debe estar visible.']);
-        }
-        $origen = DB::table('estimator_questions')->where('id', $origenId)->first();
-        if (!$origen || !$origen->active || ($origen->service_id !== null && (int)$origen->service_id !== $contexto)
-            || (int)$origen->id === (int)($anterior->id ?? 0)) {
-            throw ValidationException::withMessages(['visibility_question_id' => 'Elegí una pregunta activa, general o de este servicio, distinta de la actual.']);
-        }
-        // La referencia debe preceder a la pregunta dependiente para que no se formen ciclos.
-        if ($anterior && ((int)$origen->sort_order > (int)$datos['sort_order']
-            || ((int)$origen->sort_order === (int)$datos['sort_order'] && (int)$origen->id >= (int)$anterior->id))) {
-            throw ValidationException::withMessages(['visibility_question_id' => 'La pregunta que controla la visibilidad debe aparecer antes.']);
-        }
-        if (!$anterior && (int)$origen->sort_order >= (int)$datos['sort_order']) {
-            throw ValidationException::withMessages(['visibility_question_id' => 'La pregunta que controla la visibilidad debe tener un orden anterior.']);
-        }
-        $opcion = DB::table('estimator_options')->where('id', $opcionId)->where('question_id', $origenId)->where('active', true)->first();
-        if (!$opcion) throw ValidationException::withMessages(['visibility_option_id' => 'Elegí una respuesta activa de la pregunta seleccionada.']);
-        $esMulti = $origen->input_type === 'multiple_choice';
-        $esSimple = $origen->input_type === 'single_choice';
-        $operadorValido = $esMulti ? in_array($operador, ['contains', 'not_contains'], true)
-            : ($esSimple && in_array($operador, ['equals', 'not_equals'], true));
-        if (!$operadorValido) throw ValidationException::withMessages(['visibility_operator' => 'El operador no corresponde al tipo de respuesta de la pregunta.']);
 
+    private function guardarPreguntaTipoCliente(object $pregunta, array $datos, ?array $etiquetas): int
+    {
+        if (!$datos['active'] || !($datos['required'] ?? true) || $datos['input_type'] !== 'single_choice'
+            || ($datos['service_id'] ?? null) !== null || ($datos['quantity_component_id'] ?? null) !== null) {
+            throw ValidationException::withMessages(['question' => 'La pregunta de tipo de cliente debe seguir activa, obligatoria y disponible para todos los servicios.']);
+        }
+
+        $opciones = DB::table('estimator_options')->where('question_id', $pregunta->id)
+            ->whereIn('clave_segmento', array_keys(TipoCliente::ETIQUETAS))->orderBy('sort_order')->lockForUpdate()->get();
+        if ($etiquetas === null && array_key_exists('options_text', $datos)) {
+            $textoActual = $opciones->pluck('label')->implode("\n");
+            if (str_replace("\r\n", "\n", $datos['options_text'] ?? '') !== $textoActual) {
+                throw ValidationException::withMessages(['options_text' => 'Editá cada rótulo desde su campo de tipo de cliente.']);
+            }
+        }
+        if ($etiquetas !== null && (count($etiquetas) !== $opciones->count() || $opciones->pluck('id')->diff(array_keys($etiquetas))->isNotEmpty())) {
+            throw ValidationException::withMessages(['etiquetas_segmentos' => 'Los textos deben corresponder a las opciones existentes de tipo de cliente.']);
+        }
+        DB::table('estimator_questions')->where('id', $pregunta->id)->update([
+            'question' => $datos['question'], 'sort_order' => $datos['sort_order'],
+        ]);
+        foreach ($etiquetas ?? [] as $id => $texto) {
+            DB::table('estimator_options')->where('question_id', $pregunta->id)->where('id', $id)->update(['label' => trim($texto)]);
+        }
+
+        return (int)$pregunta->id;
     }
 
     // Evita que una edición deje referencias activas hacia opciones, tipos u órdenes que ya no existen.
+
     private function validarPreguntaReferenciada(object $anterior, array $datos, ?array $opcionesEditadas): void
     {
         // Las referencias económicas activas también conservan preguntas, tipos y opciones; sus snapshots son independientes.
@@ -457,7 +453,7 @@ class CatalogConfigurationController extends Controller
                 $etiquetas = array_filter(array_map('trim', explode("\n", str_replace("\r\n", "\n", $datos['options_text'] ?? ''))));
                 $opcionActiva = $opcionOrigen && in_array($opcionOrigen->label, $etiquetas, true);
             } else {
-                $opcionActiva = collect($opcionesEditadas)->contains(fn ($opcion) => (int)($opcion['id'] ?? 0) === (int)$dependiente->visibility_option_id);
+                $opcionActiva = collect($opcionesEditadas)->contains(fn($opcion) => (int)($opcion['id'] ?? 0) === (int)$dependiente->visibility_option_id);
             }
             if (!$opcionActiva) {
                 throw ValidationException::withMessages(['options' => 'Una respuesta de esta pregunta controla otras. Quitá primero sus condiciones antes de retirarla.']);
@@ -466,6 +462,46 @@ class CatalogConfigurationController extends Controller
     }
 
     // Sincroniza las reglas económicas de esta pregunta sin tocar vínculos globales pertenecientes a otros servicios.
+
+    private function validarCondicionPregunta(array $datos, ?object $anterior, ?int $contexto): void
+    {
+        $origenId = $datos['visibility_question_id'] ?? null;
+        $operador = $datos['visibility_operator'] ?? null;
+        $opcionId = $datos['visibility_option_id'] ?? null;
+        $camposVacios = $origenId === null && $operador === null && $opcionId === null;
+        if ($camposVacios) return;
+        if (!$origenId || !$operador || !$opcionId || !$contexto
+            || (array_key_exists('service_id', $datos) && $datos['service_id'] === null)) {
+            throw ValidationException::withMessages(['visibility_question_id' => 'Completá la pregunta, la condición y la respuesta que la muestra.']);
+        }
+        if (($datos['clave_sistema'] ?? null) === TipoCliente::PREGUNTA || $anterior?->clave_sistema === TipoCliente::PREGUNTA) {
+            throw ValidationException::withMessages(['visibility_question_id' => 'La pregunta del tipo de cliente siempre debe estar visible.']);
+        }
+        $origen = DB::table('estimator_questions')->where('id', $origenId)->first();
+        if (!$origen || !$origen->active || ($origen->service_id !== null && (int)$origen->service_id !== $contexto)
+            || (int)$origen->id === (int)($anterior->id ?? 0)) {
+            throw ValidationException::withMessages(['visibility_question_id' => 'Elegí una pregunta activa, general o de este servicio, distinta de la actual.']);
+        }
+        // La referencia debe preceder a la pregunta dependiente para que no se formen ciclos.
+        if ($anterior && ((int)$origen->sort_order > (int)$datos['sort_order']
+                || ((int)$origen->sort_order === (int)$datos['sort_order'] && (int)$origen->id >= (int)$anterior->id))) {
+            throw ValidationException::withMessages(['visibility_question_id' => 'La pregunta que controla la visibilidad debe aparecer antes.']);
+        }
+        if (!$anterior && (int)$origen->sort_order >= (int)$datos['sort_order']) {
+            throw ValidationException::withMessages(['visibility_question_id' => 'La pregunta que controla la visibilidad debe tener un orden anterior.']);
+        }
+        $opcion = DB::table('estimator_options')->where('id', $opcionId)->where('question_id', $origenId)->where('active', true)->first();
+        if (!$opcion) throw ValidationException::withMessages(['visibility_option_id' => 'Elegí una respuesta activa de la pregunta seleccionada.']);
+        $esMulti = $origen->input_type === 'multiple_choice';
+        $esSimple = $origen->input_type === 'single_choice';
+        $operadorValido = $esMulti ? in_array($operador, ['contains', 'not_contains'], true)
+            : ($esSimple && in_array($operador, ['equals', 'not_equals'], true));
+        if (!$operadorValido) throw ValidationException::withMessages(['visibility_operator' => 'El operador no corresponde al tipo de respuesta de la pregunta.']);
+
+    }
+
+    // La pregunta del sistema conserva su alcance, tipo, estado y opciones. Solo se editan los rótulos y el orden de la pregunta.
+
     private function sincronizarVinculos(int $opcionId, array $componentesElegidos, int $servicio): void
     {
         $idsServicio = DB::table('service_components')->where('service_id', $servicio)->pluck('id');
@@ -483,34 +519,5 @@ class CatalogConfigurationController extends Controller
                 ]);
             }
         }
-    }
-
-    // La pregunta del sistema conserva su alcance, tipo, estado y opciones. Solo se editan los rótulos y el orden de la pregunta.
-    private function guardarPreguntaTipoCliente(object $pregunta, array $datos, ?array $etiquetas): int
-    {
-        if (!$datos['active'] || !($datos['required'] ?? true) || $datos['input_type'] !== 'single_choice'
-            || ($datos['service_id'] ?? null) !== null || ($datos['quantity_component_id'] ?? null) !== null) {
-            throw ValidationException::withMessages(['question' => 'La pregunta de tipo de cliente debe seguir activa, obligatoria y disponible para todos los servicios.']);
-        }
-
-        $opciones = DB::table('estimator_options')->where('question_id', $pregunta->id)
-            ->whereIn('clave_segmento', array_keys(TipoCliente::ETIQUETAS))->orderBy('sort_order')->lockForUpdate()->get();
-        if ($etiquetas === null && array_key_exists('options_text', $datos)) {
-            $textoActual = $opciones->pluck('label')->implode("\n");
-            if (str_replace("\r\n", "\n", $datos['options_text'] ?? '') !== $textoActual) {
-                throw ValidationException::withMessages(['options_text' => 'Editá cada rótulo desde su campo de tipo de cliente.']);
-            }
-        }
-        if ($etiquetas !== null && (count($etiquetas) !== $opciones->count() || $opciones->pluck('id')->diff(array_keys($etiquetas))->isNotEmpty())) {
-            throw ValidationException::withMessages(['etiquetas_segmentos' => 'Los textos deben corresponder a las opciones existentes de tipo de cliente.']);
-        }
-        DB::table('estimator_questions')->where('id', $pregunta->id)->update([
-            'question' => $datos['question'], 'sort_order' => $datos['sort_order'],
-        ]);
-        foreach ($etiquetas ?? [] as $id => $texto) {
-            DB::table('estimator_options')->where('question_id', $pregunta->id)->where('id', $id)->update(['label' => trim($texto)]);
-        }
-
-        return (int)$pregunta->id;
     }
 }

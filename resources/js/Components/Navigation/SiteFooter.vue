@@ -11,11 +11,11 @@ const page = usePage();
 
 <template>
     <!-- El pie usa la misma marca horizontal que el encabezado y conserva la trama. -->
-    <footer class="site-footer" :class="{ 'landing-footer': landing }">
-        <div class="synaux-brand-pattern site-footer-pattern" aria-hidden="true"></div>
-        <div class="footer-grid" :class="landing ? 'px-4 px-md-6' : 'shell'">
+    <footer :class="{ 'landing-footer': landing }" class="site-footer">
+        <div aria-hidden="true" class="synaux-brand-pattern site-footer-pattern"></div>
+        <div :class="landing ? 'px-4 px-md-6' : 'shell'" class="footer-grid">
             <a :href="referenceHref('/inicio', page.props)" aria-label="synaux: inicio">
-                <img :src="navbarLogo" class="brand-logo" width="405" height="140" alt="synaux">
+                <img :src="navbarLogo" alt="synaux" class="brand-logo" height="140" width="405">
             </a>
             <div class="footer-copy">
                 <!-- El eslogan de la landing ya aparece en la marca de la presentación. -->

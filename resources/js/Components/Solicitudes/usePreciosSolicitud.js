@@ -89,7 +89,7 @@ export function useRequestPricing(data, form, {estimate, old, selectedService, q
     function matchingExtra(item) {
         const previous = extraSnapshots.value.find(snapshot => snapshot.service_id == item.service_id && Array.isArray(snapshot.answers));
         return previous && (!Object.hasOwn(previous, 'segmento_cliente') || previous.segmento_cliente === (tipoPrincipal.value ?? null))
-            && sameAnswers(extraQuestions(item.service_id), previous.answers, question => item.answers[question.id]) ? previous : null;
+        && sameAnswers(extraQuestions(item.service_id), previous.answers, question => item.answers[question.id]) ? previous : null;
     }
 
     const additionalPrices = computed(() => form.additional_services.map(item => {
@@ -98,10 +98,17 @@ export function useRequestPricing(data, form, {estimate, old, selectedService, q
             if (!row) return {priced: false};
             const known = row.subtotal_minimo != null && row.subtotal_maximo != null;
             const unit = row.unit_minimo != null && row.unit_maximo != null
-                ? {min: row.unit_minimo, max: row.unit_maximo, currency: row.moneda, partial: row.estado !== 'listo'} : null;
+                ? {
+                    min: row.unit_minimo,
+                    max: row.unit_maximo,
+                    currency: row.moneda,
+                    partial: row.estado !== 'listo'
+                } : null;
             return unit ? referenceLine(unit, item.quantity, null, summaryCurrency.value)
-                : {priced: false, hasKnownAmount: known, partial: true, quantity: item.quantity,
-                    min: row.subtotal_minimo, max: row.subtotal_maximo, currency: row.moneda};
+                : {
+                    priced: false, hasKnownAmount: known, partial: true, quantity: item.quantity,
+                    min: row.subtotal_minimo, max: row.subtotal_maximo, currency: row.moneda
+                };
         }
         const verified = matchingExtra(item);
         if (verified && (verified.pricing_reference || verified.pricing_partial || adicionalesRevisados.value.length)) {
@@ -133,8 +140,16 @@ export function useRequestPricing(data, form, {estimate, old, selectedService, q
     });
 
     return {
-        reference, preliminaryReference, summaryCurrency, pendingExtraCalculation, additionalPrices, summaryPrice,
-        livePreview: live.result, previewLoading: live.loading, previewError: live.error, previewRequested: live.requested,
+        reference,
+        preliminaryReference,
+        summaryCurrency,
+        pendingExtraCalculation,
+        additionalPrices,
+        summaryPrice,
+        livePreview: live.result,
+        previewLoading: live.loading,
+        previewError: live.error,
+        previewRequested: live.requested,
         refresh: live.refresh,
     };
 }

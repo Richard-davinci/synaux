@@ -7,11 +7,11 @@ const includeVat = defineModel({type: Boolean});
 </script>
 
 <template>
-    <section class="vat-settings" aria-label="IVA del presupuesto">
-        <VSwitch v-model="includeVat" label="Incluir IVA" color="primary" hide-details density="compact"
-                 :disabled="quote.processing"/>
-        <F v-if="includeVat" v-model="quote.tax_rate" label="IVA (%)" type="number" min="0.01" max="100" step="0.01"
-           :error="quote.errors.tax_rate" required/>
+    <section aria-label="IVA del presupuesto" class="vat-settings">
+        <VSwitch v-model="includeVat" :disabled="quote.processing" color="primary" density="compact" hide-details
+                 label="Incluir IVA"/>
+        <F v-if="includeVat" v-model="quote.tax_rate" :error="quote.errors.tax_rate" label="IVA (%)" max="100" min="0.01" required
+           step="0.01" type="number"/>
         <p v-else-if="quote.errors.tax_rate" class="error" role="alert">{{ quote.errors.tax_rate }}</p>
         <p class="editor-hint">{{
                 includeVat ? 'Se aplica al subtotal de todos los conceptos.' : 'El total se muestra sin IVA agregado.'

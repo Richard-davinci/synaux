@@ -37,13 +37,13 @@ onMounted(() => heading.value?.focus({preventScroll: true}));
 
 <template>
     <Head :title="current.title">
-        <meta head-key="robots" name="robots" content="noindex">
+        <meta content="noindex" head-key="robots" name="robots">
     </Head>
     <v-app>
         <main class="access-error">
-            <section class="access-error-card" aria-labelledby="access-error-title">
+            <section aria-labelledby="access-error-title" class="access-error-card">
                 <BrandLogo :with-slogan="false" class="access-error-brand"/>
-                <p class="access-error-status" :data-status="status">Error {{ status }}</p>
+                <p :data-status="status" class="access-error-status">Error {{ status }}</p>
                 <h1 id="access-error-title" ref="heading" tabindex="-1">{{ current.title }}</h1>
                 <p class="access-error-description">{{ current.description }}</p>
                 <div class="access-error-actions">

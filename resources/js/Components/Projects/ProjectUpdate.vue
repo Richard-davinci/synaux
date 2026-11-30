@@ -42,7 +42,7 @@ function save() {
 </script>
 
 <template>
-    <SidePanel title="Seguimiento del proyecto" :model-value="true" :persistent="form.processing" max-width="560"
+    <SidePanel :model-value="true" :persistent="form.processing" max-width="560" title="Seguimiento del proyecto"
                @update:model-value="!$event && emit('close')">
         <div class="synaux-app">
             <v-card class="card modal-card project-update">
@@ -58,39 +58,43 @@ function save() {
                 </div>
                 <form @submit.prevent="save">
                     <div class="form-grid">
-                        <F v-model="form.status" label="Estado del proyecto" type="select"
-                           :options="[{value:'pending',label:'Pendiente de inicio'},{value:'in_progress',label:etiquetaInicio},{value:'completed',label:'Completado'},{value:'cancelled',label:'Cancelado'}]"
-                           :error="form.errors.status" required/>
+                        <F v-model="form.status" :error="form.errors.status" :options="[{value:'pending',label:'Pendiente de inicio'},{value:'in_progress',label:etiquetaInicio},{value:'completed',label:'Completado'},{value:'cancelled',label:'Cancelado'}]"
+                           label="Estado del proyecto"
+                           required type="select"/>
                         <div v-if="tieneChecklist" class="avance-derivado">
                             <span>Avance del checklist</span>
                             <strong>{{ avanceChecklist }}%</strong>
                             <small>Se calcula con las tareas completadas.</small>
                         </div>
-                        <F v-else v-model="form.completion" label="Avance (%)" type="number" min="0" max="100" step="1"
-                           :disabled="['pending', 'completed'].includes(form.status)" :error="form.errors.progress" required/>
+                        <F v-else v-model="form.completion" :disabled="['pending', 'completed'].includes(form.status)" :error="form.errors.progress" label="Avance (%)" max="100" min="0"
+                           required step="1"
+                           type="number"/>
                     </div>
-                    <p v-if="!tieneChecklist" class="tracking-help">Pendiente corresponde a 0% y completado a 100%. Si el proyecto tiene checklist, el porcentaje se calcula automáticamente.</p>
-                    <p v-else class="tracking-help">El avance no se edita aquí porque se calcula automáticamente desde el checklist.</p>
+                    <p v-if="!tieneChecklist" class="tracking-help">Pendiente corresponde a 0% y completado a 100%. Si
+                        el proyecto tiene checklist, el porcentaje se calcula automáticamente.</p>
+                    <p v-else class="tracking-help">El avance no se edita aquí porque se calcula automáticamente desde
+                        el checklist.</p>
                     <p v-if="!tieneResponsable || tieneAnticipoPendiente" class="tracking-help">
                         <template v-if="!tieneResponsable">Asigná una persona responsable antes de iniciar.</template>
-                        <template v-if="!tieneResponsable && tieneAnticipoPendiente">Además, </template>
-                        <template v-if="tieneAnticipoPendiente">la seña debe estar confirmada antes del inicio.</template>
+                        <template v-if="!tieneResponsable && tieneAnticipoPendiente">Además,</template>
+                        <template v-if="tieneAnticipoPendiente">la seña debe estar confirmada antes del inicio.
+                        </template>
                     </p>
                     <div class="form-grid">
-                        <CampoFecha v-model="form.start_date" label="Fecha de inicio (opcional)"
-                                    :error="form.errors.start_date"/>
-                        <CampoFecha v-model="form.end_date" label="Fecha de cierre (opcional)"
-                                    :min="form.start_date || undefined" :error="form.errors.end_date"/>
+                        <CampoFecha v-model="form.start_date" :error="form.errors.start_date"
+                                    label="Fecha de inicio (opcional)"/>
+                        <CampoFecha v-model="form.end_date" :error="form.errors.end_date"
+                                    :min="form.start_date || undefined" label="Fecha de cierre (opcional)"/>
                     </div>
-                    <F v-model="form.notes" label="Qué se avanzó" type="textarea" maxlength="10000"
-                       hint="Describí los avances y los acuerdos que el cliente necesita conocer."
-                       :error="form.errors.notes"/>
-                    <F v-model="form.next_steps" label="Próximos pasos" type="textarea" maxlength="5000"
-                       hint="Indicá las próximas tareas y si necesitás información o una revisión del cliente."
-                       :error="form.errors.next_steps"/>
-                    <div class="form-actions"><B variant="secondary" :disabled="form.processing" @click="emit('close')">Cancelar</B><B
-                        type="submit"
-                        :disabled="form.processing">{{ form.processing ? 'Guardando…' : 'Guardar actualización' }}</B>
+                    <F v-model="form.notes" :error="form.errors.notes" hint="Describí los avances y los acuerdos que el cliente necesita conocer." label="Qué se avanzó"
+                       maxlength="10000"
+                       type="textarea"/>
+                    <F v-model="form.next_steps" :error="form.errors.next_steps" hint="Indicá las próximas tareas y si necesitás información o una revisión del cliente." label="Próximos pasos"
+                       maxlength="5000"
+                       type="textarea"/>
+                    <div class="form-actions"><B :disabled="form.processing" variant="secondary" @click="emit('close')">Cancelar</B><B
+                        :disabled="form.processing"
+                        type="submit">{{ form.processing ? 'Guardando…' : 'Guardar actualización' }}</B>
                     </div>
                 </form>
             </v-card>

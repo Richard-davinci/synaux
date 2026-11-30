@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Estimates;
 
 use App\Http\Controllers\Controller;
-use App\Services\Catalog\ServiceCatalog;
 use App\Services\Catalog\ModalidadPrecio;
+use App\Services\Catalog\ServiceCatalog;
 use App\Services\Estimates\RevisionPrevisualizacion;
 use App\Services\Solicitudes\RecorridoSolicitud;
 use Illuminate\Http\Request;

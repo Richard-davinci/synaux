@@ -32,6 +32,23 @@ class ServiceCatalog
     }
 
     // Valida contra la oferta pública y guarda toda la selección en una sola escritura.
+
+    public function services(bool $all = false): array
+    {
+        return DB::table('services as s')->join('service_categories as c', 'c.id', '=', 's.service_category_id')
+            ->when(!$all, fn($q) => $q->where('s.active', 1)->where('c.active', 1))
+            ->orderBy('s.id')->select('s.*', 'c.name as category')->get()->map(fn($s) => [
+                ...((array)$s), 'database_id' => $s->id, 'id' => $s->slug,
+                'summary' => $s->summary ?? $s->description,
+                'includes' => json_decode($s->deliverables ?? '[]', true),
+                'excluded_items' => json_decode($s->excluded_items ?? '[]', true),
+                'conditions' => $s->conditions ?? null,
+                'mode' => $s->estimation_mode === 'automatic' ? 'Estimación automática' : 'Presupuesto profesional',
+            ])->all();
+    }
+
+    // Une servicios y categorías y prepara los campos compartidos por catálogo, formularios y detalles.
+
     public function saveFeaturedServices(array $ids): void
     {
         DB::transaction(function () use ($ids) {
@@ -51,22 +68,8 @@ class ServiceCatalog
         }, 3);
     }
 
-    // Une servicios y categorías y prepara los campos compartidos por catálogo, formularios y detalles.
-    public function services(bool $all = false): array
-    {
-        return DB::table('services as s')->join('service_categories as c', 'c.id', '=', 's.service_category_id')
-            ->when(!$all, fn($q) => $q->where('s.active', 1)->where('c.active', 1))
-            ->orderBy('s.id')->select('s.*', 'c.name as category')->get()->map(fn($s) => [
-                ...((array)$s), 'database_id' => $s->id, 'id' => $s->slug,
-                'summary' => $s->summary ?? $s->description,
-                'includes' => json_decode($s->deliverables ?? '[]', true),
-                'excluded_items' => json_decode($s->excluded_items ?? '[]', true),
-                'conditions' => $s->conditions ?? null,
-                'mode' => $s->estimation_mode === 'automatic' ? 'Estimación automática' : 'Presupuesto profesional',
-            ])->all();
-    }
-
     // Prepara referencias vigentes para todos los servicios activos o para una selección del catálogo.
+
     public function references(?int $tariffId = null, ?array $services = null): array
     {
         // Para pedidos anteriores se consulta su versión publicada, aunque ya no esté vigente.
@@ -196,27 +199,32 @@ class ServiceCatalog
     }
 
     // Resuelve un servicio activo por su identificador público; devuelve 404 si no existe.
-    public function service(string $slug, bool $includeInactive = false): array
+
+    private function baseTecnica(object $precio): bool
     {
-        return collect($this->services($includeInactive))->firstWhere('id', $slug) ?? abort(404);
+        return (float)$precio->price_min === 0.0 && (float)$precio->price_max === 0.0;
     }
 
     // Carga preguntas y opciones activas del servicio en el orden configurado.
-    public function questions(int $serviceId, bool $specificOnly = false): array
+
+    private function modoCobro(object $concepto): ModoCobro
     {
-        // Una exclusión local no altera el ID, los demás servicios ni las respuestas guardadas.
-        return DB::table('estimator_questions')->where('active', 1)
-            ->when(\Illuminate\Support\Facades\Schema::hasTable('preguntas_desvinculadas_servicio'),
-                fn($consulta) => $consulta->whereNotIn('id', DB::table('preguntas_desvinculadas_servicio')
-                    ->where('service_id', $serviceId)->select('question_id')))
-            ->where(fn($q) => $q->where('service_id', $serviceId)->when(!$specificOnly, fn($query) => $query->orWhereNull('service_id')))
-            ->orderBy('sort_order')->orderBy('id')->get()->map(fn($q) => [
-                ...((array)$q),
-                'options' => DB::table('estimator_options')->where('question_id', $q->id)->where('active', 1)->orderBy('sort_order')->get(),
-            ])->all();
+        return $concepto->slug === TipoCliente::CONCEPTO_HEREDADO
+            ? ModoCobro::Heredado : (ModoCobro::tryFrom($concepto->modo_cobro ?? '') ?? ModoCobro::Heredado);
     }
 
     // Valida las respuestas, calcula en el servidor y conserva el resultado en la sesión para continuar.
+
+    private function componenteEfectivo(object $componente): object
+    {
+        if (!($componente->shared_component_id ?? null)) return $componente;
+
+        $componente->name = $componente->shared_name ?? $componente->name;
+        $componente->unit_code = $componente->shared_unit_code ?? $componente->unit_code;
+        $componente->modo_cobro = $componente->shared_modo_cobro ?? $componente->modo_cobro;
+        return $componente;
+    }
+
     public function calculate(string $slug, array $answers, ?array $questions = null, bool $allowIncomplete = false, bool $includeInactiveService = false): array
     {
         // La opción administrativa permite probar fichas todavía no publicadas sin cambiar el acceso comercial.
@@ -224,7 +232,7 @@ class ServiceCatalog
         $questions ??= $this->questions($service['database_id']);
         // Las respuestas ocultas se quitan antes de validar requisitos y activar reglas económicas.
         $questions = $this->visibleQuestions($questions, $answers);
-        $idsVisibles = array_fill_keys(array_map(fn ($pregunta) => (string)((array)$pregunta)['id'], $questions), true);
+        $idsVisibles = array_fill_keys(array_map(fn($pregunta) => (string)((array)$pregunta)['id'], $questions), true);
         $answers = array_intersect_key($answers, $idsVisibles);
         $snapshot = [];
         $selected = [];
@@ -397,33 +405,34 @@ class ServiceCatalog
             'date' => now()->toDateTimeString()];
     }
 
+    // El concepto tarifario antiguo y las configuraciones sin modalidad conservan la suma anterior.
+
+    public function service(string $slug, bool $includeInactive = false): array
+    {
+        return collect($this->services($includeInactive))->firstWhere('id', $slug) ?? abort(404);
+    }
+
+    // Las reglas siguen apuntando al vínculo local; la identidad central aporta nombre, unidad y modo de cobro.
+
+    public function questions(int $serviceId, bool $specificOnly = false): array
+    {
+        // Una exclusión local no altera el ID, los demás servicios ni las respuestas guardadas.
+        return DB::table('estimator_questions')->where('active', 1)
+            ->when(\Illuminate\Support\Facades\Schema::hasTable('preguntas_desvinculadas_servicio'),
+                fn($consulta) => $consulta->whereNotIn('id', DB::table('preguntas_desvinculadas_servicio')
+                    ->where('service_id', $serviceId)->select('question_id')))
+            ->where(fn($q) => $q->where('service_id', $serviceId)->when(!$specificOnly, fn($query) => $query->orWhereNull('service_id')))
+            ->orderBy('sort_order')->orderBy('id')->get()->map(fn($q) => [
+                ...((array)$q),
+                'options' => DB::table('estimator_options')->where('question_id', $q->id)->where('active', 1)->orderBy('sort_order')->get(),
+            ])->all();
+    }
+
+    // Los importes comerciales de las variantes viven en su tabla. Esta fila común es solo un respaldo técnico.
+
     /** Devuelve la misma lista visible que utilizan la interfaz y la validación final. */
     public function visibleQuestions(array $questions, array $answers): array
     {
         return $this->visibilidad->filtrar($questions, $answers);
-    }
-
-    // El concepto tarifario antiguo y las configuraciones sin modalidad conservan la suma anterior.
-    private function modoCobro(object $concepto): ModoCobro
-    {
-        return $concepto->slug === TipoCliente::CONCEPTO_HEREDADO
-            ? ModoCobro::Heredado : (ModoCobro::tryFrom($concepto->modo_cobro ?? '') ?? ModoCobro::Heredado);
-    }
-
-    // Las reglas siguen apuntando al vínculo local; la identidad central aporta nombre, unidad y modo de cobro.
-    private function componenteEfectivo(object $componente): object
-    {
-        if (!($componente->shared_component_id ?? null)) return $componente;
-
-        $componente->name = $componente->shared_name ?? $componente->name;
-        $componente->unit_code = $componente->shared_unit_code ?? $componente->unit_code;
-        $componente->modo_cobro = $componente->shared_modo_cobro ?? $componente->modo_cobro;
-        return $componente;
-    }
-
-    // Los importes comerciales de las variantes viven en su tabla. Esta fila común es solo un respaldo técnico.
-    private function baseTecnica(object $precio): bool
-    {
-        return (float)$precio->price_min === 0.0 && (float)$precio->price_max === 0.0;
     }
 }

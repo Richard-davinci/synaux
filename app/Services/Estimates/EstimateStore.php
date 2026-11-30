@@ -18,11 +18,6 @@ class EstimateStore
     }
 
     // Lista las estimaciones visibles usando el mismo formato que el detalle.
-    public function forUser(int $userId): array
-    {
-        return DB::table('estimates')->where('user_id', $userId)->whereNull('deleted_at')
-            ->orderByDesc('id')->get()->map($this->withSnapshots(...))->all();
-    }
 
     private function withSnapshots(object $estimate): array
     {
@@ -36,6 +31,12 @@ class EstimateStore
                 $estimate->base_min_snapshot, $estimate->base_max_snapshot, $items, $estimate->currency_snapshot,
             ) : null,
         ];
+    }
+
+    public function forUser(int $userId): array
+    {
+        return DB::table('estimates')->where('user_id', $userId)->whereNull('deleted_at')
+            ->orderByDesc('id')->get()->map($this->withSnapshots(...))->all();
     }
 
     public function save(int $userId, array $pending): int

@@ -23,10 +23,10 @@ return new class extends Migration {
     {
         $columns = array_values(array_filter(
             ['service_name_snapshot', 'service_slug_snapshot', 'estimate_snapshot'],
-            fn (string $column) => Schema::hasColumn('project_requests', $column),
+            fn(string $column) => Schema::hasColumn('project_requests', $column),
         ));
         if ($columns) {
-            Schema::table('project_requests', fn (Blueprint $table) => $table->dropColumn($columns));
+            Schema::table('project_requests', fn(Blueprint $table) => $table->dropColumn($columns));
         }
 
         // Los proyectos sin servicio no se pueden volver a asociar automáticamente.

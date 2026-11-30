@@ -52,29 +52,29 @@ function invalidSelection() {
 <template>
     <div class="service-picker">
         <!-- Categoría y servicio comparten una fila; en móvil se apilan para conservar espacio de escritura. -->
-        <F :model-value="category" label="Categoría" type="select" :options="categories"
-           :placeholder="categoryPlaceholder"
-           :disabled="disabled" required
+        <F :disabled="disabled" :model-value="category" :options="categories" :placeholder="categoryPlaceholder"
+           label="Categoría"
+           required type="select"
            @update:model-value="changeCategory"/>
         <div class="service-picker-main"><label :for="serviceInputId">{{ label }} <span
             aria-hidden="true">*</span></label>
             <!-- La búsqueda consulta el catálogo y evita que el navegador sugiera búsquedas guardadas. -->
-            <VAutocomplete autocomplete="suppress" name="buscar-servicio-catalogo" ref="serviceControl"
-                           :id="serviceInputId" :model-value="modelValue" v-model:search="search" :items="available"
-                           item-title="name" :item-value="valueKey" :aria-label="label" aria-required="true"
-                           placeholder="Buscá o elegí un servicio"
-                           variant="outlined" density="compact" color="primary" clearable
-                           :disabled="disabled || !available.length" :custom-filter="filter"
-                           :menu-props="{maxHeight:280}"
-                           :error-messages="selectionError" hide-details="auto"
-                           no-data-text="No encontramos servicios con esa búsqueda."
+            <VAutocomplete :id="serviceInputId" ref="serviceControl" v-model:search="search"
+                           :aria-label="label" :custom-filter="filter" :disabled="disabled || !available.length" :error-messages="selectionError"
+                           :item-value="valueKey" :items="available" :menu-props="{maxHeight:280}" :model-value="modelValue"
+                           aria-required="true"
+                           autocomplete="suppress" clearable color="primary" density="compact"
+                           hide-details="auto" item-title="name"
+                           name="buscar-servicio-catalogo"
+                           no-data-text="No encontramos servicios con esa búsqueda." placeholder="Buscá o elegí un servicio"
+                           variant="outlined"
                            @update:model-value="emit('update:modelValue', $event)">
                 <template #item="{props: itemProps, item}">
-                    <VListItem v-bind="itemProps" :subtitle="item.raw.mode"/>
+                    <VListItem :subtitle="item.raw.mode" v-bind="itemProps"/>
                 </template>
             </VAutocomplete>
-            <input type="text" class="service-validity" tabindex="-1" aria-hidden="true" required
-                   :value="selected ? 'selected' : ''" :disabled="disabled || !available.length"
+            <input :disabled="disabled || !available.length" :value="selected ? 'selected' : ''" aria-hidden="true" class="service-validity" required
+                   tabindex="-1" type="text"
                    @invalid.prevent="invalidSelection">
         </div>
         <p v-if="category">{{ available.length }}

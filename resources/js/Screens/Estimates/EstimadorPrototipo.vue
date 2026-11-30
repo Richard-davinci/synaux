@@ -41,7 +41,9 @@ const previewFingerprint = computed(() => JSON.stringify({
 }));
 const live = usePrevisualizacionEstimacion(previewPayload, previewFingerprint, () => Boolean(selectedService.value));
 const pricingChanged = ref(false);
-watch(live.result, result => { form.preview_revision = result?.revision ?? null; }, {immediate: true});
+watch(live.result, result => {
+    form.preview_revision = result?.revision ?? null;
+}, {immediate: true});
 const saveForm = useForm({to_request: false});
 const labels = ['Servicio', 'Preguntas', 'Revisión', 'Resultado'];
 // El precio orientativo sigue al segmento elegido, sin alterar los importes históricos del resultado.
@@ -105,10 +107,10 @@ function save(toRequest) {
         <T eyebrow="Estimación orientativa" title="Estimá tu proyecto">
             <span>Paso {{ step }} de 4</span>
         </T>
-        <ol class="estimator-progress" aria-label="Pasos de la estimación">
+        <ol aria-label="Pasos de la estimación" class="estimator-progress">
             <li v-for="(label, index) in labels" :key="label">
-                <button type="button" :disabled="index + 1 > step"
-                        :aria-current="step === index + 1 ? 'step' : undefined" @click="step = index + 1">
+                <button :aria-current="step === index + 1 ? 'step' : undefined" :disabled="index + 1 > step"
+                        type="button" @click="step = index + 1">
                     <span class="step-number">{{ index + 1 }}</span>{{ label }}
                 </button>
             </li>
@@ -119,10 +121,10 @@ function save(toRequest) {
                 <h2>¿Qué necesitás resolver?</h2>
                 <p>Elegí el servicio para conocer su alcance y preparar la estimación.</p>
                 <form class="estimator-service-form" @submit.prevent="next">
-                    <ServicePicker :model-value="service" :services="data.services" label="Servicio" value-key="id"
-                                   :error="form.errors.service" @update:model-value="choose"/>
+                    <ServicePicker :error="form.errors.service" :model-value="service" :services="data.services" label="Servicio"
+                                   value-key="id" @update:model-value="choose"/>
                     <p v-if="selectedService" class="service-mode">{{ selectedService.mode }}</p>
-                    <div class="form-actions"><span/><B type="submit" arrow :disabled="!selectedService">Continuar</B>
+                    <div class="form-actions"><span/><B :disabled="!selectedService" arrow type="submit">Continuar</B>
                     </div>
                 </form>
             </v-card>
@@ -132,28 +134,28 @@ function save(toRequest) {
                 <p>Revisá las opciones de {{ selectedService?.name }}. La referencia se actualiza según tu elección.</p>
                 <form @submit.prevent="step = 3">
                     <template v-for="question in data.questions" :key="question.id">
-                        <fieldset v-if="question.input_type === 'multiple_choice'" class="question-group"
-                                  :aria-invalid="!!form.errors['answers.' + question.id]">
+                        <fieldset v-if="question.input_type === 'multiple_choice'" :aria-invalid="!!form.errors['answers.' + question.id]"
+                                  class="question-group">
                             <legend>{{ question.question }}</legend>
                             <label v-for="option in question.options" :key="option.id" class="select-row"><input
-                                v-model="form.answers[question.id]" type="checkbox"
-                                :value="String(option.id)">{{ option.label }}</label>
+                                v-model="form.answers[question.id]" :value="String(option.id)"
+                                type="checkbox">{{ option.label }}</label>
                             <small v-if="form.errors['answers.' + question.id]" class="error"
                                    role="alert">{{ form.errors['answers.' + question.id] }}</small>
                         </fieldset>
                         <SelectorSegmentado v-else-if="esSelectorTipoCliente(question)"
-                                            v-model="form.answers[question.id]" :label="question.question"
-                                            :options="question.options" :error="form.errors['answers.' + question.id]"/>
-                        <F v-else v-model="form.answers[question.id]" :label="question.question"
-                           :type="question.input_type === 'single_choice' ? 'select' : question.input_type === 'number' ? 'number' : 'textarea'"
-                           :options="question.options?.map(option => ({ value: option.id, label: option.label }))"
-                           required :min="question.input_type === 'number' ? 1 : undefined"
+                                            v-model="form.answers[question.id]" :error="form.errors['answers.' + question.id]"
+                                            :label="question.question" :options="question.options"/>
+                        <F v-else v-model="form.answers[question.id]" :error="form.errors['answers.' + question.id]"
+                           :label="question.question"
                            :max="question.input_type === 'number' ? 10000 : undefined"
-                           :maxlength="question.input_type === 'text' ? 5000 : undefined"
-                           :error="form.errors['answers.' + question.id]"/>
+                           :maxlength="question.input_type === 'text' ? 5000 : undefined" :min="question.input_type === 'number' ? 1 : undefined"
+                           :options="question.options?.map(option => ({ value: option.id, label: option.label }))"
+                           :type="question.input_type === 'single_choice' ? 'select' : question.input_type === 'number' ? 'number' : 'textarea'"
+                           required/>
                     </template>
-                    <div class="form-actions"><B variant="secondary" @click="step = 1">Anterior</B><B type="submit"
-                                                                                                      arrow>Revisar
+                    <div class="form-actions"><B variant="secondary" @click="step = 1">Anterior</B><B arrow
+                                                                                                      type="submit">Revisar
                         respuestas</B></div>
                 </form>
             </v-card>
@@ -166,8 +168,8 @@ function save(toRequest) {
                         servicio</B></div>
                     <div v-for="question in data.questions" :key="question.id"><span>{{
                             question.question
-                        }}</span><strong>{{ answerLabel(question) }}</strong><B variant="ghost"
-                                                                                :aria-label="'Editar respuesta: ' + question.question"
+                        }}</span><strong>{{ answerLabel(question) }}</strong><B :aria-label="'Editar respuesta: ' + question.question"
+                                                                                variant="ghost"
                                                                                 @click="step = 2">Editar</B></div>
                 </div>
                 <p class="estimate-note">Al confirmar, synaux calcula la referencia y conserva las respuestas para tu
@@ -186,23 +188,23 @@ function save(toRequest) {
             </div>
 
             <aside class="estimator-reference">
-                <PrevisualizacionCliente v-if="step === 2 || step === 3" :preview="live.result" :loading="live.loading"
-                                         :error="live.error" :requested="live.requested"
+                <PrevisualizacionCliente v-if="step === 2 || step === 3" :error="live.error" :loading="live.loading"
+                                         :preview="live.result" :requested="live.requested"
                                          empty-message="Completá las respuestas para actualizar el importe."/>
-                <ServiceReference v-else :service="selectedService" :reference="currentReference"/>
+                <ServiceReference v-else :reference="currentReference" :service="selectedService"/>
                 <v-card v-if="!selectedService" class="card reference-empty"><h3>Referencia del servicio</h3>
                     <p>Elegí un servicio para ver su alcance y la referencia de precio disponible.</p></v-card>
                 <p class="estimate-note">Podés revisar los datos antes de enviar una solicitud a synaux.</p>
             </aside>
         </div>
 
-        <EstimateResult v-else-if="data.pending" :result="data.pending" :preview="Boolean(data.preview)"
+        <EstimateResult v-else-if="data.pending" :preview="Boolean(data.preview)" :result="data.pending"
                         show-deliverables>
             <template v-if="$page.props.auth || data.preview">
                 <B :disabled="saveForm.processing" arrow @click="save(true)">Continuar con la solicitud</B>
-                <B variant="secondary" :disabled="saveForm.processing" @click="save(false)">Guardar estimación</B>
+                <B :disabled="saveForm.processing" variant="secondary" @click="save(false)">Guardar estimación</B>
             </template>
-            <B v-else href="/ingresar" arrow>Ingresar para solicitar presupuesto</B>
+            <B v-else arrow href="/ingresar">Ingresar para solicitar presupuesto</B>
             <B variant="secondary" @click="step = 2">Editar respuestas</B>
             <ReiniciarEstimacion :deshabilitado="saveForm.processing"/>
         </EstimateResult>

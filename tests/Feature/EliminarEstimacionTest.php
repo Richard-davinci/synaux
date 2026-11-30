@@ -17,10 +17,14 @@ class EliminarEstimacionTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
+    public function test_deletion_requires_authentication_confirmation_and_ownership(): void
     {
-        parent::setUp();
-        $this->seed([SynauxCatalogSeeder::class, SynauxInstitutionalTariffSeeder::class]);
+        $owner = User::factory()->create();
+        [$id] = $this->estimate($owner);
+        $this->delete('/estimaciones/' . $id, ['confirmed' => true])->assertRedirect('/ingresar');
+        $this->actingAs(User::factory()->create())->delete('/estimaciones/' . $id, ['confirmed' => true])->assertNotFound();
+        $this->actingAs($owner)->delete('/estimaciones/' . $id, ['confirmed' => false])->assertSessionHasErrors('confirmed');
+        $this->assertDatabaseHas('estimates', ['id' => $id, 'deleted_at' => null]);
     }
 
     private function estimate(User $owner): array
@@ -31,16 +35,6 @@ class EliminarEstimacionTest extends TestCase
         $answers = $this->respuestasValidas('sitio-institucional');
         $calculation = $catalog->calculate('sitio-institucional', $answers);
         return [app(EstimateStore::class)->save($owner->id, $calculation), $calculation];
-    }
-
-    public function test_deletion_requires_authentication_confirmation_and_ownership(): void
-    {
-        $owner = User::factory()->create();
-        [$id] = $this->estimate($owner);
-        $this->delete('/estimaciones/' . $id, ['confirmed' => true])->assertRedirect('/ingresar');
-        $this->actingAs(User::factory()->create())->delete('/estimaciones/' . $id, ['confirmed' => true])->assertNotFound();
-        $this->actingAs($owner)->delete('/estimaciones/' . $id, ['confirmed' => false])->assertSessionHasErrors('confirmed');
-        $this->assertDatabaseHas('estimates', ['id' => $id, 'deleted_at' => null]);
     }
 
     public function test_deleted_estimates_disappear_from_list_detail_and_new_request_entry(): void
@@ -76,7 +70,6 @@ class EliminarEstimacionTest extends TestCase
         $this->get('/solicitudes/' . $requestId)->assertOk();
     }
 
-    // El reinicio borra solo el avance de sesión; los borradores identificados y estimaciones guardadas permanecen.
     public function test_restarting_a_calculation_clears_only_the_unsaved_journey(): void
     {
         $owner = User::factory()->create();
@@ -97,6 +90,8 @@ class EliminarEstimacionTest extends TestCase
         $this->assertDatabaseHas('estimates', ['id' => $id, 'deleted_at' => null]);
     }
 
+    // El reinicio borra solo el avance de sesión; los borradores identificados y estimaciones guardadas permanecen.
+
     public function test_explicitly_saving_the_same_calculation_recovers_its_original_record(): void
     {
         $owner = User::factory()->create();
@@ -105,5 +100,11 @@ class EliminarEstimacionTest extends TestCase
         $this->withSession(['pending_estimate' => $calculation])->post('/acciones/guardar-estimacion')->assertRedirect('/estimaciones/' . $id);
         $this->assertDatabaseCount('estimates', 1);
         $this->assertDatabaseHas('estimates', ['id' => $id, 'deleted_at' => null, 'price_min' => $calculation['min']]);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([SynauxCatalogSeeder::class, SynauxInstitutionalTariffSeeder::class]);
     }
 }

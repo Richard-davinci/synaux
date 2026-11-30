@@ -14,18 +14,18 @@ const emit = defineEmits(['add-item']);
     <h2>Definí los servicios</h2>
     <p>Describí el alcance y definí el importe de cada concepto.</p>
     <div v-for="(item, index) in quote.items" :key="index" class="quote-item">
-        <div class="context-heading"><h3>Concepto {{ index + 1 }}</h3><B variant="secondary" compact
-                                                                         :disabled="quote.items.length === 1 || quote.processing"
-                                                                         :aria-label="'Quitar concepto ' + (index + 1)"
+        <div class="context-heading"><h3>Concepto {{ index + 1 }}</h3><B :aria-label="'Quitar concepto ' + (index + 1)" :disabled="quote.items.length === 1 || quote.processing"
+                                                                         compact
+                                                                         variant="secondary"
                                                                          @click="quote.items.splice(index, 1)">Quitar</B>
         </div>
-        <F v-model="item.description" label="Servicio y entregables" type="textarea" maxlength="2000"
-           :error="quote.errors['items.' + index + '.description']" required/>
-        <F v-model="item.unit_price" :label="'Importe del concepto · ' + quote.currency_code" type="number" min="0"
-           max="100000000" step="0.01" :error="quote.errors['items.' + index + '.unit_price']"
-           :hint="priceHint(item.reference)" required/>
+        <F v-model="item.description" :error="quote.errors['items.' + index + '.description']" label="Servicio y entregables" maxlength="2000"
+           required type="textarea"/>
+        <F v-model="item.unit_price" :error="quote.errors['items.' + index + '.unit_price']" :hint="priceHint(item.reference)" :label="'Importe del concepto · ' + quote.currency_code"
+           max="100000000" min="0" required
+           step="0.01" type="number"/>
     </div>
-    <B variant="secondary" compact :disabled="quote.items.length >= 100 || quote.processing" @click="emit('add-item')">Agregar
+    <B :disabled="quote.items.length >= 100 || quote.processing" compact variant="secondary" @click="emit('add-item')">Agregar
         concepto</B>
 </template>
 

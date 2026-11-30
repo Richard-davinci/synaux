@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Schema;
 // Evalúa predicados por identidad; las unidades y el dinero solo se resuelven en ServiceCatalog.
 final class ReglasCombinadas
 {
-    public function __construct(private VisibilidadPreguntas $visibilidad) {}
+    public function __construct(private VisibilidadPreguntas $visibilidad)
+    {
+    }
 
     public function activadas(int $servicio, array $preguntas, array $respuestas): array
     {
@@ -22,8 +24,8 @@ final class ReglasCombinadas
                 $opcion = $pregunta ? collect($pregunta['options'])->firstWhere('id', $condicion->option_id) : null;
                 $valida = $pregunta && $opcion && ($pregunta['service_id'] === null || (int)$pregunta['service_id'] === $servicio);
                 $cumplida = $valida && $this->visibilidad->coincide($pregunta, [
-                    'visibility_option_id' => $condicion->option_id, 'visibility_operator' => $condicion->operador,
-                ], $respuestas);
+                        'visibility_option_id' => $condicion->option_id, 'visibility_operator' => $condicion->operador,
+                    ], $respuestas);
                 $condiciones[] = ['question_id' => $condicion->question_id, 'option_id' => $condicion->option_id,
                     'operador' => $condicion->operador, 'pregunta' => $pregunta['question'] ?? null,
                     'respuesta' => $opcion->label ?? null, 'cumplida' => (bool)$cumplida];

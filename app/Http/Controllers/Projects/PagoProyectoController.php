@@ -60,6 +60,29 @@ class PagoProyectoController extends Controller
     }
 
     // Gestión confirma la acreditación o devuelve una observación sobre el intento que tiene abierto.
+
+    private function presupuesto(Request $request, int $proyecto): array
+    {
+        $usuario = $request->user();
+        $version = DB::table('projects')->where('id', $proyecto)->value('accepted_budget_version_id') ?? abort(404);
+
+        return $this->presupuestos->quotes($usuario->id, $usuario->puedeGestionarSynaux(), id: $version)[0] ?? abort(404);
+    }
+
+    // El archivo queda fuera de la carpeta pública y se descarga solo después de comprobar el acceso.
+
+    private function esCliente(Request $request, array $presupuesto): bool
+    {
+        return (int)($presupuesto['request_owner'] ?? $presupuesto['client_user_id']) === (int)$request->user()->id;
+    }
+
+    // Reutiliza la autorización del presupuesto aceptado y verifica que el pago pertenezca al proyecto de la URL.
+
+    private function consultaPago(int $proyecto, int $pago)
+    {
+        return DB::table('proyecto_pagos')->where('project_id', $proyecto)->where('id', $pago);
+    }
+
     public function revisar(Request $request, int $proyecto, int $pago)
     {
         abort_unless($request->user()->puedeGestionarSynaux(), 403);
@@ -90,7 +113,6 @@ class PagoProyectoController extends Controller
         return back()->with('notice', $datos['decision'] === 'confirmado' ? 'Pago confirmado.' : 'Observación enviada.');
     }
 
-    // El archivo queda fuera de la carpeta pública y se descarga solo después de comprobar el acceso.
     public function descargar(Request $request, int $proyecto, int $pago)
     {
         $presupuesto = $this->presupuesto($request, $proyecto);
@@ -102,24 +124,5 @@ class PagoProyectoController extends Controller
         return $disco->download($ruta, 'comprobante-' . $pago . '.' . pathinfo($ruta, PATHINFO_EXTENSION), [
             'Content-Type' => 'application/octet-stream', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store',
         ]);
-    }
-
-    // Reutiliza la autorización del presupuesto aceptado y verifica que el pago pertenezca al proyecto de la URL.
-    private function presupuesto(Request $request, int $proyecto): array
-    {
-        $usuario = $request->user();
-        $version = DB::table('projects')->where('id', $proyecto)->value('accepted_budget_version_id') ?? abort(404);
-
-        return $this->presupuestos->quotes($usuario->id, $usuario->puedeGestionarSynaux(), id: $version)[0] ?? abort(404);
-    }
-
-    private function esCliente(Request $request, array $presupuesto): bool
-    {
-        return (int)($presupuesto['request_owner'] ?? $presupuesto['client_user_id']) === (int)$request->user()->id;
-    }
-
-    private function consultaPago(int $proyecto, int $pago)
-    {
-        return DB::table('proyecto_pagos')->where('project_id', $proyecto)->where('id', $pago);
     }
 }

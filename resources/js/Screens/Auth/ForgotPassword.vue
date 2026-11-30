@@ -17,13 +17,13 @@ function send() {
 </script>
 
 <template>
-    <AuthFrame eyebrow="Bienvenido de nuevo" title="Recuperá tu acceso"
-               description="Ingresá tu correo para recibir las instrucciones de recuperación."
-               :alternative="{ prompt: '¿Ya podés ingresar?', label: 'Ingresar', href: '/ingresar' }">
+    <AuthFrame :alternative="{ prompt: '¿Ya podés ingresar?', label: 'Ingresar', href: '/ingresar' }" description="Ingresá tu correo para recibir las instrucciones de recuperación."
+               eyebrow="Bienvenido de nuevo"
+               title="Recuperá tu acceso">
         <form @submit.prevent="send">
-            <F v-model="form.email" label="Correo electrónico" type="email" autocomplete="email" required
-               :error="form.errors.email"/>
-            <B type="submit" :disabled="form.processing">Enviar instrucciones</B>
+            <F v-model="form.email" :error="form.errors.email" autocomplete="email" label="Correo electrónico" required
+               type="email"/>
+            <B :disabled="form.processing" type="submit">Enviar instrucciones</B>
         </form>
     </AuthFrame>
 </template>

@@ -1,32 +1,32 @@
 [
-  {
-    "name": "03-chips-escritorio",
-    "viewport": 1440,
-    "scroll": 1440
-  },
-  {
-    "name": "04-chips-movil",
-    "viewport": 375,
-    "scroll": 375
-  },
-  {
-    "name": "05-central-movil",
-    "viewport": 375,
-    "scroll": 375
-  },
-  {
-    "name": "06-simulador-escritorio",
-    "viewport": 1440,
-    "scroll": 1440
-  },
-  {
-    "name": "07-simulador-movil",
-    "viewport": 375,
-    "scroll": 375
-  },
-  {
-    "name": "09-cliente-movil",
-    "viewport": 375,
-    "scroll": 375
-  }
+    {
+        "name": "03-chips-escritorio",
+        "viewport": 1440,
+        "scroll": 1440
+    },
+    {
+        "name": "04-chips-movil",
+        "viewport": 375,
+        "scroll": 375
+    },
+    {
+        "name": "05-central-movil",
+        "viewport": 375,
+        "scroll": 375
+    },
+    {
+        "name": "06-simulador-escritorio",
+        "viewport": 1440,
+        "scroll": 1440
+    },
+    {
+        "name": "07-simulador-movil",
+        "viewport": 375,
+        "scroll": 375
+    },
+    {
+        "name": "09-cliente-movil",
+        "viewport": 375,
+        "scroll": 375
+    }
 ]

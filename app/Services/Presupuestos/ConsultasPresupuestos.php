@@ -7,17 +7,6 @@ use Illuminate\Support\Facades\DB;
 class ConsultasPresupuestos
 {
     // La vista, el PDF y el plan de pago comparten el mismo total en centavos.
-    public static function importes(iterable $items, float $iva): array
-    {
-        $subtotal = 0;
-        foreach ($items as $item) {
-            $subtotal += (int)round(data_get($item, 'quantity') * data_get($item, 'unit_price') * 100);
-        }
-
-        return [$subtotal, (int)round($subtotal * (1 + $iva / 100))];
-    }
-
-    // Resuelve los dos orígenes del presupuesto y filtra versiones según cliente, emisor y estado.
     public function quotes(?int $userId, bool $management = false, ?int $id = null, ?int $budgetId = null, ?int $requestId = null): array
     {
         // Los dos orígenes del DER (solicitud directa o propuesta elegida) se resuelven antes de autorizar.
@@ -43,5 +32,17 @@ class ConsultasPresupuestos
                     'current' => (int)$latestSent === (int)$v->version_number,
                     'display_status' => $v->status === 'sent' && $v->valid_until < today()->toDateString() ? 'expired' : ($external && $v->status === 'sent' ? 'issued' : $v->status)];
             })->values()->all();
+    }
+
+    // Resuelve los dos orígenes del presupuesto y filtra versiones según cliente, emisor y estado.
+
+    public static function importes(iterable $items, float $iva): array
+    {
+        $subtotal = 0;
+        foreach ($items as $item) {
+            $subtotal += (int)round(data_get($item, 'quantity') * data_get($item, 'unit_price') * 100);
+        }
+
+        return [$subtotal, (int)round($subtotal * (1 + $iva / 100))];
     }
 }

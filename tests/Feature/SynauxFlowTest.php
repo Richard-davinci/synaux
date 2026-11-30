@@ -16,42 +16,6 @@ class SynauxFlowTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        // Esta suite verifica también los recorridos futuros del marketplace.
-        config(['synaux.stage_two_enabled' => true]);
-        $this->seed(SynauxCatalogSeeder::class);
-    }
-
-    private function account(bool $admin = false): User
-    {
-        $u = User::factory()->create();
-        if ($admin) {
-            $u->is_admin = true;
-            $u->save();
-        }
-
-        return $u;
-    }
-
-    private function projectRequest(User $owner, string $visibility = 'private'): int
-    {
-        return DB::table('project_requests')->insertGetId(['user_id' => $owner->id, 'service_id' => DB::table('services')->value('id'), 'title' => 'Proyecto de prueba', 'description' => 'Necesitamos un sitio para nuestra organización.', 'visibility' => $visibility, 'status' => 'open', 'published_at' => $visibility === 'public' ? now() : null]);
-    }
-
-    private function profile(User $owner): int
-    {
-        return DB::table('professional_profiles')->insertGetId(['user_id' => $owner->id, 'brand_name' => 'Estudio de prueba', 'headline' => 'Desarrollo web', 'bio' => 'Diseñamos experiencias digitales.', 'availability_status' => 'available', 'active' => 1]);
-    }
-
-    private function quoteData(int $id): array
-    {
-        return ['request_id' => $id, 'title' => 'Presupuesto de prueba', 'currency_code' => 'ARS', 'tax_rate' => 21, 'valid_until' => today()->addDays(14)->toDateString(), 'estimated_delivery_days' => 30, 'terms' => 'Dos revisiones y entrega acordada.', 'items' => [['description' => 'Diseño y desarrollo', 'quantity' => 1, 'unit_price' => 100000]], 'send' => true];
-    }
-
-    // Un registro público jamás puede concederse administración aunque manipule los campos enviados.
-    // El dueño puede publicar su borrador y otra cuenta no puede modificarlo.
     public function test_only_the_owner_can_publish_a_saved_request_draft(): void
     {
         $owner = User::factory()->create();
@@ -74,7 +38,6 @@ class SynauxFlowTest extends TestCase
         $this->actingAs($owner)->post('/acciones/solicitud', $publication)->assertRedirect('/solicitudes/' . $id);
         $this->assertDatabaseHas('project_requests', ['id' => $id, 'status' => 'open']);
     }
-
 
     public function test_registration_cannot_grant_management_access(): void
     {
@@ -99,7 +62,25 @@ class SynauxFlowTest extends TestCase
         $this->actingAs($owner)->get('/solicitudes/' . $id)->assertOk();
     }
 
-    // Sin tarifario completo no se inventa un importe cero; el resultado requiere revisión profesional.
+    private function account(bool $admin = false): User
+    {
+        $u = User::factory()->create();
+        if ($admin) {
+            $u->is_admin = true;
+            $u->save();
+        }
+
+        return $u;
+    }
+
+    private function projectRequest(User $owner, string $visibility = 'private'): int
+    {
+        return DB::table('project_requests')->insertGetId(['user_id' => $owner->id, 'service_id' => DB::table('services')->value('id'), 'title' => 'Proyecto de prueba', 'description' => 'Necesitamos un sitio para nuestra organización.', 'visibility' => $visibility, 'status' => 'open', 'published_at' => $visibility === 'public' ? now() : null]);
+    }
+
+    // Un registro público jamás puede concederse administración aunque manipule los campos enviados.
+    // El dueño puede publicar su borrador y otra cuenta no puede modificarlo.
+
     public function test_estimate_is_preserved_through_registration_and_saved_once(): void
     {
         $answers = DB::table('estimator_questions')->where('service_id', DB::table('services')->where('slug', 'sitio-institucional')->value('id'))->get()->mapWithKeys(fn($q) => [$q->id => (string)DB::table('estimator_options')->where('question_id', $q->id)->value('id')])->all();
@@ -114,7 +95,6 @@ class SynauxFlowTest extends TestCase
         $this->get('/solicitudes/nueva?estimacion=' . $id)->assertInertia(fn(Assert $p) => $p->component('EspacioTrabajo')->where('selectedEstimate.id', $id));
     }
 
-    // Entrar en una cuenta existente recupera el resultado y las respuestas del servicio original.
     public function test_login_resumes_the_estimate_for_the_original_service(): void
     {
         $user = User::factory()->create();
@@ -140,8 +120,6 @@ class SynauxFlowTest extends TestCase
         );
     }
 
-
-    // Recorre el MVP privado con los formularios reales, desde el estimador hasta el proyecto.
     public function test_private_estimate_becomes_a_project_after_management_quotes_it(): void
     {
         $client = $this->account();
@@ -183,8 +161,23 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseCount('projects', 1);
     }
 
+    // Sin tarifario completo no se inventa un importe cero; el resultado requiere revisión profesional.
 
-    // La preparación del servicio no publica precios ni convierte una referencia ausente en un importe cero.
+    private function profile(User $owner): int
+    {
+        return DB::table('professional_profiles')->insertGetId(['user_id' => $owner->id, 'brand_name' => 'Estudio de prueba', 'headline' => 'Desarrollo web', 'bio' => 'Diseñamos experiencias digitales.', 'availability_status' => 'available', 'active' => 1]);
+    }
+
+    // Entrar en una cuenta existente recupera el resultado y las respuestas del servicio original.
+
+    private function quoteData(int $id): array
+    {
+        return ['request_id' => $id, 'title' => 'Presupuesto de prueba', 'currency_code' => 'ARS', 'tax_rate' => 21, 'valid_until' => today()->addDays(14)->toDateString(), 'estimated_delivery_days' => 30, 'terms' => 'Dos revisiones y entrega acordada.', 'items' => [['description' => 'Diseño y desarrollo', 'quantity' => 1, 'unit_price' => 100000]], 'send' => true];
+    }
+
+
+    // Recorre el MVP privado con los formularios reales, desde el estimador hasta el proyecto.
+
     public function test_institutional_service_without_a_published_tariff_requires_professional_review(): void
     {
         $this->seed(\Database\Seeders\SynauxInstitutionalTariffSeeder::class);
@@ -205,7 +198,9 @@ class SynauxFlowTest extends TestCase
         $this->assertCount(4, $catalog->questions($service['database_id']));
     }
 
-    // Omitir estimate_id no permite cambiar el servicio de una solicitud basada en una estimación.
+
+    // La preparación del servicio no publica precios ni convierte una referencia ausente en un importe cero.
+
     public function test_request_draft_keeps_its_estimate_service_when_the_id_is_omitted(): void
     {
         $owner = $this->account();
@@ -227,7 +222,8 @@ class SynauxFlowTest extends TestCase
         $this->post('/acciones/solicitud', [...$data, 'service_id' => $service])->assertSessionHasNoErrors()->assertRedirect('/solicitudes/' . $id);
     }
 
-    // El servidor usa la categoría del catálogo y rechaza servicios retirados para nuevos pedidos.
+    // Omitir estimate_id no permite cambiar el servicio de una solicitud basada en una estimación.
+
     public function test_new_request_uses_the_catalog_category_and_requires_an_active_service(): void
     {
         $owner = $this->account();
@@ -243,7 +239,8 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseCount('project_requests', 1);
     }
 
-    // Las áreas de Gestión y Administración aplican el mismo permiso en lectura y escritura.
+    // El servidor usa la categoría del catálogo y rechaza servicios retirados para nuevos pedidos.
+
     public function test_management_routes_require_the_persisted_management_permission(): void
     {
         $this->get('/gestion')->assertRedirect('/ingresar');
@@ -255,7 +252,8 @@ class SynauxFlowTest extends TestCase
         $this->get('/admin/tarifario')->assertOk();
     }
 
-    // El pedido conserva contacto y adicionales privados; cada presupuesto mantiene la identidad de su versión.
+    // Las áreas de Gestión y Administración aplican el mismo permiso en lectura y escritura.
+
     public function test_request_contact_and_additional_services_flow_into_a_private_budget_pdf(): void
     {
         $client = $this->account();
@@ -289,7 +287,8 @@ class SynauxFlowTest extends TestCase
         $this->actingAs($this->account())->get('/presupuestos/' . $version->id . '/pdf')->assertNotFound();
     }
 
-    // Gestión puede emitir y versionar para un contacto externo sin crear una solicitud ni una cuenta.
+    // El pedido conserva contacto y adicionales privados; cada presupuesto mantiene la identidad de su versión.
+
     public function test_management_can_issue_and_download_a_direct_external_budget(): void
     {
         $manager = $this->account(true);
@@ -329,7 +328,8 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseCount('synaux_notifications', 0);
     }
 
-    // Gestión recibe el pedido al enviarlo; el borrador continúa reservado a su dueño.
+    // Gestión puede emitir y versionar para un contacto externo sin crear una solicitud ni una cuenta.
+
     public function test_management_cannot_read_a_client_request_draft_before_submission(): void
     {
         $client = $this->account();
@@ -340,13 +340,14 @@ class SynauxFlowTest extends TestCase
         $this->get('/solicitudes/' . $id)->assertOk();
     }
 
+    // Gestión recibe el pedido al enviarlo; el borrador continúa reservado a su dueño.
+
     public function test_estimator_rejects_forged_options(): void
     {
         $qid = DB::table('estimator_questions')->value('id');
         $this->from('/estimador?paso=2')->post('/estimador/calcular', ['service' => 'sitio-institucional', 'answers' => [$qid => 999999]])->assertSessionHasErrors('answers.' . $qid)->assertSessionMissing('pending_estimate');
     }
 
-    // Si el pedido se cierra mientras se edita, el borrador se conserva y el aviso vuelve al formulario.
     public function test_closed_request_returns_a_field_error_without_overwriting_the_budget_draft(): void
     {
         $client = $this->account();
@@ -367,7 +368,8 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseCount('projects', 0);
     }
 
-    // El presupuesto enviado se conserva al emitir otra versión, y solo la vigente puede aceptarse.
+    // Si el pedido se cierra mientras se edita, el borrador se conserva y el aviso vuelve al formulario.
+
     public function test_budget_versions_and_acceptance_create_exactly_one_project(): void
     {
         $client = $this->account();
@@ -397,7 +399,8 @@ class SynauxFlowTest extends TestCase
             ->has('historialPresupuestos', 1)->where('historialPresupuestos.0.id', $v1->id));
     }
 
-    // Rechazar conserva el documento, no crea un proyecto y bloquea decisiones posteriores sobre esa versión.
+    // El presupuesto enviado se conserva al emitir otra versión, y solo la vigente puede aceptarse.
+
     public function test_budget_rejection_preserves_the_document_without_creating_a_project(): void
     {
         $client = $this->account();
@@ -433,6 +436,8 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseCount('projects', 0);
     }
 
+    // Rechazar conserva el documento, no crea un proyecto y bloquea decisiones posteriores sobre esa versión.
+
     public function test_budget_drafts_and_expired_versions_cannot_be_accepted(): void
     {
         $client = $this->account();
@@ -447,7 +452,6 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseCount('projects', 0);
     }
 
-    // La invitación privada se vuelve legible solo para su destinatario después de aceptarla.
     public function test_private_invitation_and_professional_selection_flow(): void
     {
         $client = $this->account();
@@ -470,7 +474,8 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseCount('budget_versions', 1);
     }
 
-    // El contacto heredado solo se entrega al dueño o Gestión; nunca se incorpora al muro público.
+    // La invitación privada se vuelve legible solo para su destinatario después de aceptarla.
+
     public function test_legacy_request_contact_is_available_to_management_and_stays_private(): void
     {
         $client = $this->account();
@@ -484,6 +489,8 @@ class SynauxFlowTest extends TestCase
             ->missing('opportunities.0.contact')->missing('opportunities.0.contact_email'));
         $this->actingAs($this->account())->get('/solicitudes/' . $id)->assertNotFound();
     }
+
+    // El contacto heredado solo se entrega al dueño o Gestión; nunca se incorpora al muro público.
 
     public function test_public_wall_does_not_include_private_answers_or_owner_contacts(): void
     {
@@ -501,7 +508,6 @@ class SynauxFlowTest extends TestCase
         $this->actingAs($this->account(true))->get('/gestion/contactos')->assertInertia(fn(Assert $p) => $p->has('inquiries', 1));
     }
 
-    // Recorre las referencias de diseño y los estados funcionales y prueba que sus datos no crean cuentas ni permisos de sesión.
     public function test_every_figma_reference_state_renders_without_authenticating_a_user(): void
     {
         $screens = json_decode(file_get_contents(resource_path('reference/screens.json')), true);
@@ -516,7 +522,8 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseCount('tariff_versions', 0);
     }
 
-    // La edición del tarifario conserva el cálculo anterior y un tarifario incompleto no puede activarse.
+    // Recorre las referencias de diseño y los estados funcionales y prueba que sus datos no crean cuentas ni permisos de sesión.
+
     public function test_automatic_prices_use_versioned_tariffs_and_snapshot_currency(): void
     {
         $admin = $this->account(true);
@@ -541,6 +548,8 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseHas('estimates', ['currency_snapshot' => 'USD', 'price_min' => 240, 'price_max' => 280]);
     }
 
+    // La edición del tarifario conserva el cálculo anterior y un tarifario incompleto no puede activarse.
+
     public function test_question_options_are_deactivated_without_destroying_history(): void
     {
         $this->actingAs($this->account(true));
@@ -552,7 +561,6 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseHas('estimation_rules', ['estimator_option_id' => $option->id]);
     }
 
-    // La portada se sirve desde Laravel con permisos, sin depender de enlaces simbólicos de Windows/Drive.
     public function test_portfolio_upload_and_private_image_permissions(): void
     {
         Storage::fake('public');
@@ -583,7 +591,8 @@ class SynauxFlowTest extends TestCase
         $this->actingAs($owner)->get($work->cover_path)->assertOk();
     }
 
-    // La galería acepta reordenar, reemplazar y quitar archivos del trabajo propio en un solo envío.
+    // La portada se sirve desde Laravel con permisos, sin depender de enlaces simbólicos de Windows/Drive.
+
     public function test_portfolio_gallery_can_be_edited_without_overwriting_a_stale_selection(): void
     {
         Storage::fake('public');
@@ -639,6 +648,8 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseHas('portfolio_projects', ['id' => $work->id, 'cover_path' => null]);
     }
 
+    // La galería acepta reordenar, reemplazar y quitar archivos del trabajo propio en un solo envío.
+
     public function test_project_progress_can_be_updated_only_by_issuer_or_management(): void
     {
         $client = $this->account();
@@ -690,5 +701,13 @@ class SynauxFlowTest extends TestCase
         $this->assertDatabaseCount('project_updates', 3);
         $this->assertDatabaseHas('project_updates', ['project_id' => $project, 'progress' => 80, 'next_steps' => $next['next_steps']]);
 
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Esta suite verifica también los recorridos futuros del marketplace.
+        config(['synaux.stage_two_enabled' => true]);
+        $this->seed(SynauxCatalogSeeder::class);
     }
 }

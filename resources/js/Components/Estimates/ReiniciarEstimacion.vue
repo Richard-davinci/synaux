@@ -18,16 +18,18 @@ function reiniciar() {
 </script>
 
 <template>
-    <SidePanel v-model="abierto" title="Empezar de nuevo" max-width="440" :persistent="form.processing">
+    <SidePanel v-model="abierto" :persistent="form.processing" max-width="440" title="Empezar de nuevo">
         <template #activator="{props: activador}">
-            <B v-bind="activador" variant="secondary" :disabled="deshabilitado"><I name="restart" class="reinicio-icono"/>Empezar de nuevo</B>
+            <B :disabled="deshabilitado" v-bind="activador" variant="secondary"><I class="reinicio-icono"
+                                                                                   name="restart"/>Empezar de
+                nuevo</B>
         </template>
         <section class="reiniciar-estimacion">
             <h2>¿Querés empezar de nuevo?</h2>
             <p>Se descartará lo que completaste en esta estimación y volverás al primer paso.</p>
             <p v-if="form.errors.confirmed" class="error" role="alert">{{ form.errors.confirmed }}</p>
             <div class="acciones-reinicio">
-                <B variant="secondary" :disabled="form.processing" @click="abierto = false">Cancelar</B>
+                <B :disabled="form.processing" variant="secondary" @click="abierto = false">Cancelar</B>
                 <B :disabled="form.processing"
                    @click="reiniciar">{{ form.processing ? 'Reiniciando…' : 'Descartar y reiniciar' }}</B>
             </div>
@@ -37,7 +39,13 @@ function reiniciar() {
 
 <style scoped>
 /* Las acciones del panel mantienen espacio para envolver en pantallas angostas. */
-.reinicio-icono { width:18px; height:18px; margin-right:8px; flex-shrink:0; }
+.reinicio-icono {
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
 .reiniciar-estimacion {
     padding: 24px;
 }

@@ -16,14 +16,65 @@ class ServiceConfigurationTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
+    public function test_old_sections_redirect_to_service_configuration(): void
     {
-        parent::setUp();
-        $this->seed([SynauxCatalogSeeder::class, SynauxInstitutionalTariffSeeder::class, SynauxLandingTariffSeeder::class]);
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $id = DB::table('services')->orderBy('id')->value('id');
+        foreach (['preguntas' => 'preguntas', 'componentes' => 'precios', 'reglas' => 'estimacion'] as $old => $tab) {
+            $this->get('/admin/' . $old)->assertRedirect("/admin/servicios/$id/editar?config=$tab");
+        }
     }
 
     // Completa las preguntas obligatorias con la primera opción válida para comparar el motor antes y después de editar.
+
+    public function test_unused_unpriced_concept_can_be_deleted_with_its_empty_metadata(): void
+    {
+        $c = $this->conceptoParaBaja();
+        app(\App\Services\Admin\PreciosCatalogo::class)->guardarModalidad($c->id, false, 'tarifario');
+        $prices = DB::table('component_prices')->get()->toJson();
+        $versions = DB::table('tariff_versions')->get()->toJson();
+        $this->delete('/admin/catalogo/componentes/' . $c->id, ['service_id' => $c->service_id])->assertSessionHasNoErrors()->assertSessionHas('notice', 'Concepto eliminado.');
+        $this->assertDatabaseMissing('service_components', ['id' => $c->id]);
+        $this->assertDatabaseMissing('modalidades_precio_adicionales', ['service_component_id' => $c->id]);
+        $this->assertSame($prices, DB::table('component_prices')->get()->toJson());
+        $this->assertSame($versions, DB::table('tariff_versions')->get()->toJson());
+    }
+
+    private function conceptoParaBaja(array $extra = []): object
+    {
+        $id = DB::table('service_components')->insertGetId([...['service_id' => DB::table('services')->where('slug', 'sitio-institucional')->value('id'),
+            'name' => 'Concepto QA para eliminar', 'slug' => 'baja-' . bin2hex(random_bytes(4)), 'description' => 'Prueba aislada', 'unit_code' => 'unidad'], ...$extra]);
+        return DB::table('service_components')->find($id);
+    }
+
+    // Fixtures de baja independientes de los conceptos comerciales precargados en la base aislada.
+
+    public function test_concept_prices_and_inactive_rules_prevent_deletion(): void
+    {
+        foreach (['precio', 'regla', 'cantidad', 'combinada', 'porcentaje'] as $tipo) {
+            $c = $this->conceptoParaBaja();
+            if ($tipo === 'precio') DB::table('component_prices')->insert(['service_component_id' => $c->id, 'tariff_version_id' => DB::table('tariff_versions')->value('id'), 'price_min' => 0, 'price_max' => 0]);
+            if ($tipo === 'regla') DB::table('estimation_rules')->insert(['service_component_id' => $c->id, 'estimator_option_id' => DB::table('estimator_options')->value('id'), 'quantity' => 1, 'active' => false]);
+            if ($tipo === 'cantidad') DB::table('estimator_questions')->insert(['service_id' => $c->service_id, 'question' => 'Cantidad QA', 'input_type' => 'number', 'quantity_component_id' => $c->id]);
+            if ($tipo === 'combinada') DB::table('reglas_combinadas')->insert(['service_id' => $c->service_id, 'service_component_id' => $c->id, 'nombre' => 'Regla QA', 'combinador' => 'and', 'quantity' => 1, 'huella' => hash('sha256', (string)$c->id), 'active' => false]);
+            if ($tipo === 'porcentaje') app(\App\Services\Admin\PreciosCatalogo::class)->guardarModalidad($c->id, false, 'tarifario', ['tipo_importe' => 'porcentaje', 'porcentaje' => 0]);
+            $this->delete('/admin/catalogo/componentes/' . $c->id, ['service_id' => $c->service_id])->assertSessionHasErrors('eliminar_catalogo');
+            $this->assertDatabaseHas('service_components', ['id' => $c->id]);
+        }
+    }
+
+    public function test_concept_in_a_deleted_estimate_snapshot_cannot_be_deleted(): void
+    {
+        $c = $this->conceptoParaBaja(['is_default' => true, 'default_quantity' => 1]);
+        $catalog = app(ServiceCatalog::class);
+        $calculation = $catalog->calculate('sitio-institucional', $this->respuestasDePrueba($catalog, 'sitio-institucional'));
+        $id = app(\App\Services\Estimates\EstimateStore::class)->save(auth()->id(), $calculation);
+        DB::table('estimates')->where('id', $id)->update(['deleted_at' => now()]);
+        $before = DB::table('estimates')->find($id)->items_snapshot;
+        $this->delete('/admin/catalogo/componentes/' . $c->id, ['service_id' => $c->service_id])->assertSessionHasErrors('eliminar_catalogo');
+        $this->assertDatabaseHas('service_components', ['id' => $c->id]);
+        $this->assertSame($before, DB::table('estimates')->find($id)->items_snapshot);
+    }
+
     private function respuestasDePrueba(ServiceCatalog $catalog, string $slug): array
     {
         $service = $catalog->service($slug);
@@ -43,96 +94,45 @@ class ServiceConfigurationTest extends TestCase
         return $answers;
     }
 
-    public function test_old_sections_redirect_to_service_configuration(): void
-    {
-        $id = DB::table('services')->orderBy('id')->value('id');
-        foreach (['preguntas' => 'preguntas', 'componentes' => 'precios', 'reglas' => 'estimacion'] as $old => $tab) {
-            $this->get('/admin/' . $old)->assertRedirect("/admin/servicios/$id/editar?config=$tab");
-        }
-    }
-
-    // Fixtures de baja independientes de los conceptos comerciales precargados en la base aislada.
-    private function conceptoParaBaja(array $extra=[]): object
-    {
-        $id=DB::table('service_components')->insertGetId([...['service_id'=>DB::table('services')->where('slug','sitio-institucional')->value('id'),
-            'name'=>'Concepto QA para eliminar', 'slug'=>'baja-'.bin2hex(random_bytes(4)), 'description'=>'Prueba aislada', 'unit_code'=>'unidad'],...$extra]);
-        return DB::table('service_components')->find($id);
-    }
-
-    public function test_unused_unpriced_concept_can_be_deleted_with_its_empty_metadata(): void
-    {
-        $c=$this->conceptoParaBaja();
-        app(\App\Services\Admin\PreciosCatalogo::class)->guardarModalidad($c->id,false,'tarifario');
-        $prices=DB::table('component_prices')->get()->toJson();$versions=DB::table('tariff_versions')->get()->toJson();
-        $this->delete('/admin/catalogo/componentes/'.$c->id,['service_id'=>$c->service_id])->assertSessionHasNoErrors()->assertSessionHas('notice','Concepto eliminado.');
-        $this->assertDatabaseMissing('service_components',['id'=>$c->id]);
-        $this->assertDatabaseMissing('modalidades_precio_adicionales',['service_component_id'=>$c->id]);
-        $this->assertSame($prices,DB::table('component_prices')->get()->toJson());$this->assertSame($versions,DB::table('tariff_versions')->get()->toJson());
-    }
-
-    public function test_concept_prices_and_inactive_rules_prevent_deletion(): void
-    {
-        foreach (['precio','regla','cantidad','combinada','porcentaje'] as $tipo) {
-            $c=$this->conceptoParaBaja();
-            if($tipo==='precio')DB::table('component_prices')->insert(['service_component_id'=>$c->id,'tariff_version_id'=>DB::table('tariff_versions')->value('id'),'price_min'=>0,'price_max'=>0]);
-            if($tipo==='regla')DB::table('estimation_rules')->insert(['service_component_id'=>$c->id,'estimator_option_id'=>DB::table('estimator_options')->value('id'),'quantity'=>1,'active'=>false]);
-            if($tipo==='cantidad')DB::table('estimator_questions')->insert(['service_id'=>$c->service_id,'question'=>'Cantidad QA','input_type'=>'number','quantity_component_id'=>$c->id]);
-            if($tipo==='combinada')DB::table('reglas_combinadas')->insert(['service_id'=>$c->service_id,'service_component_id'=>$c->id,'nombre'=>'Regla QA','combinador'=>'and','quantity'=>1,'huella'=>hash('sha256',(string)$c->id),'active'=>false]);
-            if($tipo==='porcentaje')app(\App\Services\Admin\PreciosCatalogo::class)->guardarModalidad($c->id,false,'tarifario',['tipo_importe'=>'porcentaje','porcentaje'=>0]);
-            $this->delete('/admin/catalogo/componentes/'.$c->id,['service_id'=>$c->service_id])->assertSessionHasErrors('eliminar_catalogo');
-            $this->assertDatabaseHas('service_components',['id'=>$c->id]);
-        }
-    }
-
-    public function test_concept_in_a_deleted_estimate_snapshot_cannot_be_deleted(): void
-    {
-        $c=$this->conceptoParaBaja(['is_default'=>true,'default_quantity'=>1]);$catalog=app(ServiceCatalog::class);
-        $calculation=$catalog->calculate('sitio-institucional',$this->respuestasDePrueba($catalog,'sitio-institucional'));
-        $id=app(\App\Services\Estimates\EstimateStore::class)->save(auth()->id(),$calculation);
-        DB::table('estimates')->where('id',$id)->update(['deleted_at'=>now()]);$before=DB::table('estimates')->find($id)->items_snapshot;
-        $this->delete('/admin/catalogo/componentes/'.$c->id,['service_id'=>$c->service_id])->assertSessionHasErrors('eliminar_catalogo');
-        $this->assertDatabaseHas('service_components',['id'=>$c->id]);$this->assertSame($before,DB::table('estimates')->find($id)->items_snapshot);
-    }
-
     public function test_concept_deletion_requires_admin_ownership_and_keeps_shared_components(): void
     {
-        $c=$this->conceptoParaBaja();
-        $this->delete('/admin/catalogo/componentes/'.$c->id,['service_id'=>999999])->assertNotFound();
-        $shared=DB::table('shared_components')->insertGetId(['name'=>'Compartido QA','slug'=>'shared-baja-qa','description'=>'QA','unit_code'=>'unidad']);
-        DB::table('service_components')->where('id',$c->id)->update(['shared_component_id'=>$shared]);
-        $this->delete('/admin/catalogo/componentes/'.$c->id,['service_id'=>$c->service_id])->assertSessionHasErrors('eliminar_catalogo');
-        $this->assertDatabaseHas('shared_components',['id'=>$shared]);
-        $this->actingAs(User::factory()->create())->delete('/admin/catalogo/componentes/'.$c->id,['service_id'=>$c->service_id])->assertForbidden();
-        $this->assertDatabaseHas('service_components',['id'=>$c->id]);
+        $c = $this->conceptoParaBaja();
+        $this->delete('/admin/catalogo/componentes/' . $c->id, ['service_id' => 999999])->assertNotFound();
+        $shared = DB::table('shared_components')->insertGetId(['name' => 'Compartido QA', 'slug' => 'shared-baja-qa', 'description' => 'QA', 'unit_code' => 'unidad']);
+        DB::table('service_components')->where('id', $c->id)->update(['shared_component_id' => $shared]);
+        $this->delete('/admin/catalogo/componentes/' . $c->id, ['service_id' => $c->service_id])->assertSessionHasErrors('eliminar_catalogo');
+        $this->assertDatabaseHas('shared_components', ['id' => $shared]);
+        $this->actingAs(User::factory()->create())->delete('/admin/catalogo/componentes/' . $c->id, ['service_id' => $c->service_id])->assertForbidden();
+        $this->assertDatabaseHas('service_components', ['id' => $c->id]);
     }
 
-    // La notificación usa el mecanismo existente y solo orienta cuando el concepto nuevo necesita configuración económica.
     public function test_new_unpriced_component_notice_points_to_service_price_editor(): void
     {
         $service = DB::table('services')->value('id');
-        $data = ['service_id'=>$service, 'catalog_service_id'=>$service, 'name'=>'Adicional pendiente QA',
-            'slug'=>'pendiente-qa', 'description'=>'Concepto de prueba aislada', 'unit_code'=>'unidad',
-            'active'=>true, 'is_default'=>false, 'default_quantity'=>1, 'modalidad_precio'=>'tarifario'];
+        $data = ['service_id' => $service, 'catalog_service_id' => $service, 'name' => 'Adicional pendiente QA',
+            'slug' => 'pendiente-qa', 'description' => 'Concepto de prueba aislada', 'unit_code' => 'unidad',
+            'active' => true, 'is_default' => false, 'default_quantity' => 1, 'modalidad_precio' => 'tarifario'];
         $this->post('/admin/guardar/componentes', $data)->assertSessionHasNoErrors()
             ->assertSessionHas('notice', fn($text) => str_contains($text, 'sin precio vigente') && str_contains($text, 'Precios y adicionales → Editar precios'));
-        $id = DB::table('service_components')->where('slug','pendiente-qa')->value('id');
-        $this->post('/admin/guardar/componentes', [...$data, 'id'=>$id, 'name'=>'Adicional editado'])->assertSessionHasNoErrors()
+        $id = DB::table('service_components')->where('slug', 'pendiente-qa')->value('id');
+        $this->post('/admin/guardar/componentes', [...$data, 'id' => $id, 'name' => 'Adicional editado'])->assertSessionHasNoErrors()
             ->assertSessionHas('notice', 'Configuración guardada.');
     }
+
+    // La notificación usa el mecanismo existente y solo orienta cuando el concepto nuevo necesita configuración económica.
 
     public function test_quote_and_configured_percentage_creation_do_not_warn_about_missing_price(): void
     {
         $service = DB::table('services')->value('id');
-        foreach ([['cotizacion','importe',null], ['tarifario','porcentaje',20], ['tarifario','porcentaje',0]] as $i=>[$modalidad,$tipo,$porcentaje]) {
-            $this->post('/admin/guardar/componentes', ['service_id'=>$service, 'catalog_service_id'=>$service,
-                'name'=>'Adicional configurado '.$i, 'slug'=>'configurado-qa-'.$i, 'description'=>'Prueba aislada',
-                'unit_code'=>'unidad', 'active'=>true, 'is_default'=>false, 'default_quantity'=>1,
-                'modalidad_precio'=>$modalidad, 'tipo_importe'=>$tipo, 'porcentaje'=>$porcentaje])
+        foreach ([['cotizacion', 'importe', null], ['tarifario', 'porcentaje', 20], ['tarifario', 'porcentaje', 0]] as $i => [$modalidad, $tipo, $porcentaje]) {
+            $this->post('/admin/guardar/componentes', ['service_id' => $service, 'catalog_service_id' => $service,
+                'name' => 'Adicional configurado ' . $i, 'slug' => 'configurado-qa-' . $i, 'description' => 'Prueba aislada',
+                'unit_code' => 'unidad', 'active' => true, 'is_default' => false, 'default_quantity' => 1,
+                'modalidad_precio' => $modalidad, 'tipo_importe' => $tipo, 'porcentaje' => $porcentaje])
                 ->assertSessionHasNoErrors()->assertSessionHas('notice', 'Configuración guardada.');
         }
     }
 
-    // Una binaria mantiene sus opciones estructurales aun con un envío manipulado o incompleto.
     public function test_yes_no_cannot_drop_replace_or_convert_structural_options(): void
     {
         $service = DB::table('services')->where('slug', 'landing-page')->value('id');
@@ -154,7 +154,8 @@ class ServiceConfigurationTest extends TestCase
         $this->assertSame($original->pluck('id')->all(), DB::table('estimator_options')->where('question_id', $id)->where('active', 1)->orderBy('sort_order')->pluck('id')->all());
     }
 
-    // Las opciones conservan sus IDs y las relaciones existentes al editar sus textos visibles.
+    // Una binaria mantiene sus opciones estructurales aun con un envío manipulado o incompleto.
+
     public function test_answer_options_can_link_multiple_components_without_replacing_the_calculation_engine(): void
     {
         $serviceId = DB::table('services')->where('slug', 'landing-page')->value('id');
@@ -213,7 +214,8 @@ class ServiceConfigurationTest extends TestCase
         $this->assertEquals($antes['min'] + 120, $catalog->calculate('landing-page', $answers + [$questionId => $optionIds[1]])['min']);
     }
 
-    // Las dependencias guardan IDs y el editor rechaza referencias circulares o posteriores.
+    // Las opciones conservan sus IDs y las relaciones existentes al editar sus textos visibles.
+
     public function test_conditional_question_and_yes_no_are_saved_without_converting_existing_options(): void
     {
         $serviceId = (int)DB::table('services')->where('slug', 'landing-page')->value('id');
@@ -248,7 +250,7 @@ class ServiceConfigurationTest extends TestCase
         $this->assertSame((int)$sourceOption->id, (int)DB::table('estimator_questions')->where('id', $target->id)->value('visibility_option_id'));
 
         $sourceOptions = DB::table('estimator_options')->where('question_id', $source->id)->orderBy('sort_order')->get();
-        $sourceData['options'] = $sourceOptions->map(fn ($option) => [
+        $sourceData['options'] = $sourceOptions->map(fn($option) => [
             'id' => $option->id, 'label' => $option->label, 'component_ids' => [],
         ])->all();
         $sourceData['visibility_question_id'] = $target->id;
@@ -258,7 +260,8 @@ class ServiceConfigurationTest extends TestCase
         $this->assertSame(2, DB::table('estimator_options')->where('question_id', $source->id)->count());
     }
 
-    // Una pregunta general puede tener reglas por servicio sin apagar vínculos de otros servicios.
+    // Las dependencias guardan IDs y el editor rechaza referencias circulares o posteriores.
+
     public function test_general_question_links_are_scoped_to_the_service_being_edited(): void
     {
         $landing = DB::table('services')->where('slug', 'landing-page')->value('id');
@@ -291,6 +294,8 @@ class ServiceConfigurationTest extends TestCase
         $this->assertDatabaseHas('estimation_rules', ['estimator_option_id' => $optionId, 'service_component_id' => $components[1], 'active' => true]);
     }
 
+    // Una pregunta general puede tener reglas por servicio sin apagar vínculos de otros servicios.
+
     public function test_optional_questions_skip_empty_answers_but_validate_supplied_values(): void
     {
         $catalog = app(ServiceCatalog::class);
@@ -318,7 +323,6 @@ class ServiceConfigurationTest extends TestCase
         $this->assertDatabaseHas('estimator_questions', ['id' => $question->id, 'service_id' => $landing, 'question' => $question->question]);
     }
 
-    // Una pregunta general se reutiliza conservando su identidad y las reglas existentes.
     public function test_service_editor_can_share_a_question_without_changing_its_options(): void
     {
         $landing = DB::table('services')->where('slug', 'landing-page')->value('id');
@@ -339,7 +343,8 @@ class ServiceConfigurationTest extends TestCase
         $this->assertDatabaseHas('estimator_questions', ['id' => $id, 'service_id' => null]);
     }
 
-    // Desvincular una cantidad requiere un cambio explícito antes de compartir la pregunta.
+    // Una pregunta general se reutiliza conservando su identidad y las reglas existentes.
+
     public function test_linked_quantity_question_cannot_be_shared_directly(): void
     {
         $concepto = DB::table('service_components')->where('active', 1)->first();
@@ -356,6 +361,7 @@ class ServiceConfigurationTest extends TestCase
         $this->assertDatabaseHas('estimator_questions', ['id' => $id, 'quantity_component_id' => $concepto->id]);
     }
 
+    // Desvincular una cantidad requiere un cambio explícito antes de compartir la pregunta.
 
     public function test_service_prices_publish_a_complete_version_and_preserve_other_prices(): void
     {
@@ -393,5 +399,12 @@ class ServiceConfigurationTest extends TestCase
         $this->actingAs(User::factory()->create());
         $service = DB::table('services')->where('slug', 'landing-page')->value('id');
         $this->post("/admin/servicios/$service/precios", [])->assertForbidden();
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([SynauxCatalogSeeder::class, SynauxInstitutionalTariffSeeder::class, SynauxLandingTariffSeeder::class]);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
     }
 }

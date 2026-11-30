@@ -1,402 +1,402 @@
 {
-  "resultados": [
-    {
-      "captura": "1440-importacion-seleccion",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+    "resultados": [
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-importacion-error",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "1440-importacion-seleccion",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-importacion-preview",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "1440-importacion-error",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-listado",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": []
-    },
-    {
-      "captura": "1440-filtros",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": []
-    },
-    {
-      "captura": "1440-detalle",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "1440-importacion-preview",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-comparacion",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "1440-listado",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": []
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "375-listado",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": []
-    },
-    {
-      "captura": "375-listado-tarjetas",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": []
-    },
-    {
-      "captura": "375-historial",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": [
+            "captura": "1440-filtros",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": []
+        },
         {
-          "ancho": 375,
-          "contenido": 375
-        }
-      ]
-    },
-    {
-      "captura": "375-detalle",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": [
+            "captura": "1440-detalle",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 375,
-          "contenido": 375
-        }
-      ]
-    },
-    {
-      "captura": "375-comparacion",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": [
+            "captura": "1440-comparacion",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 375,
-          "contenido": 375
-        }
-      ]
-    },
-    {
-      "captura": "375-comparacion-importes",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": [
+            "captura": "375-listado",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": []
+        },
         {
-          "ancho": 375,
-          "contenido": 375
-        }
-      ]
-    },
-    {
-      "captura": "375-importacion-preview",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": [
+            "captura": "375-listado-tarjetas",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": []
+        },
         {
-          "ancho": 375,
-          "contenido": 375
-        }
-      ]
-    },
-    {
-      "captura": "375-importacion-error",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": [
+            "captura": "375-historial",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": [
+                {
+                    "ancho": 375,
+                    "contenido": 375
+                }
+            ]
+        },
         {
-          "ancho": 375,
-          "contenido": 375
-        }
-      ]
-    },
-    {
-      "captura": "375-filtros",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": []
-    },
-    {
-      "captura": "768-listado",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": []
-    },
-    {
-      "captura": "768-listado-tarjetas",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": []
-    },
-    {
-      "captura": "768-historial",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": [
+            "captura": "375-detalle",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": [
+                {
+                    "ancho": 375,
+                    "contenido": 375
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "768-detalle",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": [
+            "captura": "375-comparacion",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": [
+                {
+                    "ancho": 375,
+                    "contenido": 375
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "768-comparacion",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": [
+            "captura": "375-comparacion-importes",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": [
+                {
+                    "ancho": 375,
+                    "contenido": 375
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "768-comparacion-importes",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": [
+            "captura": "375-importacion-preview",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": [
+                {
+                    "ancho": 375,
+                    "contenido": 375
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "768-importacion-preview",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": [
+            "captura": "375-importacion-error",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": [
+                {
+                    "ancho": 375,
+                    "contenido": 375
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "768-importacion-error",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": [
+            "captura": "375-filtros",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": []
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "768-filtros",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": []
-    },
-    {
-      "captura": "1024-listado",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": []
-    },
-    {
-      "captura": "1024-listado-tarjetas",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": []
-    },
-    {
-      "captura": "1024-historial",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": [
+            "captura": "768-listado",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": []
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1024-detalle",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": [
+            "captura": "768-listado-tarjetas",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": []
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1024-comparacion",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": [
+            "captura": "768-historial",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1024-comparacion-importes",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": [
+            "captura": "768-detalle",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1024-importacion-preview",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": [
+            "captura": "768-comparacion",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1024-importacion-error",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": [
+            "captura": "768-comparacion-importes",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1024-filtros",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": []
-    },
-    {
-      "captura": "1440-listado",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": []
-    },
-    {
-      "captura": "1440-historial",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "768-importacion-preview",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-detalle",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "768-importacion-error",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-comparacion",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "768-filtros",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": []
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-comparacion-importes",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "1024-listado",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": []
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-importacion-preview",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "1024-listado-tarjetas",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": []
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-importacion-error",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "1024-historial",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
+            "captura": "1024-detalle",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1024-comparacion",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1024-comparacion-importes",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1024-importacion-preview",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1024-importacion-error",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1024-filtros",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": []
+        },
+        {
+            "captura": "1440-listado",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": []
+        },
+        {
+            "captura": "1440-historial",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1440-detalle",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1440-comparacion",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1440-comparacion-importes",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1440-importacion-preview",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1440-importacion-error",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1440-filtros",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": []
         }
-      ]
-    },
-    {
-      "captura": "1440-filtros",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": []
-    }
-  ],
-  "errores_js": []
+    ],
+    "errores_js": []
 }

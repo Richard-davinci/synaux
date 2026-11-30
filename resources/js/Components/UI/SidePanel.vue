@@ -20,10 +20,10 @@ function update(value) {
 </script>
 
 <template>
-    <v-dialog v-bind="$attrs" :model-value="modelValue" :persistent="persistent" :max-width="maxWidth"
-              class="synaux-side-panel"
+    <v-dialog :aria-label="$attrs['aria-labelledby'] ? undefined : title" :max-width="maxWidth" :model-value="modelValue" :persistent="persistent"
               :style="{ '--side-panel-width': typeof maxWidth === 'number' || /^\d+$/.test(String(maxWidth)) ? `${maxWidth}px` : maxWidth }"
-              transition="slide-x-reverse-transition" :aria-label="$attrs['aria-labelledby'] ? undefined : title"
+              class="synaux-side-panel"
+              transition="slide-x-reverse-transition" v-bind="$attrs"
               @update:model-value="update">
         <!-- Los accesos y acciones opcionales usan el mismo panel y conservan su recorrido por teclado. -->
         <template v-if="$slots.activator" #activator="activator">
@@ -31,11 +31,11 @@ function update(value) {
         </template>
         <div class="synaux-app side-panel-surface">
             <div class="side-panel-heading"><span>{{ title }}</span>
-                <button type="button" class="side-panel-close" :disabled="persistent" :aria-label="closeLabel"
+                <button :aria-label="closeLabel" :disabled="persistent" class="side-panel-close" type="button"
                         @click="update(false)"><I name="close"/></button>
             </div>
-            <div class="side-panel-body" :role="bodyLabel ? 'region' : undefined"
-                 :aria-label="bodyLabel" :tabindex="bodyLabel ? 0 : undefined">
+            <div :aria-label="bodyLabel" :role="bodyLabel ? 'region' : undefined"
+                 :tabindex="bodyLabel ? 0 : undefined" class="side-panel-body">
                 <slot/>
             </div>
             <div v-if="$slots.footer" class="side-panel-footer">

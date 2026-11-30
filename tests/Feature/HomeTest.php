@@ -16,13 +16,6 @@ class HomeTest extends TestCase
     use RefreshDatabase;
 
     // El catálogo de prueba usa los mismos servicios iniciales sin cargar precios ni cuentas.
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->seed(SynauxCatalogSeeder::class);
-    }
-
-    // Comprueba que la presentación ofrece la entrada a la plataforma sin cargar el catálogo.
     public function test_landing_provides_the_separate_platform_destination(): void
     {
         $this->get('/')
@@ -37,7 +30,8 @@ class HomeTest extends TestCase
             );
     }
 
-    // Comprueba la pantalla del catálogo y las categorías del contenido inicial.
+    // Comprueba que la presentación ofrece la entrada a la plataforma sin cargar el catálogo.
+
     public function test_platform_has_its_own_catalog_page_and_public_services(): void
     {
         $this->get('/plataforma')
@@ -56,7 +50,8 @@ class HomeTest extends TestCase
             );
     }
 
-    // Las fichas de Inicio reciben el mismo alcance y tarifario que las del catálogo completo.
+    // Comprueba la pantalla del catálogo y las categorías del contenido inicial.
+
     public function test_site_home_uses_the_same_service_content_without_inventing_an_unpublished_tariff(): void
     {
         $this->seed(SynauxInstitutionalTariffSeeder::class);
@@ -73,7 +68,8 @@ class HomeTest extends TestCase
         );
     }
 
-    // La portada muestra los tres trabajos públicos más recientes de los perfiles activos.
+    // Las fichas de Inicio reciben el mismo alcance y tarifario que las del catálogo completo.
+
     public function test_site_home_shows_three_recent_public_works_only(): void
     {
         $this->get('/inicio')->assertInertia(fn(Assert $page) => $page->component('InicioSitio')->has('featuredWorks', 0));
@@ -108,7 +104,8 @@ class HomeTest extends TestCase
         $this->get('/trabajos/' . $first)->assertOk();
     }
 
-    // Volver a cargar el catálogo conserva las categorías canónicas y no duplica ni pisa contenido editorial.
+    // La portada muestra los tres trabajos públicos más recientes de los perfiles activos.
+
     public function test_catalog_reseed_is_idempotent_and_preserves_editorial_content(): void
     {
         $ux = DB::table('services')->where('slug', 'diseno-ux-ui')->value('service_category_id');
@@ -128,8 +125,8 @@ class HomeTest extends TestCase
         $this->assertDatabaseCount('estimator_questions', $questionsCount);
     }
 
+    // Volver a cargar el catálogo conserva las categorías canónicas y no duplica ni pisa contenido editorial.
 
-    // El estimador recibe el servicio del detalle, incluso cuando no es el servicio predeterminado.
     public function test_estimator_uses_the_service_selected_from_the_catalog(): void
     {
         $slug = 'tienda-online';
@@ -152,7 +149,8 @@ class HomeTest extends TestCase
     }
 
 
-    // Simula una navegación de Inertia con la versión de recursos actual y verifica la respuesta JSON.
+    // El estimador recibe el servicio del detalle, incluso cuando no es el servicio predeterminado.
+
     public function test_inertia_can_navigate_from_the_landing_to_the_platform(): void
     {
         $initialPage = $this->get('/')->viewData('page');
@@ -166,5 +164,14 @@ class HomeTest extends TestCase
             ->assertJsonPath('component', 'Catalog')
             ->assertJsonPath('props.homeUrl', '/')
             ->assertJsonPath('props.services.0.id', 'sitio-institucional');
+    }
+
+
+    // Simula una navegación de Inertia con la versión de recursos actual y verifica la respuesta JSON.
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(SynauxCatalogSeeder::class);
     }
 }

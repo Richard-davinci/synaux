@@ -20,14 +20,14 @@ const summary = computed(() => [
 
 <template>
     <section class="page shell workspace-view">
-        <T eyebrow="Gestión" title="Resumen de gestión"
-           description="Revisá los pedidos que requieren atención y accedé a los presupuestos y proyectos."/>
+        <T description="Revisá los pedidos que requieren atención y accedé a los presupuestos y proyectos." eyebrow="Gestión"
+           title="Resumen de gestión"/>
 
-        <IndicadoresPanel :indicadores="summary" ruta-base="/gestion" :contexto="data"/>
-        <section class="card management-queue" aria-labelledby="management-queue-title">
+        <IndicadoresPanel :contexto="data" :indicadores="summary" ruta-base="/gestion"/>
+        <section aria-labelledby="management-queue-title" class="card management-queue">
             <h2 id="management-queue-title">Solicitudes por revisar</h2>
-            <RequestsTable v-if="pendingRequests.length" :rows="pendingRequests.slice(0, 5)" :quotes="data.quotes ?? []"
-                           label="Solicitudes por revisar" :preview="Boolean(data.preview)"/>
+            <RequestsTable v-if="pendingRequests.length" :preview="Boolean(data.preview)" :quotes="data.quotes ?? []"
+                           :rows="pendingRequests.slice(0, 5)" label="Solicitudes por revisar"/>
             <p v-if="!pendingRequests.length">No hay solicitudes pendientes de revisión.</p>
         </section>
     </section>

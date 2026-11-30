@@ -38,15 +38,15 @@ function detailHref(item) {
 </script>
 
 <template>
-    <div class="table-scroll workspace-table request-table" role="region" :aria-label="label" tabindex="0">
+    <div :aria-label="label" class="table-scroll workspace-table request-table" role="region" tabindex="0">
         <table :aria-label="label">
             <thead>
             <tr>
                 <th scope="col">Solicitud</th>
-                <th scope="col" class="request-table-secondary">Cliente</th>
-                <th scope="col" class="request-table-secondary">Fecha</th>
+                <th class="request-table-secondary" scope="col">Cliente</th>
+                <th class="request-table-secondary" scope="col">Fecha</th>
                 <th scope="col">Estado</th>
-                <th scope="col" class="request-table-secondary">Acción</th>
+                <th class="request-table-secondary" scope="col">Acción</th>
             </tr>
             </thead>
             <tbody>
@@ -55,7 +55,7 @@ function detailHref(item) {
                         <span class="request-table-title">
                             <span class="request-table-desktop-title">{{ item.title }}</span>
                             <a :href="detailHref(item)" class="request-table-mobile-title">{{ item.title }}</a>
-                            <NewBadge type="solicitud" :id="item.id"/>
+                            <NewBadge :id="item.id" type="solicitud"/>
                         </span>
                     <small>SOL-{{ item.id }} · {{ item.service_name }}</small>
                     <small class="request-table-mobile-meta">{{
@@ -68,20 +68,20 @@ function detailHref(item) {
                 </td>
                 <td class="request-table-secondary request-table-date">{{ date(item.created_at) }}</td>
                 <td>
-                    <S :status="etapa(item).estadoVisual" :request="!etapa(item).presupuesto"
-                       :etiqueta="etapa(item).etiqueta"/>
+                    <S :etiqueta="etapa(item).etiqueta" :request="!etapa(item).presupuesto"
+                       :status="etapa(item).estadoVisual"/>
                 </td>
                 <td class="request-table-secondary">
-                    <B v-if="porRevisar(item)" compact :href="detailHref(item)" arrow>
+                    <B v-if="porRevisar(item)" :href="detailHref(item)" arrow compact>
                         Revisar solicitud
                     </B>
-                    <B v-else-if="accion(item)" compact :variant="accion(item).principal ? 'primary' : 'secondary'"
-                       :href="props.preview ? detailHref(item) : accion(item).href" arrow>
+                    <B v-else-if="accion(item)" :href="props.preview ? detailHref(item) : accion(item).href" :variant="accion(item).principal ? 'primary' : 'secondary'"
+                       arrow compact>
                         {{ props.preview ? 'Revisar solicitud' : accion(item).texto }}
                     </B>
-                    <AccionIcono v-else :href="detailHref(item)" :icono="porRevisar(item) ? 'file' : 'eye'"
-                                 :texto="porRevisar(item) ? 'Revisar solicitud' : 'Ver detalle'"
-                                 :etiqueta="(porRevisar(item) ? 'Revisar solicitud ' : 'Ver detalle de ') + item.title"/>
+                    <AccionIcono v-else :etiqueta="(porRevisar(item) ? 'Revisar solicitud ' : 'Ver detalle de ') + item.title" :href="detailHref(item)"
+                                 :icono="porRevisar(item) ? 'file' : 'eye'"
+                                 :texto="porRevisar(item) ? 'Revisar solicitud' : 'Ver detalle'"/>
                 </td>
             </tr>
             </tbody>

@@ -75,26 +75,26 @@ function propose() {
                 </v-card>
             </aside>
         </div>
-        <SidePanel v-model="proposalOpen" title="Propuestas e invitaciones" :persistent="proposalForm.processing"
-                   max-width="520">
+        <SidePanel v-model="proposalOpen" :persistent="proposalForm.processing" max-width="520"
+                   title="Propuestas e invitaciones">
             <div class="synaux-app">
                 <v-card class="card modal-card">
                     <p class="eyebrow">{{ selected.title }}</p>
                     <h2>Presentar propuesta</h2>
                     <p>Contá cómo abordarías el proyecto. Los importes son una referencia inicial.</p>
                     <form @submit.prevent="propose">
-                        <F v-model="proposalForm.message" label="Tu enfoque y experiencia" type="textarea" required/>
+                        <F v-model="proposalForm.message" label="Tu enfoque y experiencia" required type="textarea"/>
                         <div class="form-grid">
                             <F v-model="proposalForm.estimated_delivery_days" label="Plazo estimado (días)"
-                               type="number" min="1" required/>
-                            <F v-model="proposalForm.amount" label="Importe de referencia (opcional)" type="number"
-                               min="0" step="0.01"/>
+                               min="1" required type="number"/>
+                            <F v-model="proposalForm.amount" label="Importe de referencia (opcional)" min="0"
+                               step="0.01" type="number"/>
                         </div>
-                        <F v-model="proposalForm.currency_code" label="Moneda" type="select"
-                           :options="['ARS','USD','EUR']"/>
+                        <F v-model="proposalForm.currency_code" :options="['ARS','USD','EUR']" label="Moneda"
+                           type="select"/>
                         <div class="form-actions">
-                            <B variant="secondary" :disabled="proposalForm.processing" @click="proposalOpen = false">Cancelar</B>
-                            <B type="submit" :disabled="proposalForm.processing">Enviar propuesta</B>
+                            <B :disabled="proposalForm.processing" variant="secondary" @click="proposalOpen = false">Cancelar</B>
+                            <B :disabled="proposalForm.processing" type="submit">Enviar propuesta</B>
                         </div>
                     </form>
                 </v-card>

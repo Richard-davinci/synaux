@@ -12,17 +12,19 @@ const tituloId = useId();
 // El menú queda suspendido mientras existe el asistente, incluso al alternar pestañas sin cambiar de URL.
 const suspenderMenu = inject(suspenderMenuLateral, null);
 let restaurarMenu;
-onMounted(() => { restaurarMenu = suspenderMenu?.(); });
+onMounted(() => {
+    restaurarMenu = suspenderMenu?.();
+});
 onBeforeUnmount(() => restaurarMenu?.());
 </script>
 
 <template>
     <div class="asistente-economico">
         <div class="asistente-economico-columnas">
-            <v-dialog v-model="abierto" fullscreen class="dialogo-documento-economico" :aria-labelledby="tituloId">
+            <v-dialog v-model="abierto" :aria-labelledby="tituloId" class="dialogo-documento-economico" fullscreen>
                 <template #activator="{props: activador}">
                     <div class="asistente-economico-formulario">
-                        <slot name="formulario" :activador="activador"/>
+                        <slot :activador="activador" name="formulario"/>
                     </div>
                 </template>
                 <section class="synaux-app dialogo-documento-cuerpo">
@@ -33,7 +35,7 @@ onBeforeUnmount(() => restaurarMenu?.());
                     <slot name="documento"/>
                 </section>
             </v-dialog>
-            <aside class="asistente-economico-documento" :aria-label="titulo">
+            <aside :aria-label="titulo" class="asistente-economico-documento">
                 <slot name="documento"/>
             </aside>
         </div>
@@ -111,5 +113,9 @@ onBeforeUnmount(() => restaurarMenu?.());
     font: 700 1.05rem/1.3 'Space Grotesk', sans-serif;
 }
 
-@media (max-width:760px) { .asistente-economico-columnas { gap:16px; } }
+@media (max-width: 760px) {
+    .asistente-economico-columnas {
+        gap: 16px;
+    }
+}
 </style>

@@ -42,10 +42,10 @@ final class AccionesConfiguracionEconomicaController extends Controller
         $this->protegerDependencias($question, null);
         $opciones = DB::table('estimator_options')->where('question_id', $question)->pluck('id');
         foreach ([['estimate_answers', 'question_id'], ['project_request_answers', 'question_id'],
-            ['condiciones_regla', 'question_id'], ['service_segment_prices', 'estimator_option_id'],
-            ['estimation_rules', 'estimator_option_id'], ['option_components', 'estimator_option_id'],
-            ['option_services', 'estimator_option_id'], ['estimate_answers', 'option_id'],
-            ['project_request_answers', 'option_id'], ['condiciones_regla', 'option_id']] as [$tabla, $columna]) {
+                     ['condiciones_regla', 'question_id'], ['service_segment_prices', 'estimator_option_id'],
+                     ['estimation_rules', 'estimator_option_id'], ['option_components', 'estimator_option_id'],
+                     ['option_services', 'estimator_option_id'], ['estimate_answers', 'option_id'],
+                     ['project_request_answers', 'option_id'], ['condiciones_regla', 'option_id']] as [$tabla, $columna]) {
             if (!Schema::hasTable($tabla)) continue;
             $referencias = DB::table($tabla);
             if (in_array($columna, ['question_id'], true)) $referencias->where($columna, $question);
@@ -57,7 +57,7 @@ final class AccionesConfiguracionEconomicaController extends Controller
         }
         // Los recorridos recientes guardan respuestas JSON sin FK: también protegen preguntas de esas instantáneas.
         foreach ([['estimates', 'answers_snapshot'], ['project_requests', 'answers_snapshot'],
-            ['project_requests', 'requested_services']] as [$tabla, $columna]) {
+                     ['project_requests', 'requested_services']] as [$tabla, $columna]) {
             if (!Schema::hasColumn($tabla, $columna)) continue;
             foreach (DB::table($tabla)->whereNotNull($columna)->select('id', $columna)->lazyById() as $registro) {
                 $respuestas = json_decode($registro->$columna, true);
@@ -82,43 +82,14 @@ final class AccionesConfiguracionEconomicaController extends Controller
     }
 
     // Las reglas se desactivan sin perder identidad; el borrado se reserva a servicios sin historial.
-    public function regla(Request $request, int $service, string $tipo, int $id)
-    {
-        abort_unless($request->user()->puedeAdministrarSynaux(), 403);
-        abort_unless(in_array($tipo, ['simple', 'combinada'], true), 404);
-        $accion = $request->validate(['accion' => ['required', Rule::in(['desactivar', 'eliminar'])]])['accion'];
-        $tabla = $tipo === 'simple' ? 'estimation_rules' : 'reglas_combinadas';
-        abort_unless(Schema::hasTable($tabla), 503);
-        try {
-            DB::transaction(function () use ($tabla, $tipo, $service, $id, $accion) {
-            $regla = DB::table($tabla)->where('id', $id)->lockForUpdate()->firstOrFail();
-            $concepto = DB::table('service_components')->where('id', $regla->service_component_id)->firstOrFail();
-            abort_unless((int)$concepto->service_id === $service && ($tipo !== 'combinada' || (int)$regla->service_id === $service), 404);
-            if ($accion === 'desactivar') {
-                DB::table($tabla)->where('id', $id)->update(['active' => false]);
-                return;
-            }
-            if (DB::table('estimates')->where('service_id', $service)->exists()
-                || DB::table('project_requests')->where('service_id', $service)->exists()) {
-                throw ValidationException::withMessages(['accion' => 'El servicio tiene estimaciones o solicitudes históricas. Desactivá la regla para conservarlas.']);
-            }
-            if ($tipo === 'combinada') DB::table('condiciones_regla')->where('regla_combinada_id', $id)->delete();
-            DB::table($tabla)->where('id', $id)->delete();
-            }, 3);
-        } catch (QueryException $error) {
-            if (!$this->esClaveForanea($error)) throw $error;
-            throw ValidationException::withMessages(['accion' => 'No se puede eliminar la regla: tiene relaciones asociadas. Desactivala para conservar el historial.']);
-        }
-        return back()->with('notice', $accion === 'desactivar' ? 'Regla desactivada.' : 'Regla eliminada definitivamente.');
-    }
 
     private function protegerDependencias(int $question, ?int $service): void
     {
         $hijas = DB::table('estimator_questions')->where('visibility_question_id', $question)->where('active', true)
             ->when($service, fn($q) => $q->where(fn($hija) => $hija->where('service_id', $service)->orWhereNull('service_id')))->exists();
         $combinadas = Schema::hasTable('condiciones_regla') && DB::table('condiciones_regla as c')
-            ->join('reglas_combinadas as r', 'r.id', '=', 'c.regla_combinada_id')->where('c.question_id', $question)
-            ->where('r.active', true)->when($service, fn($q) => $q->where('r.service_id', $service))->exists();
+                ->join('reglas_combinadas as r', 'r.id', '=', 'c.regla_combinada_id')->where('c.question_id', $question)
+                ->where('r.active', true)->when($service, fn($q) => $q->where('r.service_id', $service))->exists();
         if ($hijas || $combinadas) throw ValidationException::withMessages(['accion' => 'Esta pregunta controla otras preguntas o reglas combinadas activas. Quitá esas dependencias primero.']);
     }
 
@@ -134,5 +105,35 @@ final class AccionesConfiguracionEconomicaController extends Controller
     {
         return (int)($error->errorInfo[1] ?? 0) === 1451
             || str_contains($error->errorInfo[2] ?? '', 'FOREIGN KEY constraint failed');
+    }
+
+    public function regla(Request $request, int $service, string $tipo, int $id)
+    {
+        abort_unless($request->user()->puedeAdministrarSynaux(), 403);
+        abort_unless(in_array($tipo, ['simple', 'combinada'], true), 404);
+        $accion = $request->validate(['accion' => ['required', Rule::in(['desactivar', 'eliminar'])]])['accion'];
+        $tabla = $tipo === 'simple' ? 'estimation_rules' : 'reglas_combinadas';
+        abort_unless(Schema::hasTable($tabla), 503);
+        try {
+            DB::transaction(function () use ($tabla, $tipo, $service, $id, $accion) {
+                $regla = DB::table($tabla)->where('id', $id)->lockForUpdate()->firstOrFail();
+                $concepto = DB::table('service_components')->where('id', $regla->service_component_id)->firstOrFail();
+                abort_unless((int)$concepto->service_id === $service && ($tipo !== 'combinada' || (int)$regla->service_id === $service), 404);
+                if ($accion === 'desactivar') {
+                    DB::table($tabla)->where('id', $id)->update(['active' => false]);
+                    return;
+                }
+                if (DB::table('estimates')->where('service_id', $service)->exists()
+                    || DB::table('project_requests')->where('service_id', $service)->exists()) {
+                    throw ValidationException::withMessages(['accion' => 'El servicio tiene estimaciones o solicitudes históricas. Desactivá la regla para conservarlas.']);
+                }
+                if ($tipo === 'combinada') DB::table('condiciones_regla')->where('regla_combinada_id', $id)->delete();
+                DB::table($tabla)->where('id', $id)->delete();
+            }, 3);
+        } catch (QueryException $error) {
+            if (!$this->esClaveForanea($error)) throw $error;
+            throw ValidationException::withMessages(['accion' => 'No se puede eliminar la regla: tiene relaciones asociadas. Desactivala para conservar el historial.']);
+        }
+        return back()->with('notice', $accion === 'desactivar' ? 'Regla desactivada.' : 'Regla eliminada definitivamente.');
     }
 }

@@ -55,39 +55,39 @@ function guardar() {
     <PublicLayout>
         <section class="page workspace-view organization-settings-view">
             <div class="organization-settings-content">
-                <PageTitle eyebrow="Administración" :title="organizacion.nombre"
-                           :description="organizacion.tipo === 'empresa' ? 'Empresa' : 'Profesional independiente'"/>
+                <PageTitle :description="organizacion.tipo === 'empresa' ? 'Empresa' : 'Profesional independiente'" :title="organizacion.nombre"
+                           eyebrow="Administración"/>
                 <div class="ficha-organizacion">
-                    <TarjetaPerfil id="emision" titulo="Datos de emisión" icono="file" :datos="datos"
-                                   vacio="Agregá los datos que se usarán en los próximos presupuestos."
-                                   accion-guardar="Guardar datos de emisión" :editando="editando"
-                                   :guardando="form.processing" :modificado="form.isDirty"
-                                   @editar="cambiarEdicion(true)" @cancelar="cambiarEdicion(false)" @guardar="guardar">
-                        <F v-model="form.name" label="Nombre legal o razón social" maxlength="255" required
-                           :error="form.errors.name"/>
-                        <F v-model="form.cuit" label="CUIT (opcional)" maxlength="13"
-                           hint="11 dígitos, con o sin guiones." :error="form.errors.cuit"/>
-                        <F v-model="form.email" label="Correo comercial" type="email" maxlength="254" required
-                           :error="form.errors.email"/>
-                        <F v-model="form.phone" label="Teléfono comercial (opcional)" type="tel" maxlength="50"
-                           :error="form.errors.phone"/>
-                        <F v-model="form.address" label="Domicilio (opcional)" maxlength="500"
-                           :error="form.errors.address"/>
+                    <TarjetaPerfil id="emision" :datos="datos" :editando="editando" :guardando="form.processing"
+                                   :modificado="form.isDirty"
+                                   accion-guardar="Guardar datos de emisión" icono="file"
+                                   titulo="Datos de emisión" vacio="Agregá los datos que se usarán en los próximos presupuestos."
+                                   @cancelar="cambiarEdicion(false)" @editar="cambiarEdicion(true)" @guardar="guardar">
+                        <F v-model="form.name" :error="form.errors.name" label="Nombre legal o razón social" maxlength="255"
+                           required/>
+                        <F v-model="form.cuit" :error="form.errors.cuit" hint="11 dígitos, con o sin guiones."
+                           label="CUIT (opcional)" maxlength="13"/>
+                        <F v-model="form.email" :error="form.errors.email" label="Correo comercial" maxlength="254" required
+                           type="email"/>
+                        <F v-model="form.phone" :error="form.errors.phone" label="Teléfono comercial (opcional)" maxlength="50"
+                           type="tel"/>
+                        <F v-model="form.address" :error="form.errors.address" label="Domicilio (opcional)"
+                           maxlength="500"/>
 
                     </TarjetaPerfil>
-                    <TarjetaPerfil id="correo-equipo" titulo="Correo del equipo" icono="user"
-                                   :datos="organizacion.dominio_correo_equipo ? [['Dominio', organizacion.dominio_correo_equipo]] : []"
-                                   vacio="Configurá el dominio que usarán las nuevas cuentas del equipo."
-                                   accion-guardar="Guardar dominio" :editando="editandoDominio"
-                                   :guardando="dominio.processing" :modificado="dominio.isDirty"
-                                   @editar="editarDominio(true)" @cancelar="editarDominio(false)"
+                    <TarjetaPerfil id="correo-equipo" :datos="organizacion.dominio_correo_equipo ? [['Dominio', organizacion.dominio_correo_equipo]] : []" :editando="editandoDominio"
+                                   :guardando="dominio.processing"
+                                   :modificado="dominio.isDirty"
+                                   accion-guardar="Guardar dominio" icono="user"
+                                   titulo="Correo del equipo" vacio="Configurá el dominio que usarán las nuevas cuentas del equipo."
+                                   @cancelar="editarDominio(false)" @editar="editarDominio(true)"
                                    @guardar="guardarDominio">
-                        <F v-model="dominio.dominio_correo_equipo" label="Dominio corporativo" maxlength="253" required
-                           placeholder="empresa.com" hint="Ingresá el dominio a la derecha de @."
-                           :error="dominio.errors.dominio_correo_equipo"/>
+                        <F v-model="dominio.dominio_correo_equipo" :error="dominio.errors.dominio_correo_equipo" hint="Ingresá el dominio a la derecha de @." label="Dominio corporativo"
+                           maxlength="253" placeholder="empresa.com"
+                           required/>
                     </TarjetaPerfil>
-                    <v-card v-if="equipo.length" tag="section" class="card equipo-organizacion"
-                            aria-labelledby="titulo-equipo">
+                    <v-card v-if="equipo.length" aria-labelledby="titulo-equipo" class="card equipo-organizacion"
+                            tag="section">
                         <h2 id="titulo-equipo">Equipo</h2>
                         <ul>
                             <li v-for="miembro in equipo" :key="miembro.id">

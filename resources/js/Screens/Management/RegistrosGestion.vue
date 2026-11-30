@@ -96,32 +96,32 @@ function canRevise(budget) {
 
 <template>
     <section class="page shell workspace-view">
-        <T :eyebrow="data.screen === 'profesional' ? 'Área profesional' : 'Gestión'"
-           :title="listing.title" :description="listing.description">
-            <B v-if="section === 'portfolio'" compact href="/editor/trabajo" arrow>Nuevo trabajo</B>
-            <B v-if="section === 'presupuestos'" compact href="/editor/presupuesto?directo=1" arrow>Crear presupuesto
+        <T :description="listing.description"
+           :eyebrow="data.screen === 'profesional' ? 'Área profesional' : 'Gestión'" :title="listing.title">
+            <B v-if="section === 'portfolio'" arrow compact href="/editor/trabajo">Nuevo trabajo</B>
+            <B v-if="section === 'presupuestos'" arrow compact href="/editor/presupuesto?directo=1">Crear presupuesto
                 directo</B>
         </T>
 
-        <FiltrosRegistros v-model:buscar="query" v-model:estado="status" :placeholder="listing.search"
-                          tipo-busqueda="search" :opciones-estado="statusOptions" compacto
-                          :etiqueta-estado="section === 'solicitudes' ? 'Etapa de solicitud' : section === 'presupuestos' ? 'Estado actual' : 'Estado'"/>
-        <RequestsTable v-if="section === 'solicitudes' && rows.length" :rows="rows"
-                       :quotes="data.quotes ?? []" label="Solicitudes recibidas" :preview="Boolean(data.preview)"/>
+        <FiltrosRegistros v-model:buscar="query" v-model:estado="status" :etiqueta-estado="section === 'solicitudes' ? 'Etapa de solicitud' : section === 'presupuestos' ? 'Estado actual' : 'Estado'"
+                          :opciones-estado="statusOptions" :placeholder="listing.search" compacto
+                          tipo-busqueda="search"/>
+        <RequestsTable v-if="section === 'solicitudes' && rows.length" :preview="Boolean(data.preview)"
+                       :quotes="data.quotes ?? []" :rows="rows" label="Solicitudes recibidas"/>
         <div v-else-if="rows.length" class="stack management-records">
-            <RecordCard v-for="item in rows" :key="item.claveGrupo ?? item.id" :item="item" :section="section"
-                        :icon="listing.icon"
-                        :can-revise="section === 'presupuestos' && canRevise(item)" @update-project="project = $event">
+            <RecordCard v-for="item in rows" :key="item.claveGrupo ?? item.id" :can-revise="section === 'presupuestos' && canRevise(item)" :icon="listing.icon"
+                        :item="item"
+                        :section="section" @update-project="project = $event">
                 <!-- El control de edición vive una sola vez en la versión más reciente; el historial permite abrir las anteriores. -->
-                <HistorialPresupuesto v-if="item.historial?.length" class="historial-en-gestion"
-                                      :versiones="item.historial"/>
+                <HistorialPresupuesto v-if="item.historial?.length" :versiones="item.historial"
+                                      class="historial-en-gestion"/>
             </RecordCard>
         </div>
-        <E v-else-if="!hasFilters && tienePresupuestosEnProyectos" title="No hay presupuestos para revisar"
-           text="Los presupuestos aceptados y sus versiones están disponibles en Proyectos."
-           href="/gestion/proyectos" action="Ir a Proyectos"/>
-        <E v-else :title="hasFilters ? 'No encontramos resultados' : 'Todavía no hay registros'"
-           :text="hasFilters ? 'Probá con otro texto o limpiá los filtros.' : listing.empty"/>
+        <E v-else-if="!hasFilters && tienePresupuestosEnProyectos" action="Ir a Proyectos"
+           href="/gestion/proyectos"
+           text="Los presupuestos aceptados y sus versiones están disponibles en Proyectos." title="No hay presupuestos para revisar"/>
+        <E v-else :text="hasFilters ? 'Probá con otro texto o limpiá los filtros.' : listing.empty"
+           :title="hasFilters ? 'No encontramos resultados' : 'Todavía no hay registros'"/>
         <ProjectUpdate v-if="project" :project="project" @close="project = null"/>
     </section>
 </template>

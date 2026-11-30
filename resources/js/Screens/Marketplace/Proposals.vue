@@ -27,7 +27,7 @@ function changeProposal(action, id) {
            description="La propuesta presenta un enfoque inicial. La contratación se confirma con un presupuesto formal.">
             <B v-if="!professional && proposals.length" variant="secondary"
                @click="compare = !compare">{{ compare ? 'Ver listado' : 'Comparar propuestas' }}</B>
-            <B v-if="professional" href="/oportunidades" arrow>Ver oportunidades</B></T>
+            <B v-if="professional" arrow href="/oportunidades">Ver oportunidades</B></T>
         <div :class="compare ? 'compare-grid' : 'stack'">
             <v-card v-for="p in proposals" :key="p.id" class="card">
                 <div class="section-head">
@@ -68,8 +68,8 @@ function changeProposal(action, id) {
             </v-card>
         </div>
         <E v-if="!proposals.length"
+           :href="professional ? '/oportunidades' : '/cliente/publicaciones'"
            :title="professional ? 'Todavía no enviaste propuestas' : 'Todavía no recibiste propuestas'"
-           text="Las propuestas van a aparecer acá con sus estados."
-           :href="professional ? '/oportunidades' : '/cliente/publicaciones'" action="Ver oportunidades"/>
+           action="Ver oportunidades" text="Las propuestas van a aparecer acá con sus estados."/>
     </section>
 </template>

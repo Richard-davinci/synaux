@@ -1,161 +1,161 @@
 {
-  "resultados": [
-    {
-      "captura": "375-web-app-009-procedencia",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": [
+    "resultados": [
         {
-          "ancho": 375,
-          "contenido": 375
-        }
-      ]
-    },
-    {
-      "captura": "375-por-hora-007-procedencia",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": [
+            "captura": "375-web-app-009-procedencia",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": [
+                {
+                    "ancho": 375,
+                    "contenido": 375
+                }
+            ]
+        },
         {
-          "ancho": 375,
-          "contenido": 375
-        }
-      ]
-    },
-    {
-      "captura": "375-web-app-027-procedencia",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": [
+            "captura": "375-por-hora-007-procedencia",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": [
+                {
+                    "ancho": 375,
+                    "contenido": 375
+                }
+            ]
+        },
         {
-          "ancho": 375,
-          "contenido": 375
-        }
-      ]
-    },
-    {
-      "captura": "375-pregunta-porcentual",
-      "viewport": 375,
-      "pagina": 375,
-      "paneles": []
-    },
-    {
-      "captura": "768-web-app-009-procedencia",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": [
+            "captura": "375-web-app-027-procedencia",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": [
+                {
+                    "ancho": 375,
+                    "contenido": 375
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "768-por-hora-007-procedencia",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": [
+            "captura": "375-pregunta-porcentual",
+            "viewport": 375,
+            "pagina": 375,
+            "paneles": []
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "768-web-app-027-procedencia",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": [
+            "captura": "768-web-app-009-procedencia",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "768-pregunta-porcentual",
-      "viewport": 768,
-      "pagina": 768,
-      "paneles": []
-    },
-    {
-      "captura": "1024-web-app-009-procedencia",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": [
+            "captura": "768-por-hora-007-procedencia",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1024-por-hora-007-procedencia",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": [
+            "captura": "768-web-app-027-procedencia",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1024-web-app-027-procedencia",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": [
+            "captura": "768-pregunta-porcentual",
+            "viewport": 768,
+            "pagina": 768,
+            "paneles": []
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1024-pregunta-porcentual",
-      "viewport": 1024,
-      "pagina": 1024,
-      "paneles": []
-    },
-    {
-      "captura": "1440-web-app-009-procedencia",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "1024-web-app-009-procedencia",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-por-hora-007-procedencia",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "1024-por-hora-007-procedencia",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
-        }
-      ]
-    },
-    {
-      "captura": "1440-web-app-027-procedencia",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": [
+            "captura": "1024-web-app-027-procedencia",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
         {
-          "ancho": 560,
-          "contenido": 560
+            "captura": "1024-pregunta-porcentual",
+            "viewport": 1024,
+            "pagina": 1024,
+            "paneles": []
+        },
+        {
+            "captura": "1440-web-app-009-procedencia",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1440-por-hora-007-procedencia",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1440-web-app-027-procedencia",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": [
+                {
+                    "ancho": 560,
+                    "contenido": 560
+                }
+            ]
+        },
+        {
+            "captura": "1440-pregunta-porcentual",
+            "viewport": 1440,
+            "pagina": 1440,
+            "paneles": []
         }
-      ]
-    },
-    {
-      "captura": "1440-pregunta-porcentual",
-      "viewport": 1440,
-      "pagina": 1440,
-      "paneles": []
-    }
-  ],
-  "errores_js": []
+    ],
+    "errores_js": []
 }

@@ -15,14 +15,6 @@ use Illuminate\Validation\ValidationException;
 class AdicionalCompartidoController extends Controller
 {
     // Comprueba el esquema pendiente y el permiso antes de tocar el catálogo central.
-    private function autorizar(Request $request): void
-    {
-        abort_unless($request->user()->puedeAdministrarSynaux(), 403);
-        abort_unless(Schema::hasTable('shared_components') && Schema::hasColumn('service_components', 'shared_component_id'), 503,
-            'La migración de adicionales compartidos todavía está pendiente de aplicación.');
-    }
-
-    // Guarda la definición central sin reemplazar el identificador estable de conceptos existentes.
     public function save(Request $request, PreciosCatalogo $catalogo)
     {
         $this->autorizar($request);
@@ -62,7 +54,17 @@ class AdicionalCompartidoController extends Controller
         return redirect('/admin/adicionales-compartidos')->with('notice', 'Adicional compartido guardado.');
     }
 
+    // Guarda la definición central sin reemplazar el identificador estable de conceptos existentes.
+
+    private function autorizar(Request $request): void
+    {
+        abort_unless($request->user()->puedeAdministrarSynaux(), 403);
+        abort_unless(Schema::hasTable('shared_components') && Schema::hasColumn('service_components', 'shared_component_id'), 503,
+            'La migración de adicionales compartidos todavía está pendiente de aplicación.');
+    }
+
     // El precio central siempre crea una versión nueva para conservar las referencias económicas anteriores.
+
     public function savePrice(Request $request, int $shared, PreciosCatalogo $catalogo)
     {
         $this->autorizar($request);

@@ -63,11 +63,11 @@ watch(() => props.pago.estado, () => {
             <label :for="archivoId">{{
                     pago.estado === 'observado' ? 'Nuevo comprobante' : 'Comprobante de transferencia'
                 }}</label>
-            <input :id="archivoId" type="file" accept="application/pdf,image/png,image/jpeg" required
+            <input :id="archivoId" accept="application/pdf,image/png,image/jpeg" required type="file"
                    @change="comprobante.comprobante = $event.target.files[0] ?? null">
             <small>PDF, JPG o PNG de hasta 5 MB.</small>
             <p v-if="comprobante.errors.comprobante" class="error" role="alert">{{ comprobante.errors.comprobante }}</p>
-            <B compact type="submit" :disabled="!comprobante.comprobante || comprobante.processing">
+            <B :disabled="!comprobante.comprobante || comprobante.processing" compact type="submit">
                 {{ comprobante.processing ? 'Enviando…' : 'Enviar comprobante' }}
             </B>
         </form>
@@ -77,17 +77,17 @@ watch(() => props.pago.estado, () => {
             <p v-if="revision.errors.decision || revision.errors.intento" class="error" role="alert">
                 {{ revision.errors.decision || revision.errors.intento }}</p>
             <div v-if="!mostrarObservacion" class="acciones-pago">
-                <B compact :disabled="revision.processing" @click="revisar('confirmado')">Confirmar pago</B>
-                <B compact variant="secondary" :disabled="revision.processing" @click="mostrarObservacion = true">Pedir
+                <B :disabled="revision.processing" compact @click="revisar('confirmado')">Confirmar pago</B>
+                <B :disabled="revision.processing" compact variant="secondary" @click="mostrarObservacion = true">Pedir
                     corrección</B>
             </div>
             <form v-else class="formulario-pago" @submit.prevent="revisar('observado')">
-                <F v-model="revision.observacion" label="Motivo de la corrección" type="textarea" maxlength="1000"
+                <F v-model="revision.observacion" :error="revision.errors.observacion" label="Motivo de la corrección" maxlength="1000"
                    required
-                   :error="revision.errors.observacion"/>
+                   type="textarea"/>
                 <div class="acciones-pago">
-                    <B compact type="submit" :disabled="revision.processing">Enviar observación</B>
-                    <B compact variant="secondary" :disabled="revision.processing" @click="mostrarObservacion = false">Cancelar</B>
+                    <B :disabled="revision.processing" compact type="submit">Enviar observación</B>
+                    <B :disabled="revision.processing" compact variant="secondary" @click="mostrarObservacion = false">Cancelar</B>
                 </div>
             </form>
         </div>

@@ -19,13 +19,13 @@ defineProps({
 <template>
     <!-- La variante determina el archivo y su altura nativa; el CSS ajusta el ancho proporcionalmente. -->
     <img
+        :alt="withSlogan ? 'synaux, Creciendo juntos' : 'synaux'"
+        :height="withSlogan ? 179 : 168"
         :src="withSlogan
             ? (variant === 'white' ? whiteLogo : colorLogo)
             : (variant === 'white' ? compactWhiteLogo : compactColorLogo)"
         class="brand-logo"
-        width="250"
-        :height="withSlogan ? 179 : 168"
-        :alt="withSlogan ? 'synaux, Creciendo juntos' : 'synaux'"
         decoding="async"
+        width="250"
     >
 </template>

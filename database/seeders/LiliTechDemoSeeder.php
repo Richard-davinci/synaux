@@ -66,7 +66,7 @@ class LiliTechDemoSeeder extends Seeder
             $lineas = [['description' => 'Tienda online básica: WooCommerce, hasta 30 productos, una pasarela de pago y tres rondas de ajustes',
                 'quantity' => 1, 'unit_price' => (float)$calculo['base_min']]];
             foreach ($calculo['items'] as $item) {
-                $lineas[] = ['description' => $item['name'].($item['quantity'] > 1 ? ' · '.$item['quantity'].' '.$item['unit'] : ''),
+                $lineas[] = ['description' => $item['name'] . ($item['quantity'] > 1 ? ' · ' . $item['quantity'] . ' ' . $item['unit'] : ''),
                     'quantity' => 1, 'unit_price' => (float)$item['subtotal_min'],
                     'component_id' => $item['component_id']];
             }
@@ -238,17 +238,18 @@ class LiliTechDemoSeeder extends Seeder
     }
 
     // Los presupuestos formales reciben únicamente campos que valida su servicio de dominio.
-    private function sinIdentificadores(array $lineas): array
-    {
-        return array_map(fn(array $linea) => [
-            'description' => $linea['description'], 'quantity' => 1, 'unit_price' => $linea['unit_price'],
-        ], $lineas);
-    }
 
     private function peticion(User $actor, array $datos): Request
     {
         $peticion = Request::create('/presupuestos', 'POST', $datos);
         $peticion->setUserResolver(fn() => $actor);
         return $peticion;
+    }
+
+    private function sinIdentificadores(array $lineas): array
+    {
+        return array_map(fn(array $linea) => [
+            'description' => $linea['description'], 'quantity' => 1, 'unit_price' => $linea['unit_price'],
+        ], $lineas);
     }
 }

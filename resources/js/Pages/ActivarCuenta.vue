@@ -20,16 +20,16 @@ function activar() {
 <template>
     <Head title="Activar cuenta"/>
     <PublicLayout>
-        <AuthFrame eyebrow="Acceso al equipo"
-                   :title="vigente ? 'Elegí tu contraseña' : 'Enlace de activación no disponible'"
+        <AuthFrame :alternative="{prompt: '¿Ya activaste tu cuenta?', label: 'Ingresar', href: '/ingresar'}"
                    :description="vigente ? 'Creá la contraseña que vas a usar para ingresar a synaux.' : 'Si todavía necesitás activar tu cuenta, pedile un enlace nuevo a quien administra tu equipo.'"
-                   :alternative="{prompt: '¿Ya activaste tu cuenta?', label: 'Ingresar', href: '/ingresar'}">
+                   :title="vigente ? 'Elegí tu contraseña' : 'Enlace de activación no disponible'"
+                   eyebrow="Acceso al equipo">
             <form v-if="vigente" @submit.prevent="activar">
-                <F v-model="form.password" label="Contraseña" type="password" autocomplete="new-password"
-                   minlength="8" required :error="form.errors.password"/>
-                <F v-model="form.password_confirmation" label="Repetí la contraseña" type="password"
-                   autocomplete="new-password" minlength="8" required hint="Usá al menos 8 caracteres."/>
-                <B type="submit" :disabled="form.processing">{{ form.processing ? 'Activando…' : 'Activar cuenta' }}</B>
+                <F v-model="form.password" :error="form.errors.password" autocomplete="new-password" label="Contraseña"
+                   minlength="8" required type="password"/>
+                <F v-model="form.password_confirmation" autocomplete="new-password" hint="Usá al menos 8 caracteres."
+                   label="Repetí la contraseña" minlength="8" required type="password"/>
+                <B :disabled="form.processing" type="submit">{{ form.processing ? 'Activando…' : 'Activar cuenta' }}</B>
             </form>
         </AuthFrame>
     </PublicLayout>

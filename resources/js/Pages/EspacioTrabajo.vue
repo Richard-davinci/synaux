@@ -116,7 +116,7 @@ const component = computed(() => {
 <template>
     <Head :title="data.selected?.title ?? 'synaux'"/>
     <PublicLayout>
-        <component v-if="component" :is="component" :key="`${page.url}:${data.referenceKey ?? ''}`" :data="data"/>
+        <component :is="component" v-if="component" :key="`${page.url}:${data.referenceKey ?? ''}`" :data="data"/>
         <section v-else class="page shell"/>
     </PublicLayout>
 </template>

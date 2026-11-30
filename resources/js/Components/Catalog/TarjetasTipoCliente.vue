@@ -5,9 +5,17 @@ import I from '../UI/AppIcon.vue';
 import {money} from '../../support/formatters';
 
 // Las tarjetas presentan referencias ya publicadas; el formulario sigue enviando el ID original de la opción.
-const props = defineProps({pregunta: {type: Object, required: true}, referencia: {type: Object, default: () => ({})}, error: String});
+const props = defineProps({
+    pregunta: {type: Object, required: true},
+    referencia: {type: Object, default: () => ({})},
+    error: String
+});
 const seleccion = defineModel({type: [String, Number], default: ''});
-const descripciones = {particular: 'Personas y entidades sin fines de lucro', pyme: 'PyMEs e instituciones', empresa: 'Grandes empresas'};
+const descripciones = {
+    particular: 'Personas y entidades sin fines de lucro',
+    pyme: 'PyMEs e instituciones',
+    empresa: 'Grandes empresas'
+};
 const definido = valor => valor != null && valor !== '' && Number.isFinite(Number(valor));
 const rango = (min, max, moneda) => money(min, moneda) + (Number(min) === Number(max) ? '' : ' – ' + money(max, moneda));
 
@@ -28,25 +36,59 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
 </script>
 
 <template>
-    <SelectorSegmentado v-model="seleccion" :label="pregunta.question" :options="pregunta.options"
-                        :required="Boolean(pregunta.required ?? true)" :error="error" tarjetas>
+    <SelectorSegmentado v-model="seleccion" :error="error" :label="pregunta.question"
+                        :options="pregunta.options" :required="Boolean(pregunta.required ?? true)" tarjetas>
         <template #opcion="{opcion, seleccionada}">
             <span class="tarjeta-tipo-cliente">
-                <span class="tarjeta-tipo-titulo">{{ opcion.label }}<I v-if="seleccionada" name="check" aria-hidden="true"/></span>
+                <span class="tarjeta-tipo-titulo">{{ opcion.label }}<I v-if="seleccionada" aria-hidden="true"
+                                                                       name="check"/></span>
                 <strong class="tarjeta-tipo-precio">{{ precios[opcion.id].importe }}</strong>
-                <span v-if="precios[opcion.id].equivalente" class="tarjeta-tipo-nota">{{ precios[opcion.id].equivalente }}</span>
-                <span v-if="descripciones[opcion.clave_segmento]" class="tarjeta-tipo-nota">{{ descripciones[opcion.clave_segmento] }}</span>
+                <span v-if="precios[opcion.id].equivalente" class="tarjeta-tipo-nota">{{
+                        precios[opcion.id].equivalente
+                    }}</span>
+                <span v-if="descripciones[opcion.clave_segmento]"
+                      class="tarjeta-tipo-nota">{{ descripciones[opcion.clave_segmento] }}</span>
             </span>
         </template>
     </SelectorSegmentado>
-    <p v-if="referencia.partial" class="tarjeta-tipo-nota">Precios orientativos con conceptos pendientes de cotización.</p>
+    <p v-if="referencia.partial" class="tarjeta-tipo-nota">Precios orientativos con conceptos pendientes de
+        cotización.</p>
 </template>
 
 <style scoped>
 /* La jerarquía replica las tarjetas de la ficha pública, con importes legibles y un único indicador de selección. */
-.tarjeta-tipo-cliente { display:grid; gap:6px; width:100%; min-width:0; }
-.tarjeta-tipo-titulo { display:flex; align-items:center; justify-content:space-between; gap:6px; font-weight:700; }
-.tarjeta-tipo-titulo .icon { width:16px; height:16px; color:#1f6f7f; flex-shrink:0; }
-.tarjeta-tipo-precio { font:700 1.15rem/1.3 'Space Grotesk',sans-serif; overflow-wrap:anywhere; }
-.tarjeta-tipo-nota { color:#446075; font-size:.8rem; line-height:1.4; font-weight:400; overflow-wrap:anywhere; }
+.tarjeta-tipo-cliente {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.tarjeta-tipo-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-weight: 700;
+}
+
+.tarjeta-tipo-titulo .icon {
+    width: 16px;
+    height: 16px;
+    color: #1f6f7f;
+    flex-shrink: 0;
+}
+
+.tarjeta-tipo-precio {
+    font: 700 1.15rem/1.3 'Space Grotesk', sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.tarjeta-tipo-nota {
+    color: #446075;
+    font-size: .8rem;
+    line-height: 1.4;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
 </style>

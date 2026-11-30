@@ -148,8 +148,8 @@ function guardar(seccion) {
     <Head title="Mi perfil"/>
     <PublicLayout>
         <section class="page shell workspace-view account-profile">
-            <PageTitle eyebrow="Mi cuenta" title="Mi perfil" :description="accountDescription">
-                <B v-if="panelCuenta !== '/mi-perfil'" :href="panelCuenta" variant="secondary" compact>← Volver al
+            <PageTitle :description="accountDescription" eyebrow="Mi cuenta" title="Mi perfil">
+                <B v-if="panelCuenta !== '/mi-perfil'" :href="panelCuenta" compact variant="secondary">← Volver al
                     panel</B>
             </PageTitle>
             <div class="account-grid">
@@ -157,9 +157,9 @@ function guardar(seccion) {
                 <aside class="account-sidebar">
                     <v-card class="card account-summary">
                         <div class="account-identity">
-                            <span class="account-avatar" :class="{'account-avatar-con-foto': profile.foto_perfil}">
-                                <img v-if="profile.foto_perfil" :src="profile.foto_perfil"
-                                     :alt="'Foto de ' + profile.name"/>
+                            <span :class="{'account-avatar-con-foto': profile.foto_perfil}" class="account-avatar">
+                                <img v-if="profile.foto_perfil" :alt="'Foto de ' + profile.name"
+                                     :src="profile.foto_perfil"/>
                                 <span v-else aria-hidden="true">{{ initials(profile.name) }}</span>
                             </span>
                             <h2>{{ profile.name }}</h2>
@@ -182,17 +182,17 @@ function guardar(seccion) {
                     </v-card>
                 </aside>
                 <div class="account-panels">
-                    <TarjetaPerfil id="datos-personales" titulo="Datos personales y contacto" icono="user"
-                                   :datos="datosContacto" accion-guardar="Guardar contacto"
-                                   :editando="editando.contacto" :guardando="contactoForm.processing"
-                                   :modificado="contactoForm.isDirty"
-                                   @editar="cambiarEdicion('contacto', true)"
+                    <TarjetaPerfil id="datos-personales" :datos="datosContacto" :editando="editando.contacto"
+                                   :guardando="contactoForm.processing" :modificado="contactoForm.isDirty"
+                                   accion-guardar="Guardar contacto" icono="user"
+                                   titulo="Datos personales y contacto"
                                    @cancelar="cambiarEdicion('contacto', false)"
+                                   @editar="cambiarEdicion('contacto', true)"
                                    @guardar="guardar('contacto')">
                         <div class="account-fields">
                             <div class="account-photo-editor account-field-wide">
-                                <span class="account-photo-preview"
-                                      :class="{'account-avatar-con-foto': fotoPerfilVisible}">
+                                <span :class="{'account-avatar-con-foto': fotoPerfilVisible}"
+                                      class="account-photo-preview">
                                     <img v-if="fotoPerfilVisible" :src="fotoPerfilVisible"
                                          alt="Vista previa de la foto de perfil"/>
                                     <span v-else aria-hidden="true">{{ initials(profile.name) }}</span>
@@ -201,130 +201,130 @@ function guardar(seccion) {
                                     <strong>Foto de perfil</strong>
                                     <p>JPG, PNG o WebP · hasta 2 MB</p>
                                     <div class="account-photo-actions">
-                                        <B type="button" variant="secondary" compact :disabled="contactoForm.processing"
+                                        <B :disabled="contactoForm.processing" compact type="button" variant="secondary"
                                            @click="selectorFoto?.click()">{{
                                                 fotoPerfilVisible ? 'Cambiar foto' : 'Elegir foto'
                                             }}</B>
-                                        <B v-if="fotoPerfilVisible" type="button" variant="neutro" compact
-                                           :disabled="contactoForm.processing" @click="quitarFoto">Quitar foto</B>
-                                        <input ref="selectorFoto" class="account-file-input" type="file"
-                                               accept="image/jpeg,image/png,image/webp"
+                                        <B v-if="fotoPerfilVisible" :disabled="contactoForm.processing" compact type="button"
+                                           variant="neutro" @click="quitarFoto">Quitar foto</B>
+                                        <input ref="selectorFoto" :disabled="contactoForm.processing" accept="image/jpeg,image/png,image/webp"
                                                aria-label="Elegir foto de perfil"
-                                               :disabled="contactoForm.processing" @change="elegirFoto"/>
+                                               class="account-file-input"
+                                               type="file" @change="elegirFoto"/>
                                     </div>
                                     <small v-if="contactoForm.errors.foto_perfil_archivo" class="error" role="alert">
                                         {{ contactoForm.errors.foto_perfil_archivo }}
                                     </small>
                                 </div>
                             </div>
-                            <F v-model="contactoForm.name" label="Nombre y apellido" autocomplete="name" maxlength="255"
-                               required :error="contactoForm.errors.name"/>
+                            <F v-model="contactoForm.name" :error="contactoForm.errors.name" autocomplete="name" label="Nombre y apellido"
+                               maxlength="255" required/>
                             <!-- El correo del equipo se puede leer y copiar mientras se editan los demás datos. -->
-                            <F v-model="contactoForm.email" label="Correo de ingreso y contacto" type="email"
-                               :class="{'account-email-fixed': profile.correo_fijo}" :readonly="profile.correo_fijo"
-                               :hint="profile.correo_fijo ? 'El correo del equipo es fijo.' : undefined"
-                               autocomplete="email" maxlength="254" :required="!profile.correo_fijo"
-                               :error="contactoForm.errors.email"/>
-                            <F v-if="emailChanged" v-model="contactoForm.current_password" class="account-field-wide"
-                               label="Contraseña actual para cambiar el correo" type="password"
-                               autocomplete="current-password"
-                               hint="Confirmá tu identidad para cambiar el correo con el que ingresás." required
-                               :error="contactoForm.errors.current_password"/>
-                            <F v-model="contactoForm.phone" label="Teléfono o WhatsApp (opcional)" type="tel"
-                               autocomplete="tel" placeholder="Ej.: +54 9 221 555 0123"
-                               maxlength="50" :error="contactoForm.errors.phone"/>
+                            <F v-model="contactoForm.email" :class="{'account-email-fixed': profile.correo_fijo}" :error="contactoForm.errors.email"
+                               :hint="profile.correo_fijo ? 'El correo del equipo es fijo.' : undefined" :readonly="profile.correo_fijo"
+                               :required="!profile.correo_fijo"
+                               autocomplete="email" label="Correo de ingreso y contacto" maxlength="254"
+                               type="email"/>
+                            <F v-if="emailChanged" v-model="contactoForm.current_password" :error="contactoForm.errors.current_password"
+                               autocomplete="current-password" class="account-field-wide"
+                               hint="Confirmá tu identidad para cambiar el correo con el que ingresás."
+                               label="Contraseña actual para cambiar el correo" required
+                               type="password"/>
+                            <F v-model="contactoForm.phone" :error="contactoForm.errors.phone" autocomplete="tel"
+                               label="Teléfono o WhatsApp (opcional)" maxlength="50"
+                               placeholder="Ej.: +54 9 221 555 0123" type="tel"/>
                         </div>
                     </TarjetaPerfil>
-                    <TarjetaPerfil v-if="!esCuentaEquipo" id="organizacion" titulo="Organización" icono="folder"
-                                   :datos="datosOrganizacion" vacio="Sin datos de organización."
+                    <TarjetaPerfil v-if="!esCuentaEquipo" id="organizacion" :datos="datosOrganizacion" :editando="editando.organizacion"
+                                   :guardando="organizacionForm.processing" :modificado="organizacionForm.isDirty"
                                    accion-guardar="Guardar organización"
-                                   :editando="editando.organizacion" :guardando="organizacionForm.processing"
-                                   :modificado="organizacionForm.isDirty"
-                                   @editar="cambiarEdicion('organizacion', true)"
+                                   icono="folder" titulo="Organización"
+                                   vacio="Sin datos de organización."
                                    @cancelar="cambiarEdicion('organizacion', false)"
+                                   @editar="cambiarEdicion('organizacion', true)"
                                    @guardar="guardar('organizacion')">
                         <div class="account-fields">
-                            <F v-model="organizacionForm.company" label="Empresa u organización"
-                               autocomplete="organization" maxlength="255" :error="organizacionForm.errors.company"/>
-                            <F v-model="organizacionForm.details.position" label="Cargo"
+                            <F v-model="organizacionForm.company" :error="organizacionForm.errors.company"
+                               autocomplete="organization" label="Empresa u organización" maxlength="255"/>
+                            <F v-model="organizacionForm.details.position" :error="organizacionForm.errors['details.position']"
                                autocomplete="organization-title"
-                               maxlength="120" :error="organizacionForm.errors['details.position']"/>
-                            <F :model-value="organizacionForm.details.cuit" label="CUIT de la organización"
-                               inputmode="numeric"
-                               @update:model-value="organizacionForm.details.cuit = limitarCuit($event)"
-                               placeholder="30-12345678-9" maxlength="13"
-                               @blur="organizacionForm.details.cuit = formatearCuit(organizacionForm.details.cuit)"
+                               label="Cargo" maxlength="120"/>
+                            <F :error="organizacionForm.errors['details.cuit']" :model-value="organizacionForm.details.cuit"
                                hint="11 dígitos, con o sin guiones."
-                               :error="organizacionForm.errors['details.cuit']"/>
-                            <F v-model="organizacionForm.details.website" class="account-field-wide" label="Sitio web"
-                               type="url" autocomplete="url" placeholder="https://ejemplo.com" maxlength="255"
-                               :error="organizacionForm.errors['details.website']"/>
+                               inputmode="numeric"
+                               label="CUIT de la organización" maxlength="13"
+                               placeholder="30-12345678-9"
+                               @blur="organizacionForm.details.cuit = formatearCuit(organizacionForm.details.cuit)"
+                               @update:model-value="organizacionForm.details.cuit = limitarCuit($event)"/>
+                            <F v-model="organizacionForm.details.website" :error="organizacionForm.errors['details.website']" autocomplete="url"
+                               class="account-field-wide" label="Sitio web" maxlength="255" placeholder="https://ejemplo.com"
+                               type="url"/>
                         </div>
                     </TarjetaPerfil>
-                    <TarjetaPerfil v-if="!esCuentaEquipo" id="ubicacion" titulo="Ubicación" icono="location"
-                                   :datos="datosUbicacion" vacio="Sin ubicación guardada."
+                    <TarjetaPerfil v-if="!esCuentaEquipo" id="ubicacion" :datos="datosUbicacion" :editando="editando.ubicacion"
+                                   :guardando="ubicacionForm.processing" :modificado="ubicacionForm.isDirty"
                                    accion-guardar="Guardar ubicación"
-                                   :editando="editando.ubicacion" :guardando="ubicacionForm.processing"
-                                   :modificado="ubicacionForm.isDirty"
-                                   @editar="cambiarEdicion('ubicacion', true)"
+                                   icono="location" titulo="Ubicación"
+                                   vacio="Sin ubicación guardada."
                                    @cancelar="cambiarEdicion('ubicacion', false)"
+                                   @editar="cambiarEdicion('ubicacion', true)"
                                    @guardar="guardar('ubicacion')">
                         <div class="account-fields">
                             <CamposUbicacion v-model="ubicacionForm.details.location" :errores="ubicacionForm.errors"
                                              prefijo="details.location"/>
                         </div>
                     </TarjetaPerfil>
-                    <TarjetaPerfil v-if="!esCuentaEquipo" id="facturacion" titulo="Domicilio de facturación"
-                                   icono="receipt"
-                                   :datos="datosDomicilio" vacio="Sin domicilio de facturación guardado."
+                    <TarjetaPerfil v-if="!esCuentaEquipo" id="facturacion" :datos="datosDomicilio"
+                                   :editando="editando.domicilio"
+                                   :guardando="domicilioForm.processing" :modificado="domicilioForm.isDirty"
                                    accion-guardar="Guardar domicilio"
-                                   :editando="editando.domicilio" :guardando="domicilioForm.processing"
-                                   :modificado="domicilioForm.isDirty"
-                                   @editar="cambiarEdicion('domicilio', true)"
+                                   icono="receipt" titulo="Domicilio de facturación"
+                                   vacio="Sin domicilio de facturación guardado."
                                    @cancelar="cambiarEdicion('domicilio', false)"
+                                   @editar="cambiarEdicion('domicilio', true)"
                                    @guardar="guardar('domicilio')">
-                        <B v-if="datosUbicacion.length" type="button" variant="secondary" compact
-                           class="account-copy-location" @click="copiarUbicacion">Usar mi ubicación</B>
+                        <B v-if="datosUbicacion.length" class="account-copy-location" compact type="button"
+                           variant="secondary" @click="copiarUbicacion">Usar mi ubicación</B>
                         <div class="account-fields">
                             <CamposUbicacion v-model="domicilioForm.details.billing_address"
                                              :errores="domicilioForm.errors"
-                                             prefijo="details.billing_address" facturacion/>
-                            <F v-model="domicilioForm.details.billing_address.postal_code" label="Código postal"
-                               autocomplete="section-facturacion billing postal-code" maxlength="16"
-                               :error="domicilioForm.errors['details.billing_address.postal_code']"/>
-                            <F v-model="domicilioForm.details.billing_address.street" label="Calle" maxlength="150"
-                               autocomplete="section-facturacion billing address-line1"
-                               :error="domicilioForm.errors['details.billing_address.street']"/>
-                            <F v-model="domicilioForm.details.billing_address.number" label="Número" maxlength="20"
-                               :error="domicilioForm.errors['details.billing_address.number']"/>
-                            <F v-model="domicilioForm.details.billing_address.unit" label="Piso y departamento"
-                               autocomplete="section-facturacion billing address-line2" maxlength="40"
-                               :error="domicilioForm.errors['details.billing_address.unit']"/>
+                                             facturacion prefijo="details.billing_address"/>
+                            <F v-model="domicilioForm.details.billing_address.postal_code" :error="domicilioForm.errors['details.billing_address.postal_code']"
+                               autocomplete="section-facturacion billing postal-code" label="Código postal"
+                               maxlength="16"/>
+                            <F v-model="domicilioForm.details.billing_address.street" :error="domicilioForm.errors['details.billing_address.street']" autocomplete="section-facturacion billing address-line1"
+                               label="Calle"
+                               maxlength="150"/>
+                            <F v-model="domicilioForm.details.billing_address.number" :error="domicilioForm.errors['details.billing_address.number']" label="Número"
+                               maxlength="20"/>
+                            <F v-model="domicilioForm.details.billing_address.unit" :error="domicilioForm.errors['details.billing_address.unit']"
+                               autocomplete="section-facturacion billing address-line2" label="Piso y departamento"
+                               maxlength="40"/>
                             <F v-if="profile.address || domicilioForm.address" v-model="domicilioForm.address"
-                               class="account-field-wide" label="Dirección de contacto anterior"
+                               :error="domicilioForm.errors.address" class="account-field-wide"
                                hint="Se usa cuando todavía no guardaste un domicilio de facturación."
-                               maxlength="500" :error="domicilioForm.errors.address"/>
+                               label="Dirección de contacto anterior" maxlength="500"/>
                         </div>
                     </TarjetaPerfil>
-                    <TarjetaPerfil id="seguridad" titulo="Seguridad" icono="check"
-                                   accion-editar="Cambiar contraseña" accion-guardar="Cambiar contraseña"
-                                   :guardado-deshabilitado="preview"
-                                   :editando="editando.clave" :guardando="passwordForm.processing"
-                                   :modificado="passwordForm.isDirty"
-                                   @editar="cambiarEdicion('clave', true)" @cancelar="cambiarEdicion('clave', false)"
+                    <TarjetaPerfil id="seguridad" :editando="editando.clave" :guardado-deshabilitado="preview"
+                                   :guardando="passwordForm.processing" :modificado="passwordForm.isDirty"
+                                   accion-editar="Cambiar contraseña"
+                                   accion-guardar="Cambiar contraseña" icono="check"
+                                   titulo="Seguridad"
+                                   @cancelar="cambiarEdicion('clave', false)" @editar="cambiarEdicion('clave', true)"
                                    @guardar="guardar('clave')">
                         <p v-if="preview" class="account-note">El cambio de contraseña no está disponible en esta
                             vista.</p>
-                        <F v-model="passwordForm.current_password" label="Contraseña actual" type="password"
-                           autocomplete="current-password" :disabled="preview" required
-                           :error="passwordForm.errors.current_password"/>
-                        <F v-model="passwordForm.password" label="Nueva contraseña" type="password"
-                           autocomplete="new-password" minlength="8" :disabled="preview"
-                           hint="Usá al menos 8 caracteres y una contraseña diferente de la actual." required
-                           :error="passwordForm.errors.password"/>
-                        <F v-model="passwordForm.password_confirmation" label="Repetí la nueva contraseña"
-                           type="password" autocomplete="new-password" minlength="8" :disabled="preview" required
-                           :error="passwordForm.errors.password_confirmation"/>
+                        <F v-model="passwordForm.current_password" :disabled="preview" :error="passwordForm.errors.current_password"
+                           autocomplete="current-password" label="Contraseña actual" required
+                           type="password"/>
+                        <F v-model="passwordForm.password" :disabled="preview" :error="passwordForm.errors.password"
+                           autocomplete="new-password" hint="Usá al menos 8 caracteres y una contraseña diferente de la actual." label="Nueva contraseña"
+                           minlength="8" required
+                           type="password"/>
+                        <F v-model="passwordForm.password_confirmation" :disabled="preview"
+                           :error="passwordForm.errors.password_confirmation" autocomplete="new-password" label="Repetí la nueva contraseña" minlength="8" required
+                           type="password"/>
                     </TarjetaPerfil>
                 </div>
             </div>

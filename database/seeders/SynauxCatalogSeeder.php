@@ -48,13 +48,13 @@ class SynauxCatalogSeeder extends Seeder
         ];
         // Mantiene una taxonomía enfocada en los servicios digitales de synaux, incluso antes de cargar servicios nuevos.
         foreach ([
-            ['Desarrollo web y tiendas online', 'desarrollo-web-y-tiendas-online', 'Sitios institucionales, landing pages y comercio electrónico.'],
-            ['Aplicaciones y software a medida', 'aplicaciones-y-software-a-medida', 'Aplicaciones, plataformas, sistemas e integraciones de software.'],
-            ['Diseño UX/UI y producto digital', 'diseno-ux-ui-y-producto-digital', 'Experiencia, interfaces y prototipos para sitios y productos digitales.'],
-            ['Diseño gráfico e identidad visual', 'diseno-grafico-e-identidad-visual', 'Identidad visual, piezas gráficas y recursos para comunicación digital.'],
-            ['Marketing digital y contenidos', 'marketing-digital-y-contenidos', 'Estrategia, campañas y contenidos para canales digitales.'],
-            ['Automatización e inteligencia artificial', 'automatizacion-e-inteligencia-artificial', 'Automatizaciones e integraciones con herramientas de inteligencia artificial.'],
-        ] as [$nombre, $slug, $descripcion]) {
+                     ['Desarrollo web y tiendas online', 'desarrollo-web-y-tiendas-online', 'Sitios institucionales, landing pages y comercio electrónico.'],
+                     ['Aplicaciones y software a medida', 'aplicaciones-y-software-a-medida', 'Aplicaciones, plataformas, sistemas e integraciones de software.'],
+                     ['Diseño UX/UI y producto digital', 'diseno-ux-ui-y-producto-digital', 'Experiencia, interfaces y prototipos para sitios y productos digitales.'],
+                     ['Diseño gráfico e identidad visual', 'diseno-grafico-e-identidad-visual', 'Identidad visual, piezas gráficas y recursos para comunicación digital.'],
+                     ['Marketing digital y contenidos', 'marketing-digital-y-contenidos', 'Estrategia, campañas y contenidos para canales digitales.'],
+                     ['Automatización e inteligencia artificial', 'automatizacion-e-inteligencia-artificial', 'Automatizaciones e integraciones con herramientas de inteligencia artificial.'],
+                 ] as [$nombre, $slug, $descripcion]) {
             DB::table('service_categories')->updateOrInsert(['slug' => $slug], [
                 'name' => $nombre, 'description' => $descripcion, 'active' => 1,
             ]);

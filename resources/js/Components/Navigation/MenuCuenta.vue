@@ -59,11 +59,11 @@ function cerrarSesion() {
 </script>
 
 <template>
-    <VMenu v-model="abierto" location="bottom end" :offset="10" :close-on-content-click="false"
+    <VMenu v-model="abierto" :close-on-content-click="false" :offset="10" location="bottom end"
            max-width="calc(100vw - 24px)">
         <template #activator="{props: activador}">
-            <button v-bind="activador" type="button" class="cuenta-activador" aria-label="Menú de cuenta">
-                <span class="cuenta-avatar" :class="{'cuenta-avatar-con-foto': page.props.auth?.foto_perfil}">
+            <button aria-label="Menú de cuenta" class="cuenta-activador" type="button" v-bind="activador">
+                <span :class="{'cuenta-avatar-con-foto': page.props.auth?.foto_perfil}" class="cuenta-avatar">
                     <img v-if="page.props.auth?.foto_perfil" :src="page.props.auth.foto_perfil" alt=""/>
                     <span v-else aria-hidden="true">{{ initials(nombre) }}</span>
                 </span>
@@ -71,9 +71,9 @@ function cerrarSesion() {
                 <I name="chevron-down"/>
             </button>
         </template>
-        <v-card class="menu-cuenta" aria-label="Opciones de la cuenta">
+        <v-card aria-label="Opciones de la cuenta" class="menu-cuenta">
             <header class="cuenta-identidad">
-                <span class="cuenta-avatar" :class="{'cuenta-avatar-con-foto': page.props.auth?.foto_perfil}">
+                <span :class="{'cuenta-avatar-con-foto': page.props.auth?.foto_perfil}" class="cuenta-avatar">
                     <img v-if="page.props.auth?.foto_perfil" :src="page.props.auth.foto_perfil" alt=""/>
                     <span v-else aria-hidden="true">{{ initials(nombre) }}</span>
                 </span>
@@ -82,16 +82,16 @@ function cerrarSesion() {
                     <p v-if="rol">{{ rol }}</p>
                 </div>
             </header>
-            <nav v-if="areas.length" class="cuenta-opciones" aria-label="Áreas de trabajo">
-                <a v-for="area in areas" :key="area.ruta" :href="referenceHref(area.ruta, page.props)"
-                   :aria-current="area.activa ? 'page' : undefined" @click="abierto = false">
+            <nav v-if="areas.length" aria-label="Áreas de trabajo" class="cuenta-opciones">
+                <a v-for="area in areas" :key="area.ruta" :aria-current="area.activa ? 'page' : undefined"
+                   :href="referenceHref(area.ruta, page.props)" @click="abierto = false">
                     <I :name="area.icono"/><span>{{ area.nombre }}</span>
                 </a>
             </nav>
             <div class="cuenta-opciones cuenta-opciones-personales">
                 <a :href="referenceHref('/mi-perfil', page.props)" @click="abierto = false"><I name="user"/>Mi
                     perfil</a>
-                <button type="button" :disabled="salida.processing" @click="cerrarSesion"><I
+                <button :disabled="salida.processing" type="button" @click="cerrarSesion"><I
                     name="logout"/>{{ salida.processing ? 'Cerrando sesión…' : 'Cerrar sesión' }}
                 </button>
             </div>

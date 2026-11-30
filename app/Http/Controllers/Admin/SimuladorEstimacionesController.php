@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\Catalog\ModalidadPrecio;
 use App\Services\Catalog\ServiceCatalog;
 use App\Services\Catalog\TipoCliente;
-use App\Services\Catalog\ModalidadPrecio;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -44,8 +44,8 @@ final class SimuladorEstimacionesController extends Controller
             ->where('service_id', $service)->first() : null;
         $preguntasFaltantes = collect($preguntas)->filter(function ($pregunta) use ($data) {
             return $pregunta['required'] && (!array_key_exists($pregunta['id'], $data['answers'])
-                || $data['answers'][$pregunta['id']] === null || $data['answers'][$pregunta['id']] === ''
-                || $data['answers'][$pregunta['id']] === []);
+                    || $data['answers'][$pregunta['id']] === null || $data['answers'][$pregunta['id']] === ''
+                    || $data['answers'][$pregunta['id']] === []);
         })->map(fn($pregunta) => $pregunta['question'])->values()->all();
 
         // Cada renglón indica qué respuesta lo activó; esto explica el cálculo sin volver a calcularlo en el controlador.

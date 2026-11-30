@@ -167,26 +167,26 @@ function cambiarFilas(valor) {
 
 <template>
     <section class="page shell workspace-view">
-        <T :eyebrow="esEquipo ? 'Administración' : 'Gestión'" :title="esEquipo ? 'Equipo' : 'Clientes'"
-           :description="esEquipo ? 'Administrá las cuentas y los roles del equipo de synaux.' : 'Consultá las cuentas vinculadas a la cartera de synaux.'">
-            <SidePanel v-if="esEquipo" v-model="altaAbierta" title="Agregar miembro" :persistent="equipo.processing">
+        <T :description="esEquipo ? 'Administrá las cuentas y los roles del equipo de synaux.' : 'Consultá las cuentas vinculadas a la cartera de synaux.'" :eyebrow="esEquipo ? 'Administración' : 'Gestión'"
+           :title="esEquipo ? 'Equipo' : 'Clientes'">
+            <SidePanel v-if="esEquipo" v-model="altaAbierta" :persistent="equipo.processing" title="Agregar miembro">
                 <template #activator="{props: activador}">
                     <B v-bind="activador" @click="equipo.resetAndClearErrors()">Agregar miembro</B>
                 </template>
                 <form class="formulario-equipo" @submit.prevent="guardarEquipo">
                     <template v-if="data.dominioEquipo">
-                        <F v-model="equipo.name" label="Nombre y apellido" maxlength="255" required
-                           :error="equipo.errors.name"/>
-                        <F v-model="equipo.email" label="Correo de la empresa" type="email" maxlength="254" required
-                           :hint="'El correo debe terminar en @' + data.dominioEquipo + '.'"
-                           :error="equipo.errors.email"/>
-                        <F v-model="equipo.rol" label="Rol en synaux" type="select" :options="roles" required
-                           :error="equipo.errors.rol"/>
+                        <F v-model="equipo.name" :error="equipo.errors.name" label="Nombre y apellido" maxlength="255"
+                           required/>
+                        <F v-model="equipo.email" :error="equipo.errors.email" :hint="'El correo debe terminar en @' + data.dominioEquipo + '.'" label="Correo de la empresa" maxlength="254"
+                           required
+                           type="email"/>
+                        <F v-model="equipo.rol" :error="equipo.errors.rol" :options="roles" label="Rol en synaux" required
+                           type="select"/>
                         <p class="detalle-activacion">La persona elegirá su contraseña con un enlace de activación.</p>
                         <div class="user-search-actions">
-                            <B type="submit"
-                               :disabled="equipo.processing">{{ equipo.processing ? 'Guardando…' : 'Crear cuenta' }}</B>
-                            <B variant="secondary" :disabled="equipo.processing"
+                            <B :disabled="equipo.processing"
+                               type="submit">{{ equipo.processing ? 'Guardando…' : 'Crear cuenta' }}</B>
+                            <B :disabled="equipo.processing" variant="secondary"
                                @click="altaAbierta = false">Cancelar</B>
                         </div>
                     </template>
@@ -200,8 +200,8 @@ function cambiarFilas(valor) {
         </T>
 
         <!-- El perfil elegido identifica a la cuenta. Solo el rol se envía al guardar. -->
-        <SidePanel v-if="esEquipo" v-model="rolAbierto" title="Cambiar rol"
-                   :persistent="cambio.processing || baja.processing">
+        <SidePanel v-if="esEquipo" v-model="rolAbierto" :persistent="cambio.processing || baja.processing"
+                   title="Cambiar rol">
             <div v-if="miembro" class="formulario-equipo">
                 <h2>{{ miembro.name }}</h2>
                 <p class="detalle-activacion">{{ miembro.email }}</p>
@@ -209,29 +209,29 @@ function cambiarFilas(valor) {
                     <fieldset class="roles-equipo">
                         <legend>Rol en synaux</legend>
                         <label v-for="rol in roles" :key="rol.value">
-                            <input v-model="cambio.rol" type="radio" name="rol-equipo" :value="rol.value" required/>
+                            <input v-model="cambio.rol" :value="rol.value" name="rol-equipo" required type="radio"/>
                             <span>{{ rol.label }}</span>
                         </label>
                     </fieldset>
                     <p v-if="cambio.errors.rol" class="error" role="alert">{{ cambio.errors.rol }}</p>
                     <div class="user-search-actions">
-                        <B type="submit"
-                           :disabled="cambio.processing || baja.processing || cambio.rol === miembro.rol_organizacion">Guardar
+                        <B :disabled="cambio.processing || baja.processing || cambio.rol === miembro.rol_organizacion"
+                           type="submit">Guardar
                             rol</B>
-                        <B variant="secondary" :disabled="cambio.processing || baja.processing"
+                        <B :disabled="cambio.processing || baja.processing" variant="secondary"
                            @click="rolAbierto = false">Cancelar</B>
                     </div>
                 </form>
                 <div class="baja-equipo">
-                    <B v-if="!confirmarBaja" variant="ghost" :disabled="cambio.processing"
+                    <B v-if="!confirmarBaja" :disabled="cambio.processing" variant="ghost"
                        @click="confirmarBaja = true">Quitar del equipo</B>
                     <template v-else>
                         <p class="detalle-activacion">Se quitará el rol de esta cuenta y se revocará su enlace de
                             activación pendiente.</p>
                         <div class="user-search-actions">
-                            <B variant="secondary" :disabled="baja.processing" @click="quitarDelEquipo">Confirmar baja
+                            <B :disabled="baja.processing" variant="secondary" @click="quitarDelEquipo">Confirmar baja
                                 del equipo</B>
-                            <B variant="ghost" :disabled="baja.processing" @click="confirmarBaja = false">Volver</B>
+                            <B :disabled="baja.processing" variant="ghost" @click="confirmarBaja = false">Volver</B>
                         </div>
                     </template>
                 </div>
@@ -239,13 +239,13 @@ function cambiarFilas(valor) {
         </SidePanel>
 
         <!-- Se puede copiar el enlace incluso si el navegador no ofrece el menú nativo de compartir. -->
-        <v-card v-if="enlace" tag="section" class="card alta-equipo" aria-labelledby="titulo-enlace">
+        <v-card v-if="enlace" aria-labelledby="titulo-enlace" class="card alta-equipo" tag="section">
             <h2 id="titulo-enlace">Enlace para {{ contacto }}</h2>
             <p class="detalle-activacion">Compartilo por privado. Se puede usar una vez y vence en 48 horas. Si generás
                 otro, el anterior queda invalidado.</p>
             <label for="enlace-activacion">Enlace de activación</label>
-            <input id="enlace-activacion" ref="campoEnlace" class="enlace-activacion" type="text" :value="enlace"
-                   readonly/>
+            <input id="enlace-activacion" ref="campoEnlace" :value="enlace" class="enlace-activacion" readonly
+                   type="text"/>
             <div class="user-search-actions">
                 <B @click="copiarEnlace">Copiar enlace</B>
                 <B v-if="compartirNativo" variant="secondary" @click="compartirEnlace">Compartir enlace</B>
@@ -254,9 +254,9 @@ function cambiarFilas(valor) {
         </v-card>
         <p v-if="mensajeEnlace" role="status">{{ mensajeEnlace }}</p>
 
-        <form class="filters workspace-filters workspace-filters-single user-search" role="search"
-              aria-label="Buscar usuarios" @submit.prevent="findUsers">
-            <F v-model="search" type="search" label="Buscar por nombre o correo" :maxlength="120"/>
+        <form aria-label="Buscar usuarios" class="filters workspace-filters workspace-filters-single user-search"
+              role="search" @submit.prevent="findUsers">
+            <F v-model="search" :maxlength="120" label="Buscar por nombre o correo" type="search"/>
             <div class="user-search-actions">
                 <B type="submit">Buscar</B>
                 <B v-if="data.userSearch" :href="rutaSinBusqueda" variant="ghost">Limpiar búsqueda</B>
@@ -264,8 +264,8 @@ function cambiarFilas(valor) {
         </form>
 
         <!-- La tabla prioriza la identidad de la cuenta y conserva los encabezados al desplazarse en móvil. -->
-        <div class="table-scroll workspace-table users-table" role="region"
-             :aria-label="esEquipo ? 'Miembros del equipo' : 'Clientes vinculados'" tabindex="0">
+        <div :aria-label="esEquipo ? 'Miembros del equipo' : 'Clientes vinculados'" class="table-scroll workspace-table users-table"
+             role="region" tabindex="0">
             <table>
                 <thead>
                 <tr>
@@ -283,7 +283,7 @@ function cambiarFilas(valor) {
                         <span v-if="user.activacion_pendiente" class="estado-activacion">Pendiente de activación</span>
                     </td>
                     <td v-if="esEquipo">
-                        <span class="user-role" :class="{ 'user-role-admin': user.is_admin }">
+                        <span :class="{ 'user-role-admin': user.is_admin }" class="user-role">
                             {{
                                 user.is_admin ? 'Administrador de la plataforma' : roles.find(rol => rol.value === user.rol_organizacion)?.label
                             }}
@@ -294,14 +294,14 @@ function cambiarFilas(valor) {
                         <span v-else>—</span></td>
                     <td>
                         <div class="user-search-actions">
-                            <AccionIcono v-if="!esEquipo" icono="eye" texto="Ver ficha" :href="profileHref(user.id)"
-                                         :etiqueta="'Ver ficha de ' + user.name"/>
-                            <AccionIcono v-if="user.activacion_pendiente && user.rol_organizacion" icono="share"
-                                         texto="Compartir enlace de activación" :deshabilitada="preparandoEnlace"
-                                         :etiqueta="'Compartir enlace de activación de ' + user.name"
+                            <AccionIcono v-if="!esEquipo" :etiqueta="'Ver ficha de ' + user.name" :href="profileHref(user.id)" icono="eye"
+                                         texto="Ver ficha"/>
+                            <AccionIcono v-if="user.activacion_pendiente && user.rol_organizacion" :deshabilitada="preparandoEnlace"
+                                         :etiqueta="'Compartir enlace de activación de ' + user.name" icono="share"
+                                         texto="Compartir enlace de activación"
                                          @click="prepararEnlace(user)"/>
-                            <AccionIcono v-if="esEquipo && !user.is_admin" icono="edit" texto="Cambiar rol"
-                                         :etiqueta="'Cambiar rol de ' + user.name" @click="editarRol(user)"/>
+                            <AccionIcono v-if="esEquipo && !user.is_admin" :etiqueta="'Cambiar rol de ' + user.name" icono="edit"
+                                         texto="Cambiar rol" @click="editarRol(user)"/>
                         </div>
                     </td>
                 </tr>

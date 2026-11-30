@@ -16,7 +16,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::table('project_task_assignments', fn(Blueprint $tabla) =>
-            $tabla->dropColumn(['previous_name', 'assigned_name']));
+        Schema::table('project_task_assignments', fn(Blueprint $tabla) => $tabla->dropColumn(['previous_name', 'assigned_name']));
     }
 };

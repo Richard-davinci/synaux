@@ -25,12 +25,12 @@ function limpiarFiltros() {
 </script>
 
 <template>
-    <div class="filters workspace-filters filtros-registros"
-         :class="{card: tarjeta, 'workspace-filters-single': opcionesEstado.length <= 1}">
-        <F v-model="buscar" label="Buscar" :type="tipoBusqueda" :placeholder="placeholder"/>
-        <F v-if="opcionesEstado.length > 1" v-model="estado" :label="etiquetaEstado" type="select"
-           :options="opcionesEstado"/>
-        <B :compact="compacto" variant="secondary" :disabled="!filtrosActivos" @click="limpiarFiltros">
+    <div :class="{card: tarjeta, 'workspace-filters-single': opcionesEstado.length <= 1}"
+         class="filters workspace-filters filtros-registros">
+        <F v-model="buscar" :placeholder="placeholder" :type="tipoBusqueda" label="Buscar"/>
+        <F v-if="opcionesEstado.length > 1" v-model="estado" :label="etiquetaEstado" :options="opcionesEstado"
+           type="select"/>
+        <B :compact="compacto" :disabled="!filtrosActivos" variant="secondary" @click="limpiarFiltros">
             Limpiar filtros
         </B>
     </div>

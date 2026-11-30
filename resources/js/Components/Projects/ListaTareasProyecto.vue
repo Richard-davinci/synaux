@@ -8,11 +8,13 @@ import F from '../UI/FormField.vue';
 import I from '../UI/AppIcon.vue';
 import {confirmarAccionConfiguracion} from '../../support/confirmarEliminacion';
 import {date} from '../../support/formatters';
-import {organizarTareas, tareaVencida, hoyProyecto} from '../../support/organizarTareasProyecto';
+import {hoyProyecto, organizarTareas, tareaVencida} from '../../support/organizarTareasProyecto';
 
 // Los permisos visibles se reciben del proyecto y el servidor los comprueba de nuevo en cada acción.
-const props = defineProps({proyectoId: Number, tareas: Array, editable: Boolean, estado: String,
-    integrantes: Array, usuarioId: Number, colaborador: Boolean});
+const props = defineProps({
+    proyectoId: Number, tareas: Array, editable: Boolean, estado: String,
+    integrantes: Array, usuarioId: Number, colaborador: Boolean
+});
 const etapas = ['Planificación', 'Diseño', 'Desarrollo', 'Revisión', 'Entrega', 'Ejecución', 'Otros'];
 const nueva = useForm({title: '', etapa: 'Desarrollo', assigned_to: '', priority: 'media', due_date: ''});
 const edicion = useForm({title: '', etapa: 'Desarrollo', assigned_to: '', priority: 'media', due_date: ''});
@@ -24,10 +26,17 @@ const filtroVencimiento = ref('todos');
 const orden = ref('original');
 const hoy = ref(hoyProyecto());
 let reloj;
-onMounted(() => { reloj = window.setInterval(() => { hoy.value = hoyProyecto(); }, 60_000); });
+onMounted(() => {
+    reloj = window.setInterval(() => {
+        hoy.value = hoyProyecto();
+    }, 60_000);
+});
 onUnmounted(() => window.clearInterval(reloj));
 const opcionesEtapas = etapas.map(etapa => ({value: etapa, label: etapa}));
-const opcionesPrioridad = [{value: 'baja', label: 'Baja'}, {value: 'media', label: 'Media'}, {value: 'alta', label: 'Alta'}];
+const opcionesPrioridad = [{value: 'baja', label: 'Baja'}, {value: 'media', label: 'Media'}, {
+    value: 'alta',
+    label: 'Alta'
+}];
 const opcionesResponsables = computed(() => [{value: '', label: 'Sin asignar'},
     ...(props.integrantes ?? []).map(persona => ({value: persona.id, label: persona.name}))]);
 const opcionesFiltro = computed(() => {
@@ -46,10 +55,15 @@ const tareasFiltradas = computed(() => organizarTareas(props.tareas ?? [], {
     orden: orden.value, usuarioId: props.usuarioId, hoy: hoy.value,
 }));
 const tareasPorEtapa = computed(() => orden.value === 'original'
-    ? etapas.map(etapa => ({etapa, tareas: tareasFiltradas.value.filter(tarea => (tarea.etapa || 'Ejecución') === etapa)}))
+    ? etapas.map(etapa => ({
+        etapa,
+        tareas: tareasFiltradas.value.filter(tarea => (tarea.etapa || 'Ejecución') === etapa)
+    }))
         .filter(grupo => grupo.tareas.length)
-    : [{etapa: orden.value === 'prioridad' ? 'Ordenadas por prioridad' : 'Ordenadas por fecha límite',
-        tareas: tareasFiltradas.value}]);
+    : [{
+        etapa: orden.value === 'prioridad' ? 'Ordenadas por prioridad' : 'Ordenadas por fecha límite',
+        tareas: tareasFiltradas.value
+    }]);
 const tareasCompletadas = computed(() => props.tareas.filter(tarea => Boolean(tarea.completed)).length);
 const porcentaje = computed(() => props.tareas.length
     ? Math.round(tareasCompletadas.value * 100 / props.tareas.length) : 0);
@@ -75,7 +89,9 @@ function abrirEdicion(tarea) {
 
 function guardarEdicion(tarea) {
     edicion.put(`/proyectos/${props.proyectoId}/tareas/${tarea.id}`, {
-        preserveScroll: true, onSuccess: () => { editando.value = null; },
+        preserveScroll: true, onSuccess: () => {
+            editando.value = null;
+        },
     });
 }
 
@@ -91,7 +107,8 @@ function cambiar(tarea) {
 
 async function eliminar(tarea) {
     await confirmarAccionConfiguracion({
-        titulo: '¿Eliminar esta tarea?', detalle: 'Desaparecerá del checklist. Su historial de asignación se conservará.',
+        titulo: '¿Eliminar esta tarea?',
+        detalle: 'Desaparecerá del checklist. Su historial de asignación se conservará.',
         accion: 'Eliminar tarea',
         ejecutar: () => new Promise(resolve => router.delete(`/proyectos/${props.proyectoId}/tareas/${tarea.id}`, {
             preserveScroll: true, onSuccess: () => resolve(true),
@@ -109,32 +126,38 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
             <div><p class="eyebrow">PLAN DE TRABAJO</p>
                 <h2>Checklist del proyecto</h2>
                 <p class="ayuda-tareas">El avance se calcula según las tareas completadas.</p></div>
-            <strong v-if="tareas.length" class="resumen-checklist">{{ tareasCompletadas }}/{{ tareas.length }} · {{ porcentaje }}%</strong>
+            <strong v-if="tareas.length" class="resumen-checklist">{{ tareasCompletadas }}/{{ tareas.length }} ·
+                {{ porcentaje }}%</strong>
         </div>
-        <div v-if="tareas.length" class="avance-checklist" role="progressbar" :aria-valuenow="porcentaje" aria-valuemin="0" aria-valuemax="100" :aria-label="`Checklist completado: ${porcentaje}%`">
+        <div v-if="tareas.length" :aria-label="`Checklist completado: ${porcentaje}%`" :aria-valuenow="porcentaje" aria-valuemax="100"
+             aria-valuemin="0" class="avance-checklist" role="progressbar">
             <span :style="{width: porcentaje + '%'}"></span>
         </div>
         <div v-if="tareas.length" class="filtros-tareas">
-            <F v-model="filtroResponsable" label="Responsable" type="select" :options="opcionesFiltro" :mostrar-opcion-vacia="false"/>
-            <F v-model="filtroEstado" label="Estado" type="select" :mostrar-opcion-vacia="false"
-               :options="[{value: 'todos', label: 'Todas'}, {value: 'pendientes', label: 'Pendientes'}, {value: 'completadas', label: 'Completadas'}]"/>
-            <F v-model="filtroPrioridad" label="Prioridad" type="select" :mostrar-opcion-vacia="false"
-               :options="[{value: 'todas', label: 'Todas'}, ...opcionesPrioridad]"/>
-            <F v-model="filtroVencimiento" label="Vencimiento" type="select" :mostrar-opcion-vacia="false"
-               :options="[{value: 'todos', label: 'Todos'}, {value: 'vencidas', label: 'Vencidas'},
+            <F v-model="filtroResponsable" :mostrar-opcion-vacia="false" :options="opcionesFiltro" label="Responsable"
+               type="select"/>
+            <F v-model="filtroEstado" :mostrar-opcion-vacia="false" :options="[{value: 'todos', label: 'Todas'}, {value: 'pendientes', label: 'Pendientes'}, {value: 'completadas', label: 'Completadas'}]" label="Estado"
+               type="select"/>
+            <F v-model="filtroPrioridad" :mostrar-opcion-vacia="false" :options="[{value: 'todas', label: 'Todas'}, ...opcionesPrioridad]" label="Prioridad"
+               type="select"/>
+            <F v-model="filtroVencimiento" :mostrar-opcion-vacia="false" :options="[{value: 'todos', label: 'Todos'}, {value: 'vencidas', label: 'Vencidas'},
                  {value: 'hoy', label: 'Vencen hoy'}, {value: 'proximas', label: 'Próximas'},
-                 {value: 'con_fecha', label: 'Con fecha'}, {value: 'sin_fecha', label: 'Sin fecha'}]"/>
-            <F v-model="orden" label="Ordenar" type="select" :mostrar-opcion-vacia="false"
-               :options="[{value: 'original', label: 'Orden original'}, {value: 'prioridad', label: 'Prioridad alta primero'},
-                 {value: 'fecha', label: 'Fecha más próxima'}]"/>
+                 {value: 'con_fecha', label: 'Con fecha'}, {value: 'sin_fecha', label: 'Sin fecha'}]" label="Vencimiento"
+               type="select"/>
+            <F v-model="orden" :mostrar-opcion-vacia="false" :options="[{value: 'original', label: 'Orden original'}, {value: 'prioridad', label: 'Prioridad alta primero'},
+                 {value: 'fecha', label: 'Fecha más próxima'}]" label="Ordenar"
+               type="select"/>
         </div>
         <div v-if="tareasFiltradas.length" class="grupos-tareas">
             <section v-for="grupo in tareasPorEtapa" :key="grupo.etapa" class="grupo-tarea">
-                <h3>{{ grupo.etapa }} <span>{{ grupo.tareas.filter(tarea => tarea.completed).length }}/{{ grupo.tareas.length }}</span></h3>
+                <h3>{{ grupo.etapa }} <span>{{
+                        grupo.tareas.filter(tarea => tarea.completed).length
+                    }}/{{ grupo.tareas.length }}</span></h3>
                 <ul class="lista-tareas">
                     <li v-for="tarea in grupo.tareas" :key="tarea.id">
                         <div class="fila-tarea">
-                            <label><input type="checkbox" :checked="Boolean(tarea.completed)" :disabled="!puedeCambiarEstado(tarea)"
+                            <label><input :checked="Boolean(tarea.completed)" :disabled="!puedeCambiarEstado(tarea)"
+                                          type="checkbox"
                                           @change="cambiar(tarea)"/>
                                 <span :class="{'tarea-completa': tarea.completed}">{{ tarea.title }}</span></label>
                             <div v-if="editable" class="acciones-tarea">
@@ -144,63 +167,86 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
                         </div>
                         <div class="responsable-tarea">
                             <template v-if="tarea.assigned_to">
-                                <v-avatar size="28" color="primary" :aria-label="`Responsable: ${tarea.responsable_nombre}`">
-                                    <v-img v-if="tarea.responsable_foto" :src="tarea.responsable_foto" :alt="tarea.responsable_nombre"/>
+                                <v-avatar :aria-label="`Responsable: ${tarea.responsable_nombre}`" color="primary"
+                                          size="28">
+                                    <v-img v-if="tarea.responsable_foto" :alt="tarea.responsable_nombre"
+                                           :src="tarea.responsable_foto"/>
                                     <span v-else>{{ iniciales(tarea.responsable_nombre) }}</span>
                                 </v-avatar>
                                 <span>{{ tarea.responsable_nombre || 'Cuenta anterior' }}</span>
                                 <strong v-if="Number(tarea.assigned_to) === Number(usuarioId)">Mi tarea</strong>
                             </template>
                             <span v-else class="sin-responsable">Sin asignar</span>
-                            <small v-if="tarea.completed && tarea.completada_por">Completada por {{ tarea.completada_por }}</small>
+                            <small v-if="tarea.completed && tarea.completada_por">Completada por {{
+                                    tarea.completada_por
+                                }}</small>
                         </div>
                         <div class="datos-tarea">
-                            <VChip size="small" variant="tonal" :color="tarea.priority === 'alta' ? 'error' : tarea.priority === 'baja' ? 'secondary' : 'primary'">
-                                {{ opcionesPrioridad.find(opcion => opcion.value === (tarea.priority || 'media'))?.label || 'Media' }}
+                            <VChip :color="tarea.priority === 'alta' ? 'error' : tarea.priority === 'baja' ? 'secondary' : 'primary'" size="small"
+                                   variant="tonal">
+                                {{
+                                    opcionesPrioridad.find(opcion => opcion.value === (tarea.priority || 'media'))?.label || 'Media'
+                                }}
                             </VChip>
-                            <span v-if="tarea.due_date" class="fecha-tarea" :class="{'fecha-vencida': tareaVencida(tarea, hoy)}">
-                                <I name="clock"/> {{ tareaVencida(tarea, hoy) ? 'Vencida' : 'Límite' }}: {{ date(tarea.due_date) }}
+                            <span v-if="tarea.due_date" :class="{'fecha-vencida': tareaVencida(tarea, hoy)}"
+                                  class="fecha-tarea">
+                                <I name="clock"/> {{
+                                    tareaVencida(tarea, hoy) ? 'Vencida' : 'Límite'
+                                }}: {{ date(tarea.due_date) }}
                             </span>
                             <span v-else class="fecha-tarea">Sin fecha límite</span>
-                            <small v-if="tarea.completed && tarea.completed_at">Finalizada el {{ date(tarea.completed_at) }}</small>
+                            <small v-if="tarea.completed && tarea.completed_at">Finalizada el
+                                {{ date(tarea.completed_at) }}</small>
                             <small v-if="orden !== 'original'">{{ tarea.etapa || 'Ejecución' }}</small>
                         </div>
                         <details v-if="tarea.historial_asignaciones?.length > 1" class="historial-tarea">
                             <summary>Historial de responsables</summary>
-                            <ul><li v-for="(cambio, indice) in tarea.historial_asignaciones" :key="indice">
-                                {{ cambio.previous_name || 'Sin asignar' }} → {{ cambio.assigned_name || 'Sin asignar' }}
-                            </li></ul>
+                            <ul>
+                                <li v-for="(cambio, indice) in tarea.historial_asignaciones" :key="indice">
+                                    {{ cambio.previous_name || 'Sin asignar' }} →
+                                    {{ cambio.assigned_name || 'Sin asignar' }}
+                                </li>
+                            </ul>
                         </details>
-                        <form v-if="editable && editando === tarea.id" class="editar-tarea" @submit.prevent="guardarEdicion(tarea)">
-                            <F v-model="edicion.title" label="Tarea" :maxlength="180" :error="edicion.errors.title" required/>
-                            <F v-model="edicion.etapa" label="Etapa" type="select" :options="opcionesEtapas"
-                               :error="edicion.errors.etapa" required/>
-                            <F v-model="edicion.assigned_to" label="Responsable" type="select" :options="opcionesResponsables"
-                               :mostrar-opcion-vacia="false" :error="edicion.errors.assigned_to"/>
-                            <F v-model="edicion.priority" label="Prioridad" type="select" :options="opcionesPrioridad"
-                               :mostrar-opcion-vacia="false" :error="edicion.errors.priority" required/>
-                            <CampoFecha v-model="edicion.due_date" label="Fecha límite (opcional)" :error="edicion.errors.due_date"/>
-                            <div class="acciones-tarea"><B compact variant="secondary" type="button" @click="editando = null">Cancelar</B>
-                                <B compact type="submit" :disabled="edicion.processing">Guardar cambios</B></div>
+                        <form v-if="editable && editando === tarea.id" class="editar-tarea"
+                              @submit.prevent="guardarEdicion(tarea)">
+                            <F v-model="edicion.title" :error="edicion.errors.title" :maxlength="180" label="Tarea"
+                               required/>
+                            <F v-model="edicion.etapa" :error="edicion.errors.etapa" :options="opcionesEtapas" label="Etapa"
+                               required type="select"/>
+                            <F v-model="edicion.assigned_to" :error="edicion.errors.assigned_to" :mostrar-opcion-vacia="false"
+                               :options="opcionesResponsables"
+                               label="Responsable" type="select"/>
+                            <F v-model="edicion.priority" :error="edicion.errors.priority" :mostrar-opcion-vacia="false" :options="opcionesPrioridad"
+                               label="Prioridad" required type="select"/>
+                            <CampoFecha v-model="edicion.due_date" :error="edicion.errors.due_date"
+                                        label="Fecha límite (opcional)"/>
+                            <div class="acciones-tarea"><B compact type="button" variant="secondary"
+                                                           @click="editando = null">Cancelar</B>
+                                <B :disabled="edicion.processing" compact type="submit">Guardar cambios</B></div>
                         </form>
                     </li>
                 </ul>
             </section>
         </div>
-        <p v-else class="ayuda-tareas">{{ tareas.length ? 'No hay tareas para estos filtros.' : 'Todavía no hay tareas. Agregá las etapas y tareas acordadas para este proyecto.' }}</p>
-        <p v-if="editable && tareaEstadoNoIniciado" class="ayuda-tareas">Podés preparar el checklist antes de iniciar. Las tareas se marcan al comenzar el trabajo.</p>
-        <p v-else-if="editable" class="ayuda-tareas">El checklist se puede actualizar mientras el proyecto está en desarrollo.</p>
+        <p v-else class="ayuda-tareas">{{
+                tareas.length ? 'No hay tareas para estos filtros.' : 'Todavía no hay tareas. Agregá las etapas y tareas acordadas para este proyecto.'
+            }}</p>
+        <p v-if="editable && tareaEstadoNoIniciado" class="ayuda-tareas">Podés preparar el checklist antes de iniciar.
+            Las tareas se marcan al comenzar el trabajo.</p>
+        <p v-else-if="editable" class="ayuda-tareas">El checklist se puede actualizar mientras el proyecto está en
+            desarrollo.</p>
         <form v-if="editable" class="agregar-tarea" @submit.prevent="agregar">
-            <F v-model="nueva.etapa" label="Etapa" type="select" :options="opcionesEtapas"
-               :error="nueva.errors.etapa" required/>
-            <F v-model="nueva.title" label="Nueva tarea" placeholder="Ej.: Aprobar el diseño de inicio"
-               :maxlength="180" :error="nueva.errors.title" required/>
-            <F v-model="nueva.assigned_to" label="Responsable" type="select" :options="opcionesResponsables"
-               :mostrar-opcion-vacia="false" :error="nueva.errors.assigned_to"/>
-            <F v-model="nueva.priority" label="Prioridad" type="select" :options="opcionesPrioridad"
-               :mostrar-opcion-vacia="false" :error="nueva.errors.priority" required/>
-            <CampoFecha v-model="nueva.due_date" label="Fecha límite (opcional)" :error="nueva.errors.due_date"/>
-            <B compact type="submit" :disabled="nueva.processing || !nueva.title.trim()">Agregar tarea</B>
+            <F v-model="nueva.etapa" :error="nueva.errors.etapa" :options="opcionesEtapas" label="Etapa"
+               required type="select"/>
+            <F v-model="nueva.title" :error="nueva.errors.title" :maxlength="180"
+               label="Nueva tarea" placeholder="Ej.: Aprobar el diseño de inicio" required/>
+            <F v-model="nueva.assigned_to" :error="nueva.errors.assigned_to" :mostrar-opcion-vacia="false" :options="opcionesResponsables"
+               label="Responsable" type="select"/>
+            <F v-model="nueva.priority" :error="nueva.errors.priority" :mostrar-opcion-vacia="false" :options="opcionesPrioridad"
+               label="Prioridad" required type="select"/>
+            <CampoFecha v-model="nueva.due_date" :error="nueva.errors.due_date" label="Fecha límite (opcional)"/>
+            <B :disabled="nueva.processing || !nueva.title.trim()" compact type="submit">Agregar tarea</B>
         </form>
     </v-card>
 </template>
@@ -213,22 +259,97 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
 }
 
 /* Los filtros y los responsables utilizan controles nativos y conservan espacio para nombres largos. */
-.filtros-tareas {display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; align-items: end;}
-.editar-tarea {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end;}
-.fila-tarea, .responsable-tarea, .acciones-tarea {display: flex; align-items: center; gap: 10px;}
-.fila-tarea {justify-content: space-between;}
-.responsable-tarea {padding-left: 25px; flex-wrap: wrap; color: #446075; font-size: .875rem;}
-.responsable-tarea strong {color: #1f6f7f;}
-.responsable-tarea :deep(.v-avatar) {font-size: .75rem; color: white;}
-.datos-tarea {display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding-left: 25px; color: #446075; font-size: .875rem;}
-.fecha-tarea {display: inline-flex; align-items: center; gap: 5px;}
-.fecha-tarea .icon {width: 16px; height: 16px;}
-.fecha-vencida {color: #a13b42; font-weight: 700;}
-.sin-responsable {font-style: italic;}
-.historial-tarea {padding-left: 25px; color: #446075; font-size: .875rem;}
-.historial-tarea summary {cursor: pointer;}
-.historial-tarea ul {margin: 5px 0 0; padding-left: 18px;}
-.editar-tarea {padding: 12px; border: 1px solid #d5e5e9; border-radius: 10px; background: white;}
+.filtros-tareas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.editar-tarea {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.fila-tarea, .responsable-tarea, .acciones-tarea {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fila-tarea {
+    justify-content: space-between;
+}
+
+.responsable-tarea {
+    padding-left: 25px;
+    flex-wrap: wrap;
+    color: #446075;
+    font-size: .875rem;
+}
+
+.responsable-tarea strong {
+    color: #1f6f7f;
+}
+
+.responsable-tarea :deep(.v-avatar) {
+    font-size: .75rem;
+    color: white;
+}
+
+.datos-tarea {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-left: 25px;
+    color: #446075;
+    font-size: .875rem;
+}
+
+.fecha-tarea {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.fecha-tarea .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.fecha-vencida {
+    color: #a13b42;
+    font-weight: 700;
+}
+
+.sin-responsable {
+    font-style: italic;
+}
+
+.historial-tarea {
+    padding-left: 25px;
+    color: #446075;
+    font-size: .875rem;
+}
+
+.historial-tarea summary {
+    cursor: pointer;
+}
+
+.historial-tarea ul {
+    margin: 5px 0 0;
+    padding-left: 18px;
+}
+
+.editar-tarea {
+    padding: 12px;
+    border: 1px solid #d5e5e9;
+    border-radius: 10px;
+    background: white;
+}
 
 .tareas-titulo {
     display: flex;
@@ -335,7 +456,9 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .avance-checklist span { transition: none; }
+    .avance-checklist span {
+        transition: none;
+    }
 }
 
 @media (max-width: 600px) {
@@ -343,7 +466,10 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
         grid-template-columns: 1fr;
     }
 
-    .fila-tarea {align-items: flex-start; flex-direction: column;}
+    .fila-tarea {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 
     .agregar-tarea :deep(.btn) {
         width: 100%;

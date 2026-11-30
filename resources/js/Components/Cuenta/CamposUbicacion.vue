@@ -32,12 +32,12 @@ function cambiarPais(pais) {
 
 <template>
     <!-- Argentina ofrece la lista de provincias. El resto admite la región que corresponda al domicilio. -->
-    <FormField :model-value="ubicacion.country" label="País" :autocomplete="autocompletar + ' country-name'"
-               placeholder="Ej.: Argentina" maxlength="80" :error="error('country')" @update:model-value="cambiarPais"/>
-    <FormField v-if="mostrarProvincias" v-model="ubicacion.region" label="Provincia" type="select"
-               :options="provincias" placeholder="Seleccioná una provincia" :error="error('region')"/>
-    <FormField v-else v-model="ubicacion.region" label="Provincia, estado o región"
-               :autocomplete="autocompletar + ' address-level1'" maxlength="80" :error="error('region')"/>
-    <FormField v-model="ubicacion.city" label="Localidad o ciudad" :autocomplete="autocompletar + ' address-level2'"
-               maxlength="80" :error="error('city')"/>
+    <FormField :autocomplete="autocompletar + ' country-name'" :error="error('country')" :model-value="ubicacion.country"
+               label="País" maxlength="80" placeholder="Ej.: Argentina" @update:model-value="cambiarPais"/>
+    <FormField v-if="mostrarProvincias" v-model="ubicacion.region" :error="error('region')" :options="provincias"
+               label="Provincia" placeholder="Seleccioná una provincia" type="select"/>
+    <FormField v-else v-model="ubicacion.region" :autocomplete="autocompletar + ' address-level1'"
+               :error="error('region')" label="Provincia, estado o región" maxlength="80"/>
+    <FormField v-model="ubicacion.city" :autocomplete="autocompletar + ' address-level2'" :error="error('city')"
+               label="Localidad o ciudad" maxlength="80"/>
 </template>

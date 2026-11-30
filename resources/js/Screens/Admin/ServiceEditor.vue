@@ -93,107 +93,143 @@ function guardar() {
 
 <template>
     <section class="page shell catalog-admin workspace-view catalog-editor">
-        <MigasNavegacion class="editor-migas" :niveles="migas" dentro-de-contenedor/>
-        <T :title="selected ? selected.name : 'Nuevo servicio'"
-           :description="selected ? 'Editá la ficha pública, las preguntas y los precios de este servicio.' : 'Definí el alcance del servicio y cómo se va a cotizar.'"/>
+        <MigasNavegacion :niveles="migas" class="editor-migas" dentro-de-contenedor/>
+        <T :description="selected ? 'Editá la ficha pública, las preguntas y los precios de este servicio.' : 'Definí el alcance del servicio y cómo se va a cotizar.'"
+           :title="selected ? selected.name : 'Nuevo servicio'"/>
         <!-- La publicación permanece visible antes de las pestañas y conserva el guardado del formulario de la ficha. -->
-        <v-card tag="section" class="card catalog-section catalog-publicacion" aria-label="Visibilidad en el catálogo">
-            <label class="select-row"><input v-model="service.active" type="checkbox" :form="idFormularioServicio"
-                :disabled="service.estimation_mode === 'automatic' && !selected">Mostrar en el catálogo</label>
+        <v-card aria-label="Visibilidad en el catálogo" class="card catalog-section catalog-publicacion" tag="section">
+            <label class="select-row"><input v-model="service.active" :disabled="service.estimation_mode === 'automatic' && !selected" :form="idFormularioServicio"
+                                             type="checkbox">Mostrar en
+                el catálogo</label>
             <p v-if="service.errors.active" role="alert">{{ service.errors.active }}</p>
             <p>Los cambios se aplican al guardar el servicio.</p>
-            <p v-if="service.estimation_mode === 'automatic'">Completá los precios orientativos antes de publicar. Guardá primero la ficha, cargá los importes y después activá la publicación.</p>
+            <p v-if="service.estimation_mode === 'automatic'">Completá los precios orientativos antes de publicar.
+                Guardá primero la ficha, cargá los importes y después activá la publicación.</p>
         </v-card>
         <div v-if="selected" class="acciones-simulador">
             <B variant="secondary" @click="simuladorAbierto = true">Simular estimación</B>
         </div>
         <!-- Vuetify gestiona el teclado y el desplazamiento de la barra en pantallas angostas. -->
-        <VTabs v-if="selected" v-model="configurationTab" class="service-tabs" color="primary"
-               slider-color="#1f6f7f" show-arrows aria-label="Configuración del servicio">
-            <VTab v-for="[key, label] in tabs" :id="idPestana(key)" :key="key" :value="key"
-                  :aria-controls="idContenido(key)">{{ label }}
+        <VTabs v-if="selected" v-model="configurationTab" aria-label="Configuración del servicio" class="service-tabs"
+               color="primary" show-arrows slider-color="#1f6f7f">
+            <VTab v-for="[key, label] in tabs" :id="idPestana(key)" :key="key" :aria-controls="idContenido(key)"
+                  :value="key">{{ label }}
             </VTab>
         </VTabs>
         <template v-if="selected">
             <div v-for="[key] in tabs.slice(1)" v-show="configurationTab === key" :id="idContenido(key)"
-                 :key="key" role="tabpanel" :aria-labelledby="idPestana(key)">
-                <ServiceConfiguration v-if="configurationTab === key" :key="selected.id" :service="selected"
-                                      :administration="catalog" :section="key"/>
+                 :key="key" :aria-labelledby="idPestana(key)" role="tabpanel">
+                <ServiceConfiguration v-if="configurationTab === key" :key="selected.id" :administration="catalog"
+                                      :section="key" :service="selected"/>
             </div>
         </template>
         <div v-show="!selected || configurationTab === 'informacion'"
-             :id="selected ? idContenido('informacion') : undefined" :role="selected ? 'tabpanel' : undefined"
-             :aria-labelledby="selected ? idPestana('informacion') : undefined">
+             :id="selected ? idContenido('informacion') : undefined" :aria-labelledby="selected ? idPestana('informacion') : undefined"
+             :role="selected ? 'tabpanel' : undefined">
             <form :id="idFormularioServicio" class="catalog-form" @submit.prevent="guardar">
-                <v-card tag="section" class="card catalog-section" aria-labelledby="ficha-general">
+                <v-card aria-labelledby="ficha-general" class="card catalog-section" tag="section">
                     <h2 id="ficha-general">Información general</h2>
                     <div class="catalog-fields">
-                        <F v-model="service.name" label="Nombre del servicio" required :error="service.errors.name"
-                           maxlength="255"/>
-                        <F v-model="service.service_category_id" label="Categoría" type="select"
-                           :options="categoryOptions" required :error="service.errors.service_category_id"/>
+                        <F v-model="service.name" :error="service.errors.name" label="Nombre del servicio" maxlength="255"
+                           required/>
+                        <F v-model="service.service_category_id" :error="service.errors.service_category_id" :options="categoryOptions"
+                           label="Categoría" required type="select"/>
                         <p v-if="!categoryOptions.length" class="catalog-wide">Primero creá una categoría desde <a
                             href="/admin/categorias">Catálogo → Categorías</a>.</p>
-                        <F v-model="service.summary" class="catalog-wide" label="Descripción breve" type="textarea"
-                           required maxlength="1000" :error="service.errors.summary"/>
-                        <F :model-value="service.slug" @update:model-value="service.slug = $event; slugEdited = true"
-                           class="catalog-wide" label="Dirección del servicio (slug)" required maxlength="150"
-                           hint="Se genera desde el nombre. Podés ajustarla con letras, números y guiones."
-                           :error="service.errors.slug"/>
+                        <F v-model="service.summary" :error="service.errors.summary" class="catalog-wide" label="Descripción breve"
+                           maxlength="1000" required type="textarea"/>
+                        <F :error="service.errors.slug" :model-value="service.slug"
+                           class="catalog-wide" hint="Se genera desde el nombre. Podés ajustarla con letras, números y guiones." label="Dirección del servicio (slug)" maxlength="150"
+                           required
+                           @update:model-value="service.slug = $event; slugEdited = true"/>
                     </div>
                 </v-card>
-                <v-card tag="section" class="card catalog-section" aria-labelledby="ficha-alcance">
+                <v-card aria-labelledby="ficha-alcance" class="card catalog-section" tag="section">
                     <h2 id="ficha-alcance">Alcance del servicio</h2>
                     <div class="catalog-fields">
-                        <F v-model="service.description" label="Descripción completa" type="textarea" altura-ajustable
-                           hint="Explicá el objetivo del servicio." required maxlength="10000"
-                           :error="service.errors.description"/>
-                        <F v-model="service.deliverables" label="Prestaciones incluidas (una por línea)" type="textarea" altura-ajustable
-                           hint="Lo que recibe el cliente por el precio base." required maxlength="10000"
-                           :error="service.errors.deliverables"/>
-                        <F v-model="service.excluded_items" label="Prestaciones no incluidas (una por línea)" type="textarea" altura-ajustable
-                           hint="Aclaraciones comerciales; no hace falta convertir cada una en un adicional." maxlength="10000"
-                           :error="service.errors.excluded_items"/>
-                        <F v-model="service.conditions" class="catalog-wide" label="Condiciones y limitaciones" type="textarea" altura-ajustable
-                           hint="Plazos, supuestos, dependencias del cliente y límites del servicio." maxlength="10000"
-                           :error="service.errors.conditions"/>
+                        <F v-model="service.description" :error="service.errors.description" altura-ajustable hint="Explicá el objetivo del servicio."
+                           label="Descripción completa" maxlength="10000" required
+                           type="textarea"/>
+                        <F v-model="service.deliverables" :error="service.errors.deliverables" altura-ajustable
+                           hint="Lo que recibe el cliente por el precio base."
+                           label="Prestaciones incluidas (una por línea)" maxlength="10000" required
+                           type="textarea"/>
+                        <F v-model="service.excluded_items" :error="service.errors.excluded_items"
+                           altura-ajustable hint="Aclaraciones comerciales; no hace falta convertir cada una en un adicional."
+                           label="Prestaciones no incluidas (una por línea)"
+                           maxlength="10000"
+                           type="textarea"/>
+                        <F v-model="service.conditions" :error="service.errors.conditions" altura-ajustable
+                           class="catalog-wide" hint="Plazos, supuestos, dependencias del cliente y límites del servicio."
+                           label="Condiciones y limitaciones" maxlength="10000"
+                           type="textarea"/>
                     </div>
                 </v-card>
-                <v-card tag="section" class="card catalog-section" aria-labelledby="ficha-modalidad">
+                <v-card aria-labelledby="ficha-modalidad" class="card catalog-section" tag="section">
                     <h2 id="ficha-modalidad">Precio en el catálogo</h2>
-                    <F v-model="service.estimation_mode" label="¿Qué verá el cliente en el catálogo?" type="select"
-                       :options="modalidades" required :error="service.errors.estimation_mode"
-                       :hint="service.estimation_mode === 'manual'
+                    <F v-model="service.estimation_mode" :error="service.errors.estimation_mode" :hint="service.estimation_mode === 'manual'
                            ? 'El cliente envía su pedido y Gestión define el precio al revisar el alcance.'
-                           : 'El cliente ve una referencia según su tipo de cliente. Gestión confirma el importe en el presupuesto formal.'"/>
+                           : 'El cliente ve una referencia según su tipo de cliente. Gestión confirma el importe en el presupuesto formal.'"
+                       :options="modalidades" label="¿Qué verá el cliente en el catálogo?" required
+                       type="select"/>
                 </v-card>
                 <div class="form-actions">
-                    <B type="submit"
-                       :disabled="service.processing">{{ service.processing ? 'Guardando…' : 'Guardar servicio' }}</B>
+                    <B :disabled="service.processing"
+                       type="submit">{{ service.processing ? 'Guardando…' : 'Guardar servicio' }}</B>
                 </div>
             </form>
         </div>
-        <VNavigationDrawer v-if="selected" v-model="simuladorAbierto" temporary location="right"
-                           :width="xs ? '100vw' : 600" class="panel-simulador" aria-label="Simulador de estimación">
+        <VNavigationDrawer v-if="selected" v-model="simuladorAbierto" :width="xs ? '100vw' : 600" aria-label="Simulador de estimación"
+                           class="panel-simulador" location="right" temporary>
             <div class="panel-simulador-cabecera">
                 <strong>Prueba interna del servicio</strong>
                 <B compact variant="secondary" @click="simuladorAbierto = false">Cerrar</B>
             </div>
-            <SimuladorEstimacion :key="selected.id" :service="selected" :questions="preguntasSimulador"/>
+            <SimuladorEstimacion :key="selected.id" :questions="preguntasSimulador" :service="selected"/>
         </VNavigationDrawer>
     </section>
 </template>
 
 <style scoped>
 /* El acceso permanece junto a las pestañas y el drawer desplaza solo su propio contenido. */
-.acciones-simulador { display:flex; justify-content:flex-end; margin:8px 0 14px; }
-.panel-simulador { padding:0 16px 24px; }
-.panel-simulador-cabecera { position:sticky; top:0; z-index:2; display:flex; align-items:center;
-    justify-content:space-between; gap:12px; padding:12px 0; background:#fff; border-bottom:1px solid #1f6f7f26; }
-.panel-simulador :deep(.simulador-estimacion) { margin-top:16px; box-shadow:none; }
-@media (max-width:599px) { .panel-simulador { padding-inline:16px; } }
+.acciones-simulador {
+    display: flex;
+    justify-content: flex-end;
+    margin: 8px 0 14px;
+}
+
+.panel-simulador {
+    padding: 0 16px 24px;
+}
+
+.panel-simulador-cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    background: #fff;
+    border-bottom: 1px solid #1f6f7f26;
+}
+
+.panel-simulador :deep(.simulador-estimacion) {
+    margin-top: 16px;
+    box-shadow: none;
+}
+
+@media (max-width: 599px) {
+    .panel-simulador {
+        padding-inline: 16px;
+    }
+}
+
 /* La ficha usa una columna amplia con grupos de campos que se apilan en móvil. */
-.catalog-admin.catalog-editor { min-width: 0; }
+.catalog-admin.catalog-editor {
+    min-width: 0;
+}
 
 .catalog-editor .editor-migas {
     width: 100%;
@@ -248,7 +284,10 @@ function guardar() {
     margin-bottom: 24px;
 }
 
-.catalog-price-fields { margin-top: 16px; max-width: 640px; }
+.catalog-price-fields {
+    margin-top: 16px;
+    max-width: 640px;
+}
 
 .catalog-fields {
     display: grid;

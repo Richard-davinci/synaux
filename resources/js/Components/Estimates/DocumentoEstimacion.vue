@@ -5,7 +5,11 @@ import DocumentoPresupuesto from '../Presupuestos/DocumentoPresupuesto.vue';
 import {referenceLine} from '../../support/calculoPreciosSolicitud';
 import {date} from '../../support/formatters';
 import {modosCobroAdicionales} from '../../support/presentacionAdicionales';
-import {importeEstimado as importe, resumenEstimacion, renglonesEstimacionGuardada} from '../../support/presentacionEstimacion';
+import {
+    importeEstimado as importe,
+    renglonesEstimacionGuardada,
+    resumenEstimacion
+} from '../../support/presentacionEstimacion';
 import {equivalenciaCcl} from '../../support/equivalenciaCcl';
 
 // La vista previa lee los importes del mismo cálculo que usa el formulario.
@@ -27,24 +31,34 @@ const documento = computed(() => {
     // El documento presenta el desglose recibido; no vuelve a calcular precios, cantidades ni porcentajes.
     const vista = pricing.livePreview;
     if (vista) {
-        renglones.push({description: [selectedService?.name, 'Precio base', vista.principal?.segmento].filter(Boolean).join('\n'),
-            importe: importe({min:vista.base?.minimo, max:vista.base?.maximo}, vista.moneda)});
+        renglones.push({
+            description: [selectedService?.name, 'Precio base', vista.principal?.segmento].filter(Boolean).join('\n'),
+            importe: importe({min: vista.base?.minimo, max: vista.base?.maximo}, vista.moneda)
+        });
         for (const item of vista.adicionales ?? []) {
             const detalle = item.tipo_importe === 'porcentaje'
                 ? (item.porcentaje == null ? 'Porcentaje pendiente' : item.porcentaje + ' % sobre el precio base · una vez por servicio')
-                : [modosCobroAdicionales.find(m=>m.value===item.modo_cobro)?.label, item.quantity + ' ' + (item.unit ?? 'unidad')].filter(Boolean).join(' · ');
-            renglones.push({description:[item.name, detalle, item.activado_por?.length ? 'Activado por: ' + item.activado_por.join(' · ') : ''].filter(Boolean).join('\n'), importe:item.modalidad_precio === 'cotizacion' ? 'A cotizar'
-                : importe({min:item.subtotal_minimo, max:item.subtotal_maximo}, vista.moneda)});
+                : [modosCobroAdicionales.find(m => m.value === item.modo_cobro)?.label, item.quantity + ' ' + (item.unit ?? 'unidad')].filter(Boolean).join(' · ');
+            renglones.push({
+                description: [item.name, detalle, item.activado_por?.length ? 'Activado por: ' + item.activado_por.join(' · ') : ''].filter(Boolean).join('\n'),
+                importe: item.modalidad_precio === 'cotizacion' ? 'A cotizar'
+                    : importe({min: item.subtotal_minimo, max: item.subtotal_maximo}, vista.moneda)
+            });
         }
         for (const item of vista.servicios_adicionales ?? []) {
-            const notas = form.additional_services.find(s=>s.service_id == item.service_id)?.notes?.trim();
-            const conceptos = (item.conceptos ?? []).map(c=>[c.name, c.quantity + ' ' + (c.unit ?? 'unidad'),
-                c.modalidad_precio === 'cotizacion' ? 'A cotizar' : 'Precio unitario: ' + importe({min:c.min, max:c.max}, item.moneda)].join(' · '));
-            renglones.push({description:[item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), notas, ...conceptos].filter(Boolean).join('\n'),
-                importe:(item.estado !== 'listo' && item.subtotal_minimo != null ? 'Subtotal conocido: ' : '')
-                    + importe({min:item.subtotal_minimo, max:item.subtotal_maximo}, item.moneda)});
+            const notas = form.additional_services.find(s => s.service_id == item.service_id)?.notes?.trim();
+            const conceptos = (item.conceptos ?? []).map(c => [c.name, c.quantity + ' ' + (c.unit ?? 'unidad'),
+                c.modalidad_precio === 'cotizacion' ? 'A cotizar' : 'Precio unitario: ' + importe({
+                    min: c.min,
+                    max: c.max
+                }, item.moneda)].join(' · '));
+            renglones.push({
+                description: [item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), notas, ...conceptos].filter(Boolean).join('\n'),
+                importe: (item.estado !== 'listo' && item.subtotal_minimo != null ? 'Subtotal conocido: ' : '')
+                    + importe({min: item.subtotal_minimo, max: item.subtotal_maximo}, item.moneda)
+            });
         }
-        return {title:form.title.trim(), items:renglones};
+        return {title: form.title.trim(), items: renglones};
     }
     // Al retomar una estimación, el servicio principal conserva su base y adicionales históricos.
     const guardada = props.estimacionGuardada;
@@ -104,7 +118,7 @@ const estimacion = computed(() => {
         subtotal: total.hasPrice ? importe(total, pricing.summaryCurrency) : null,
         iva: 'A definir en el presupuesto formal',
         totalOrientativo: !pricing.previewLoading && !props.desactualizado
-            && (pricing.livePreview?.completa || props.estimacionGuardada?.price_min != null)
+        && (pricing.livePreview?.completa || props.estimacionGuardada?.price_min != null)
             ? (total.hasPrice ? importe(total, pricing.summaryCurrency) : null) : null,
 
         ...resumenEstimacion(pricing, documento.value.items.length),
@@ -126,59 +140,104 @@ const datosDocumento = computed(() => ({
 const equivalente = computed(() => {
     const vista = props.pricing.livePreview;
     const total = props.pricing.summaryPrice;
-    return equivalenciaCcl({min: total.hasPrice ? total.min : null, max: total.hasPrice ? total.max : null,
+    return equivalenciaCcl({
+        min: total.hasPrice ? total.min : null, max: total.hasPrice ? total.max : null,
         moneda: props.pricing.summaryCurrency,
-        ccl: vista?.ccl?.valor ?? props.estimacionGuardada?.ccl_rate_snapshot});
+        ccl: vista?.ccl?.valor ?? props.estimacionGuardada?.ccl_rate_snapshot
+    });
 });
 const etiquetasEstado = {
-    listo:'Estimación completa', respuestas_pendientes:'Faltan respuestas obligatorias',
-    segmento_pendiente:'Elegí un tipo de cliente', segmento_sin_precio:'El precio base requiere cotización',
-    precio_base_sin_configurar:'Falta configurar el precio base', conceptos_sin_precio:'Hay adicionales sin precio',
-    conceptos_pendientes_de_cotizacion:'Hay conceptos pendientes de cotización',
-    conceptos_a_cotizar:'Hay conceptos a cotizar por un profesional', revision_profesional:'Requiere revisión profesional',
-    error_configuracion:'El servicio requiere revisión de configuración',
+    listo: 'Estimación completa',
+    respuestas_pendientes: 'Faltan respuestas obligatorias',
+    segmento_pendiente: 'Elegí un tipo de cliente',
+    segmento_sin_precio: 'El precio base requiere cotización',
+    precio_base_sin_configurar: 'Falta configurar el precio base',
+    conceptos_sin_precio: 'Hay adicionales sin precio',
+    conceptos_pendientes_de_cotizacion: 'Hay conceptos pendientes de cotización',
+    conceptos_a_cotizar: 'Hay conceptos a cotizar por un profesional',
+    revision_profesional: 'Requiere revisión profesional',
+    error_configuracion: 'El servicio requiere revisión de configuración',
 };
 const estadosDocumento = computed(() => {
-    const vista=props.pricing.livePreview;
+    const vista = props.pricing.livePreview;
     return vista ? vista.estado ?? [vista.completa ? 'listo' : 'revision_profesional'] : [];
 });
 </script>
 
 <template>
     <!-- La solicitud y el simulador comparten exactamente esta presentación, sin scroll ni cálculos económicos propios. -->
-    <DocumentoPresupuesto v-bind="datosDocumento" class="documento-estimacion-vista"
-        aria-label="Documento de estimación en vivo" :aria-busy="pricing.previewLoading">
+    <DocumentoPresupuesto :aria-busy="pricing.previewLoading" aria-label="Documento de estimación en vivo"
+                          class="documento-estimacion-vista" v-bind="datosDocumento">
         <template #estado-estimacion>
             <div class="documento-estados">
                 <p v-if="pricing.previewLoading" role="status">Actualizando estimación…</p>
                 <p v-if="pricing.previewError" role="alert">{{ pricing.previewError }}</p>
-                <p v-if="desactualizado" role="status">Cambiaste respuestas. Volvé a calcular para actualizar este resultado.</p>
+                <p v-if="desactualizado" role="status">Cambiaste respuestas. Volvé a calcular para actualizar este
+                    resultado.</p>
                 <div v-if="estadosDocumento.length" class="documento-insignias" role="status">
                     <S v-for="estado in estadosDocumento" :key="estado"
-                       :value="pricing.livePreview.completa ? 'enabled' : 'pending'" :etiqueta="etiquetasEstado[estado] ?? 'Revisión pendiente'"/>
+                       :etiqueta="etiquetasEstado[estado] ?? 'Revisión pendiente'"
+                       :value="pricing.livePreview.completa ? 'enabled' : 'pending'"/>
                 </div>
                 <p v-if="!pricing.livePreview && !pricing.previewLoading && !pricing.previewError">
-                    {{ estimacionGuardada ? 'Estimación guardada' : simulacion ? 'Elegí las respuestas y calculá la simulación.' : 'Completá las respuestas para actualizar la estimación.' }}
+                    {{
+                        estimacionGuardada ? 'Estimación guardada' : simulacion ? 'Elegí las respuestas y calculá la simulación.' : 'Completá las respuestas para actualizar la estimación.'
+                    }}
                 </p>
                 <template v-if="pricing.livePreview?.preguntas_pendientes?.length">
                     <p>Respuestas pendientes</p>
-                    <ul><li v-for="pregunta in pricing.livePreview.preguntas_pendientes" :key="pregunta">{{ pregunta }}</li></ul>
+                    <ul>
+                        <li v-for="pregunta in pricing.livePreview.preguntas_pendientes" :key="pregunta">{{
+                                pregunta
+                            }}
+                        </li>
+                    </ul>
                 </template>
-                <p v-if="pricing.livePreview && !pricing.livePreview.adicionales?.length && !pricing.livePreview.servicios_adicionales?.length">No se aplicaron adicionales.</p>
+                <p v-if="pricing.livePreview && !pricing.livePreview.adicionales?.length && !pricing.livePreview.servicios_adicionales?.length">
+                    No se aplicaron adicionales.</p>
             </div>
         </template>
         <template #referencia-estimacion>
-            <p v-if="pricing.livePreview?.version_tarifario">{{ pricing.livePreview.version_tarifario.nombre }} · {{ pricing.livePreview.moneda }}</p>
+            <p v-if="pricing.livePreview?.version_tarifario">{{ pricing.livePreview.version_tarifario.nombre }} ·
+                {{ pricing.livePreview.moneda }}</p>
         </template>
     </DocumentoPresupuesto>
 </template>
 
 <style scoped>
 /* Estado y pendientes están debajo del encabezado y se adaptan sin alturas ni anchos fijos. */
-.documento-estados { padding:14px 18px; background:#f5f9fa; border-bottom:1px solid #1f6f7f26; color:#446075; font-size:.85rem; }
-.documento-estados p { margin:0; line-height:1.5; overflow-wrap:anywhere; }
-.documento-estados p + p,.documento-estados ul { margin-top:8px; }
-.documento-estados ul { padding-left:20px; margin-bottom:0; }
-.documento-insignias { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
-.documento-insignias :deep(.status) { white-space:normal; max-width:100%; }
+.documento-estados {
+    padding: 14px 18px;
+    background: #f5f9fa;
+    border-bottom: 1px solid #1f6f7f26;
+    color: #446075;
+    font-size: .85rem;
+}
+
+.documento-estados p {
+    margin: 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.documento-estados p + p, .documento-estados ul {
+    margin-top: 8px;
+}
+
+.documento-estados ul {
+    padding-left: 20px;
+    margin-bottom: 0;
+}
+
+.documento-insignias {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.documento-insignias :deep(.status) {
+    white-space: normal;
+    max-width: 100%;
+}
 </style>

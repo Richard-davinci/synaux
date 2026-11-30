@@ -24,15 +24,17 @@ const scope = description => String(description ?? '').split('\n').slice(1).join
 const concept = description => String(description ?? '').split('\n')[0] || 'Servicio por definir';
 </script>
 <template>
-    <article class="budget-document"
-             :class="{ 'budget-document-compact': compact, 'documento-estimacion': estimacion,
-                 'documento-asistente': vistaAsistente || estimacion }">
+    <article :class="{ 'budget-document-compact': compact, 'documento-estimacion': estimacion,
+                 'documento-asistente': vistaAsistente || estimacion }"
+             class="budget-document">
         <header class="document-heading">
             <BrandLogo :with-slogan="false" variant="white"/>
             <div>
                 <p class="document-label">{{ estimacion ? 'Estimación' : 'Presupuesto' }}</p>
                 <!-- La estimación en curso y la muestra pública se identifican sin numeración oficial. -->
-                <p v-if="estimacion" class="document-number">{{ estimacion.identificacion || 'Vista previa en vivo' }}</p>
+                <p v-if="estimacion" class="document-number">{{
+                        estimacion.identificacion || 'Vista previa en vivo'
+                    }}</p>
                 <p v-else-if="example" class="document-number">Propuesta de ejemplo</p>
                 <p v-else class="document-number">{{ budget.budget_id ? 'PRE-' + budget.budget_id : 'Borrador' }} ·
                     Versión
@@ -73,7 +75,7 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
                 </section>
             </div>
             <h3 class="document-section-title"><I name="file"/>Detalle de servicios</h3>
-            <div class="document-items" :class="{ 'table-scroll': !vistaAsistente && !estimacion }">
+            <div :class="{ 'table-scroll': !vistaAsistente && !estimacion }" class="document-items">
                 <table :class="{'document-items-with-quantity': !compact && mostrarCantidad}">
                     <colgroup>
                         <col class="document-column-concept"/>
@@ -116,23 +118,34 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
                 </table>
             </div>
             <!-- La estimación puede contener rangos o conceptos pendientes; el documento emitido muestra subtotal, IVA y total. -->
-            <div v-if="estimacion && budget.items?.length" class="totales-estimacion" role="status" aria-atomic="true">
+            <div v-if="estimacion && budget.items?.length" aria-atomic="true" class="totales-estimacion" role="status">
                 <dl class="document-totals">
-                    <div><dt>Subtotal orientativo · {{ estimacion.moneda }}</dt><dd>{{ estimacion.subtotal || 'A cotizar' }}</dd></div>
-                    <div><dt>IVA</dt><dd>{{ estimacion.iva }}</dd></div>
+                    <div>
+                        <dt>Subtotal orientativo · {{ estimacion.moneda }}</dt>
+                        <dd>{{ estimacion.subtotal || 'A cotizar' }}</dd>
+                    </div>
+                    <div>
+                        <dt>IVA</dt>
+                        <dd>{{ estimacion.iva }}</dd>
+                    </div>
                     <div class="document-grand-total">
-                        <dt>{{ estimacion.totalOrientativo ? 'Total orientativo sin IVA' : estimacion.etiqueta }}<template v-if="estimacion.moneda"> · {{ estimacion.moneda }}</template></dt>
+                        <dt>{{ estimacion.totalOrientativo ? 'Total orientativo sin IVA' : estimacion.etiqueta }}
+                            <template v-if="estimacion.moneda"> · {{ estimacion.moneda }}</template>
+                        </dt>
                         <dd>{{ estimacion.totalOrientativo || estimacion.importe }}</dd>
                     </div>
                 </dl>
                 <div v-if="estimacion.equivalente || estimacion.ccl != null" class="document-equivalente">
-                    <p v-if="estimacion.equivalente">Equivalente orientativo en {{ estimacion.monedaEquivalente }}: {{ estimacion.equivalente }}</p>
-                    <p v-if="estimacion.ccl != null">CCL aplicado: {{ money(estimacion.ccl, 'ARS') }} por USD<template v-if="estimacion.fuenteCcl"> · {{ estimacion.fuenteCcl }}</template></p>
+                    <p v-if="estimacion.equivalente">Equivalente orientativo en {{ estimacion.monedaEquivalente }}:
+                        {{ estimacion.equivalente }}</p>
+                    <p v-if="estimacion.ccl != null">CCL aplicado: {{ money(estimacion.ccl, 'ARS') }} por USD
+                        <template v-if="estimacion.fuenteCcl"> · {{ estimacion.fuenteCcl }}</template>
+                    </p>
                 </div>
                 <p v-if="estimacion.pendientes" class="document-warning">{{ estimacion.pendientes }}</p>
                 <p v-if="estimacion.recalculo" class="document-warning">{{ estimacion.recalculo }}</p>
             </div>
-            <dl v-else-if="!estimacion" class="document-totals" aria-live="polite">
+            <dl v-else-if="!estimacion" aria-live="polite" class="document-totals">
                 <div>
                     <dt>Subtotal{{ pending ? ' cotizado' : '' }}</dt>
                     <dd>{{ tieneImportes ? money(budget.subtotal, budget.currency_code) : 'Por definir' }}</dd>
@@ -142,7 +155,9 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
                     <dd>{{ tieneImportes ? money(tax, budget.currency_code) : '—' }}</dd>
                 </div>
                 <div class="document-grand-total">
-                    <dt>{{ !tieneImportes ? 'Total por definir' : pending ? 'Subtotal valorado' : 'Total' }} · {{ budget.currency_code }}</dt>
+                    <dt>{{ !tieneImportes ? 'Total por definir' : pending ? 'Subtotal valorado' : 'Total' }} ·
+                        {{ budget.currency_code }}
+                    </dt>
                     <dd>{{ tieneImportes ? money(budget.total, budget.currency_code) : 'Sin importes definidos' }}</dd>
                 </div>
             </dl>
@@ -176,7 +191,9 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
                 <p v-for="cuota in budget.plan_pago.cuotas" :key="cuota.concepto">
                     <strong>{{ cuota.titulo }}
                         <template v-if="cuota.porcentaje"> · {{ cuota.porcentaje }}%</template>
-                        · {{ tieneImportes ? money(cuota.importe_centavos / 100, budget.currency_code) : 'Importe por definir' }}</strong>
+                        · {{
+                            tieneImportes ? money(cuota.importe_centavos / 100, budget.currency_code) : 'Importe por definir'
+                        }}</strong>
                     · {{ cuota.momento }}
                 </p>
                 <p v-if="budget.plan_pago.instrucciones" class="preserve-lines">{{ budget.plan_pago.instrucciones }}</p>
@@ -595,29 +612,43 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
 
 /* El cierre orientativo se alinea a la derecha y usa azul institucional, sin afectar al presupuesto o al simulador. */
 .documento-estimacion .document-grand-total {
-    display:grid;
-    justify-content:stretch;
-    gap:6px;
+    display: grid;
+    justify-content: stretch;
+    gap: 6px;
     border-top: 0;
-    background:#153b64;
-    color:#fff;
-    text-align:right;
+    background: #153b64;
+    color: #fff;
+    text-align: right;
 }
 
-.documento-estimacion .document-grand-total dt { color:#fff; }
+.documento-estimacion .document-grand-total dt {
+    color: #fff;
+}
 
 .documento-estimacion .document-grand-total dd {
-    margin:0;
-    color:#fff;
-    font-size:clamp(1.4rem, 2.2vw, 1.8rem);
-    line-height:1.25;
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+    line-height: 1.25;
     overflow-wrap: anywhere;
 }
 
 /* Los rangos orientativos pueden necesitar más espacio que el total formal. */
-.documento-estimacion .document-totals { max-width:360px; }
-.documento-estimacion .document-equivalente { padding-top:8px; color:#446075; font-size:.8rem; text-align:right; }
-.document-equivalente p { margin:4px 0 0; line-height:1.45; }
+.documento-estimacion .document-totals {
+    max-width: 360px;
+}
+
+.documento-estimacion .document-equivalente {
+    padding-top: 8px;
+    color: #446075;
+    font-size: .8rem;
+    text-align: right;
+}
+
+.document-equivalente p {
+    margin: 4px 0 0;
+    line-height: 1.45;
+}
 
 .documento-estimacion .document-warning + .document-warning {
     margin-top: 6px;

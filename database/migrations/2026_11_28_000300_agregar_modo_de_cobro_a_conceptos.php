@@ -8,11 +8,11 @@ return new class extends Migration {
     public function up(): void
     {
         // Las filas anteriores siguen usando la fórmula histórica hasta elegir un modo explícito.
-        Schema::table('service_components', fn (Blueprint $tabla) => $tabla->string('modo_cobro', 16)->default('heredado'));
+        Schema::table('service_components', fn(Blueprint $tabla) => $tabla->string('modo_cobro', 16)->default('heredado'));
     }
 
     public function down(): void
     {
-        Schema::table('service_components', fn (Blueprint $tabla) => $tabla->dropColumn('modo_cobro'));
+        Schema::table('service_components', fn(Blueprint $tabla) => $tabla->dropColumn('modo_cobro'));
     }
 };

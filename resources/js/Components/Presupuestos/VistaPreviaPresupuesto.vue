@@ -51,8 +51,8 @@ function confirmarEnvioPresupuesto() {
             <BudgetDocument :budget="budget" :client="client" :issuer="issuer" vista-asistente/>
         </template>
     </AsistenteEconomico>
-    <SidePanel :title="direct ? 'Confirmar emisión' : 'Confirmar envío'" :model-value="confirmarEnvio"
-               :persistent="persistent" :max-width="480" @update:model-value="confirmarEnvio = $event">
+    <SidePanel :max-width="480" :model-value="confirmarEnvio"
+               :persistent="persistent" :title="direct ? 'Confirmar emisión' : 'Confirmar envío'" @update:model-value="confirmarEnvio = $event">
         <v-card class="card modal-card send-confirmation">
             <p class="eyebrow">Presupuesto · Versión {{ budget.version_number }}</p>
             <h2>{{ direct ? '¿Querés emitir este presupuesto?' : '¿Querés enviar este presupuesto al cliente?' }}</h2>
@@ -66,8 +66,8 @@ function confirmarEnvioPresupuesto() {
                 <span>Total · {{ money(budget.total, budget.currency_code) }}</span>
             </div>
             <div class="send-confirmation-actions">
-                <B variant="secondary" compact :disabled="persistent" @click="confirmarEnvio = false">Volver</B>
-                <B compact :disabled="disabled || persistent" @click="confirmarEnvioPresupuesto">
+                <B :disabled="persistent" compact variant="secondary" @click="confirmarEnvio = false">Volver</B>
+                <B :disabled="disabled || persistent" compact @click="confirmarEnvioPresupuesto">
                     {{ direct ? 'Confirmar emisión' : 'Confirmar envío' }}
                 </B>
             </div>

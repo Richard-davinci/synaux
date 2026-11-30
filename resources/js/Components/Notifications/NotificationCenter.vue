@@ -41,14 +41,14 @@ function read(item, navigate = false) {
 
 <template>
     <!-- El acceso está fuera del menú público para mantenerlo visible también en celulares. -->
-    <button class="notification-trigger" type="button"
-            :aria-label="`Notificaciones: ${notifications.unread_count} sin leer`" aria-haspopup="dialog"
-            :aria-expanded="open" @click="open = true"><I name="bell"/><span v-if="notifications.unread_count"
+    <button :aria-expanded="open" :aria-label="`Notificaciones: ${notifications.unread_count} sin leer`"
+            aria-haspopup="dialog" class="notification-trigger"
+            type="button" @click="open = true"><I name="bell"/><span v-if="notifications.unread_count"
                                                                              class="notification-count">{{
             notifications.unread_count > 99 ? '99+' : notifications.unread_count
         }}</span></button>
-    <SidePanel title="Actividad de tu cuenta" v-model="open" max-width="400"
-               aria-labelledby="notification-center-title">
+    <SidePanel v-model="open" aria-labelledby="notification-center-title" max-width="400"
+               title="Actividad de tu cuenta">
         <section class="notification-center">
             <header>
                 <div><h2 id="notification-center-title">Notificaciones</h2>
@@ -57,16 +57,16 @@ function read(item, navigate = false) {
                 </div>
             </header>
             <div v-if="notifications.unread_count" class="notification-toolbar">
-                <button type="button" :disabled="busy" @click="read(null)">Marcar todas como leídas</button>
+                <button :disabled="busy" type="button" @click="read(null)">Marcar todas como leídas</button>
             </div>
             <ul v-if="notifications.items.length" class="notification-list">
                 <li v-for="item in notifications.items" :key="item.id" :class="{ unread: !item.read_at }"><a
-                    :href="item.href" :aria-disabled="busy" @click.prevent="read(item, true)">
+                    :aria-disabled="busy" :href="item.href" @click.prevent="read(item, true)">
                     <div class="notification-item-title"><strong>{{ item.title }}</strong><span v-if="!item.read_at">Nuevo</span>
                     </div>
                     <p>{{ item.message }}</p><small>{{ date(item.created_at) }}</small></a>
-                    <button v-if="!item.read_at" type="button" class="notification-mark" :disabled="busy"
-                            :aria-label="`Marcar como leída: ${item.title}, ${item.message}`" @click="read(item)"><I
+                    <button v-if="!item.read_at" :aria-label="`Marcar como leída: ${item.title}, ${item.message}`" :disabled="busy" class="notification-mark"
+                            type="button" @click="read(item)"><I
                         name="check"/></button>
                 </li>
             </ul>

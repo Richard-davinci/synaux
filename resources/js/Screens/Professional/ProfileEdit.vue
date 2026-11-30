@@ -23,20 +23,20 @@ const submit = useSubmit();
 
 <template>
     <section class="page shell narrow">
-        <T eyebrow="Área profesional" title="Mi perfil profesional"
-           description="Esta información se muestra en el directorio cuando tu perfil está visible."/>
+        <T description="Esta información se muestra en el directorio cuando tu perfil está visible." eyebrow="Área profesional"
+           title="Mi perfil profesional"/>
         <v-card class="card form-card">
             <form @submit.prevent="submit(profileForm, 'perfil')">
                 <div class="form-grid">
                     <F v-model="profileForm.brand_name" label="Nombre profesional o marca" required/>
                     <F v-model="profileForm.headline" label="Especialidad / titular" required/>
                 </div>
-                <F v-model="profileForm.bio" type="textarea" label="Acerca de mí" required/>
+                <F v-model="profileForm.bio" label="Acerca de mí" required type="textarea"/>
                 <F v-model="profileForm.skills" label="Habilidades (separadas por comas)"/>
                 <div class="form-grid">
                     <F v-model="profileForm.location" label="Ubicación"/>
-                    <F v-model="profileForm.availability_status" type="select" label="Disponibilidad"
-                       :options="[{value:'available',label:'Disponible'},{value:'busy',label:'Con agenda'},{value:'unavailable',label:'No disponible'}]"/>
+                    <F v-model="profileForm.availability_status" :options="[{value:'available',label:'Disponible'},{value:'busy',label:'Con agenda'},{value:'unavailable',label:'No disponible'}]" label="Disponibilidad"
+                       type="select"/>
                 </div>
                 <label class="select-row">
                     <input v-model="profileForm.active" type="checkbox">
@@ -44,7 +44,7 @@ const submit = useSubmit();
                 </label>
                 <div class="form-actions">
                     <B href="/profesional" variant="secondary">Volver</B>
-                    <B type="submit" :disabled="profileForm.processing">Guardar perfil</B>
+                    <B :disabled="profileForm.processing" type="submit">Guardar perfil</B>
                 </div>
             </form>
         </v-card>

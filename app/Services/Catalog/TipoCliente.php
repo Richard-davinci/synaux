@@ -21,14 +21,7 @@ final class TipoCliente
     }
 
     // Admite los enlaces anteriores que usaban el nombre original del segmento.
-    public static function desdeUrl(mixed $valor): ?string
-    {
-        $clave = is_string($valor) ? strtolower(trim($valor)) : '';
 
-        return array_key_exists($clave, self::ETIQUETAS) ? $clave : null;
-    }
-
-    // Recupera la identidad desde la pareja pregunta y opción de una instantánea, incluso si cambió su etiqueta.
     public static function desdeRespuestas(array $respuestas): ?string
     {
         $pares = [];
@@ -45,7 +38,8 @@ final class TipoCliente
             ->first(fn($opcion) => (int)$opcion->question_id === (int)$pares[$opcion->id])?->clave_segmento;
     }
 
-    // Los enlaces seleccionan opciones activas por clave en la pregunta general y en las variantes antiguas del servicio.
+    // Recupera la identidad desde la pareja pregunta y opción de una instantánea, incluso si cambió su etiqueta.
+
     public static function preseleccion(array $preguntas, mixed $cliente): array
     {
         $clave = self::desdeUrl($cliente);
@@ -58,5 +52,14 @@ final class TipoCliente
         }
 
         return $respuestas;
+    }
+
+    // Los enlaces seleccionan opciones activas por clave en la pregunta general y en las variantes antiguas del servicio.
+
+    public static function desdeUrl(mixed $valor): ?string
+    {
+        $clave = is_string($valor) ? strtolower(trim($valor)) : '';
+
+        return array_key_exists($clave, self::ETIQUETAS) ? $clave : null;
     }
 }

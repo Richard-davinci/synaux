@@ -5,10 +5,10 @@ const pasoActual = defineModel({type: Number, required: true});
 </script>
 
 <template>
-    <ol class="pasos-asistente" :aria-label="etiqueta" :style="{'--cantidad-pasos': pasos.length}">
+    <ol :aria-label="etiqueta" :style="{'--cantidad-pasos': pasos.length}" class="pasos-asistente">
         <li v-for="(paso, index) in pasos" :key="paso">
-            <button type="button" :disabled="bloqueado || index + 1 > pasoActual"
-                    :aria-current="pasoActual === index + 1 ? 'step' : undefined" @click="pasoActual = index + 1">
+            <button :aria-current="pasoActual === index + 1 ? 'step' : undefined" :disabled="bloqueado || index + 1 > pasoActual"
+                    type="button" @click="pasoActual = index + 1">
                 <span class="paso-numero">{{ index + 1 }}</span>
                 <span>{{ paso }}</span>
             </button>
@@ -84,7 +84,9 @@ const pasoActual = defineModel({type: Number, required: true});
 
 /* En celular el número y la etiqueta se apilan en cada botón. */
 @media (max-width: 600px) {
-    .pasos-asistente { gap: 4px; }
+    .pasos-asistente {
+        gap: 4px;
+    }
 
     .pasos-asistente button {
         flex-direction: column;

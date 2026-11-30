@@ -2,8 +2,8 @@
 
 namespace App\Services\Admin;
 
-use App\Services\Catalog\ServiceCatalog;
 use App\Services\Catalog\ModalidadPrecio;
+use App\Services\Catalog\ServiceCatalog;
 use App\Services\Tariffs\CotizacionCcl;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +56,7 @@ class CatalogConfiguration
                     ->orderBy('v.name')->get(['c.id as service_component_id', 'c.service_id', 'v.name as service_name']),
                 'combined_dependencies' => Schema::hasTable('reglas_combinadas') ? DB::table('reglas_combinadas as r')->join('service_components as c', 'c.id', '=', 'r.service_component_id')->join('services as v', 'v.id', '=', 'c.service_id')->where('c.shared_component_id', $c->id)->where('r.active', 1)->get(['r.id', 'r.nombre', 'c.service_id', 'v.name as service_name']) : collect(),
                 'dependency_count' => (Schema::hasTable('reglas_combinadas') ? DB::table('reglas_combinadas as r')->join('service_components as c', 'c.id', '=', 'r.service_component_id')->where('c.shared_component_id', $c->id)->where('r.active', 1)->count() : 0) + DB::table('estimation_rules as r')->join('service_components as c', 'c.id', '=', 'r.service_component_id')
-                    ->where('c.shared_component_id', $c->id)->where('r.active', 1)->count()
+                        ->where('c.shared_component_id', $c->id)->where('r.active', 1)->count()
                     + DB::table('estimator_questions as q')->join('service_components as c', 'c.id', '=', 'q.quantity_component_id')
                         ->where('c.shared_component_id', $c->id)->where('q.active', 1)->count()
                     + DB::table('option_components as o')->join('service_components as c', 'c.id', '=', 'o.service_component_id')
@@ -103,7 +103,7 @@ class CatalogConfiguration
                 ->addSelect('r.*', 'o.label')->get(),
             // La ficha recibe los precios publicados para editar; las versiones anteriores quedan en el servidor.
             'currentTariff' => $vigente ? [
-                ...((array) $vigente),
+                ...((array)$vigente),
                 'services' => DB::table('service_prices')->where('tariff_version_id', $vigente->id)->get(),
                 'components' => DB::table('component_prices')->where('tariff_version_id', $vigente->id)->get(),
                 'sharedComponents' => Schema::hasTable('shared_component_prices')

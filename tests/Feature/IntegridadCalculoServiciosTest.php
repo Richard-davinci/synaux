@@ -20,109 +20,6 @@ class IntegridadCalculoServiciosTest extends TestCase
     private array $catalogo;
     private ServiceCatalog $motor;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->seed(SynauxCatalogSeeder::class);
-        $this->motor = app(ServiceCatalog::class);
-        $this->catalogo = $this->crearCatalogoPrueba();
-    }
-
-    // El servicio usa precios de prueba por segmento y deja libres sus conceptos para cada caso.
-    private function crearCatalogoPrueba(): array
-    {
-        $categoria = DB::table('service_categories')->insertGetId([
-            'name' => 'Pruebas de integridad', 'slug' => 'pruebas-integridad', 'description' => 'Datos aislados', 'active' => true,
-        ]);
-        DB::table('tariff_versions')->update(['active' => false]);
-        $tarifa = DB::table('tariff_versions')->insertGetId([
-            'name' => 'Tarifa aislada de pruebas', 'currency_code' => 'USD', 'ccl_rate' => 1700,
-            'effective_from' => now()->subDay(), 'active' => true,
-        ]);
-        $opcionesCliente = TipoCliente::opcionesActivas()->keyBy('clave_segmento');
-        $servicios = [];
-        foreach (['principal', 'adicional'] as $tipo) {
-            $servicio = DB::table('services')->insertGetId([
-                'service_category_id' => $categoria, 'name' => ucfirst($tipo), 'slug' => 'integridad-' . $tipo,
-                'description' => 'Servicio aislado de pruebas', 'active' => true, 'estimation_mode' => 'automatic',
-            ]);
-            DB::table('service_prices')->insert([
-                'tariff_version_id' => $tarifa, 'service_id' => $servicio, 'price_min' => 0, 'price_max' => 0,
-            ]);
-            foreach (['particular' => 410, 'pyme' => 800, 'empresa' => 1200] as $clave => $precio) {
-                DB::table('service_segment_prices')->insert([
-                    'tariff_version_id' => $tarifa, 'service_id' => $servicio,
-                    'estimator_option_id' => $opcionesCliente[$clave]->id, 'price_min' => $precio, 'price_max' => $precio,
-                ]);
-            }
-            $servicios[$tipo] = $servicio;
-        }
-
-        return ['tarifa' => $tarifa, 'pregunta_cliente' => $opcionesCliente['particular']->question_id,
-            'opciones_cliente' => $opcionesCliente, 'servicios' => $servicios];
-    }
-
-    private function pregunta(string $nombre, string $tipo = 'single_choice', ?int $componenteCantidad = null, bool $obligatoria = false, ?int $servicioId = null): array
-    {
-        $id = DB::table('estimator_questions')->insertGetId([
-            'service_id' => $servicioId ?? $this->catalogo['servicios']['principal'], 'question' => $nombre,
-            'input_type' => $tipo, 'sort_order' => 20 + DB::table('estimator_questions')->count(),
-            'active' => true, 'required' => $obligatoria, 'quantity_component_id' => $componenteCantidad,
-        ]);
-        $opciones = [];
-        if (in_array($tipo, ['single_choice', 'multiple_choice'], true)) {
-            foreach (['Sí', 'También'] as $orden => $label) {
-                $opciones[] = DB::table('estimator_options')->insertGetId([
-                    'question_id' => $id, 'label' => $label, 'sort_order' => $orden, 'active' => true, 'clave_segmento' => null,
-                ]);
-            }
-        }
-
-        return ['id' => $id, 'opciones' => $opciones];
-    }
-
-    private function concepto(string $nombre, string $slug, ?float $precio, string $modo, ?int $servicioId = null): int
-    {
-        $id = DB::table('service_components')->insertGetId([
-            'service_id' => $servicioId ?? $this->catalogo['servicios']['principal'], 'name' => $nombre, 'slug' => $slug,
-            'description' => $nombre, 'unit_code' => 'unidad', 'active' => true, 'is_default' => false,
-            'default_quantity' => 1, 'modo_cobro' => $modo,
-        ]);
-        if ($precio !== null) {
-            DB::table('component_prices')->insert([
-                'tariff_version_id' => $this->catalogo['tarifa'], 'service_component_id' => $id,
-                'price_min' => $precio, 'price_max' => $precio,
-            ]);
-        }
-        return $id;
-    }
-
-    private function regla(int $opcion, int $concepto, float $unidades = 1): void
-    {
-        DB::table('estimation_rules')->insert([
-            'estimator_option_id' => $opcion, 'service_component_id' => $concepto, 'quantity' => $unidades, 'active' => true,
-        ]);
-    }
-
-    private function respuestas(string $tipo = 'pyme'): array
-    {
-        $respuestas = [];
-        foreach (DB::table('estimator_questions')->whereNull('service_id')->where('active', 1)->get() as $pregunta) {
-            if ($pregunta->input_type === 'single_choice' || $pregunta->input_type === 'multiple_choice') {
-                $opciones = DB::table('estimator_options')->where('question_id', $pregunta->id)->where('active', 1)->orderBy('sort_order')->get();
-                $opcion = $pregunta->id === $this->catalogo['pregunta_cliente']
-                    ? $this->catalogo['opciones_cliente'][$tipo] : $opciones->first();
-                if ($opcion) $respuestas[$pregunta->id] = $pregunta->input_type === 'multiple_choice' ? [$opcion->id] : $opcion->id;
-            } elseif ($pregunta->input_type === 'number') {
-                $respuestas[$pregunta->id] = 1;
-            } elseif ($pregunta->input_type === 'text') {
-                $respuestas[$pregunta->id] = 'Respuesta de prueba';
-            }
-        }
-
-        return $respuestas;
-    }
-
     public function test_base_only_prices_each_stable_customer_type_even_after_visible_labels_change(): void
     {
         $precios = ['particular' => 410, 'pyme' => 800, 'empresa' => 1200];
@@ -146,6 +43,46 @@ class IntegridadCalculoServiciosTest extends TestCase
         $resultado = $this->motor->calculate('integridad-principal', $this->respuestas('pyme'));
         $this->assertEquals(800, $resultado['min']);
         $this->assertNotEmpty($resultado['answers'][0]['value']);
+    }
+
+    // El servicio usa precios de prueba por segmento y deja libres sus conceptos para cada caso.
+
+    private function respuestas(string $tipo = 'pyme'): array
+    {
+        $respuestas = [];
+        foreach (DB::table('estimator_questions')->whereNull('service_id')->where('active', 1)->get() as $pregunta) {
+            if ($pregunta->input_type === 'single_choice' || $pregunta->input_type === 'multiple_choice') {
+                $opciones = DB::table('estimator_options')->where('question_id', $pregunta->id)->where('active', 1)->orderBy('sort_order')->get();
+                $opcion = $pregunta->id === $this->catalogo['pregunta_cliente']
+                    ? $this->catalogo['opciones_cliente'][$tipo] : $opciones->first();
+                if ($opcion) $respuestas[$pregunta->id] = $pregunta->input_type === 'multiple_choice' ? [$opcion->id] : $opcion->id;
+            } elseif ($pregunta->input_type === 'number') {
+                $respuestas[$pregunta->id] = 1;
+            } elseif ($pregunta->input_type === 'text') {
+                $respuestas[$pregunta->id] = 'Respuesta de prueba';
+            }
+        }
+
+        return $respuestas;
+    }
+
+    private function pregunta(string $nombre, string $tipo = 'single_choice', ?int $componenteCantidad = null, bool $obligatoria = false, ?int $servicioId = null): array
+    {
+        $id = DB::table('estimator_questions')->insertGetId([
+            'service_id' => $servicioId ?? $this->catalogo['servicios']['principal'], 'question' => $nombre,
+            'input_type' => $tipo, 'sort_order' => 20 + DB::table('estimator_questions')->count(),
+            'active' => true, 'required' => $obligatoria, 'quantity_component_id' => $componenteCantidad,
+        ]);
+        $opciones = [];
+        if (in_array($tipo, ['single_choice', 'multiple_choice'], true)) {
+            foreach (['Sí', 'También'] as $orden => $label) {
+                $opciones[] = DB::table('estimator_options')->insertGetId([
+                    'question_id' => $id, 'label' => $label, 'sort_order' => $orden, 'active' => true, 'clave_segmento' => null,
+                ]);
+            }
+        }
+
+        return ['id' => $id, 'opciones' => $opciones];
     }
 
     public function test_client_preview_matches_the_economic_engine_and_does_not_persist_or_trust_amounts(): void
@@ -188,7 +125,6 @@ class IntegridadCalculoServiciosTest extends TestCase
             ->assertSessionHasErrors("answers.{$required['id']}");
     }
 
-    // Las preguntas condicionales dependen de IDs; ocultar una requerida elimina su respuesta y cualquier regla.
     public function test_hidden_required_question_is_ignored_and_cannot_activate_an_economic_rule(): void
     {
         $origen = $this->pregunta('¿Querés sumar una galería?', 'single_choice', null, true);
@@ -219,7 +155,29 @@ class IntegridadCalculoServiciosTest extends TestCase
         $this->motor->calculate('integridad-principal', $respuestas);
     }
 
-    // Las condiciones de selección múltiple usan la presencia de una opción, no su posición o etiqueta.
+    private function concepto(string $nombre, string $slug, ?float $precio, string $modo, ?int $servicioId = null): int
+    {
+        $id = DB::table('service_components')->insertGetId([
+            'service_id' => $servicioId ?? $this->catalogo['servicios']['principal'], 'name' => $nombre, 'slug' => $slug,
+            'description' => $nombre, 'unit_code' => 'unidad', 'active' => true, 'is_default' => false,
+            'default_quantity' => 1, 'modo_cobro' => $modo,
+        ]);
+        if ($precio !== null) {
+            DB::table('component_prices')->insert([
+                'tariff_version_id' => $this->catalogo['tarifa'], 'service_component_id' => $id,
+                'price_min' => $precio, 'price_max' => $precio,
+            ]);
+        }
+        return $id;
+    }
+
+    private function regla(int $opcion, int $concepto, float $unidades = 1): void
+    {
+        DB::table('estimation_rules')->insert([
+            'estimator_option_id' => $opcion, 'service_component_id' => $concepto, 'quantity' => $unidades, 'active' => true,
+        ]);
+    }
+
     public function test_multiple_choice_condition_uses_stable_option_id_and_yes_no_keeps_option_economics(): void
     {
         $multiple = $this->pregunta('¿Qué módulos incluís?', 'multiple_choice');
@@ -244,7 +202,8 @@ class IntegridadCalculoServiciosTest extends TestCase
         $this->assertEquals(800, $sinModulo['min']);
     }
 
-    // Un servicio adicional reutiliza respuestas globales visibles del servicio principal sin volver a preguntarlas.
+    // Las preguntas condicionales dependen de IDs; ocultar una requerida elimina su respuesta y cualquier regla.
+
     public function test_additional_service_inherits_global_answer_for_visibility_without_repeating_it(): void
     {
         $globalId = DB::table('estimator_questions')->insertGetId([
@@ -279,6 +238,8 @@ class IntegridadCalculoServiciosTest extends TestCase
         $this->assertNotSame(0, $extraOption);
     }
 
+    // Las condiciones de selección múltiple usan la presencia de una opción, no su posición o etiqueta.
+
     public function test_live_preview_recalculates_when_a_response_is_selected_or_removed(): void
     {
         $component = $this->concepto('Integración seleccionable', 'integracion-seleccionable', 150, 'unico');
@@ -301,6 +262,8 @@ class IntegridadCalculoServiciosTest extends TestCase
 
         $this->assertNotSame($withAnswer->json('revision'), $withoutAnswer->json('revision'));
     }
+
+    // Un servicio adicional reutiliza respuestas globales visibles del servicio principal sin volver a preguntarlas.
 
     public function test_live_preview_marks_selected_unpriced_additional_for_professional_review(): void
     {
@@ -436,10 +399,10 @@ class IntegridadCalculoServiciosTest extends TestCase
         $ambas = $this->motor->calculate('integridad-principal', $this->respuestas() + $q1Values);
         $this->assertEquals(975, $ambas['min']);
         $una = $this->motor->calculate('integridad-principal', $this->respuestas() + [$q1['id'] => $q1['opciones'][0],
-            $multi['id'] => [$multi['opciones'][0], $multi['opciones'][1]]]);
+                $multi['id'] => [$multi['opciones'][0], $multi['opciones'][1]]]);
         $this->assertEquals(900, $una['min']);
         $cambiada = $this->motor->calculate('integridad-principal', $this->respuestas() + [$q1['id'] => $q1['opciones'][1],
-            $q2['id'] => $q2['opciones'][0], $multi['id'] => []]);
+                $q2['id'] => $q2['opciones'][0], $multi['id'] => []]);
         $this->assertEquals(875, $cambiada['min']);
         DB::table('estimator_questions')->whereIn('id', [$q1['id'], $q2['id'], $multi['id']])->update(['required' => false]);
         $sinSelecciones = $this->motor->calculate('integridad-principal', $this->respuestas());
@@ -512,7 +475,7 @@ class IntegridadCalculoServiciosTest extends TestCase
         $this->regla($extraQuestion['opciones'][0], $extraComponent);
         $extraBefore = app(RecorridoSolicitud::class)->calculateAdditionalServices(
             $this->catalogo['servicios']['principal'], [['service_id' => $this->catalogo['servicios']['adicional'], 'quantity' => 1,
-                'answers' => [$extraQuestion['id'] => $extraQuestion['opciones'][0]]]],
+            'answers' => [$extraQuestion['id'] => $extraQuestion['opciones'][0]]]],
             $calculation['answers'], 'USD',
         );
         DB::table('component_prices')->where('tariff_version_id', $this->catalogo['tarifa'])
@@ -527,10 +490,51 @@ class IntegridadCalculoServiciosTest extends TestCase
         $this->assertSame($before, $store->find($user->id, $estimateId));
         $extraAfter = app(RecorridoSolicitud::class)->calculateAdditionalServices(
             $this->catalogo['servicios']['principal'], [['service_id' => $this->catalogo['servicios']['adicional'], 'quantity' => 1,
-                'answers' => [$extraQuestion['id'] => $extraQuestion['opciones'][0]]]],
+            'answers' => [$extraQuestion['id'] => $extraQuestion['opciones'][0]]]],
             $calculation['answers'], 'USD', $extraBefore,
         );
         $this->assertSame($extraBefore[0]['pricing_breakdown'], $extraAfter[0]['pricing_breakdown']);
         $this->assertSame($extraBefore[0]['pricing_reference'], $extraAfter[0]['pricing_reference']);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(SynauxCatalogSeeder::class);
+        $this->motor = app(ServiceCatalog::class);
+        $this->catalogo = $this->crearCatalogoPrueba();
+    }
+
+    private function crearCatalogoPrueba(): array
+    {
+        $categoria = DB::table('service_categories')->insertGetId([
+            'name' => 'Pruebas de integridad', 'slug' => 'pruebas-integridad', 'description' => 'Datos aislados', 'active' => true,
+        ]);
+        DB::table('tariff_versions')->update(['active' => false]);
+        $tarifa = DB::table('tariff_versions')->insertGetId([
+            'name' => 'Tarifa aislada de pruebas', 'currency_code' => 'USD', 'ccl_rate' => 1700,
+            'effective_from' => now()->subDay(), 'active' => true,
+        ]);
+        $opcionesCliente = TipoCliente::opcionesActivas()->keyBy('clave_segmento');
+        $servicios = [];
+        foreach (['principal', 'adicional'] as $tipo) {
+            $servicio = DB::table('services')->insertGetId([
+                'service_category_id' => $categoria, 'name' => ucfirst($tipo), 'slug' => 'integridad-' . $tipo,
+                'description' => 'Servicio aislado de pruebas', 'active' => true, 'estimation_mode' => 'automatic',
+            ]);
+            DB::table('service_prices')->insert([
+                'tariff_version_id' => $tarifa, 'service_id' => $servicio, 'price_min' => 0, 'price_max' => 0,
+            ]);
+            foreach (['particular' => 410, 'pyme' => 800, 'empresa' => 1200] as $clave => $precio) {
+                DB::table('service_segment_prices')->insert([
+                    'tariff_version_id' => $tarifa, 'service_id' => $servicio,
+                    'estimator_option_id' => $opcionesCliente[$clave]->id, 'price_min' => $precio, 'price_max' => $precio,
+                ]);
+            }
+            $servicios[$tipo] = $servicio;
+        }
+
+        return ['tarifa' => $tarifa, 'pregunta_cliente' => $opcionesCliente['particular']->question_id,
+            'opciones_cliente' => $opcionesCliente, 'servicios' => $servicios];
     }
 }

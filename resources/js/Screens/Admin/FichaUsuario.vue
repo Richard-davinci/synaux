@@ -8,9 +8,9 @@ defineProps({data: {type: Object, required: true}});
 </script>
 
 <template>
-    <section class="page shell workspace-view user-profile" aria-label="Ficha de cliente">
+    <section aria-label="Ficha de cliente" class="page shell workspace-view user-profile">
         <B :href="data.userDirectoryUrl" variant="ghost">← Volver a Clientes</B>
-        <T eyebrow="Ficha de cliente" :title="data.selectedUser.name"/>
+        <T :title="data.selectedUser.name" eyebrow="Ficha de cliente"/>
 
         <!-- La ficha identifica la cuenta y muestra el acceso vigente que se le asignó. -->
         <v-card class="card account-summary">
@@ -37,7 +37,7 @@ defineProps({data: {type: Object, required: true}});
 
         <!-- El historial muestra los documentos enviados y mantiene el acceso a sus detalles de Gestión. -->
         <div class="historial-cliente">
-            <v-card tag="section" class="card historial-seccion">
+            <v-card class="card historial-seccion" tag="section">
                 <h2>Solicitudes recientes</h2>
                 <ul v-if="data.solicitudesCliente.length">
                     <li v-for="solicitud in data.solicitudesCliente" :key="solicitud.id">
@@ -46,7 +46,7 @@ defineProps({data: {type: Object, required: true}});
                 </ul>
                 <p v-else>No hay solicitudes enviadas.</p>
             </v-card>
-            <v-card tag="section" class="card historial-seccion">
+            <v-card class="card historial-seccion" tag="section">
                 <h2>Presupuestos recientes</h2>
                 <ul v-if="data.presupuestosCliente.length">
                     <li v-for="presupuesto in data.presupuestosCliente" :key="presupuesto.id">
@@ -59,7 +59,7 @@ defineProps({data: {type: Object, required: true}});
         </div>
 
         <!-- Cada enlace abre el detalle operativo del proyecto en el panel de Gestión. -->
-        <section class="user-projects" aria-labelledby="user-projects-title">
+        <section aria-labelledby="user-projects-title" class="user-projects">
             <div class="section-head">
                 <div>
                     <h2 id="user-projects-title">Proyectos del cliente</h2>
@@ -76,12 +76,12 @@ defineProps({data: {type: Object, required: true}});
                             <span>{{ project.progress }}% de avance</span>
                         </div>
                     </div>
-                    <B :href="'/proyectos/' + project.id" variant="secondary" arrow>Abrir en Gestión</B>
+                    <B :href="'/proyectos/' + project.id" arrow variant="secondary">Abrir en Gestión</B>
                 </v-card>
             </div>
             <p v-else class="user-projects-empty">Esta cuenta todavía no tiene proyectos asociados.</p>
             <nav v-if="data.clientProjects.prev_page_url || data.clientProjects.next_page_url"
-                 class="user-project-pages" aria-label="Páginas de proyectos">
+                 aria-label="Páginas de proyectos" class="user-project-pages">
                 <B v-if="data.clientProjects.prev_page_url" :href="data.clientProjects.prev_page_url" compact
                    variant="secondary">Anterior</B>
                 <B v-if="data.clientProjects.next_page_url" :href="data.clientProjects.next_page_url" compact

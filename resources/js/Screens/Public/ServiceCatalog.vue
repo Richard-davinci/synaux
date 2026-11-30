@@ -50,42 +50,45 @@ const clear = () => {
 
 <template>
     <!-- Los filtros se generan a partir de los servicios publicados y no alteran sus precios. -->
-    <section data-public-screen class="page shell catalog-page public-typography">
+    <section class="page shell catalog-page public-typography" data-public-screen>
         <!-- La introducción orienta sin desplazar los servicios por debajo del primer pantallazo. -->
         <header class="catalog-intro">
-            <T class="public-page-heading" eyebrow="Catálogo de servicios" title="Dale forma a tu próximo proyecto."
-               description="Encontrá el servicio que necesitás, explorá su alcance y prepará tu solicitud de presupuesto."/>
+            <T class="public-page-heading" description="Encontrá el servicio que necesitás, explorá su alcance y prepará tu solicitud de presupuesto." eyebrow="Catálogo de servicios"
+               title="Dale forma a tu próximo proyecto."/>
         </header>
         <div class="catalog-tools">
             <div class="catalog-tools-row">
-                <F v-model="query" type="search" label="Buscar un servicio"
-                   placeholder="Ej. tienda online o auditoría SEO"/>
+                <F v-model="query" label="Buscar un servicio" placeholder="Ej. tienda online o auditoría SEO"
+                   type="search"/>
                 <!-- La lista buscable evita filas de chips cuando hay muchas categorías. -->
                 <div class="category-picker"><label :for="categoryInputId">Categoría</label>
-                    <VAutocomplete :id="categoryInputId" :model-value="category" v-model:search="categorySearch"
-                                   :items="categories" item-title="label" item-value="value" aria-label="Categoría"
-                                   variant="outlined" density="compact" color="primary" hide-details clearable
-                                   :custom-filter="filterCategory" :menu-props="{ maxHeight: 260 }"
-                                   no-data-text="No encontramos esa categoría."
+                    <VAutocomplete :id="categoryInputId" v-model:search="categorySearch" :custom-filter="filterCategory"
+                                   :items="categories" :menu-props="{ maxHeight: 260 }" :model-value="category" aria-label="Categoría"
+                                   clearable color="primary" density="compact" hide-details item-title="label"
+                                   item-value="value" no-data-text="No encontramos esa categoría."
+                                   variant="outlined"
                                    @update:model-value="category = $event ?? 'Todos'"/>
                 </div>
-                <button type="button" class="clear-catalog" :disabled="!query && category === 'Todos'" @click="clear">
+                <button :disabled="!query && category === 'Todos'" class="clear-catalog" type="button" @click="clear">
                     Limpiar filtros
                 </button>
             </div>
-            <div v-if="hasCclReference" class="currency-picker" role="group" aria-label="Moneda principal de los precios">
+            <div v-if="hasCclReference" aria-label="Moneda principal de los precios" class="currency-picker"
+                 role="group">
                 <span>Mostrar precios en</span>
-                <button v-for="currency in ['ARS', 'USD']" :key="currency" type="button"
-                        :aria-pressed="displayCurrency === currency" @click="displayCurrency = currency">{{ currency }}</button>
+                <button v-for="currency in ['ARS', 'USD']" :key="currency" :aria-pressed="displayCurrency === currency"
+                        type="button" @click="displayCurrency = currency">{{ currency }}
+                </button>
                 <span class="ccl-rate-reference">{{ cclReferenceLabel }}</span>
             </div>
         </div>
         <div v-if="services.length && data.referenceKey !== 'catalogo-vacio'" class="service-grid">
             <TarjetaServicio v-for="service in services" :key="service.id" v-model="catalogSegments[service.id]"
-                             :service="service" :reference="data.references?.[service.id]" :display-currency="displayCurrency"/>
+                             :display-currency="displayCurrency" :reference="data.references?.[service.id]"
+                             :service="service"/>
         </div>
-        <Empty v-else title="No encontramos servicios con esos filtros."
-               text="Probá otra búsqueda o volvé a ver todas las propuestas."><B @click="clear">Limpiar filtros</B>
+        <Empty v-else text="Probá otra búsqueda o volvé a ver todas las propuestas."
+               title="No encontramos servicios con esos filtros."><B @click="clear">Limpiar filtros</B>
         </Empty>
         <div class="notice"><I name="info"/>
             <p>Cada proyecto tiene su propio alcance. Los entregables, el precio y las condiciones se definen en una
@@ -129,11 +132,49 @@ const clear = () => {
 }
 
 /* El selector cambia la moneda principal y conserva visible el equivalente calculado con el CCL de la versión. */
-.currency-picker { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 12px; color: #446075; font-size: .8rem; }
-.currency-picker button { min-width: 54px; min-height: 32px; border: 1px solid #1f6f7f44; border-radius: 7px; background: white; color: #153b64; font: inherit; font-weight: 700; cursor: pointer; }
-.currency-picker button[aria-pressed='true'] { border-color: #1f6f7f; background: #1f6f7f; color: white; }
-.ccl-rate-reference { margin-left: 6px; padding: 5px 8px; border: 1px solid #1f6f7f26; border-radius: 6px; background: #fff; color: #446075; font-size: .75rem; }
-.catalog-page .price-summary small { color: #446075; font-size: .78rem; }
+.currency-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 12px;
+    color: #446075;
+    font-size: .8rem;
+}
+
+.currency-picker button {
+    min-width: 54px;
+    min-height: 32px;
+    border: 1px solid #1f6f7f44;
+    border-radius: 7px;
+    background: white;
+    color: #153b64;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.currency-picker button[aria-pressed='true'] {
+    border-color: #1f6f7f;
+    background: #1f6f7f;
+    color: white;
+}
+
+.ccl-rate-reference {
+    margin-left: 6px;
+    padding: 5px 8px;
+    border: 1px solid #1f6f7f26;
+    border-radius: 6px;
+    background: #fff;
+    color: #446075;
+    font-size: .75rem;
+}
+
+.catalog-page .price-summary small {
+    color: #446075;
+    font-size: .78rem;
+}
 
 /* El buscador y el autocompletado comparten altura y etiquetas alineadas. */
 .category-picker {

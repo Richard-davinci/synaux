@@ -33,6 +33,16 @@ class EspacioTrabajoController extends Controller
     }
 
     // Resuelve el área y su sección; Gestión y Administración exigen el permiso administrativo real.
+
+    public function editService(Request $request, int $service)
+    {
+        abort_unless(DB::table('services')->where('id', $service)->exists(), 404);
+
+        return $this->show($request, 'admin', 'servicios');
+    }
+
+    // La edición usa la pantalla de servicios y comprueba que exista el registro solicitado.
+
     public function show(Request $request, string $area, string $section = '')
     {
         $admin = in_array($area, ['gestion', 'admin'], true);
@@ -98,15 +108,8 @@ class EspacioTrabajoController extends Controller
         return Inertia::render('EspacioTrabajo', $data);
     }
 
-    // La edición usa la pantalla de servicios y comprueba que exista el registro solicitado.
-    public function editService(Request $request, int $service)
-    {
-        abort_unless(DB::table('services')->where('id', $service)->exists(), 404);
-
-        return $this->show($request, 'admin', 'servicios');
-    }
-
     // Reúne las colecciones de la cuenta sin mezclar registros privados de otras personas.
+
     private function privateData(Request $request, bool $management = false): array
     {
         $id = $request->user()->id;

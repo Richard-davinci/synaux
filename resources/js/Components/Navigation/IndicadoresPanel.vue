@@ -13,7 +13,7 @@ defineProps({
 <template>
     <ul class="indicadores-panel">
         <li v-for="[etiqueta, ruta, icono, cantidad] in indicadores" :key="ruta">
-            <a class="workspace-metric" :href="referenceHref(rutaBase + '/' + ruta, contexto)">
+            <a :href="referenceHref(rutaBase + '/' + ruta, contexto)" class="workspace-metric">
                 <AppIcon :name="icono"/>
                 <span>{{ etiqueta }}</span>
                 <strong>{{ cantidad }}</strong>

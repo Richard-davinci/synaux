@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     public function up(): void
@@ -23,7 +23,8 @@ CREATE TABLE modalidades_precio_adicionales (
     UNIQUE (tariff_version_id, service_component_id),
     UNIQUE (tariff_version_id, shared_component_id)
 )
-SQL);
+SQL
+            );
             return;
         }
         Schema::create('modalidades_precio_adicionales', function (Blueprint $tabla) {

@@ -77,8 +77,8 @@ function saveConfiguration() {
 
 <template>
     <section class="page shell workspace-view">
-        <T eyebrow="Administración" title="Configuración de referencia"
-           description="Consultá y publicá versiones de precios. Las preguntas y reglas se administran dentro de cada servicio del catálogo.">
+        <T description="Consultá y publicá versiones de precios. Las preguntas y reglas se administran dentro de cada servicio del catálogo." eyebrow="Administración"
+           title="Configuración de referencia">
             <B v-if="data.auth?.is_admin" compact href="/admin/etapa-2" variant="secondary">Revisar etapa 2</B>
         </T>
         <div class="workspace-tariffs">
@@ -107,8 +107,8 @@ function saveConfiguration() {
                         <td><S :status="row.active ? 'enabled' : 'disabled'"/></td>
                         <td>
                             <!-- La etiqueta identifica el registro al recorrer los iconos con el teclado. -->
-                            <AccionIcono icono="edit" texto="Editar"
-                                         :etiqueta="'Editar ' + (row.name ?? row.question ?? row.label ?? 'registro ' + row.id)"
+                            <AccionIcono :etiqueta="'Editar ' + (row.name ?? row.question ?? row.label ?? 'registro ' + row.id)" icono="edit"
+                                         texto="Editar"
                                          @click="configure(row)"/>
                         </td>
                     </tr>
@@ -124,46 +124,46 @@ function saveConfiguration() {
                         conservan sus valores de origen.</p></div>
             </div>
         </div>
-        <SidePanel title="Administración" v-model="panelOpen" max-width="600" :persistent="form.processing">
+        <SidePanel v-model="panelOpen" :persistent="form.processing" max-width="600" title="Administración">
             <div class="synaux-app">
                 <v-card class="card modal-card">
                     <h2>Configurar {{ section }}</h2>
                     <form @submit.prevent="saveConfiguration">
-                        <F v-if="section !== 'reglas'" v-model="form.service_id" type="select" label="Servicio"
-                           :options="options(admin.services)" :required="section === 'componentes'"/>
+                        <F v-if="section !== 'reglas'" v-model="form.service_id" :options="options(admin.services)" :required="section === 'componentes'"
+                           label="Servicio" type="select"/>
                         <template v-if="section === 'preguntas'">
                             <F v-model="form.question" label="Pregunta" required/>
-                            <F v-model="form.input_type" label="Tipo de respuesta" type="select"
-                               :options="questionTypes" required/>
-                            <F v-model="form.sort_order" label="Orden" type="number" min="0" required/>
-                            <F v-if="form.input_type.includes('choice')" v-model="form.options_text" type="textarea"
-                               label="Opciones (una por línea)" required/>
-                            <F v-if="form.input_type === 'number'" v-model="form.quantity_component_id" type="select"
+                            <F v-model="form.input_type" :options="questionTypes" label="Tipo de respuesta"
+                               required type="select"/>
+                            <F v-model="form.sort_order" label="Orden" min="0" required type="number"/>
+                            <F v-if="form.input_type.includes('choice')" v-model="form.options_text" label="Opciones (una por línea)"
+                               required type="textarea"/>
+                            <F v-if="form.input_type === 'number'" v-model="form.quantity_component_id" :options="options(admin.components.filter(component => component.service_id == form.service_id))"
                                label="Componente cuya cantidad define"
-                               :options="options(admin.components.filter(component => component.service_id == form.service_id))"/>
+                               type="select"/>
                         </template>
                         <template v-else-if="section === 'componentes'">
                             <F v-model="form.name" label="Nombre" required/>
                             <F v-model="form.slug" label="Identificador (sin espacios)" required/>
-                            <F v-model="form.description" type="textarea" label="Descripción" required/>
+                            <F v-model="form.description" label="Descripción" required type="textarea"/>
                             <F v-model="form.unit_code" label="Unidad" required/>
-                            <F v-model="form.default_quantity" label="Cantidad inicial" type="number" min="0.001"
-                               step="0.001" required/>
+                            <F v-model="form.default_quantity" label="Cantidad inicial" min="0.001" required
+                               step="0.001" type="number"/>
                             <label class="select-row"><input v-model="form.is_default" type="checkbox">Incluir por
                                 defecto</label>
                         </template>
                         <template v-else>
-                            <F v-model="form.estimator_option_id" type="select" label="Opción de respuesta"
-                               :options="answerOptions" required/>
-                            <F v-model="form.service_component_id" type="select" label="Componente"
-                               :options="options(admin.components)" required/>
-                            <F v-model="form.quantity" type="number" label="Cantidad que incorpora" min="0" step="0.001"
-                               required/>
+                            <F v-model="form.estimator_option_id" :options="answerOptions" label="Opción de respuesta"
+                               required type="select"/>
+                            <F v-model="form.service_component_id" :options="options(admin.components)" label="Componente"
+                               required type="select"/>
+                            <F v-model="form.quantity" label="Cantidad que incorpora" min="0" required step="0.001"
+                               type="number"/>
                         </template>
                         <label class="select-row"><input v-model="form.active" type="checkbox">Activo</label>
                         <div class="form-actions">
-                            <B variant="secondary" :disabled="form.processing" @click="panelOpen = false">Cancelar</B>
-                            <B type="submit" :disabled="form.processing">Guardar</B>
+                            <B :disabled="form.processing" variant="secondary" @click="panelOpen = false">Cancelar</B>
+                            <B :disabled="form.processing" type="submit">Guardar</B>
                         </div>
                     </form>
                 </v-card>

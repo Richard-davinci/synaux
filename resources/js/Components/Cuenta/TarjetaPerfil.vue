@@ -32,14 +32,14 @@ watch(() => props.editando, async (editando) => {
 </script>
 
 <template>
-    <v-card :id="id" tag="section" class="card tarjeta-perfil" :aria-labelledby="'titulo-' + id">
+    <v-card :id="id" :aria-labelledby="'titulo-' + id" class="card tarjeta-perfil" tag="section">
         <header class="tarjeta-perfil-encabezado">
             <h2 :id="'titulo-' + id">
                 <AppIcon :name="icono"/>
                 {{ titulo }}
             </h2>
             <div v-if="!editando" ref="acciones" class="tarjeta-perfil-editar">
-                <AppButton variant="secondary" compact @click="emit('editar')">
+                <AppButton compact variant="secondary" @click="emit('editar')">
                     {{ accionEditar || (datos.length ? 'Editar' : 'Agregar') }}
                 </AppButton>
             </div>
@@ -47,8 +47,8 @@ watch(() => props.editando, async (editando) => {
         <form v-if="editando" ref="formulario" @submit.prevent="emit('guardar')">
             <slot/>
             <div class="form-actions tarjeta-perfil-acciones">
-                <AppButton variant="secondary" :disabled="guardando" @click="emit('cancelar')">Cancelar</AppButton>
-                <AppButton type="submit" :disabled="guardadoDeshabilitado || guardando || !modificado">
+                <AppButton :disabled="guardando" variant="secondary" @click="emit('cancelar')">Cancelar</AppButton>
+                <AppButton :disabled="guardadoDeshabilitado || guardando || !modificado" type="submit">
                     {{ guardando ? 'Guardando…' : accionGuardar }}
                 </AppButton>
             </div>

@@ -22,8 +22,8 @@ function closeRequest() {
 <template>
     <section class="page shell workspace-view detalle-solicitud">
         <template v-if="record.status === 'draft'">
-            <T eyebrow="Preparación guardada" :title="record.title"
-               description="Esta preparación sigue en Estimaciones. Completá o revisá los datos y enviála cuando esté lista."/>
+            <T :title="record.title" description="Esta preparación sigue en Estimaciones. Completá o revisá los datos y enviála cuando esté lista."
+               eyebrow="Preparación guardada"/>
             <RequestForm :data="data"/>
         </template>
         <template v-else>
@@ -103,7 +103,7 @@ function closeRequest() {
                     <v-card v-if="record.status === 'open'" class="card">
                         <h3>Gestionar solicitud</h3>
                         <p>Podés cerrarla si ya no necesitás continuar con el pedido.</p>
-                        <B variant="secondary" :disabled="stateForm.processing" @click="closeRequest">Cerrar
+                        <B :disabled="stateForm.processing" variant="secondary" @click="closeRequest">Cerrar
                             solicitud</B>
                     </v-card>
                 </aside>

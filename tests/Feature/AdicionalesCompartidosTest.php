@@ -22,44 +22,6 @@ class AdicionalesCompartidosTest extends TestCase
     private int $link;
     private int $tariff;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
-        $category = DB::table('service_categories')->insertGetId(['name' => 'QA', 'slug' => 'qa', 'description' => 'Pruebas']);
-        foreach (['qa-main', 'qa-extra'] as $slug) {
-            $ids[] = DB::table('services')->insertGetId(['name' => $slug, 'slug' => $slug, 'description' => 'Pruebas',
-                'service_category_id' => $category, 'active' => 1, 'estimation_mode' => 'automatic']);
-        }
-        [$this->service, $this->second] = $ids;
-        $this->tariff = DB::table('tariff_versions')->insertGetId(['name' => 'QA USD', 'currency_code' => 'USD',
-            'effective_from' => now(), 'active' => 1, 'ccl_rate' => 1700]);
-        foreach ($ids as $id) DB::table('service_prices')->insert(['tariff_version_id' => $this->tariff,
-            'service_id' => $id, 'price_min' => 800, 'price_max' => 800]);
-        $this->post('/admin/adicionales-compartidos', $this->definition())->assertSessionHasNoErrors();
-        $this->shared = DB::table('shared_components')->value('id');
-        foreach ($ids as $id) $this->post("/admin/servicios/$id/adicionales-compartidos/{$this->shared}")->assertSessionHasNoErrors();
-        $this->link = DB::table('service_components')->where('service_id', $this->service)->value('id');
-        DB::table('shared_component_prices')->insert(['tariff_version_id' => $this->tariff,
-            'shared_component_id' => $this->shared, 'price_min' => 120, 'price_max' => 120]);
-    }
-
-    private function definition(): array
-    {
-        return ['name' => 'Logotipo QA', 'description' => 'Ilustrativo', 'unit_code' => 'unidad', 'modo_cobro' => 'unico', 'active' => true];
-    }
-
-    // Crea dos respuestas propias y reglas locales para comprobar que compartir precio no comparte activaciones.
-    private function question(int $service, int $link): array
-    {
-        $q = DB::table('estimator_questions')->insertGetId(['service_id' => $service, 'question' => '¿Necesitás diseño?',
-            'input_type' => 'single_choice', 'required' => false, 'active' => 1, 'is_yes_no' => true, 'sort_order' => 10]);
-        foreach (['Sí', 'No'] as $i => $label) $options[] = DB::table('estimator_options')->insertGetId([
-            'question_id' => $q, 'label' => $label, 'sort_order' => $i, 'active' => 1]);
-        DB::table('estimation_rules')->insert(['estimator_option_id' => $options[0], 'service_component_id' => $link, 'quantity' => 1]);
-        return [$q, ...$options];
-    }
-
     public function test_creation_linking_and_central_price_have_one_source(): void
     {
         $this->assertDatabaseCount('shared_components', 1);
@@ -83,6 +45,18 @@ class AdicionalesCompartidosTest extends TestCase
         $this->assertEquals(1000, $catalog->calculate('qa-main', [$q => $yes])['min']);
         $this->assertEquals(880, $catalog->calculate('qa-main', [$q => $no])['min']);
         $this->assertEquals(880, $catalog->calculate('qa-main', [])['min']);
+    }
+
+    // Crea dos respuestas propias y reglas locales para comprobar que compartir precio no comparte activaciones.
+
+    private function question(int $service, int $link): array
+    {
+        $q = DB::table('estimator_questions')->insertGetId(['service_id' => $service, 'question' => '¿Necesitás diseño?',
+            'input_type' => 'single_choice', 'required' => false, 'active' => 1, 'is_yes_no' => true, 'sort_order' => 10]);
+        foreach (['Sí', 'No'] as $i => $label) $options[] = DB::table('estimator_options')->insertGetId([
+            'question_id' => $q, 'label' => $label, 'sort_order' => $i, 'active' => 1]);
+        DB::table('estimation_rules')->insert(['estimator_option_id' => $options[0], 'service_component_id' => $link, 'quantity' => 1]);
+        return [$q, ...$options];
     }
 
     public function test_price_version_preserves_snapshots_and_all_linked_services(): void
@@ -243,5 +217,32 @@ class AdicionalesCompartidosTest extends TestCase
         $version = app(PreciosCatalogo::class)->vigente()->id;
         $this->assertDatabaseHas('shared_component_prices', ['tariff_version_id' => $version, 'shared_component_id' => $this->shared, 'price_min' => 120]);
         $this->assertDatabaseCount('component_prices', 0);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $category = DB::table('service_categories')->insertGetId(['name' => 'QA', 'slug' => 'qa', 'description' => 'Pruebas']);
+        foreach (['qa-main', 'qa-extra'] as $slug) {
+            $ids[] = DB::table('services')->insertGetId(['name' => $slug, 'slug' => $slug, 'description' => 'Pruebas',
+                'service_category_id' => $category, 'active' => 1, 'estimation_mode' => 'automatic']);
+        }
+        [$this->service, $this->second] = $ids;
+        $this->tariff = DB::table('tariff_versions')->insertGetId(['name' => 'QA USD', 'currency_code' => 'USD',
+            'effective_from' => now(), 'active' => 1, 'ccl_rate' => 1700]);
+        foreach ($ids as $id) DB::table('service_prices')->insert(['tariff_version_id' => $this->tariff,
+            'service_id' => $id, 'price_min' => 800, 'price_max' => 800]);
+        $this->post('/admin/adicionales-compartidos', $this->definition())->assertSessionHasNoErrors();
+        $this->shared = DB::table('shared_components')->value('id');
+        foreach ($ids as $id) $this->post("/admin/servicios/$id/adicionales-compartidos/{$this->shared}")->assertSessionHasNoErrors();
+        $this->link = DB::table('service_components')->where('service_id', $this->service)->value('id');
+        DB::table('shared_component_prices')->insert(['tariff_version_id' => $this->tariff,
+            'shared_component_id' => $this->shared, 'price_min' => 120, 'price_max' => 120]);
+    }
+
+    private function definition(): array
+    {
+        return ['name' => 'Logotipo QA', 'description' => 'Ilustrativo', 'unit_code' => 'unidad', 'modo_cobro' => 'unico', 'active' => true];
     }
 }

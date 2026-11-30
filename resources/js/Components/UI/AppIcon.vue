@@ -3,7 +3,7 @@
 defineProps({name: {type: String, default: 'arrow'}});
 </script>
 <template>
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <svg aria-hidden="true" class="icon" viewBox="0 0 24 24">
         <path v-if="name === 'arrow'" d="M5 12h14M13 6l6 6-6 6"/>
         <path v-else-if="name === 'chevron-down'" d="m6 9 6 6 6-6"/>
         <path v-else-if="name === 'check'" d="m5 12 4 4L19 6"/>
@@ -11,7 +11,7 @@ defineProps({name: {type: String, default: 'arrow'}});
         <path v-else-if="name === 'restart'" d="M3 10a9 9 0 1 1 2.6 8M3 3v7h7"/>
         <!-- Calendario para seleccionar fechas del proyecto. -->
         <g v-else-if="name === 'calendar'">
-            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <rect height="16" rx="2" width="18" x="3" y="5"/>
             <path d="M7 3v4m10-4v4M3 10h18"/>
         </g>
         <g v-else-if="name === 'clock'">
@@ -35,11 +35,11 @@ defineProps({name: {type: String, default: 'arrow'}});
         <path v-else-if="name === 'menu'" d="M4 7h16M4 12h16M4 17h16"/>
         <!-- Los controles del editor permiten plegar o volver a mostrar el panel de vista previa. -->
         <g v-else-if="name === 'panel-hide'">
-            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <rect height="16" rx="2" width="18" x="3" y="4"/>
             <path d="M15 4v16m-8-11 3 3-3 3"/>
         </g>
         <g v-else-if="name === 'panel-show'">
-            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <rect height="16" rx="2" width="18" x="3" y="4"/>
             <path d="M15 4v16m-5-11-3 3 3 3"/>
         </g>
         <path v-else-if="name === 'close'" d="m6 6 12 12M18 6 6 18"/>
@@ -76,12 +76,12 @@ defineProps({name: {type: String, default: 'arrow'}});
         </g>
         <!-- Las dos hojas indican que la nueva versión toma los datos de una versión existente. -->
         <g v-else-if="name === 'copy'">
-            <rect x="8" y="8" width="12" height="12" rx="2"/>
+            <rect height="12" rx="2" width="12" x="8" y="8"/>
             <path d="M4 16V6a2 2 0 0 1 2-2h10"/>
         </g>
         <!-- Iconos de servicios con el mismo trazo que los controles existentes. -->
         <g v-else-if="name === 'web'">
-            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <rect height="16" rx="2" width="18" x="3" y="4"/>
             <path d="M3 9h18M7 6.5h.01M10 6.5h.01m-1 6-3 2 3 2m6-4 3 2-3 2"/>
         </g>
         <g v-else-if="name === 'palette'">
@@ -95,22 +95,22 @@ defineProps({name: {type: String, default: 'arrow'}});
             <path d="m4 10 15-5v14L4 14v-4Zm3 5 1 5h3l-1-4M4 10H2v4h2M22 8v8"/>
         </g>
         <g v-else-if="name === 'layout'">
-            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <rect height="18" rx="2" width="18" x="3" y="3"/>
             <path d="M3 8h18M9 8v13"/>
         </g>
         <!-- Los módulos de administración y gestión usan símbolos distintos para cada función. -->
         <g v-else-if="name === 'grid'">
-            <rect x="3" y="3" width="7" height="7" rx="1"/>
-            <rect x="14" y="3" width="7" height="7" rx="1"/>
-            <rect x="3" y="14" width="7" height="7" rx="1"/>
-            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <rect height="7" rx="1" width="7" x="3" y="3"/>
+            <rect height="7" rx="1" width="7" x="14" y="3"/>
+            <rect height="7" rx="1" width="7" x="3" y="14"/>
+            <rect height="7" rx="1" width="7" x="14" y="14"/>
         </g>
         <g v-else-if="name === 'tag'">
             <path d="M3 4h8l10 10-7 7L3 10z"/>
             <circle cx="7.5" cy="8" r="1"/>
         </g>
         <g v-else-if="name === 'calculator'">
-            <rect x="5" y="3" width="14" height="18" rx="2"/>
+            <rect height="18" rx="2" width="14" x="5" y="3"/>
             <path d="M8 7h8M8 11h1m3 0h1m3 0h.01M8 15h1m3 0h1m3 0v3M8 18h1m3 0h1"/>
         </g>
         <g v-else-if="name === 'receipt'">

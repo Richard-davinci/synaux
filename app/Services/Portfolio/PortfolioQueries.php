@@ -24,6 +24,22 @@ class PortfolioQueries
     }
 
     // Aplica la misma visibilidad a la portada y la galería; su propietario también puede abrirlas en privado.
+
+    private function projects(): Builder
+    {
+        return DB::table('portfolio_projects as w')
+            ->join('professional_profiles as p', 'p.id', '=', 'w.professional_profile_id')
+            ->join('users as account', 'account.id', '=', 'p.user_id');
+    }
+
+    // El perfil interno de un administrador puede publicar trabajos de synaux desde Gestión.
+
+    private function published(Builder $query): Builder
+    {
+        return $query->where('w.is_public', 1)
+            ->where(fn($q) => $q->where('p.active', 1)->orWhere('account.is_admin', 1));
+    }
+
     public function canReadImage(string $path, ?int $owner): bool
     {
         return $this->projects()
@@ -33,19 +49,5 @@ class PortfolioQueries
             ->where(fn($q) => $q->where(fn($public) => $this->published($public))
                 ->when($owner !== null, fn($scope) => $scope->orWhere('p.user_id', $owner)))
             ->exists();
-    }
-
-    // El perfil interno de un administrador puede publicar trabajos de synaux desde Gestión.
-    private function published(Builder $query): Builder
-    {
-        return $query->where('w.is_public', 1)
-            ->where(fn($q) => $q->where('p.active', 1)->orWhere('account.is_admin', 1));
-    }
-
-    private function projects(): Builder
-    {
-        return DB::table('portfolio_projects as w')
-            ->join('professional_profiles as p', 'p.id', '=', 'w.professional_profile_id')
-            ->join('users as account', 'account.id', '=', 'p.user_id');
     }
 }

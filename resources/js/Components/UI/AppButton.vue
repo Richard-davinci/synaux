@@ -16,9 +16,9 @@ const page = usePage();
 const destination = computed(() => referenceHref(props.href, page.props));
 </script>
 <template>
-    <v-btn :href="destination" :type="type" :disabled="disabled"
-           :variant="variant === 'ghost' ? 'text' : ['secondary', 'neutro'].includes(variant) ? 'outlined' : 'flat'"
-           :class="['btn', `btn-${variant}`, { 'btn-compact': compact }]">
+    <v-btn :class="['btn', `btn-${variant}`, { 'btn-compact': compact }]" :disabled="disabled" :href="destination"
+           :type="type"
+           :variant="variant === 'ghost' ? 'text' : ['secondary', 'neutro'].includes(variant) ? 'outlined' : 'flat'">
         <slot/>
         <AppIcon v-if="arrow" name="arrow"/>
     </v-btn>

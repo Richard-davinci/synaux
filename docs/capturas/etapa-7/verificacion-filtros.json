@@ -1,18 +1,18 @@
 [
-  {
-    "viewport": 375,
-    "pagina": 375
-  },
-  {
-    "viewport": 768,
-    "pagina": 768
-  },
-  {
-    "viewport": 1024,
-    "pagina": 1024
-  },
-  {
-    "viewport": 1440,
-    "pagina": 1440
-  }
+    {
+        "viewport": 375,
+        "pagina": 375
+    },
+    {
+        "viewport": 768,
+        "pagina": 768
+    },
+    {
+        "viewport": 1024,
+        "pagina": 1024
+    },
+    {
+        "viewport": 1440,
+        "pagina": 1440
+    }
 ]

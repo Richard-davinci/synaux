@@ -48,32 +48,32 @@ function saveFeatured() {
 </script>
 
 <template>
-    <section class="featured-overview" aria-labelledby="featured-overview-title">
+    <section aria-labelledby="featured-overview-title" class="featured-overview">
         <div>
             <h2 id="featured-overview-title">Destacados del Inicio</h2>
             <p v-if="featuredNames.length">{{ featuredNames.join(' · ') }}</p>
             <p v-else>Actualmente no hay servicios destacados.</p>
         </div>
         <!-- El contador y los límites se aplican al conjunto, incluso si cambia el filtro de la tabla. -->
-        <SidePanel v-model="featuredOpen" title="Servicios destacados" max-width="520"
-                   :persistent="featuredForm.processing">
+        <SidePanel v-model="featuredOpen" :persistent="featuredForm.processing" max-width="520"
+                   title="Servicios destacados">
             <template #activator="{ props: activatorProps }">
-                <B v-bind="activatorProps" compact variant="secondary">Elegir destacados</B>
+                <B compact v-bind="activatorProps" variant="secondary">Elegir destacados</B>
             </template>
             <form class="featured-form" @submit.prevent="saveFeatured">
                 <p>Elegí hasta {{ featuredLimit }} servicios activos. Se muestran en el Inicio en el orden de
                     selección.</p>
-                <p class="featured-count" aria-live="polite">{{ featuredForm.service_ids.length }} de {{
+                <p aria-live="polite" class="featured-count">{{ featuredForm.service_ids.length }} de {{
                         featuredLimit
                     }} seleccionados</p>
-                <F v-if="featuredCategories.length" v-model="featuredCategory" label="Categoría" type="select"
-                   :options="[{ value: '', label: 'Todas las categorías' }, ...featuredCategories]"
-                   :disabled="featuredForm.processing"/>
+                <F v-if="featuredCategories.length" v-model="featuredCategory" :disabled="featuredForm.processing" :options="[{ value: '', label: 'Todas las categorías' }, ...featuredCategories]"
+                   label="Categoría"
+                   type="select"/>
                 <fieldset v-if="visibleFeaturedOptions.length" class="featured-options">
                     <legend>Servicios disponibles</legend>
                     <label v-for="service in visibleFeaturedOptions" :key="service.id">
-                        <input v-model="featuredForm.service_ids" type="checkbox" :value="Number(service.id)"
-                               :disabled="featuredForm.processing || (featuredForm.service_ids.length >= featuredLimit && !featuredForm.service_ids.includes(Number(service.id)))">
+                        <input v-model="featuredForm.service_ids" :disabled="featuredForm.processing || (featuredForm.service_ids.length >= featuredLimit && !featuredForm.service_ids.includes(Number(service.id)))" :value="Number(service.id)"
+                               type="checkbox">
                         <span>{{ service.name }}<small>{{
                                 activeCategories.get(Number(service.service_category_id))
                             }}</small></span>
@@ -85,9 +85,9 @@ function saveFeatured() {
                 <p v-else>No hay servicios activos disponibles.</p>
                 <p v-if="featuredError" role="alert">{{ featuredError }}</p>
                 <div class="form-actions">
-                    <B variant="secondary" :disabled="featuredForm.processing"
+                    <B :disabled="featuredForm.processing" variant="secondary"
                        @click="featuredOpen = false">Cancelar</B>
-                    <B type="submit" :disabled="featuredForm.processing || !featuredForm.isDirty">
+                    <B :disabled="featuredForm.processing || !featuredForm.isDirty" type="submit">
                         {{ featuredForm.processing ? 'Guardando…' : 'Guardar destacados' }}
                     </B>
                 </div>

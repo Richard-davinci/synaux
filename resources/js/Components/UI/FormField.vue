@@ -76,31 +76,31 @@ function invalidSelection() {
     <div class="field synaux-field">
         <label :for="inputId">{{ label }}<span v-if="required" aria-hidden="true"> *</span></label>
         <template v-if="type === 'select'">
-            <VSelect ref="selectControl" class="synaux-field-control" v-bind="common" :model-value="modelValue"
-                     :items="items" item-title="title" item-value="value"
-                     :placeholder="mostrarOpcionVacia ? placeholder || 'Seleccioná una opción' : placeholder"
-                     :aria-required="required"
-                     :menu-props="{maxHeight: 280, ...menuProps}" @update:model-value="update"/>
-            <input v-if="required" class="select-validity-proxy" type="text" tabindex="-1" aria-hidden="true"
-                   :value="hasSelection ? 'selected' : ''" :disabled="disabled" required
+            <VSelect ref="selectControl" :aria-required="required" :items="items" :menu-props="{maxHeight: 280, ...menuProps}"
+                     :model-value="modelValue" :placeholder="mostrarOpcionVacia ? placeholder || 'Seleccioná una opción' : placeholder" class="synaux-field-control"
+                     item-title="title"
+                     item-value="value"
+                     v-bind="common" @update:model-value="update"/>
+            <input v-if="required" :disabled="disabled" :value="hasSelection ? 'selected' : ''" aria-hidden="true" class="select-validity-proxy"
+                   required tabindex="-1" type="text"
                    @invalid.prevent="invalidSelection">
         </template>
         <!-- El ajuste manual es opcional: Vuetify deshabilita el redimensionado cuando auto-grow está activo. -->
-        <VTextarea v-else-if="type === 'textarea'" class="synaux-field-control" v-bind="common"
-                   :model-value="modelValue" :required="required" :minlength="minlength" :maxlength="maxlength"
-                   :placeholder="placeholder" :rows="alturaAjustable ? 4 : 3" :auto-grow="!alturaAjustable"
+        <VTextarea v-else-if="type === 'textarea'" :auto-grow="!alturaAjustable" :maxlength="maxlength"
+                   :minlength="minlength" :model-value="modelValue" :placeholder="placeholder" :required="required"
+                   :rows="alturaAjustable ? 4 : 3" class="synaux-field-control" v-bind="common"
                    @update:model-value="update"/>
-        <VTextField v-else class="synaux-field-control" v-bind="common" :model-value="modelValue"
-                    :type="type === 'password' ? (passwordVisible ? 'text' : 'password') : type" :required="required"
-                    :readonly="readonly"
-                    :autocomplete="autocomplete" :minlength="minlength" :maxlength="maxlength" :min="min" :max="max"
-                    :step="step" :inputmode="inputmode" :placeholder="placeholder" @blur="emit('blur', $event)"
+        <VTextField v-else :autocomplete="autocomplete" :inputmode="inputmode" :max="max"
+                    :maxlength="maxlength" :min="min"
+                    :minlength="minlength"
+                    :model-value="modelValue" :placeholder="placeholder" :readonly="readonly" :required="required" :step="step"
+                    :type="type === 'password' ? (passwordVisible ? 'text' : 'password') : type" class="synaux-field-control" v-bind="common" @blur="emit('blur', $event)"
                     @update:model-value="update">
             <template v-if="type === 'password'" #append-inner>
-                <button type="button" class="password-toggle" :disabled="disabled"
-                        :aria-label="passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-                        :title="passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'" :aria-controls="inputId"
-                        :aria-pressed="passwordVisible" @click="passwordVisible = !passwordVisible"><I
+                <button :aria-controls="inputId" :aria-label="passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'" :aria-pressed="passwordVisible"
+                        :disabled="disabled"
+                        :title="passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'" class="password-toggle"
+                        type="button" @click="passwordVisible = !passwordVisible"><I
                     :name="passwordVisible ? 'eye-off' : 'eye'"/></button>
             </template>
         </VTextField>

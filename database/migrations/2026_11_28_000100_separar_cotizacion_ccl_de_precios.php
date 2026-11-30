@@ -40,7 +40,7 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::table('estimates', fn (Blueprint $tabla) => $tabla->dropColumn(['ccl_rate_snapshot', 'ccl_source_snapshot']));
+        Schema::table('estimates', fn(Blueprint $tabla) => $tabla->dropColumn(['ccl_rate_snapshot', 'ccl_source_snapshot']));
         Schema::dropIfExists('cotizacion_ccl');
     }
 };

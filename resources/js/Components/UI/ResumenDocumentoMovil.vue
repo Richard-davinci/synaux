@@ -12,7 +12,7 @@ defineProps({activador: Object, etiqueta: String, importe: String, accion: Strin
             <span>{{ etiqueta }}</span>
             <strong>{{ importe }}</strong>
         </div>
-        <B v-bind="activador" compact variant="secondary"><I name="file"/>{{ accion }}</B>
+        <B compact v-bind="activador" variant="secondary"><I name="file"/>{{ accion }}</B>
     </div>
 </template>
 
@@ -50,6 +50,8 @@ defineProps({activador: Object, etiqueta: String, importe: String, accion: Strin
 }
 
 @container asistente-economico (max-width: 850px) {
-    .resumen-documento-movil { display: flex; }
+    .resumen-documento-movil {
+        display: flex;
+    }
 }
 </style>

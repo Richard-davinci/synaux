@@ -128,6 +128,21 @@ class PortfolioWorkController extends Controller
     }
 
     // Resuelve la portada dentro del trabajo autorizado y reutiliza el archivo de la galería.
+
+    private function saveImage(UploadedFile $image, array &$uploaded): string
+    {
+        $path = $image->store('portfolio', 'public');
+        if (!$path) {
+            throw new RuntimeException('No se pudo guardar una imagen del portfolio.');
+        }
+
+        $uploaded[] = $path;
+
+        return '/media/' . $path;
+    }
+
+    // Registra los archivos nuevos para retirarlos si la transacción no se completa.
+
     private function coverPath(int $work, string $choice, array $newImages): ?string
     {
         if ($choice === 'none') {
@@ -145,20 +160,8 @@ class PortfolioWorkController extends Controller
         return $path;
     }
 
-    // Registra los archivos nuevos para retirarlos si la transacción no se completa.
-    private function saveImage(UploadedFile $image, array &$uploaded): string
-    {
-        $path = $image->store('portfolio', 'public');
-        if (!$path) {
-            throw new RuntimeException('No se pudo guardar una imagen del portfolio.');
-        }
-
-        $uploaded[] = $path;
-
-        return '/media/' . $path;
-    }
-
     // Entrega una imagen solo si el trabajo es público o pertenece a la cuenta que la solicita.
+
     public function media(Request $request, PortfolioQueries $portfolio, string $file)
     {
         // Se resuelve un nombre generado por Laravel; la consulta determina si la imagen es pública o propia.

@@ -25,8 +25,8 @@ const emit = defineEmits(['update-project']);
             </div>
             <div class="record-heading">
                 <h3>{{ item.title ?? item.topic }}</h3>
-                <NewBadge :type="{ presupuestos: 'presupuesto', proyectos: 'proyecto', contactos: 'consulta' }[section]"
-                          :id="item.id"/>
+                <NewBadge :id="item.id"
+                          :type="{ presupuestos: 'presupuesto', proyectos: 'proyecto', contactos: 'consulta' }[section]"/>
             </div>
             <template v-if="section === 'contactos'">
                 <p>{{ item.name }} · {{ item.email }}</p>
@@ -37,21 +37,21 @@ const emit = defineEmits(['update-project']);
             <p v-if="section === 'portfolio'">{{ item.category }}</p>
             <template v-if="section === 'proyectos'">
                 <p>PRY-{{ item.id }} · Avance informado {{ item.progress }}%</p>
-                <progress max="100" :value="item.progress" :aria-label="'Avance de ' + item.title"/>
+                <progress :aria-label="'Avance de ' + item.title" :value="item.progress" max="100"/>
             </template>
         </div>
         <div v-if="section !== 'contactos'" class="management-record-actions">
             <template v-if="section === 'presupuestos'">
-                <B compact :href="'/presupuestos/' + item.id" variant="secondary">Ver presupuesto</B>
-                <B v-if="canRevise" compact :href="'/editor/presupuesto/' + item.id">{{
+                <B :href="'/presupuestos/' + item.id" compact variant="secondary">Ver presupuesto</B>
+                <B v-if="canRevise" :href="'/editor/presupuesto/' + item.id" compact>{{
                         item.status === 'draft' ? 'Continuar borrador' : 'Preparar nueva versión'
                     }}</B>
             </template>
             <template v-else-if="section === 'proyectos'">
-                <B compact :href="'/proyectos/' + item.id" variant="secondary">Ver seguimiento</B>
+                <B :href="'/proyectos/' + item.id" compact variant="secondary">Ver seguimiento</B>
                 <B compact @click="emit('update-project', item)">Actualizar avance</B>
             </template>
-            <B v-else-if="section === 'portfolio'" compact :href="'/editor/trabajo/' + item.id" variant="secondary">Editar
+            <B v-else-if="section === 'portfolio'" :href="'/editor/trabajo/' + item.id" compact variant="secondary">Editar
                 trabajo</B>
         </div>
         <slot/>

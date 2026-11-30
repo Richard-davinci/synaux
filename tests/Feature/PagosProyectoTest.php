@@ -72,6 +72,48 @@ class PagosProyectoTest extends TestCase
     }
 
     // Una versión sin anticipo genera un solo pago. Un presupuesto anterior conserva sus condiciones.
+
+    private function prepararPedido(): array
+    {
+        $this->seed(SynauxCatalogSeeder::class);
+        $cliente = User::factory()->create();
+        $supervisor = User::factory()->create();
+        $organizacion = Organizacion::principal();
+        $organizacion->forceFill(['razon_social' => 'synaux', 'correo' => 'empresa@example.test'])->save();
+        $organizacion->miembros()->attach($supervisor->id, ['rol' => 'supervisor']);
+        $solicitud = DB::table('project_requests')->insertGetId([
+            'user_id' => $cliente->id, 'service_id' => DB::table('services')->value('id'),
+            'title' => 'Proyecto de prueba', 'description' => 'Un pedido para verificar los pagos.', 'status' => 'open',
+        ]);
+
+        return [$cliente, $supervisor, [
+            'request_id' => $solicitud, 'title' => 'Presupuesto de prueba', 'currency_code' => 'ARS', 'tax_rate' => 21,
+            'valid_until' => today()->addDays(14)->toDateString(), 'estimated_delivery_days' => 30, 'terms' => 'Incluye revisión.',
+            'items' => [['description' => 'Servicio digital', 'quantity' => 1, 'unit_price' => 10.01]], 'send' => true,
+        ]];
+    }
+
+    // El responsable interno puede consultar el alcance acordado mientras conserva la asignación.
+
+    private function emitir(array $datos): int
+    {
+        $this->post('/acciones/presupuesto', $datos)->assertRedirect()->assertSessionHasNoErrors();
+
+        return DB::table('budget_versions')->max('id');
+    }
+
+    // La colaboración concede lectura privada y deja intactos el ejecutor, la seña y los permisos comerciales.
+
+    private function aceptar(int $version): int
+    {
+        $this->post('/acciones/decidir-presupuesto', ['id' => $version, 'decision' => 'accepted', 'confirmed' => true])
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        return DB::table('projects')->where('accepted_budget_version_id', $version)->value('id');
+    }
+
+    // El seguimiento puede pasar a otro gestor; desvincular al ejecutor pendiente no inicia el proyecto por accidente.
+
     public function test_pago_total_al_finalizar_y_compatibilidad_con_versiones_anteriores(): void
     {
         [$cliente, $supervisor, $datos] = $this->prepararPedido();
@@ -101,7 +143,8 @@ class PagosProyectoTest extends TestCase
         $this->assertDatabaseHas('proyecto_pagos', ['project_id' => $proyecto->id, 'concepto' => 'pago_total', 'estado' => 'pendiente']);
     }
 
-    // El responsable interno puede consultar el alcance acordado mientras conserva la asignación.
+    // El colaborador modifica solo el estado de sus tareas; Gestión conserva edición, baja e historial.
+
     public function test_gestion_asigna_proyectos_y_limita_el_acceso_interno_al_alcance(): void
     {
         [$cliente, $supervisor, $datos] = $this->prepararPedido();
@@ -140,7 +183,8 @@ class PagosProyectoTest extends TestCase
         $this->get('/profesional/proyectos')->assertInertia(fn(Assert $pagina) => $pagina->has('projects', 0));
     }
 
-    // La colaboración concede lectura privada y deja intactos el ejecutor, la seña y los permisos comerciales.
+    // Desvincular o sustituir a una persona libera sus tareas abiertas y conserva el cambio anterior.
+
     public function test_equipo_colaboradores_reasignaciones_y_permisos(): void
     {
         [$cliente, $supervisor, $datos] = $this->prepararPedido();
@@ -189,7 +233,8 @@ class PagosProyectoTest extends TestCase
         $this->assertDatabaseHas('proyecto_pagos', ['project_id' => $proyecto, 'estado' => 'pendiente']);
     }
 
-    // El seguimiento puede pasar a otro gestor; desvincular al ejecutor pendiente no inicia el proyecto por accidente.
+    // Prioridad y plazo no cambian permisos, inicio, avance ni el registro automático de finalización.
+
     public function test_seguimiento_y_ejecucion_conservan_sus_restricciones(): void
     {
         [$cliente, $supervisor, $datos] = $this->prepararPedido();
@@ -217,7 +262,8 @@ class PagosProyectoTest extends TestCase
             'responsable_id' => $profesional->id, 'tipo' => 'ejecucion', 'accion' => 'desvinculado']);
     }
 
-    // El colaborador modifica solo el estado de sus tareas; Gestión conserva edición, baja e historial.
+    // Los datos de prueba representan una organización, un supervisor y una solicitud enviada.
+
     public function test_tareas_individuales_permisos_e_historial(): void
     {
         [$cliente, $supervisor, $datos] = $this->prepararPedido();
@@ -291,7 +337,6 @@ class PagosProyectoTest extends TestCase
         $this->assertDatabaseHas('projects', ['id' => $proyecto, 'progress' => 0]);
     }
 
-    // Desvincular o sustituir a una persona libera sus tareas abiertas y conserva el cambio anterior.
     public function test_desvincular_colaborador_libera_tareas_pendientes(): void
     {
         [$cliente, $supervisor, $datos] = $this->prepararPedido();
@@ -313,7 +358,6 @@ class PagosProyectoTest extends TestCase
         $this->actingAs($colaborador)->get($ruta)->assertNotFound();
     }
 
-    // Prioridad y plazo no cambian permisos, inicio, avance ni el registro automático de finalización.
     public function test_prioridades_vencimientos_y_finalizacion_de_tareas(): void
     {
         [$cliente, $supervisor, $datos] = $this->prepararPedido();
@@ -364,41 +408,5 @@ class PagosProyectoTest extends TestCase
             'completed_at' => null, 'priority' => 'alta', 'due_date' => $ayer]);
         $this->assertDatabaseHas('projects', ['id' => $proyecto, 'progress' => 0]);
         $this->assertGreaterThanOrEqual(2, DB::table('project_updates')->where('project_id', $proyecto)->count());
-    }
-
-    // Los datos de prueba representan una organización, un supervisor y una solicitud enviada.
-    private function prepararPedido(): array
-    {
-        $this->seed(SynauxCatalogSeeder::class);
-        $cliente = User::factory()->create();
-        $supervisor = User::factory()->create();
-        $organizacion = Organizacion::principal();
-        $organizacion->forceFill(['razon_social' => 'synaux', 'correo' => 'empresa@example.test'])->save();
-        $organizacion->miembros()->attach($supervisor->id, ['rol' => 'supervisor']);
-        $solicitud = DB::table('project_requests')->insertGetId([
-            'user_id' => $cliente->id, 'service_id' => DB::table('services')->value('id'),
-            'title' => 'Proyecto de prueba', 'description' => 'Un pedido para verificar los pagos.', 'status' => 'open',
-        ]);
-
-        return [$cliente, $supervisor, [
-            'request_id' => $solicitud, 'title' => 'Presupuesto de prueba', 'currency_code' => 'ARS', 'tax_rate' => 21,
-            'valid_until' => today()->addDays(14)->toDateString(), 'estimated_delivery_days' => 30, 'terms' => 'Incluye revisión.',
-            'items' => [['description' => 'Servicio digital', 'quantity' => 1, 'unit_price' => 10.01]], 'send' => true,
-        ]];
-    }
-
-    private function emitir(array $datos): int
-    {
-        $this->post('/acciones/presupuesto', $datos)->assertRedirect()->assertSessionHasNoErrors();
-
-        return DB::table('budget_versions')->max('id');
-    }
-
-    private function aceptar(int $version): int
-    {
-        $this->post('/acciones/decidir-presupuesto', ['id' => $version, 'decision' => 'accepted', 'confirmed' => true])
-            ->assertRedirect()->assertSessionHasNoErrors();
-
-        return DB::table('projects')->where('accepted_budget_version_id', $version)->value('id');
     }
 }

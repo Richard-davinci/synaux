@@ -15,26 +15,6 @@ class RecorridoSolicitudTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        config(['synaux.stage_two_enabled' => false]);
-        $this->seed([SynauxCatalogSeeder::class, SynauxInstitutionalTariffSeeder::class]);
-    }
-
-    private function project(string $slug = 'sitio-institucional'): array
-    {
-        $service = DB::table('services')->where('slug', $slug)->value('id');
-        // La fixture responde el catálogo vigente; las pruebas pueden reemplazar luego la respuesta que quieran invalidar.
-        $answers = $this->respuestasValidas($slug, 'pyme');
-        return ['service_id' => $service, 'answers' => $answers, 'title' => 'Sitio para mi organización',
-            'description' => 'Queremos presentar nuestros servicios y recibir consultas.',
-            'skills' => '', 'budget_reference' => '', 'desired_deadline' => 'Durante el próximo mes',
-            'additional_services' => [['service_id' => DB::table('services')->where('slug', 'identidad-visual')->value('id'), 'quantity' => 1, 'notes' => 'Necesitamos una guía de marca.']],
-            'destination' => 'login'];
-    }
-
-    // El editor recibe el precio unitario histórico de cada servicio, aun con cantidades distintas.
     public function test_budget_editor_uses_saved_prices_without_inventing_missing_legacy_additional_references(): void
     {
         $client = User::factory()->create();
@@ -65,7 +45,6 @@ class RecorridoSolicitudTest extends TestCase
             ->missing('budgetRequests.0.additional_services.1.pricing_reference'));
     }
 
-    // Un adicional se calcula con sus respuestas y su importe llega a Gestión junto con el desglose histórico.
     public function test_additional_service_questions_calculate_and_keep_independent_prices(): void
     {
         $this->seed(\Database\Seeders\SynauxLandingTariffSeeder::class);
@@ -119,7 +98,22 @@ class RecorridoSolicitudTest extends TestCase
             ->where('budgetRequests.0.additional_services.0.quantity', 2));
     }
 
-    // El rol de Gestión conserva su panel y no puede crear pedidos ni retomar un borrador de cliente.
+    // El editor recibe el precio unitario histórico de cada servicio, aun con cantidades distintas.
+
+    private function project(string $slug = 'sitio-institucional'): array
+    {
+        $service = DB::table('services')->where('slug', $slug)->value('id');
+        // La fixture responde el catálogo vigente; las pruebas pueden reemplazar luego la respuesta que quieran invalidar.
+        $answers = $this->respuestasValidas($slug, 'pyme');
+        return ['service_id' => $service, 'answers' => $answers, 'title' => 'Sitio para mi organización',
+            'description' => 'Queremos presentar nuestros servicios y recibir consultas.',
+            'skills' => '', 'budget_reference' => '', 'desired_deadline' => 'Durante el próximo mes',
+            'additional_services' => [['service_id' => DB::table('services')->where('slug', 'identidad-visual')->value('id'), 'quantity' => 1, 'notes' => 'Necesitamos una guía de marca.']],
+            'destination' => 'login'];
+    }
+
+    // Un adicional se calcula con sus respuestas y su importe llega a Gestión junto con el desglose histórico.
+
     public function test_admin_uses_management_without_submitting_a_client_request(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
@@ -139,6 +133,8 @@ class RecorridoSolicitudTest extends TestCase
         $this->assertDatabaseCount('estimates', 0);
     }
 
+    // El rol de Gestión conserva su panel y no puede crear pedidos ni retomar un borrador de cliente.
+
     public function test_public_entry_points_share_one_form_without_exposing_private_records(): void
     {
         foreach (['/estimador', '/solicitudes/nueva'] as $url) {
@@ -152,14 +148,15 @@ class RecorridoSolicitudTest extends TestCase
         $this->assertDatabaseCount('project_requests', 0);
     }
 
-    // El documento recibe únicamente la identidad comercial de la organización, sin datos personales del equipo.
     public function test_request_document_receives_the_organization_issuer_details(): void
     {
-        DB::table('organizaciones')->where('slug','synaux')->update(['razon_social'=>'Proveedor QA','cuit'=>'30-00000000-0',
-            'correo'=>'comercial@example.test','telefono'=>'Teléfono QA','domicilio'=>'Domicilio QA']);
-        $this->get('/solicitudes/nueva')->assertOk()->assertInertia(fn(Assert $page)=>$page
-            ->where('requestIssuer',['name'=>'Proveedor QA','cuit'=>'30-00000000-0','email'=>'comercial@example.test','phone'=>'Teléfono QA','address'=>'Domicilio QA']));
+        DB::table('organizaciones')->where('slug', 'synaux')->update(['razon_social' => 'Proveedor QA', 'cuit' => '30-00000000-0',
+            'correo' => 'comercial@example.test', 'telefono' => 'Teléfono QA', 'domicilio' => 'Domicilio QA']);
+        $this->get('/solicitudes/nueva')->assertOk()->assertInertia(fn(Assert $page) => $page
+            ->where('requestIssuer', ['name' => 'Proveedor QA', 'cuit' => '30-00000000-0', 'email' => 'comercial@example.test', 'phone' => 'Teléfono QA', 'address' => 'Domicilio QA']));
     }
+
+    // El documento recibe únicamente la identidad comercial de la organización, sin datos personales del equipo.
 
     public function test_guest_project_survives_login_and_only_creates_records_after_confirmation(): void
     {
@@ -236,5 +233,12 @@ class RecorridoSolicitudTest extends TestCase
         $this->assertNull(session('pending_request'));
         $this->assertDatabaseCount('project_requests', 0);
         $this->travelBack();
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['synaux.stage_two_enabled' => false]);
+        $this->seed([SynauxCatalogSeeder::class, SynauxInstitutionalTariffSeeder::class]);
     }
 }

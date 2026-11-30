@@ -48,7 +48,7 @@ class TariffController extends Controller
                 ->header('Cache-Control', 'no-store');
         }
 
-        $propuesta['token'] = (string) Str::uuid();
+        $propuesta['token'] = (string)Str::uuid();
         $request->session()->put('propuesta_ccl', [...$propuesta, 'expira' => now()->addMinutes(15)->timestamp]);
 
         return response()->json($propuesta)->header('Cache-Control', 'no-store');
@@ -93,7 +93,7 @@ class TariffController extends Controller
         }
         // El endpoint histórico tampoco acepta precios locales para vínculos compartidos.
         if (Schema::hasColumn('service_components', 'shared_component_id') && DB::table('service_components')
-            ->whereIn('id', array_column($data['components'], 'id'))->whereNotNull('shared_component_id')->exists()) {
+                ->whereIn('id', array_column($data['components'], 'id'))->whereNotNull('shared_component_id')->exists()) {
             throw ValidationException::withMessages(['components' => 'Los precios compartidos se administran en su catálogo central.']);
         }
         foreach (['services', 'components', 'segments'] as $type) {

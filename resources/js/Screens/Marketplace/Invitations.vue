@@ -42,7 +42,7 @@ function respond(id, status) {
                 </div>
             </v-card>
         </div>
-        <E v-if="!invitations.length" title="Todavía no hay invitaciones"
-           text="Cuando haya invitaciones, vas a poder seguir su estado desde acá."/>
+        <E v-if="!invitations.length" text="Cuando haya invitaciones, vas a poder seguir su estado desde acá."
+           title="Todavía no hay invitaciones"/>
     </section>
 </template>

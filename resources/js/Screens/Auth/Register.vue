@@ -20,19 +20,19 @@ function send() {
 </script>
 
 <template>
-    <AuthFrame eyebrow="Creá tu espacio" title="Creá una cuenta"
-               description="Guardá estimaciones y seguí todo el proceso."
-               :alternative="{ prompt: '¿Ya tenés una cuenta?', label: 'Ingresar', href: '/ingresar' }">
+    <AuthFrame :alternative="{ prompt: '¿Ya tenés una cuenta?', label: 'Ingresar', href: '/ingresar' }" description="Guardá estimaciones y seguí todo el proceso."
+               eyebrow="Creá tu espacio"
+               title="Creá una cuenta">
         <form @submit.prevent="send">
-            <F v-model="form.name" label="Nombre y apellido" autocomplete="name" required :error="form.errors.name"/>
-            <F v-model="form.email" label="Correo electrónico" type="email" autocomplete="email" required
-               :error="form.errors.email"/>
-            <F v-model="form.password" label="Contraseña" type="password" autocomplete="new-password" required
-               :error="form.errors.password"/>
-            <F v-model="form.password_confirmation" label="Repetí la contraseña" type="password"
-               autocomplete="new-password"
-               required hint="Usá al menos 8 caracteres."/>
-            <B type="submit" :disabled="form.processing">Crear cuenta</B>
+            <F v-model="form.name" :error="form.errors.name" autocomplete="name" label="Nombre y apellido" required/>
+            <F v-model="form.email" :error="form.errors.email" autocomplete="email" label="Correo electrónico" required
+               type="email"/>
+            <F v-model="form.password" :error="form.errors.password" autocomplete="new-password" label="Contraseña" required
+               type="password"/>
+            <F v-model="form.password_confirmation" autocomplete="new-password" hint="Usá al menos 8 caracteres."
+               label="Repetí la contraseña"
+               required type="password"/>
+            <B :disabled="form.processing" type="submit">Crear cuenta</B>
         </form>
     </AuthFrame>
 </template>

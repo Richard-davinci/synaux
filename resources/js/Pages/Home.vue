@@ -54,50 +54,53 @@ const steps = [
 
 <template>
     <Head title="Pedí un presupuesto para tu proyecto digital">
-        <meta name="description"
-              content="Explorá los servicios de synaux y prepará tu solicitud. Recibí una propuesta con el alcance, el precio y los plazos.">
+        <meta content="Explorá los servicios de synaux y prepará tu solicitud. Recibí una propuesta con el alcance, el precio y los plazos."
+              name="description">
     </Head>
     <PublicLayout landing>
         <!-- Las columnas de Vuetify comparten el eje del contenedor fluido sin sumar otro margen horizontal. -->
-        <section class="landing-hero py-8 py-md-16" aria-labelledby="landing-title">
+        <section aria-labelledby="landing-title" class="landing-hero py-8 py-md-16">
             <v-row align="start">
-                <v-col cols="12" md="6" class="landing-hero-copy">
-                <a :href="referenceHref('/inicio', $page.props)" class="landing-brand-signature"
-                   aria-label="synaux, Creciendo juntos. Ir al inicio">
-                    <BrandLogo :with-slogan="true"/>
-                </a>
-                <h1 id="landing-title">Pedí un presupuesto para tu <em>proyecto digital</em></h1>
-                <p class="landing-lead">Elegí los servicios que necesitás y contanos qué querés hacer. Después de enviar
-                    tu solicitud, synaux te prepara una propuesta con el alcance, el precio y los plazos.</p>
-                <div class="landing-actions">
-                    <B v-if="!$page.props.auth?.es_cuenta_interna" href="/solicitudes/nueva" arrow>Preparar mi
-                        solicitud</B>
-                    <B v-else href="/plataforma" arrow>Explorar servicios</B>
-                    <a href="#presupuesto-de-ejemplo" class="landing-action-link">Ver presupuesto de ejemplo</a>
-                    <a v-if="!$page.props.auth?.es_cuenta_interna" :href="referenceHref('/plataforma', $page.props)"
-                       class="landing-action-link">Ver catálogo</a>
-                </div>
-                <p v-if="!$page.props.auth" class="landing-support">Podés explorar y preparar tu solicitud sin cuenta.
-                    Para enviarla, iniciá sesión o creá una cuenta.</p>
+                <v-col class="landing-hero-copy" cols="12" md="6">
+                    <a :href="referenceHref('/inicio', $page.props)" aria-label="synaux, Creciendo juntos. Ir al inicio"
+                       class="landing-brand-signature">
+                        <BrandLogo :with-slogan="true"/>
+                    </a>
+                    <h1 id="landing-title">Pedí un presupuesto para tu <em>proyecto digital</em></h1>
+                    <p class="landing-lead">Elegí los servicios que necesitás y contanos qué querés hacer. Después de
+                        enviar
+                        tu solicitud, synaux te prepara una propuesta con el alcance, el precio y los plazos.</p>
+                    <div class="landing-actions">
+                        <B v-if="!$page.props.auth?.es_cuenta_interna" arrow href="/solicitudes/nueva">Preparar mi
+                            solicitud</B>
+                        <B v-else arrow href="/plataforma">Explorar servicios</B>
+                        <a class="landing-action-link" href="#presupuesto-de-ejemplo">Ver presupuesto de ejemplo</a>
+                        <a v-if="!$page.props.auth?.es_cuenta_interna" :href="referenceHref('/plataforma', $page.props)"
+                           class="landing-action-link">Ver catálogo</a>
+                    </div>
+                    <p v-if="!$page.props.auth" class="landing-support">Podés explorar y preparar tu solicitud sin
+                        cuenta.
+                        Para enviarla, iniciá sesión o creá una cuenta.</p>
                 </v-col>
-                <v-col cols="12" md="6" class="landing-visual-media">
-                <BrandPatternFragment class="landing-hero-pattern"/>
-                <figure class="landing-visual">
-                    <img src="/images/landing/colaboracion-ricardo-catalogo.webp"
-                         alt="Dos personas revisan el catálogo de synaux en una notebook."
-                         width="1536" height="1024" fetchpriority="high">
-                </figure>
+                <v-col class="landing-visual-media" cols="12" md="6">
+                    <BrandPatternFragment class="landing-hero-pattern"/>
+                    <figure class="landing-visual">
+                        <img alt="Dos personas revisan el catálogo de synaux en una notebook."
+                             fetchpriority="high"
+                             height="1024" src="/images/landing/colaboracion-ricardo-catalogo.webp" width="1536">
+                    </figure>
                 </v-col>
             </v-row>
         </section>
         <!-- Las secciones con fondo recuperan el padding del contenedor mediante utilidades de Vuetify. -->
-        <section class="landing-services landing-section mx-n4 mx-md-n6 px-4 px-md-6 py-8 py-md-16" aria-labelledby="services-title">
+        <section aria-labelledby="services-title"
+                 class="landing-services landing-section mx-n4 mx-md-n6 px-4 px-md-6 py-8 py-md-16">
             <div class="landing-section-heading">
                 <h2 id="services-title">Qué podés contratar</h2>
-                <B compact href="/plataforma" variant="secondary" arrow>Explorar servicios</B>
+                <B arrow compact href="/plataforma" variant="secondary">Explorar servicios</B>
             </div>
             <v-row class="landing-service-grid">
-                <v-col v-for="area in areas" :key="area.title" cols="12" sm="6" lg="3">
+                <v-col v-for="area in areas" :key="area.title" cols="12" lg="3" sm="6">
                     <article><I :name="area.icon" class="landing-service-icon"/>
                         <h3>{{ area.title }}</h3>
                         <p>{{ area.text }}</p></article>
@@ -105,12 +108,13 @@ const steps = [
             </v-row>
         </section>
         <!-- El proceso usa tres columnas equilibradas y se apila en móvil sin fotografías que generen vacíos. -->
-        <section id="como-funciona" class="landing-section landing-process py-8 py-md-16" aria-labelledby="process-title">
+        <section id="como-funciona" aria-labelledby="process-title"
+                 class="landing-section landing-process py-8 py-md-16">
             <div class="landing-section-heading">
                 <h2 id="process-title">Cómo pedir un presupuesto</h2>
             </div>
-            <v-row tag="ol" class="landing-steps">
-                <v-col v-for="(step,index) in steps" :key="step.title" tag="li" cols="12" md="4">
+            <v-row class="landing-steps" tag="ol">
+                <v-col v-for="(step,index) in steps" :key="step.title" cols="12" md="4" tag="li">
                     <div class="step-top"><span aria-hidden="true">0{{ index + 1 }}</span><I :name="step.icon"/></div>
                     <h3>{{ step.title }}</h3>
                     <p>{{ step.text }}</p>
@@ -118,8 +122,9 @@ const steps = [
             </v-row>
         </section>
         <!-- El enlace apunta a la muestra para que el documento aparezca primero al llegar desde el inicio. -->
-        <section class="landing-budget-section landing-section mx-n4 mx-md-n6 px-4 px-md-6 py-8 py-md-16" aria-labelledby="budget-title">
-            <v-row class="landing-budget" align="center">
+        <section aria-labelledby="budget-title"
+                 class="landing-budget-section landing-section mx-n4 mx-md-n6 px-4 px-md-6 py-8 py-md-16">
+            <v-row align="center" class="landing-budget">
                 <v-col cols="12" md="5">
                     <h2 id="budget-title">Qué incluye tu presupuesto</h2>
                     <p class="landing-lead">El precio orientativo es una referencia. La propuesta que recibís indica qué
@@ -132,7 +137,7 @@ const steps = [
                         <li><I name="user"/><span><strong>Disponible en tu cuenta</strong>Podés consultarlo y descargarlo.</span>
                         </li>
                     </ul>
-                    <B v-if="!$page.props.auth?.es_cuenta_interna" compact href="/solicitudes/nueva" arrow>Preparar mi
+                    <B v-if="!$page.props.auth?.es_cuenta_interna" arrow compact href="/solicitudes/nueva">Preparar mi
                         solicitud</B>
                 </v-col>
                 <v-col cols="12" md="7">
@@ -141,7 +146,7 @@ const steps = [
             </v-row>
         </section>
         <!-- El cierre explica cuándo conviene preparar un pedido y cuándo consultar. -->
-        <section class="landing-section py-8 py-md-16" aria-labelledby="landing-close-title">
+        <section aria-labelledby="landing-close-title" class="landing-section py-8 py-md-16">
             <div class="landing-close">
                 <div>
                     <h2 id="landing-close-title">Contanos qué necesitás</h2>
@@ -151,7 +156,7 @@ const steps = [
                         consultanos.</p>
                 </div>
                 <div class="landing-close-actions">
-                    <B v-if="!$page.props.auth?.es_cuenta_interna" href="/solicitudes/nueva" arrow>Preparar mi
+                    <B v-if="!$page.props.auth?.es_cuenta_interna" arrow href="/solicitudes/nueva">Preparar mi
                         solicitud</B>
                     <B href="/contacto" variant="secondary">Hacer una consulta</B>
                 </div>

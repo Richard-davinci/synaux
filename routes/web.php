@@ -2,15 +2,15 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivacionCuentaController;
-use App\Http\Controllers\Admin\CatalogConfigurationController;
 use App\Http\Controllers\Admin\AccionesConfiguracionEconomicaController;
 use App\Http\Controllers\Admin\AdicionalCompartidoController;
+use App\Http\Controllers\Admin\CatalogConfigurationController;
 use App\Http\Controllers\Admin\DirectorioUsuariosController;
 use App\Http\Controllers\Admin\OrganizacionController;
+use App\Http\Controllers\Admin\ReferenciasTarifariasController;
 use App\Http\Controllers\Admin\ReglaCombinadaController;
 use App\Http\Controllers\Admin\SimuladorEstimacionesController;
 use App\Http\Controllers\Admin\TariffController;
-use App\Http\Controllers\Admin\ReferenciasTarifariasController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EspacioTrabajoController;

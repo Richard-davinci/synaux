@@ -32,7 +32,7 @@ final class RevisionPrevisualizacion
             'service_id' => $extra['service_id'] ?? null,
             'quantity' => $extra['quantity'] ?? null,
             'currency' => $extra['pricing_reference']['currency'] ?? $extra['pricing_partial']['currency']
-                ?? $extra['pricing_breakdown']['currency'] ?? null,
+                    ?? $extra['pricing_breakdown']['currency'] ?? null,
             'tariff_id' => $extra['pricing_breakdown']['tariff_version_id'] ?? null,
             'ccl_rate' => $extra['pricing_breakdown']['ccl_rate'] ?? null,
             'base_min' => $extra['pricing_breakdown']['base_min'] ?? null,

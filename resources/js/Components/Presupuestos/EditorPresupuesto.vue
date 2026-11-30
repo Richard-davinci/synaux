@@ -241,7 +241,7 @@ function save(send) {
 
 <template>
     <section class="page shell budget-editor">
-        <MigasNavegacion :niveles="migas" dentro-de-contenedor class="budget-editor-breadcrumbs"/>
+        <MigasNavegacion :niveles="migas" class="budget-editor-breadcrumbs" dentro-de-contenedor/>
         <div class="budget-heading"><p class="eyebrow">Gestión · Presupuesto formal</p>
             <h1>{{
                     selected.budget_id && selected.status !== 'draft' ? 'Prepará la próxima versión' : 'Prepará el presupuesto'
@@ -249,8 +249,8 @@ function save(send) {
             <p>{{
                     direct ? 'Cargá los datos del cliente, definí los servicios y prepará el PDF.' : 'Revisá el pedido del cliente, definí los servicios y comprobá el documento antes de enviarlo.'
                 }}</p></div>
-        <div v-if="selected.budget_id" class="editor-budget-state"
-             :class="selected.status === 'draft' ? 'editor-budget-state--draft' : 'editor-budget-state--new-version'"
+        <div v-if="selected.budget_id" :class="selected.status === 'draft' ? 'editor-budget-state--draft' : 'editor-budget-state--new-version'"
+             class="editor-budget-state"
              role="status">
             <I :name="selected.status === 'draft' ? 'edit' : 'file'"/>
             <div>
@@ -262,12 +262,13 @@ function save(send) {
             </div>
         </div>
         <!-- El indicador abarca las dos columnas del asistente. -->
-        <div ref="inicioAsistente" class="presupuesto-inicio" aria-hidden="true"/>
-        <PasosAsistente v-model="step" :pasos="labels" etiqueta="Pasos del presupuesto"
-                        :bloqueado="quote.processing"/>
-        <VistaPreviaPresupuesto :budget="documentPreview" :client="client" :issuer="issuer" :direct="direct"
-                               :disabled="!canPrepare || needsIssuer || quote.processing" :persistent="quote.processing"
-                               @send="save(true)">
+        <div ref="inicioAsistente" aria-hidden="true" class="presupuesto-inicio"/>
+        <PasosAsistente v-model="step" :bloqueado="quote.processing" :pasos="labels"
+                        etiqueta="Pasos del presupuesto"/>
+        <VistaPreviaPresupuesto :budget="documentPreview" :client="client" :direct="direct" :disabled="!canPrepare || needsIssuer || quote.processing"
+                                :issuer="issuer"
+                                :persistent="quote.processing"
+                                @send="save(true)">
             <template #formulario="{activador, resumen, solicitarEnvio}">
                 <div v-if="Object.keys(quote.errors).length" class="notice" role="alert">
                     <div><strong>Revisá los datos del presupuesto</strong>
@@ -279,13 +280,13 @@ function save(send) {
                 <div v-if="needsIssuer" class="editor-note" role="status">
                     <template v-if="emiteOrganizacion">
                         <p>Faltan los datos de emisión de synaux. Se administran en Datos de la organización.</p>
-                        <B v-if="data.auth?.puede_administrar" href="/admin/organizacion#emision" variant="secondary"
-                           compact>Completar datos de la organización</B>
+                        <B v-if="data.auth?.puede_administrar" compact href="/admin/organizacion#emision"
+                           variant="secondary">Completar datos de la organización</B>
                         <p v-else>Pedile a un administrador que los complete.</p>
                     </template>
                     <template v-else>
                         <p>Completá tu perfil profesional antes de guardar o enviar el presupuesto.</p>
-                        <B v-if="data.stageTwo" href="/profesional/perfil" variant="secondary" compact>Completar perfil
+                        <B v-if="data.stageTwo" compact href="/profesional/perfil" variant="secondary">Completar perfil
                             profesional</B>
                     </template>
                 </div>
@@ -293,12 +294,12 @@ function save(send) {
                 <!-- El formulario valida el paso visible y conserva los datos al volver a editar. -->
                 <form @submit.prevent="advance">
                     <v-card class="card budget-panel">
-                        <BudgetSourceFields v-if="step === 1" :quote="quote" :selected="selected" :data="data"
-                                            :direct="direct" :source="source" :request-options="requestOptions"/>
-                        <BudgetLines v-else-if="step === 2" :quote="quote"
-                                     :price-hint="priceHint"
+                        <BudgetSourceFields v-if="step === 1" :data="data" :direct="direct" :quote="quote"
+                                            :request-options="requestOptions" :selected="selected" :source="source"/>
+                        <BudgetLines v-else-if="step === 2" :price-hint="priceHint"
+                                     :quote="quote"
                                      @add-item="quote.items.push(emptyItem())"/>
-                        <BudgetTerms v-else :quote="quote" :direct="direct" :configura-pago="configuraPago"
+                        <BudgetTerms v-else :configura-pago="configuraPago" :direct="direct" :quote="quote"
                                      :requiere-transferencia="total > 0"/>
                         <!-- Una sola tasa de IVA se comparte entre servicios, condiciones y documento. -->
                         <BudgetVatFields v-if="step > 1" v-model="includeVat" :quote="quote"/>
@@ -307,17 +308,20 @@ function save(send) {
                             continuar.
                         </p>
                         <!-- Las acciones comerciales quedan al pie del paso y conservan la confirmación de envío. -->
-                        <ResumenDocumentoMovil v-bind="resumen" :activador="activador" accion="Ver presupuesto"/>
+                        <ResumenDocumentoMovil :activador="activador" accion="Ver presupuesto" v-bind="resumen"/>
                         <div class="form-actions acciones-economicas">
-                            <B v-if="step > 1" variant="secondary" :disabled="quote.processing" @click="step -= 1">Anterior</B>
-                            <B variant="neutro" :disabled="quote.processing" :href="cancelarHref">Cancelar</B>
-                            <B variant="secondary" :disabled="!canPrepare || needsIssuer || quote.processing" @click="save(false)">
+                            <B v-if="step > 1" :disabled="quote.processing" variant="secondary" @click="step -= 1">Anterior</B>
+                            <B :disabled="quote.processing" :href="cancelarHref" variant="neutro">Cancelar</B>
+                            <B :disabled="!canPrepare || needsIssuer || quote.processing" variant="secondary"
+                               @click="save(false)">
                                 {{ quote.processing && !quote.send ? 'Guardando…' : 'Guardar borrador' }}
                             </B>
-                            <B v-if="step < 3" type="submit" :disabled="!canPrepare || needsIssuer || quote.processing" arrow>
+                            <B v-if="step < 3" :disabled="!canPrepare || needsIssuer || quote.processing" arrow
+                               type="submit">
                                 Continuar
                             </B>
-                            <B v-else :disabled="!canPrepare || needsIssuer || quote.processing" arrow @click="solicitarEnvio">
+                            <B v-else :disabled="!canPrepare || needsIssuer || quote.processing" arrow
+                               @click="solicitarEnvio">
                                 {{ direct ? 'Emitir presupuesto' : 'Enviar presupuesto' }}
                             </B>
                         </div>

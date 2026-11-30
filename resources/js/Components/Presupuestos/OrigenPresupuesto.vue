@@ -24,8 +24,12 @@ const serviciosSolicitud = computed(() => {
         ?? extras.find(item => item.pricing_reference)?.pricing_reference.currency ?? 'ARS';
     return [
         {
-            name: props.source.service_name, quantity: 1, answers: props.source.answers,
-            pricing_reference: props.source.pricing_reference, pricing_partial: props.source.pricing_partial, pricing_breakdown: props.source.pricing_breakdown
+            name: props.source.service_name,
+            quantity: 1,
+            answers: props.source.answers,
+            pricing_reference: props.source.pricing_reference,
+            pricing_partial: props.source.pricing_partial,
+            pricing_breakdown: props.source.pricing_breakdown
         },
         ...extras,
     ].map((item, index) => ({
@@ -49,22 +53,22 @@ function textoPrecio({min, max}, moneda) {
        class="editor-hint">Vas a elegir un pedido recibido para preparar su presupuesto.</p>
     <template v-if="direct">
         <h2>Datos del cliente</h2>
-        <F v-model="quote.client.name" label="Nombre del cliente" maxlength="255" :error="quote.errors['client.name']"
+        <F v-model="quote.client.name" :error="quote.errors['client.name']" label="Nombre del cliente" maxlength="255"
            required/>
         <div class="form-grid">
-            <F v-model="quote.client.company" label="Empresa" maxlength="255" :error="quote.errors['client.company']"/>
-            <F v-model="quote.client.email" label="Correo electrónico" type="email" maxlength="254"
-               :error="quote.errors['client.email']"/>
-            <F v-model="quote.client.phone" label="Teléfono" type="tel" maxlength="50"
-               :error="quote.errors['client.phone']"/>
-            <F v-model="quote.client.address" label="Dirección" maxlength="500"
-               :error="quote.errors['client.address']"/>
+            <F v-model="quote.client.company" :error="quote.errors['client.company']" label="Empresa" maxlength="255"/>
+            <F v-model="quote.client.email" :error="quote.errors['client.email']" label="Correo electrónico" maxlength="254"
+               type="email"/>
+            <F v-model="quote.client.phone" :error="quote.errors['client.phone']" label="Teléfono" maxlength="50"
+               type="tel"/>
+            <F v-model="quote.client.address" :error="quote.errors['client.address']" label="Dirección"
+               maxlength="500"/>
         </div>
     </template>
     <template v-else>
         <h2>Pedido original</h2>
-        <F v-if="!selected.budget_id" v-model="quote.request_id" label="Pedido que vas a presupuestar" type="select"
-           :disabled="quote.processing" :options="requestOptions" :error="quote.errors.request_id" required/>
+        <F v-if="!selected.budget_id" v-model="quote.request_id" :disabled="quote.processing" :error="quote.errors.request_id"
+           :options="requestOptions" label="Pedido que vas a presupuestar" required type="select"/>
         <div v-else-if="source" class="request-fixed-source">
             <span>Pedido que vas a presupuestar</span>
             <strong>SOL-{{ source.id }} · {{ source.title }}</strong>
@@ -72,7 +76,7 @@ function textoPrecio({min, max}, moneda) {
         <p v-if="!selected.budget_id" class="editor-hint">Elegí el pedido original del cliente. El presupuesto se
             prepara y se guarda por separado.</p>
         <p v-if="!requestOptions.length">Todavía no hay pedidos disponibles para presupuestar.</p>
-        <section v-if="source" class="request-context" aria-label="Información de la solicitud">
+        <section v-if="source" aria-label="Información de la solicitud" class="request-context">
             <div class="request-detail-layout">
                 <div class="request-detail-main">
                     <section class="card request-detail-card">
@@ -151,11 +155,12 @@ function textoPrecio({min, max}, moneda) {
         </section>
     </template>
     <div class="budget-identification-fields">
-        <F v-model="quote.title" label="Título del presupuesto" maxlength="255" :error="quote.errors.title" required/>
-        <F v-model="quote.currency_code" label="Moneda del presupuesto" type="select" :options="['ARS', 'USD', 'EUR']"
-           :error="quote.errors.currency_code" required/>
+        <F v-model="quote.title" :error="quote.errors.title" label="Título del presupuesto" maxlength="255" required/>
+        <F v-model="quote.currency_code" :error="quote.errors.currency_code" :options="['ARS', 'USD', 'EUR']" label="Moneda del presupuesto"
+           required type="select"/>
     </div>
-    <p class="editor-hint">La estimación es una referencia histórica. Los importes del presupuesto formal se completan aparte en la moneda elegida; cambiarla no convierte esa referencia. Los campos vacíos quedan por definir.</p>
+    <p class="editor-hint">La estimación es una referencia histórica. Los importes del presupuesto formal se completan
+        aparte en la moneda elegida; cambiarla no convierte esa referencia. Los campos vacíos quedan por definir.</p>
 </template>
 
 <style scoped>

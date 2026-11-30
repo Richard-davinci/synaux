@@ -3,7 +3,12 @@ import {computed} from 'vue';
 import {money} from '../../support/formatters';
 
 // Cada tarjeta mantiene su propio segmento. Los importes llegan del tarifario publicado por Laravel.
-const props = defineProps({reference: Object, serviceName: String, currency: {type: String, default: 'ARS'}, modelValue: {type: String, default: 'pyme'}});
+const props = defineProps({
+    reference: Object,
+    serviceName: String,
+    currency: {type: String, default: 'ARS'},
+    modelValue: {type: String, default: 'pyme'}
+});
 const emit = defineEmits(['update:modelValue']);
 // La tarjeta comunica su selección para que el enlace al detalle conserve el mismo tipo de cliente.
 const segment = computed({get: () => props.modelValue, set: value => emit('update:modelValue', value)});
@@ -14,7 +19,11 @@ const displayedPrice = computed(() => {
     if (!price.value) return null;
     const sourceCurrency = props.reference.currency;
     const rate = Number(props.reference.ccl_rate);
-    if (!rate || sourceCurrency === props.currency) return {min: price.value.min, max: price.value.max, currency: sourceCurrency};
+    if (!rate || sourceCurrency === props.currency) return {
+        min: price.value.min,
+        max: price.value.max,
+        currency: sourceCurrency
+    };
     const convert = amount => sourceCurrency === 'USD' ? Number(amount) * rate : Number(amount) / rate;
     return {min: convert(price.value.min), max: convert(price.value.max), currency: props.currency};
 });
@@ -30,20 +39,27 @@ const secondaryPrice = computed(() => {
 </script>
 <template>
     <div class="catalog-price">
-        <div v-if="options.length" class="price-segments" role="group"
-             :aria-label="'Tipo de cliente para ' + serviceName">
-            <button v-for="option in options" :key="option.key" type="button"
-                    :aria-pressed="price.key === option.key" @click="segment = option.key">{{ option.label }}
+        <div v-if="options.length" :aria-label="'Tipo de cliente para ' + serviceName" class="price-segments"
+             role="group">
+            <button v-for="option in options" :key="option.key" :aria-pressed="price.key === option.key"
+                    type="button" @click="segment = option.key">{{ option.label }}
             </button>
         </div>
-        <div class="price-summary" aria-live="polite">
+        <div aria-live="polite" class="price-summary">
             <template v-if="reference">
                 <span>Precio estimativo · {{ displayedPrice.currency }}</span>
                 <strong>{{ money(displayedPrice.min, displayedPrice.currency) }}
-                    <template v-if="Number(displayedPrice.max) !== Number(displayedPrice.min)"> – {{ money(displayedPrice.max, displayedPrice.currency) }}</template>
+                    <template v-if="Number(displayedPrice.max) !== Number(displayedPrice.min)"> –
+                        {{ money(displayedPrice.max, displayedPrice.currency) }}
+                    </template>
                 </strong>
-                <small v-if="secondaryPrice">Equivale a {{ money(secondaryPrice.min, secondaryPrice.currency) }}<template v-if="Number(secondaryPrice.max) !== Number(secondaryPrice.min)"> – {{ money(secondaryPrice.max, secondaryPrice.currency) }}</template></small>
-                <small v-if="reference.partial">Subtotal orientativo. Incluye conceptos pendientes de cotización profesional.</small>
+                <small v-if="secondaryPrice">Equivale a {{ money(secondaryPrice.min, secondaryPrice.currency) }}
+                    <template v-if="Number(secondaryPrice.max) !== Number(secondaryPrice.min)"> –
+                        {{ money(secondaryPrice.max, secondaryPrice.currency) }}
+                    </template>
+                </small>
+                <small v-if="reference.partial">Subtotal orientativo. Incluye conceptos pendientes de cotización
+                    profesional.</small>
             </template>
             <template v-else><span>Presupuesto a medida</span><strong>Consultar precio</strong></template>
         </div>
@@ -120,7 +136,9 @@ const secondaryPrice = computed(() => {
     font-size: .8rem;
 }
 
-.price-summary small { line-height: 1.4; }
+.price-summary small {
+    line-height: 1.4;
+}
 
 .price-summary strong {
     color: #153b64;

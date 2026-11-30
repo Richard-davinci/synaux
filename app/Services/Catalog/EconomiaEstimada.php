@@ -5,6 +5,16 @@ namespace App\Services\Catalog;
 // Suma importes ya determinados. Una línea sin precio queda fuera del subtotal y un cero confirmado sí cuenta.
 final class EconomiaEstimada
 {
+    public static function referenciaParcial(mixed $baseMin, mixed $baseMax, array $items, ?string $moneda): ?array
+    {
+        $subtotal = self::subtotal($baseMin, $baseMax, $items);
+        if ($subtotal['subtotal_min'] === null || $moneda === null) return null;
+
+        return ['min' => $subtotal['subtotal_min'], 'max' => $subtotal['subtotal_max'], 'currency' => $moneda, 'partial' => true];
+    }
+
+    // Un resultado guardado conserva el subtotal del cálculo o de las líneas existentes en su instantánea.
+
     public static function subtotal(mixed $baseMin, mixed $baseMax, array $items): array
     {
         $lineas = $baseMin === null ? [] : [[$baseMin, $baseMax]];
@@ -22,14 +32,5 @@ final class EconomiaEstimada
         }
 
         return ['subtotal_min' => $totalMin / 100, 'subtotal_max' => $totalMax / 100];
-    }
-
-    // Un resultado guardado conserva el subtotal del cálculo o de las líneas existentes en su instantánea.
-    public static function referenciaParcial(mixed $baseMin, mixed $baseMax, array $items, ?string $moneda): ?array
-    {
-        $subtotal = self::subtotal($baseMin, $baseMax, $items);
-        if ($subtotal['subtotal_min'] === null || $moneda === null) return null;
-
-        return ['min' => $subtotal['subtotal_min'], 'max' => $subtotal['subtotal_max'], 'currency' => $moneda, 'partial' => true];
     }
 }

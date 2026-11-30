@@ -36,23 +36,23 @@ function saveWork() {
     <section class="page shell narrow workspace-view workspace-work-editor">
         <B :href="data.area === 'gestion' ? '/gestion/portfolio' : '/profesional/portfolio'" variant="ghost">← Volver al
             portfolio</B>
-        <T eyebrow="Portfolio" :title="selected.id ? 'Editar trabajo' : 'Nuevo trabajo'"
-           description="Documentá el desafío, la solución y el resultado del proyecto."/>
+        <T :title="selected.id ? 'Editar trabajo' : 'Nuevo trabajo'" description="Documentá el desafío, la solución y el resultado del proyecto."
+           eyebrow="Portfolio"/>
         <v-card class="card form-card">
             <form @submit.prevent="saveWork">
                 <F v-model="work.title" label="Título del trabajo" required/>
-                <ServicePicker v-model="work.service_id" :services="data.services" label="Servicio"
-                               :error="work.errors.service_id"/>
-                <F class="work-year" v-model="work.year" label="Año" type="number" min="1990" max="2100"/>
-                <F v-model="work.description" label="Descripción breve" type="textarea" required/>
+                <ServicePicker v-model="work.service_id" :error="work.errors.service_id" :services="data.services"
+                               label="Servicio"/>
+                <F v-model="work.year" class="work-year" label="Año" max="2100" min="1990" type="number"/>
+                <F v-model="work.description" label="Descripción breve" required type="textarea"/>
                 <F v-model="work.challenge" label="El desafío" type="textarea"/>
                 <F v-model="work.result" label="La solución y el resultado" type="textarea"/>
-                <F v-model="work.live_url" type="url" label="Enlace al proyecto (opcional)"/>
-                <EditorGaleria ref="galleryEditor" :images="selected.images" :cover-path="selected.cover_path"
-                               :revision="data.galleryRevision" :errors="work.errors"/>
+                <F v-model="work.live_url" label="Enlace al proyecto (opcional)" type="url"/>
+                <EditorGaleria ref="galleryEditor" :cover-path="selected.cover_path" :errors="work.errors"
+                               :images="selected.images" :revision="data.galleryRevision"/>
                 <label class="select-row"><input v-model="work.is_public" type="checkbox">Publicar este trabajo en el
                     portfolio</label>
-                <B type="submit" :disabled="work.processing">Guardar trabajo</B>
+                <B :disabled="work.processing" type="submit">Guardar trabajo</B>
             </form>
         </v-card>
     </section>

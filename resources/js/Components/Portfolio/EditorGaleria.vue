@@ -72,37 +72,37 @@ defineExpose({payload});
 </script>
 
 <template>
-    <section class="work-gallery" aria-labelledby="work-gallery-title">
+    <section aria-labelledby="work-gallery-title" class="work-gallery">
         <h2 id="work-gallery-title">Galería</h2>
         <p>Marcá «Usar como portada» en una imagen para mostrarla en la tarjeta del portfolio.</p>
         <div v-if="standaloneCover" class="work-gallery-item">
             <img :src="coverPath" alt="Portada actual" class="work-gallery-preview">
-            <OpcionPortada v-model="coverChoice" value="current" label="Conservar portada actual"/>
+            <OpcionPortada v-model="coverChoice" label="Conservar portada actual" value="current"/>
         </div>
-        <p v-if="errors.cover_choice" role="alert" class="gallery-error">{{ errors.cover_choice }}</p>
-        <p v-if="errors.gallery_items" role="alert" class="gallery-error">{{ errors.gallery_items }}</p>
+        <p v-if="errors.cover_choice" class="gallery-error" role="alert">{{ errors.cover_choice }}</p>
+        <p v-if="errors.gallery_items" class="gallery-error" role="alert">{{ errors.gallery_items }}</p>
         <ol v-if="galleryItems.length" class="work-gallery-list">
             <li v-for="(image, index) in galleryItems" :key="image.id" class="work-gallery-item">
-                <img :src="image.image_path" :alt="image.alt_text ?? ''" class="work-gallery-preview">
+                <img :alt="image.alt_text ?? ''" :src="image.image_path" class="work-gallery-preview">
                 <div class="work-gallery-fields">
-                    <OpcionPortada v-model="coverChoice" :value="'saved:' + image.id"
-                                   :accessible-label="'Usar como portada: imagen ' + (index + 1) + (image.alt_text ? ' · ' + image.alt_text : '')"/>
-                    <F v-model="image.alt_text" :label="`Texto alternativo de la imagen ${index + 1}`" :maxlength="255"
-                       :error="errors[`gallery_items.${index}.alt_text`]"/>
+                    <OpcionPortada v-model="coverChoice" :accessible-label="'Usar como portada: imagen ' + (index + 1) + (image.alt_text ? ' · ' + image.alt_text : '')"
+                                   :value="'saved:' + image.id"/>
+                    <F v-model="image.alt_text" :error="errors[`gallery_items.${index}.alt_text`]" :label="`Texto alternativo de la imagen ${index + 1}`"
+                       :maxlength="255"/>
                     <label class="field">
                         Reemplazar imagen {{ index + 1 }}
-                        <input type="file" accept="image/jpeg,image/png,image/webp"
+                        <input accept="image/jpeg,image/png,image/webp" type="file"
                                @change="image.replacement = $event.target.files[0] ?? null">
                     </label>
                     <p v-if="errors['gallery_replacements.' + image.id]" class="gallery-error" role="alert">
                         {{ errors['gallery_replacements.' + image.id] }}
                     </p>
                     <div class="work-gallery-actions">
-                        <B compact variant="secondary" :disabled="index === 0"
-                           :aria-label="`Subir imagen ${index + 1}`" @click="moveImage(index, -1)">Subir</B>
-                        <B compact variant="secondary" :disabled="index === galleryItems.length - 1"
-                           :aria-label="`Bajar imagen ${index + 1}`" @click="moveImage(index, 1)">Bajar</B>
-                        <B compact variant="ghost" :aria-label="`Quitar imagen ${index + 1}`"
+                        <B :aria-label="`Subir imagen ${index + 1}`" :disabled="index === 0" compact
+                           variant="secondary" @click="moveImage(index, -1)">Subir</B>
+                        <B :aria-label="`Bajar imagen ${index + 1}`" :disabled="index === galleryItems.length - 1" compact
+                           variant="secondary" @click="moveImage(index, 1)">Bajar</B>
+                        <B :aria-label="`Quitar imagen ${index + 1}`" compact variant="ghost"
                            @click="removeImage(index)">Quitar</B>
                     </div>
                 </div>
@@ -110,17 +110,17 @@ defineExpose({payload});
         </ol>
         <label class="field">
             Agregar imágenes a la galería
-            <input type="file" multiple accept="image/jpeg,image/png,image/webp"
-                   aria-describedby="work-gallery-formats" @change="selectUploads($event.target.files)">
+            <input accept="image/jpeg,image/png,image/webp" aria-describedby="work-gallery-formats" multiple
+                   type="file" @change="selectUploads($event.target.files)">
             <small id="work-gallery-formats">JPG, PNG o WebP. Hasta 8 archivos de 5 MB cada uno.</small>
         </label>
-        <ol v-if="newImages.length" class="work-gallery-list" aria-label="Imágenes nuevas">
+        <ol v-if="newImages.length" aria-label="Imágenes nuevas" class="work-gallery-list">
             <li v-for="(image, index) in newImages" :key="image.preview" class="work-gallery-item">
                 <img :src="image.preview" alt="" class="work-gallery-preview">
                 <div class="work-gallery-fields">
                     <p class="upload-name">{{ image.file.name }}</p>
-                    <OpcionPortada v-model="coverChoice" :value="'new:' + index"
-                                   :accessible-label="'Usar como portada: ' + image.file.name"/>
+                    <OpcionPortada v-model="coverChoice" :accessible-label="'Usar como portada: ' + image.file.name"
+                                   :value="'new:' + index"/>
                 </div>
             </li>
         </ol>

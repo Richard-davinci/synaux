@@ -8,7 +8,7 @@ final class VisibilidadPreguntas
     /** Devuelve solo preguntas visibles; una fuente sin respuesta nunca satisface una condición. */
     public function filtrar(array $preguntas, array $respuestas): array
     {
-        $porId = collect($preguntas)->keyBy(fn ($pregunta) => (string)($pregunta['id'] ?? $pregunta->id));
+        $porId = collect($preguntas)->keyBy(fn($pregunta) => (string)($pregunta['id'] ?? $pregunta->id));
         $visibles = [];
         $visiblesPorId = [];
         foreach ($preguntas as $pregunta) {

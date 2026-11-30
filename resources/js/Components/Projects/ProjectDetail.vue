@@ -44,7 +44,7 @@ const guidance = computed(() => ({
 </script>
 
 <template>
-    <section class="page shell" :class="{ 'workspace-view': data.area === 'cliente' }">
+    <section :class="{ 'workspace-view': data.area === 'cliente' }" class="page shell">
         <div class="project-detail">
             <B v-if="data.area !== 'cliente'" :href="listadoProyectos"
                variant="ghost">← Volver a proyectos</B>
@@ -69,17 +69,17 @@ const guidance = computed(() => ({
             </div>
             <div class="project-grid">
                 <div class="project-main">
-                    <AsignacionProyecto v-if="data.asignacion" :proyecto-id="project.id" :asignacion="data.asignacion"
+                    <AsignacionProyecto v-if="data.asignacion" :asignacion="data.asignacion" :proyecto-id="project.id"
                                         :usuario-id="data.auth?.id"/>
-                    <ListaTareasProyecto :proyecto-id="project.id" :tareas="data.tareas ?? []" :estado="project.status"
-                                         :editable="puedeEditarTareas && ['pending', 'in_progress'].includes(project.status)"
-                                         :integrantes="data.integrantesTareas ?? []" :usuario-id="data.auth?.id"
-                                         :colaborador="data.area === 'profesional' && data.puedeEditarTareas !== true"/>
+                    <ListaTareasProyecto :colaborador="data.area === 'profesional' && data.puedeEditarTareas !== true" :editable="puedeEditarTareas && ['pending', 'in_progress'].includes(project.status)" :estado="project.status"
+                                         :integrantes="data.integrantesTareas ?? []"
+                                         :proyecto-id="project.id" :tareas="data.tareas ?? []"
+                                         :usuario-id="data.auth?.id"/>
                     <v-card class="card">
                         <h2>Avance del proyecto</h2>
                         <div class="section-head"><span>Progreso informado</span><strong
                             class="project-percent">{{ project.progress }}%</strong></div>
-                        <progress max="100" :value="project.progress" aria-label="Avance del proyecto"/>
+                        <progress :value="project.progress" aria-label="Avance del proyecto" max="100"/>
                         <dl class="data-list">
                             <div>
                                 <dt>Proyecto creado</dt>
@@ -106,9 +106,9 @@ const guidance = computed(() => ({
                             <h3>Datos para la transferencia</h3>
                             <p class="preserve-lines">{{ budget.plan_pago.instrucciones }}</p>
                         </div>
-                        <PagoProyecto v-for="pago in data.pagos" :key="pago.id" :pago="pago"
-                                      :cuota="cuotasPorConcepto[pago.concepto]"
-                                      :moneda="budget.currency_code" :proyecto-id="project.id"
+                        <PagoProyecto v-for="pago in data.pagos" :key="pago.id" :cuota="cuotasPorConcepto[pago.concepto]"
+                                      :moneda="budget.currency_code"
+                                      :pago="pago" :proyecto-id="project.id"
                                       :puede-presentar="data.puedePresentarComprobante"
                                       :puede-revisar="data.puedeRevisarComprobante"/>
                     </v-card>
@@ -167,14 +167,16 @@ const guidance = computed(() => ({
                                                                             :href="'/presupuestos/' + project.accepted_budget_version_id + '/pdf'"
                                                                             variant="secondary">Descargar presupuesto
                             PDF</B></div>
-                        <HistorialPresupuesto v-if="data.historialPresupuestos?.length" class="historial-del-proyecto"
-                                              :versiones="data.historialPresupuestos"
+                        <HistorialPresupuesto v-if="data.historialPresupuestos?.length" :versiones="data.historialPresupuestos"
+                                              class="historial-del-proyecto"
                                               titulo="Historial del presupuesto"/>
                     </v-card>
                 </aside>
             </div>
         </div>
-        <ProjectUpdate v-if="updating" :project="{...project, pagos: data.pagos, tareas: data.tareas ?? [], responsableAsignado: data.responsableAsignado}" @close="updating = false"/>
+        <ProjectUpdate v-if="updating"
+                       :project="{...project, pagos: data.pagos, tareas: data.tareas ?? [], responsableAsignado: data.responsableAsignado}"
+                       @close="updating = false"/>
     </section>
 </template>
 

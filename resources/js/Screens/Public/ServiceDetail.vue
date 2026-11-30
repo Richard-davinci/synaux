@@ -86,48 +86,57 @@ function detailEquivalentText(min, max) {
 
 <template>
     <!-- La ficha reúne el alcance y la modalidad de presupuesto de cada servicio. -->
-    <section data-public-screen class="page shell service-detail public-editorial public-typography">
-        <B href="/plataforma" variant="ghost" compact class="project-back">← Volver al catálogo</B>
+    <section class="page shell service-detail public-editorial public-typography" data-public-screen>
+        <B class="project-back" compact href="/plataforma" variant="ghost">← Volver al catálogo</B>
         <header class="service-intro">
             <div>
                 <I :name="categoryIcons[selected.category] ?? 'folder'" class="editorial-icon"/>
-                <T class="public-page-heading" :eyebrow="selected.category" :title="selected.name"
-                   :description="detailIntro"/>
+                <T :description="detailIntro" :eyebrow="selected.category" :title="selected.name"
+                   class="public-page-heading"/>
             </div>
-            <img class="service-image" :src="detailImage.src" :alt="detailImage.alt" width="1200" height="800"
-                 fetchpriority="high">
+            <img :alt="detailImage.alt" :src="detailImage.src" class="service-image" fetchpriority="high" height="800"
+                 width="1200">
         </header>
 
         <!-- El precio queda en una columna y la descripción y los entregables fluyen juntos en la otra. -->
         <div class="service-detail-grid">
-            <section class="editorial-panel detail-pricing" aria-labelledby="service-pricing-title">
+            <section aria-labelledby="service-pricing-title" class="editorial-panel detail-pricing">
                 <h2 id="service-pricing-title">{{
                         detailReference ? 'Precio orientativo' : 'Presupuesto a medida'
                     }}</h2>
                 <template v-if="detailReference">
                     <p v-if="detailReference.segments?.length">Elegí el tipo de cliente para ver el importe en
                         {{ priceCurrency }}.</p>
-                    <div v-if="detailReference.ccl_rate" class="detail-currency" role="group" aria-label="Moneda principal del precio">
+                    <div v-if="detailReference.ccl_rate" aria-label="Moneda principal del precio" class="detail-currency"
+                         role="group">
                         <span>Mostrar en</span>
-                        <button v-for="currency in ['ARS', 'USD']" :key="currency" type="button"
-                                :aria-pressed="displayCurrency === currency" @click="displayCurrency = currency">{{ currency }}</button>
-                        <span class="detail-ccl-reference">CCL aplicado: <strong>{{ money(detailReference.ccl_rate, 'ARS') }}</strong> por USD</span>
+                        <button v-for="currency in ['ARS', 'USD']" :key="currency" :aria-pressed="displayCurrency === currency"
+                                type="button" @click="displayCurrency = currency">
+                            {{ currency }}
+                        </button>
+                        <span class="detail-ccl-reference">CCL aplicado: <strong>{{
+                                money(detailReference.ccl_rate, 'ARS')
+                            }}</strong> por USD</span>
                     </div>
-                    <div v-if="detailReference.segments?.length" class="detail-price-grid" role="group"
-                         aria-label="Precio por tipo de cliente">
-                        <button v-for="price in detailPrices" :key="price.key" type="button"
+                    <div v-if="detailReference.segments?.length" aria-label="Precio por tipo de cliente" class="detail-price-grid"
+                         role="group">
+                        <button v-for="price in detailPrices" :key="price.key" :aria-pressed="price.key === chosenPrice?.key"
                                 class="detail-price-option"
-                                :aria-pressed="price.key === chosenPrice?.key" @click="detailSegment = price.key">
+                                type="button" @click="detailSegment = price.key">
                             <span class="detail-price-label">{{ price.label }} <I
                                 v-if="price.key === chosenPrice?.key" name="check"/></span>
                             <strong>{{ detailPrice(price.min, price.max) }}</strong>
-                            <span v-if="detailEquivalent(price.min, price.max)" class="detail-price-equivalent">{{ detailEquivalentText(price.min, price.max) }}</span>
+                            <span v-if="detailEquivalent(price.min, price.max)" class="detail-price-equivalent">{{
+                                    detailEquivalentText(price.min, price.max)
+                                }}</span>
                             <span v-if="segmentDescriptions[price.key]"
                                   class="detail-price-description">{{ segmentDescriptions[price.key] }}</span>
                         </button>
                     </div>
-                    <p v-if="detailReference.partial">Subtotal orientativo: hay conceptos incluidos pendientes de valoración profesional.</p>
-                    <p v-if="!chosenPrice">Para el tipo de cliente elegido, el precio se define al revisar la solicitud.</p>
+                    <p v-if="detailReference.partial">Subtotal orientativo: hay conceptos incluidos pendientes de
+                        valoración profesional.</p>
+                    <p v-if="!chosenPrice">Para el tipo de cliente elegido, el precio se define al revisar la
+                        solicitud.</p>
                     <p v-else-if="!detailReference.segments?.length" class="detail-base-price">
                         <strong>{{ detailPrice(chosenPrice.min, chosenPrice.max) }}</strong> {{
                             priceCurrency
@@ -151,28 +160,28 @@ function detailEquivalentText(min, max) {
             </section>
 
             <div class="service-description-column">
-                <section v-if="detailDescription" class="service-description-section"
-                         aria-labelledby="service-description-title">
+                <section v-if="detailDescription" aria-labelledby="service-description-title"
+                         class="service-description-section">
                     <h2 id="service-description-title">Descripción del servicio</h2>
                     <p class="service-description text-block">{{ detailDescription }}</p>
                 </section>
 
-                <article v-if="selected.includes?.length" class="editorial-panel service-includes"
-                         aria-labelledby="service-includes-title">
+                <article v-if="selected.includes?.length" aria-labelledby="service-includes-title"
+                         class="editorial-panel service-includes">
                     <h2 id="service-includes-title">Prestaciones incluidas</h2>
                     <ul class="service-deliverables">
                         <li v-for="item in selected.includes" :key="item"><I name="check"/>{{ item }}</li>
                     </ul>
                 </article>
-                <article v-if="selected.excluded_items?.length" class="editorial-panel service-excludes"
-                         aria-labelledby="service-excludes-title">
+                <article v-if="selected.excluded_items?.length" aria-labelledby="service-excludes-title"
+                         class="editorial-panel service-excludes">
                     <h2 id="service-excludes-title">Prestaciones no incluidas</h2>
                     <ul class="service-deliverables">
                         <li v-for="item in selected.excluded_items" :key="item"><I name="close"/>{{ item }}</li>
                     </ul>
                 </article>
-                <article v-if="selected.conditions" class="editorial-panel service-conditions"
-                         aria-labelledby="service-conditions-title">
+                <article v-if="selected.conditions" aria-labelledby="service-conditions-title"
+                         class="editorial-panel service-conditions">
                     <h2 id="service-conditions-title">Condiciones y limitaciones</h2>
                     <p class="service-description text-block">{{ selected.conditions }}</p>
                 </article>
@@ -283,12 +292,55 @@ function detailEquivalentText(min, max) {
 }
 
 /* Permite priorizar pesos o dólares sin ocultar el equivalente convertido con el CCL de la tarifa. */
-.detail-currency { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-block: 8px; color: #446075; font-size: .8rem; }
-.detail-currency button { min-width: 52px; min-height: 30px; border: 1px solid #1f6f7f44; border-radius: 7px; background: #fff; color: #153b64; font: inherit; font-weight: 700; cursor: pointer; }
-.detail-currency button[aria-pressed='true'] { color: #fff; background: #1f6f7f; border-color: #1f6f7f; }
-.detail-ccl-reference { margin-left: 6px; padding: 6px 9px; border: 1px solid #1f6f7f30; border-radius: 6px; background: #f5f9fa; color: #446075; font-size: .8rem; line-height: 1.35; }
-.detail-ccl-reference strong { color: #153b64; }
-.detail-price-equivalent { color: #446075; font-size: .75rem; line-height: 1.35; }
+.detail-currency {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-block: 8px;
+    color: #446075;
+    font-size: .8rem;
+}
+
+.detail-currency button {
+    min-width: 52px;
+    min-height: 30px;
+    border: 1px solid #1f6f7f44;
+    border-radius: 7px;
+    background: #fff;
+    color: #153b64;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.detail-currency button[aria-pressed='true'] {
+    color: #fff;
+    background: #1f6f7f;
+    border-color: #1f6f7f;
+}
+
+.detail-ccl-reference {
+    margin-left: 6px;
+    padding: 6px 9px;
+    border: 1px solid #1f6f7f30;
+    border-radius: 6px;
+    background: #f5f9fa;
+    color: #446075;
+    font-size: .8rem;
+    line-height: 1.35;
+}
+
+.detail-ccl-reference strong {
+    color: #153b64;
+}
+
+.detail-price-equivalent {
+    color: #446075;
+    font-size: .75rem;
+    line-height: 1.35;
+}
 
 .detail-price-option {
     display: flex;

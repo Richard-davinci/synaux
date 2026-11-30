@@ -1,65 +1,65 @@
 {
-  "results": [
-    {
-      "name": "01-crear-especifico",
-      "viewport": 1440,
-      "scroll": 1440
-    },
-    {
-      "name": "02-editar-especifico",
-      "viewport": 1440,
-      "scroll": 1440
-    },
-    {
-      "name": "03-especifico-movil",
-      "viewport": 375,
-      "scroll": 375
-    },
-    {
-      "name": "04-compartido",
-      "viewport": 1440,
-      "scroll": 1440
-    },
-    {
-      "name": "05-selector-conceptos",
-      "viewport": 1440,
-      "scroll": 1440
-    },
-    {
-      "name": "06-simulador",
-      "viewport": 1440,
-      "scroll": 1440
-    },
-    {
-      "name": "07-simulador-movil",
-      "viewport": 375,
-      "scroll": 375
-    },
-    {
-      "name": "08-gestion",
-      "viewport": 1440,
-      "scroll": 1440
-    },
-    {
-      "name": "09-gestion-movil",
-      "viewport": 375,
-      "scroll": 375
-    },
-    {
-      "name": "10-preparar-presupuesto",
-      "viewport": 1440,
-      "scroll": 1440
-    },
-    {
-      "name": "11-cliente",
-      "viewport": 1440,
-      "scroll": 1440
-    },
-    {
-      "name": "12-cliente-movil",
-      "viewport": 375,
-      "scroll": 375
-    }
-  ],
-  "errors": []
+    "results": [
+        {
+            "name": "01-crear-especifico",
+            "viewport": 1440,
+            "scroll": 1440
+        },
+        {
+            "name": "02-editar-especifico",
+            "viewport": 1440,
+            "scroll": 1440
+        },
+        {
+            "name": "03-especifico-movil",
+            "viewport": 375,
+            "scroll": 375
+        },
+        {
+            "name": "04-compartido",
+            "viewport": 1440,
+            "scroll": 1440
+        },
+        {
+            "name": "05-selector-conceptos",
+            "viewport": 1440,
+            "scroll": 1440
+        },
+        {
+            "name": "06-simulador",
+            "viewport": 1440,
+            "scroll": 1440
+        },
+        {
+            "name": "07-simulador-movil",
+            "viewport": 375,
+            "scroll": 375
+        },
+        {
+            "name": "08-gestion",
+            "viewport": 1440,
+            "scroll": 1440
+        },
+        {
+            "name": "09-gestion-movil",
+            "viewport": 375,
+            "scroll": 375
+        },
+        {
+            "name": "10-preparar-presupuesto",
+            "viewport": 1440,
+            "scroll": 1440
+        },
+        {
+            "name": "11-cliente",
+            "viewport": 1440,
+            "scroll": 1440
+        },
+        {
+            "name": "12-cliente-movil",
+            "viewport": 375,
+            "scroll": 375
+        }
+    ],
+    "errors": []
 }

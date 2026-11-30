@@ -10,8 +10,8 @@ opciones.push({value: 'todos', label: 'Todos'});
 
 <template>
     <div class="selector-filas">
-        <F :model-value="modelValue" label="Filas por página" type="select" :options="opciones"
-           :mostrar-opcion-vacia="false"
+        <F :model-value="modelValue" :mostrar-opcion-vacia="false" :options="opciones" label="Filas por página"
+           type="select"
            @update:model-value="emit('update:modelValue', String($event))"/>
     </div>
 </template>

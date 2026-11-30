@@ -20,16 +20,16 @@ function send() {
 </script>
 
 <template>
-    <AuthFrame eyebrow="Bienvenido de nuevo" title="Ingresá a tu cuenta"
-               :description="data.loginRequired ? 'Ingresá para acceder a la página que intentaste abrir.' : 'Consultá solicitudes, presupuestos y proyectos.'"
-               :alternative="{ prompt: '¿Todavía no tenés cuenta?', label: 'Crear cuenta', href: '/crear-cuenta' }">
+    <AuthFrame :alternative="{ prompt: '¿Todavía no tenés cuenta?', label: 'Crear cuenta', href: '/crear-cuenta' }" :description="data.loginRequired ? 'Ingresá para acceder a la página que intentaste abrir.' : 'Consultá solicitudes, presupuestos y proyectos.'"
+               eyebrow="Bienvenido de nuevo"
+               title="Ingresá a tu cuenta">
         <form @submit.prevent="send">
-            <F v-model="form.email" label="Correo electrónico" type="email" autocomplete="email" required
-               :error="form.errors.email || (data.referenceKey === 'ingreso-error' ? 'El correo o la contraseña no son correctos.' : '')"/>
-            <F v-model="form.password" label="Contraseña" type="password" autocomplete="current-password" required
-               :error="form.errors.password"/>
+            <F v-model="form.email" :error="form.errors.email || (data.referenceKey === 'ingreso-error' ? 'El correo o la contraseña no son correctos.' : '')" autocomplete="email" label="Correo electrónico" required
+               type="email"/>
+            <F v-model="form.password" :error="form.errors.password" autocomplete="current-password" label="Contraseña" required
+               type="password"/>
             <B href="/recuperar-acceso" variant="ghost">¿Olvidaste tu contraseña?</B>
-            <B type="submit" :disabled="form.processing">Ingresar</B>
+            <B :disabled="form.processing" type="submit">Ingresar</B>
         </form>
     </AuthFrame>
 </template>

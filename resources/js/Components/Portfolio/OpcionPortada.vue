@@ -9,9 +9,9 @@ defineProps({
 </script>
 
 <template>
-    <label class="cover-option" :data-selected="choice === value || undefined">
-        <input v-model="choice" type="radio" name="portfolio-cover" :value="value"
-               :aria-label="accessibleLabel">
+    <label :data-selected="choice === value || undefined" class="cover-option">
+        <input v-model="choice" :aria-label="accessibleLabel" :value="value" name="portfolio-cover"
+               type="radio">
         {{ label }}
     </label>
 </template>

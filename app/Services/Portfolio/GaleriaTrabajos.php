@@ -9,12 +9,6 @@ use Illuminate\Validation\ValidationException;
 class GaleriaTrabajos
 {
     // La revisión identifica los registros que el editor abrió, incluidos su orden y archivos.
-    public function revision(Collection $images): string
-    {
-        return hash('sha256', json_encode($images->values()->all(), JSON_THROW_ON_ERROR));
-    }
-
-    // Valida que la edición siga vigente y que cada imagen pertenezca al trabajo.
     public function check(int $work, array $items, string $revision, array $replacements): Collection
     {
         $current = $this->images($work)->orderBy('sort_order')->get();
@@ -29,7 +23,22 @@ class GaleriaTrabajos
         return $current;
     }
 
+    // Valida que la edición siga vigente y que cada imagen pertenezca al trabajo.
+
+    private function images(int $work)
+    {
+        return DB::table('portfolio_project_images')->where('portfolio_project_id', $work);
+    }
+
     // Reserva posiciones temporales para cambiar el orden sin duplicar índices dentro del trabajo.
+
+    public function revision(Collection $images): string
+    {
+        return hash('sha256', json_encode($images->values()->all(), JSON_THROW_ON_ERROR));
+    }
+
+    // Las operaciones de galería siempre parten de un trabajo autorizado por el controlador.
+
     public function apply(int $work, array $items, Collection $current, array $replacements): void
     {
         $gallery = $this->images($work);
@@ -43,11 +52,5 @@ class GaleriaTrabajos
             }
             (clone $gallery)->where('id', $item['id'])->update($changes);
         }
-    }
-
-    // Las operaciones de galería siempre parten de un trabajo autorizado por el controlador.
-    private function images(int $work)
-    {
-        return DB::table('portfolio_project_images')->where('portfolio_project_id', $work);
     }
 }

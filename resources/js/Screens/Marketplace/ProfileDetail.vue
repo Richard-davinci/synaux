@@ -52,7 +52,7 @@ function invite() {
                     <div class="portfolio-grid">
                         <a v-for="w in data.works" :key="w.id"
                            :href="data.preview ? '/prototipo/trabajo' : `/trabajos/${w.id}`" class="work-card">
-                            <img v-if="w.cover_path" :src="w.cover_path" :alt="w.title">
+                            <img v-if="w.cover_path" :alt="w.title" :src="w.cover_path">
                             <h3>{{ w.title }}</h3>
                         </a>
                     </div>
@@ -71,18 +71,18 @@ function invite() {
                 </v-card>
             </aside>
         </div>
-        <SidePanel v-model="invitationOpen" title="Propuestas e invitaciones" :persistent="invitationForm.processing"
-                   max-width="520">
+        <SidePanel v-model="invitationOpen" :persistent="invitationForm.processing" max-width="520"
+                   title="Propuestas e invitaciones">
             <div class="synaux-app">
                 <v-card class="card modal-card">
                     <h2>Invitar a {{ selected.name }}</h2>
                     <form @submit.prevent="invite">
-                        <F v-model="invitationForm.request_id" type="select" label="Elegí una solicitud" required
-                           :options="requestOptions"/>
+                        <F v-model="invitationForm.request_id" :options="requestOptions" label="Elegí una solicitud" required
+                           type="select"/>
                         <div class="form-actions">
-                            <B variant="secondary" :disabled="invitationForm.processing"
+                            <B :disabled="invitationForm.processing" variant="secondary"
                                @click="invitationOpen = false">Cancelar</B>
-                            <B type="submit" :disabled="invitationForm.processing">Enviar invitación</B>
+                            <B :disabled="invitationForm.processing" type="submit">Enviar invitación</B>
                         </div>
                     </form>
                 </v-card>

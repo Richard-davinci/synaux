@@ -37,13 +37,7 @@ class NotificationCenter
     }
 
     // La bandeja se limita a la cuenta actual y retira avisos de gestión si perdió ese permiso.
-    public function query(User $user): Builder
-    {
-        return DB::table('synaux_notifications')->where('user_id', $user->id)
-            ->when(!$user->puedeGestionarSynaux(), fn($query) => $query->where('requires_admin', false));
-    }
 
-    // La lista reciente está acotada; los contadores e identificadores incluyen todos los avisos sin leer.
     public function data(?User $user): array
     {
         $empty = ['unread_count' => 0, 'items' => [], 'unread_entities' => []];
@@ -57,7 +51,16 @@ class NotificationCenter
         ];
     }
 
+    // La lista reciente está acotada; los contadores e identificadores incluyen todos los avisos sin leer.
+
+    public function query(User $user): Builder
+    {
+        return DB::table('synaux_notifications')->where('user_id', $user->id)
+            ->when(!$user->puedeGestionarSynaux(), fn($query) => $query->where('requires_admin', false));
+    }
+
     // Abrir un detalle autorizado marca solo sus avisos en esta cuenta, sin afectar a otros destinatarios.
+
     public function readEntity(User $user, string $type, int $id): void
     {
         $this->query($user)->where('entity_type', $type)->where('entity_id', $id)->whereNull('read_at')->update(['read_at' => now()]);

@@ -16,7 +16,7 @@ const equivalent = computed(() => {
 });
 </script>
 <template>
-    <section v-if="service" class="service-reference" aria-label="Referencia inicial del servicio">
+    <section v-if="service" aria-label="Referencia inicial del servicio" class="service-reference">
         <div class="reference-heading">
             <div><p class="eyebrow">{{ saved ? 'Estimación guardada' : 'Referencia inicial' }}</p>
                 <h3>{{ service.name }}</h3></div>
@@ -30,7 +30,11 @@ const equivalent = computed(() => {
                 <span v-if="!saved">{{ reference.segment ? 'Base para ' + reference.segment : 'Base del servicio' }} · {{
                         reference.currency
                     }}</span>
-                <small v-if="equivalent">Equivale a {{ money(equivalent.min, equivalent.currency) }}<template v-if="Number(equivalent.max) !== Number(equivalent.min)"> – {{ money(equivalent.max, equivalent.currency) }}</template></small>
+                <small v-if="equivalent">Equivale a {{ money(equivalent.min, equivalent.currency) }}
+                    <template v-if="Number(equivalent.max) !== Number(equivalent.min)"> –
+                        {{ money(equivalent.max, equivalent.currency) }}
+                    </template>
+                </small>
                 <FuenteCotizacionCcl v-if="equivalent" :fuente="reference.ccl_source"/>
             </div>
             <strong v-else>Precio a definir al revisar el alcance</strong>

@@ -39,9 +39,9 @@ function remove() {
 }
 </script>
 <template>
-    <B variant="ghost" :compact="compact" :aria-label="accion + ' EST-' + estimate.id" @click="ask">{{ accion }}</B>
-    <SidePanel title="Eliminar estimación" :model-value="open" max-width="440" :persistent="form.processing"
-               @update:model-value="value => { if (!value) close(); }" :aria-labelledby="titleId">
+    <B :aria-label="accion + ' EST-' + estimate.id" :compact="compact" variant="ghost" @click="ask">{{ accion }}</B>
+    <SidePanel :aria-labelledby="titleId" :model-value="open" :persistent="form.processing" max-width="440"
+               title="Eliminar estimación" @update:model-value="value => { if (!value) close(); }">
         <div class="synaux-app">
             <v-card class="card modal-card">
                 <h2 :id="titleId">¿Eliminar esta estimación?</h2>
@@ -49,7 +49,7 @@ function remove() {
                 <p>Se quitará de Mis estimaciones. Las solicitudes y los presupuestos vinculados conservarán su
                     información.</p>
                 <p v-for="(error, field) in form.errors" :key="field" class="error" role="alert">{{ error }}</p>
-                <div class="form-actions"><B variant="secondary" :disabled="form.processing" @click="close">Cancelar</B><B
+                <div class="form-actions"><B :disabled="form.processing" variant="secondary" @click="close">Cancelar</B><B
                     :disabled="form.processing"
                     @click="remove">{{ form.processing ? 'Eliminando…' : 'Eliminar estimación' }}</B></div>
             </v-card>

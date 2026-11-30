@@ -12,8 +12,10 @@ export function tareaVencida(tarea, hoy = hoyProyecto()) {
 
 // El filtro y el orden se aplican a una copia: la secuencia original por ID permanece disponible.
 export function organizarTareas(tareas, filtros = {}) {
-    const {responsable = 'todos', estado = 'todos', prioridad = 'todas',
-        vencimiento = 'todos', orden = 'original', usuarioId = null, hoy = hoyProyecto()} = filtros;
+    const {
+        responsable = 'todos', estado = 'todos', prioridad = 'todas',
+        vencimiento = 'todos', orden = 'original', usuarioId = null, hoy = hoyProyecto()
+    } = filtros;
     const peso = {alta: 0, media: 1, baja: 2};
     return [...tareas].filter(tarea => {
         const coincideResponsable = responsable === 'todos'

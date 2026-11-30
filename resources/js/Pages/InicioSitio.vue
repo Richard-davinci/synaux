@@ -23,43 +23,43 @@ const budgetOpen = ref(false);
 
 <template>
     <Head title="Inicio">
-        <meta name="description"
-              content="Conocé los servicios de diseño, desarrollo web y marketing digital de synaux. Explorá el catálogo, el portfolio y las formas de contacto.">
+        <meta content="Conocé los servicios de diseño, desarrollo web y marketing digital de synaux. Explorá el catálogo, el portfolio y las formas de contacto."
+              name="description">
     </Head>
     <PublicLayout>
         <!-- La primera acción lleva al formulario de presupuesto; el catálogo queda como alternativa. -->
-        <section class="shell site-home-hero" aria-labelledby="site-home-title">
+        <section aria-labelledby="site-home-title" class="shell site-home-hero">
             <div>
                 <h1 id="site-home-title">Sitios web, marcas y <em>campañas digitales</em></h1>
                 <p>Elegí los servicios que necesitás para tu organización. Podés preparar tu solicitud sin crear una
                     cuenta.</p>
                 <div class="site-home-actions">
-                    <AppButton v-if="!$page.props.auth?.es_cuenta_interna" href="/solicitudes/nueva" arrow>Preparar
+                    <AppButton v-if="!$page.props.auth?.es_cuenta_interna" arrow href="/solicitudes/nueva">Preparar
                         presupuesto
                     </AppButton>
-                    <AppButton href="/plataforma"
-                               :variant="$page.props.auth?.es_cuenta_interna ? 'primary' : 'secondary'">Explorar
+                    <AppButton :variant="$page.props.auth?.es_cuenta_interna ? 'primary' : 'secondary'"
+                               href="/plataforma">Explorar
                         servicios
                     </AppButton>
                 </div>
             </div>
-            <img class="site-home-photo" src="/images/inicio/diseno-web-synaux.webp"
-                 alt="Notebook con el boceto de un sitio web en azul y turquesa." width="1536" height="1024"
-                 fetchpriority="high">
+            <img alt="Notebook con el boceto de un sitio web en azul y turquesa." class="site-home-photo"
+                 fetchpriority="high" height="1024" src="/images/inicio/diseno-web-synaux.webp"
+                 width="1536">
         </section>
 
         <!-- La muestra responde qué recibe el cliente y ofrece pedir presupuesto después de revisarla. -->
-        <section class="site-home-budget" aria-labelledby="site-home-budget-title">
+        <section aria-labelledby="site-home-budget-title" class="site-home-budget">
             <div class="shell site-home-section site-home-budget-layout">
                 <div class="site-home-budget-copy">
                     <h2 id="site-home-budget-title">Qué incluye tu presupuesto</h2>
                     <p>Después de enviar tu solicitud, recibís una propuesta con el detalle del trabajo, el precio, el
                         plazo de entrega y las condiciones.</p>
                 </div>
-                <SidePanel v-model="budgetOpen" title="Presupuesto de ejemplo" max-width="680"
-                           body-label="Documento de ejemplo" close-label="Cerrar presupuesto de ejemplo">
+                <SidePanel v-model="budgetOpen" body-label="Documento de ejemplo" close-label="Cerrar presupuesto de ejemplo"
+                           max-width="680" title="Presupuesto de ejemplo">
                     <template #activator="{ props: activatorProps }">
-                        <button v-bind="activatorProps" type="button" class="site-home-budget-trigger">
+                        <button class="site-home-budget-trigger" type="button" v-bind="activatorProps">
                             <AppIcon name="file"/>
                             <span>
                                 <strong>Ver presupuesto de ejemplo</strong>
@@ -72,37 +72,37 @@ const budgetOpen = ref(false);
                         <EjemploPresupuesto/>
                     </div>
                     <template v-if="!$page.props.auth?.es_cuenta_interna" #footer>
-                        <AppButton href="/solicitudes/nueva" arrow>Preparar presupuesto</AppButton>
+                        <AppButton arrow href="/solicitudes/nueva">Preparar presupuesto</AppButton>
                     </template>
                 </SidePanel>
             </div>
         </section>
 
         <!-- La portada muestra una fila de fichas del catálogo, con las mismas referencias publicadas. -->
-        <section v-if="featuredServices.length" class="site-home-services" aria-labelledby="site-home-services-title">
+        <section v-if="featuredServices.length" aria-labelledby="site-home-services-title" class="site-home-services">
             <div class="shell site-home-section">
                 <div class="site-home-section-heading">
                     <h2 id="site-home-services-title">Servicios destacados</h2>
-                    <AppButton href="/plataforma" compact variant="secondary" arrow>Ver catálogo completo</AppButton>
+                    <AppButton arrow compact href="/plataforma" variant="secondary">Ver catálogo completo</AppButton>
                 </div>
                 <div class="service-grid site-home-service-grid">
-                    <TarjetaServicio v-for="service in featuredServices" :key="service.id" :service="service"
-                                     :reference="featuredReferences[service.id]" heading-tag="h3"/>
+                    <TarjetaServicio v-for="service in featuredServices" :key="service.id" :reference="featuredReferences[service.id]"
+                                     :service="service" heading-tag="h3"/>
                 </div>
             </div>
         </section>
 
         <!-- Los proyectos enlazan a sus fichas y la sección se omite si el portfolio todavía no tiene publicaciones. -->
-        <section v-if="featuredWorks.length" class="shell site-home-section" aria-labelledby="site-home-works-title">
+        <section v-if="featuredWorks.length" aria-labelledby="site-home-works-title" class="shell site-home-section">
             <div class="site-home-section-heading">
                 <h2 id="site-home-works-title">Proyectos seleccionados</h2>
-                <AppButton href="/portfolio" compact variant="secondary" arrow>Ver portfolio completo</AppButton>
+                <AppButton arrow compact href="/portfolio" variant="secondary">Ver portfolio completo</AppButton>
             </div>
-            <GrillaProyectos class="site-home-project-grid" :trabajos="featuredWorks" nivel-titulo="h3"/>
+            <GrillaProyectos :trabajos="featuredWorks" class="site-home-project-grid" nivel-titulo="h3"/>
         </section>
 
         <!-- Estas entradas orientan a quien todavía está definiendo qué necesita. -->
-        <section class="shell site-home-section" aria-labelledby="site-home-contact-title">
+        <section aria-labelledby="site-home-contact-title" class="shell site-home-section">
             <div class="site-home-contact">
                 <div>
                     <h2 id="site-home-contact-title">¿Por dónde empiezo?</h2>
@@ -110,21 +110,21 @@ const budgetOpen = ref(false);
                         resolver.</p>
                 </div>
                 <div class="site-home-actions">
-                    <AppButton href="/contacto" arrow>Hacer una consulta</AppButton>
+                    <AppButton arrow href="/contacto">Hacer una consulta</AppButton>
                     <AppButton href="/nosotros" variant="secondary">Cómo trabajamos</AppButton>
                 </div>
                 <!-- Las dos fotos muestran la definición del alcance y el diseño de la estructura. -->
                 <div class="site-home-process">
                     <figure>
-                        <img src="/images/inicio/colaboracion-synaux.webp"
-                             alt="Dos personas revisan el esquema de un sitio."
-                             width="1536" height="1024" loading="lazy" decoding="async">
+                        <img alt="Dos personas revisan el esquema de un sitio."
+                             decoding="async"
+                             height="1024" loading="lazy" src="/images/inicio/colaboracion-synaux.webp" width="1536">
                         <figcaption>Definimos el alcance</figcaption>
                     </figure>
                     <figure>
-                        <img src="/images/inicio/bocetos-synaux.webp"
-                             alt="Dos bocetos en papel organizan las secciones de un sitio web."
-                             width="1536" height="1024" loading="lazy" decoding="async">
+                        <img alt="Dos bocetos en papel organizan las secciones de un sitio web."
+                             decoding="async"
+                             height="1024" loading="lazy" src="/images/inicio/bocetos-synaux.webp" width="1536">
                         <figcaption>Diseñamos la estructura</figcaption>
                     </figure>
                 </div>

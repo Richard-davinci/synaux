@@ -24,6 +24,15 @@ class ActivacionCuentaController extends Controller
     }
 
     // El cambio y el consumo ocurren en una sola actualización para impedir usos simultáneos.
+
+    private function cuentaPorToken(string $token): Builder
+    {
+        return User::query()->where('activacion_hash', hash('sha256', $token))
+            ->where('activacion_pendiente', true)->where('activacion_vence', '>', now());
+    }
+
+    // Solo se guarda un hash del enlace. El código original se entrega al administrador que lo comparte.
+
     public function update(Request $request, string $token)
     {
         $cuenta = $this->cuentaPorToken($token);
@@ -50,12 +59,5 @@ class ActivacionCuentaController extends Controller
         }
 
         return redirect('/ingresar')->with('notice', 'Activaste tu cuenta. Ya podés ingresar con tu nueva contraseña.');
-    }
-
-    // Solo se guarda un hash del enlace. El código original se entrega al administrador que lo comparte.
-    private function cuentaPorToken(string $token): Builder
-    {
-        return User::query()->where('activacion_hash', hash('sha256', $token))
-            ->where('activacion_pendiente', true)->where('activacion_vence', '>', now());
     }
 }

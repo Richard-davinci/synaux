@@ -12,18 +12,18 @@ defineProps({
 <template>
     <!-- Cada tarjeta usa la portada y la categoría del trabajo y enlaza a su ficha. -->
     <div class="project-grid">
-        <a v-for="(trabajo, indice) in trabajos" :key="trabajo.id" class="project-card"
-           :href="vistaPrevia ? '/prototipo/trabajo' : `/trabajos/${trabajo.id}`">
+        <a v-for="(trabajo, indice) in trabajos" :key="trabajo.id" :href="vistaPrevia ? '/prototipo/trabajo' : `/trabajos/${trabajo.id}`"
+           class="project-card">
             <div class="project-image">
-                <img v-if="trabajo.cover_path" :src="trabajo.cover_path" alt=""
-                     :loading="indice < 3 ? 'eager' : 'lazy'">
-                <AppIcon v-else name="folder" aria-hidden="true"/>
+                <img v-if="trabajo.cover_path" :loading="indice < 3 ? 'eager' : 'lazy'" :src="trabajo.cover_path"
+                     alt="">
+                <AppIcon v-else aria-hidden="true" name="folder"/>
             </div>
             <div class="project-copy">
                 <p v-if="trabajo.category" class="project-category">{{ trabajo.category }}</p>
                 <component :is="nivelTitulo" class="project-title">{{ trabajo.title }}</component>
                 <p v-if="trabajo.description" class="project-description">{{ trabajo.description }}</p>
-                <span class="project-action">Ver proyecto <AppIcon name="arrow" aria-hidden="true"/></span>
+                <span class="project-action">Ver proyecto <AppIcon aria-hidden="true" name="arrow"/></span>
             </div>
         </a>
     </div>

@@ -35,21 +35,21 @@ function clearFilters() {
 
 <template>
     <section class="page shell">
-        <T eyebrow="Conectamos proyectos y talento" title="Proyectos que buscan talento digital"
-           description="Explorá necesidades publicadas por clientes. Solo se muestran datos públicos; la información de contacto permanece privada.">
-            <B href="/solicitudes/nueva" arrow>Publicar solicitud</B></T>
+        <T description="Explorá necesidades publicadas por clientes. Solo se muestran datos públicos; la información de contacto permanece privada." eyebrow="Conectamos proyectos y talento"
+           title="Proyectos que buscan talento digital">
+            <B arrow href="/solicitudes/nueva">Publicar solicitud</B></T>
         <div class="filters wall-filters">
             <F v-model="query" label="Buscar oportunidades" placeholder="Proyecto, habilidad o palabra clave"/>
-            <F v-model="category" label="Categoría" type="select" :options="categories"/>
-            <F v-model="order" label="Ordenar por" type="select"
-               :options="[{value:'recent',label:'Más recientes'},{value:'proposals',label:'Más propuestas'}]"/>
+            <F v-model="category" :options="categories" label="Categoría" type="select"/>
+            <F v-model="order" :options="[{value:'recent',label:'Más recientes'},{value:'proposals',label:'Más propuestas'}]" label="Ordenar por"
+               type="select"/>
         </div>
         <div class="notice">
             <p>Las publicaciones son solicitudes de proyectos. Una propuesta no reemplaza el presupuesto formal ni
                 confirma una contratación.</p>
         </div>
-        <div v-if="data.referenceKey === 'muro-cargando'" class="opportunity-grid" role="status"
-             aria-label="Cargando oportunidades">
+        <div v-if="data.referenceKey === 'muro-cargando'" aria-label="Cargando oportunidades" class="opportunity-grid"
+             role="status">
             <v-card v-for="n in 3" :key="n" class="card skeleton-card">
                 <div class="skeleton"/>
                 <div class="skeleton"/>
@@ -80,7 +80,7 @@ function clearFilters() {
                 </dl>
                 <div class="section-head">
                     <small>{{ date(r.published_at) }} · {{ r.proposal_count }} propuestas</small>
-                    <B :href="`/oportunidades/${r.id}`" variant="ghost" arrow>Ver oportunidad</B>
+                    <B :href="`/oportunidades/${r.id}`" arrow variant="ghost">Ver oportunidad</B>
                 </div>
             </v-card>
         </div>

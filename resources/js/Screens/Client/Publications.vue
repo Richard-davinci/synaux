@@ -14,9 +14,9 @@ const requests = computed(() => (props.data.requests ?? []).filter(record => rec
 
 <template>
     <section class="page shell">
-        <T eyebrow="Área cliente" title="Mis publicaciones"
-           description="Administrá tus solicitudes públicas y las propuestas recibidas.">
-            <B href="/solicitudes/nueva" arrow>Publicar solicitud</B></T>
+        <T description="Administrá tus solicitudes públicas y las propuestas recibidas." eyebrow="Área cliente"
+           title="Mis publicaciones">
+            <B arrow href="/solicitudes/nueva">Publicar solicitud</B></T>
         <div class="stack">
             <v-card v-for="r in requests" :key="r.id" class="card list-row">
                 <div>
@@ -31,8 +31,8 @@ const requests = computed(() => (props.data.requests ?? []).filter(record => rec
                 </div>
             </v-card>
         </div>
-        <E v-if="!requests.length" title="Todavía no publicaste solicitudes"
-           text="Publicá una necesidad para recibir propuestas de profesionales." href="/solicitudes/nueva"
-           action="Crear publicación"/>
+        <E v-if="!requests.length" action="Crear publicación"
+           href="/solicitudes/nueva" text="Publicá una necesidad para recibir propuestas de profesionales."
+           title="Todavía no publicaste solicitudes"/>
     </section>
 </template>

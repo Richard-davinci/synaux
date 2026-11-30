@@ -184,11 +184,11 @@ function saveCategory() {
 
 <template>
     <section class="page shell catalog-admin workspace-view">
-        <T eyebrow="Catálogo" :title="categoriesView ? 'Categorías de servicios' : 'Catálogo de servicios'"
-           :description="categoriesView ? 'Organizá los servicios de synaux por especialidad.' : 'Administrá la publicación, las preguntas y los precios de cada servicio.'">
+        <T :description="categoriesView ? 'Organizá los servicios de synaux por especialidad.' : 'Administrá la publicación, las preguntas y los precios de cada servicio.'" :title="categoriesView ? 'Categorías de servicios' : 'Catálogo de servicios'"
+           eyebrow="Catálogo">
             <div class="button-row">
-                <B v-if="!categoriesView && $page.props.auth?.is_admin" compact variant="secondary"
-                   href="/admin/etapa-2">Revisar etapa 2</B>
+                <B v-if="!categoriesView && $page.props.auth?.is_admin" compact href="/admin/etapa-2"
+                   variant="secondary">Revisar etapa 2</B>
                 <B v-if="categoriesView" compact @click="editCategory()">Nueva categoría</B>
                 <B v-else compact href="/admin/servicios/nuevo">Nuevo servicio</B>
             </div>
@@ -196,29 +196,29 @@ function saveCategory() {
         <ServiciosDestacados
             v-if="!categoriesView && ($page.props.auth?.puede_administrar ?? $page.props.auth?.is_admin) && !$page.props.preview"
             :catalog="catalog"/>
-        <div class="filters workspace-filters catalog-filters" :class="{ 'catalog-category-filters': categoriesView }">
-            <F v-model="search" type="search" label="Buscar por nombre"/>
-            <F v-if="!categoriesView" v-model="categoryFilter" label="Categoría" type="select"
-               :options="[{ value: '', label: 'Todas' }, ...categoryOptions]"/>
-            <F v-model="stateFilter" label="Estado" type="select"
-               :options="[{ value: '', label: 'Todos' }, { value: 'active', label: 'Activos' }, { value: 'inactive', label: 'Inactivos' }]"/>
-            <B compact variant="secondary" :disabled="!search && !categoryFilter && !stateFilter" @click="clearFilters">Limpiar
+        <div :class="{ 'catalog-category-filters': categoriesView }" class="filters workspace-filters catalog-filters">
+            <F v-model="search" label="Buscar por nombre" type="search"/>
+            <F v-if="!categoriesView" v-model="categoryFilter" :options="[{ value: '', label: 'Todas' }, ...categoryOptions]" label="Categoría"
+               type="select"/>
+            <F v-model="stateFilter" :options="[{ value: '', label: 'Todos' }, { value: 'active', label: 'Activos' }, { value: 'inactive', label: 'Inactivos' }]" label="Estado"
+               type="select"/>
+            <B :disabled="!search && !categoryFilter && !stateFilter" compact variant="secondary" @click="clearFilters">Limpiar
                 filtros</B>
         </div>
         <div class="table-scroll workspace-table">
             <table>
                 <thead>
                 <tr>
-                    <th v-for="columna in columnas" :key="columna.clave" scope="col"
-                        :aria-sort="columnaOrden === columna.clave ? (descendente ? 'descending' : 'ascending') : undefined">
-                        <button type="button" class="orden-catalogo" @click="ordenarPor(columna.clave)">
+                    <th v-for="columna in columnas" :key="columna.clave" :aria-sort="columnaOrden === columna.clave ? (descendente ? 'descending' : 'ascending') : undefined"
+                        scope="col">
+                        <button class="orden-catalogo" type="button" @click="ordenarPor(columna.clave)">
                             {{ columna.titulo }}
                             <span aria-hidden="true">{{
                                     columnaOrden === columna.clave ? (descendente ? '↓' : '↑') : '↕'
                                 }}</span>
                         </button>
                     </th>
-                    <th scope="col" class="celda-acciones-catalogo">Acciones</th>
+                    <th class="celda-acciones-catalogo" scope="col">Acciones</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -236,15 +236,15 @@ function saveCategory() {
                     </td>
                     <td class="celda-acciones-catalogo">
                         <div class="acciones-catalogo">
-                            <AccionIcono icono="eye" texto="Vista previa"
-                                         :etiqueta="'Vista previa de ' + row.name" @click="vistaPrevia = row"/>
-                            <AccionIcono v-if="categoriesView" icono="edit" texto="Editar categoría"
-                                         :etiqueta="'Editar categoría ' + row.name" @click="editCategory(row)"/>
-                            <AccionIcono v-else icono="edit" texto="Editar servicio"
-                                         :etiqueta="'Editar servicio ' + row.name"
-                                         :href="'/admin/servicios/' + row.id + '/editar'"/>
-                            <AccionIcono icono="trash" :texto="'Eliminar ' + entidad"
-                                         :etiqueta="'Eliminar ' + entidad + ' ' + row.name"
+                            <AccionIcono :etiqueta="'Vista previa de ' + row.name" icono="eye"
+                                         texto="Vista previa" @click="vistaPrevia = row"/>
+                            <AccionIcono v-if="categoriesView" :etiqueta="'Editar categoría ' + row.name" icono="edit"
+                                         texto="Editar categoría" @click="editCategory(row)"/>
+                            <AccionIcono v-else :etiqueta="'Editar servicio ' + row.name" :href="'/admin/servicios/' + row.id + '/editar'"
+                                         icono="edit"
+                                         texto="Editar servicio"/>
+                            <AccionIcono :etiqueta="'Eliminar ' + entidad + ' ' + row.name" :texto="'Eliminar ' + entidad"
+                                         icono="trash"
                                          @click="confirmarEliminacion(row)"/>
                         </div>
                     </td>
@@ -258,28 +258,29 @@ function saveCategory() {
 
         <!-- Los controles recorren la lista filtrada sin salir de la pantalla. -->
         <div class="paginacion-catalogo">
-            <p aria-live="polite">{{ rows.length ? `${inicio + 1}–${inicio + filasVisibles.length}` : '0' }} de {{ rows.length }}
+            <p aria-live="polite">{{ rows.length ? `${inicio + 1}–${inicio + filasVisibles.length}` : '0' }} de
+                {{ rows.length }}
                 {{ categoriesView ? 'categorías' : 'servicios' }}</p>
             <div class="paginacion-catalogo-controles">
                 <SelectorFilasPorPagina v-model="porPagina"/>
                 <nav v-if="totalPaginas > 1" aria-label="Páginas del catálogo">
-                    <B compact variant="secondary" :disabled="pagina <= 1" @click="pagina--">Anterior</B>
+                    <B :disabled="pagina <= 1" compact variant="secondary" @click="pagina--">Anterior</B>
                     <span>Página {{ pagina }} de {{ totalPaginas }}</span>
-                    <B compact variant="secondary" :disabled="pagina >= totalPaginas" @click="pagina++">Siguiente</B>
+                    <B :disabled="pagina >= totalPaginas" compact variant="secondary" @click="pagina++">Siguiente</B>
                 </nav>
             </div>
         </div>
 
         <!-- Los paneles de edición y vista previa comparten encabezado, área desplazable y pie de acciones. -->
-        <SidePanel :title="category.id ? 'Editar categoría' : 'Nueva categoría'" v-model="categoryDialog"
-                   :persistent="category.processing">
+        <SidePanel v-model="categoryDialog" :persistent="category.processing"
+                   :title="category.id ? 'Editar categoría' : 'Nueva categoría'">
             <form :id="formularioCategoria" class="contenido-panel-catalogo" @submit.prevent="saveCategory">
-                <F v-model="category.name" label="Nombre" required maxlength="255" :error="category.errors.name"/>
-                <F :model-value="category.slug"
-                   @update:model-value="category.slug = $event; categorySlugEdited = true"
-                   label="Identificador (slug)" required maxlength="150" :error="category.errors.slug"/>
-                <F v-model="category.description" label="Descripción" type="textarea" required maxlength="10000"
-                   :error="category.errors.description"/>
+                <F v-model="category.name" :error="category.errors.name" label="Nombre" maxlength="255" required/>
+                <F :error="category.errors.slug"
+                   :model-value="category.slug"
+                   label="Identificador (slug)" maxlength="150" required @update:model-value="category.slug = $event; categorySlugEdited = true"/>
+                <F v-model="category.description" :error="category.errors.description" label="Descripción" maxlength="10000" required
+                   type="textarea"/>
                 <fieldset class="estado-panel-catalogo">
                     <legend>Estado</legend>
                     <label class="select-row">
@@ -290,19 +291,20 @@ function saveCategory() {
                 </fieldset>
             </form>
             <template #footer>
-                <B variant="secondary" :disabled="category.processing" @click="categoryDialog = false">Cancelar</B>
-                <B type="submit" :form="formularioCategoria"
-                   :disabled="category.processing">{{ category.processing ? 'Guardando…' : 'Guardar categoría' }}</B>
+                <B :disabled="category.processing" variant="secondary" @click="categoryDialog = false">Cancelar</B>
+                <B :disabled="category.processing" :form="formularioCategoria"
+                   type="submit">{{ category.processing ? 'Guardando…' : 'Guardar categoría' }}</B>
             </template>
         </SidePanel>
 
-        <SidePanel :title="'Vista previa de ' + entidad" :model-value="Boolean(vistaPrevia)"
+        <SidePanel :model-value="Boolean(vistaPrevia)" :title="'Vista previa de ' + entidad"
                    @update:model-value="vistaPrevia = null">
             <div v-if="vistaPrevia" class="contenido-panel-catalogo">
                 <div class="cabecera-panel-catalogo">
                     <S :status="vistaPrevia.active ? 'enabled' : 'disabled'"/>
                     <h2>{{ vistaPrevia.name }}</h2>
-                    <p v-if="!categoriesView">{{ categoryName(vistaPrevia.service_category_id) }} · {{ precioEnCatalogo(vistaPrevia) }}</p>
+                    <p v-if="!categoriesView">{{ categoryName(vistaPrevia.service_category_id) }} ·
+                        {{ precioEnCatalogo(vistaPrevia) }}</p>
                     <p v-else>{{ serviciosVinculados.length }}
                         {{ serviciosVinculados.length === 1 ? 'servicio vinculado' : 'servicios vinculados' }}</p>
                 </div>

@@ -36,16 +36,16 @@ const newEstimateHref = computed(() => result.value.service
 
 <template>
     <section class="page shell estimator workspace-view">
-        <B v-if="data.area !== 'cliente'" href="/cliente/estimaciones" compact variant="ghost"
-           class="workspace-back">← Volver a estimaciones</B>
+        <B v-if="data.area !== 'cliente'" class="workspace-back" compact href="/cliente/estimaciones"
+           variant="ghost">← Volver a estimaciones</B>
         <T eyebrow="Estimación orientativa" title="Tu estimación guardada"/>
 
-        <EstimateResult :result="result" :preview="Boolean(data.preview)">
+        <EstimateResult :preview="Boolean(data.preview)" :result="result">
             <template v-if="$page.props.auth || data.preview">
                 <B :href="'/solicitudes/nueva?estimacion=' + data.selected.id" arrow>Continuar con la solicitud</B>
                 <DeleteEstimateButton :estimate="data.selected"/>
             </template>
-            <B v-else href="/ingresar" arrow>Ingresar para solicitar presupuesto</B>
+            <B v-else arrow href="/ingresar">Ingresar para solicitar presupuesto</B>
             <B :href="newEstimateHref" variant="secondary">Nueva estimación</B>
         </EstimateResult>
     </section>

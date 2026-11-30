@@ -39,39 +39,19 @@ class User extends Authenticatable
     ];
 
     // Cualquier membresía de equipo mantiene fijo el correo de esa cuenta.
-    public function perteneceAEquipo(): bool
-    {
-        return DB::table('organizacion_miembros')->where('user_id', $this->id)->exists();
-    }
-
-    // Solo la membresía del espacio inicial concede acceso a sus datos compartidos.
-    public function rolEnSynaux(): ?string
-    {
-        return DB::table('organizacion_miembros as miembro')
-            ->join('organizaciones as organizacion', 'organizacion.id', '=', 'miembro.organizacion_id')
-            ->where('miembro.user_id', $this->id)->where('organizacion.slug', 'synaux')->value('miembro.rol');
-    }
 
     public function puedeAdministrarSynaux(): bool
     {
         return $this->is_admin || $this->rolEnSynaux() === 'administrador';
     }
 
-    public function puedeGestionarSynaux(): bool
-    {
-        return $this->is_admin || in_array($this->rolEnSynaux(), ['administrador', 'supervisor'], true);
-    }
+    // Solo la membresía del espacio inicial concede acceso a sus datos compartidos.
 
-    // El panel de asignaciones requiere una cuenta activada del equipo de synaux.
-    public function esProfesionalInterno(): bool
+    public function rolEnSynaux(): ?string
     {
-        return !$this->activacion_pendiente && $this->rolEnSynaux() === 'profesional';
-    }
-
-    // La cuenta interna usa su área habilitada y queda fuera del recorrido de cliente.
-    public function esCuentaInterna(): bool
-    {
-        return $this->is_admin || $this->perteneceAEquipo();
+        return DB::table('organizacion_miembros as miembro')
+            ->join('organizaciones as organizacion', 'organizacion.id', '=', 'miembro.organizacion_id')
+            ->where('miembro.user_id', $this->id)->where('organizacion.slug', 'synaux')->value('miembro.rol');
     }
 
     public function panelPrincipal(): string
@@ -82,7 +62,32 @@ class User extends Authenticatable
         return $this->esProfesionalInterno() ? '/profesional/proyectos' : '/mi-perfil';
     }
 
+    public function puedeGestionarSynaux(): bool
+    {
+        return $this->is_admin || in_array($this->rolEnSynaux(), ['administrador', 'supervisor'], true);
+    }
+
+    // El panel de asignaciones requiere una cuenta activada del equipo de synaux.
+
+    public function esCuentaInterna(): bool
+    {
+        return $this->is_admin || $this->perteneceAEquipo();
+    }
+
+    // La cuenta interna usa su área habilitada y queda fuera del recorrido de cliente.
+
+    public function perteneceAEquipo(): bool
+    {
+        return DB::table('organizacion_miembros')->where('user_id', $this->id)->exists();
+    }
+
+    public function esProfesionalInterno(): bool
+    {
+        return !$this->activacion_pendiente && $this->rolEnSynaux() === 'profesional';
+    }
+
     // El contacto propio se reutiliza al iniciar un pedido, sin modificar pedidos ya guardados.
+
     public function contactDetails(): array
     {
         $contact = $this->only('name', 'email', 'phone', 'company', 'address');

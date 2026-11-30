@@ -11,7 +11,7 @@ const page = usePage();
     <nav :class="['migas-navegacion', {'migas-navegacion-anidada': dentroDeContenedor}]" aria-label="Migas de pan">
         <ol>
             <li v-for="([nombre, href], indice) in niveles" :key="href || nombre">
-                <span v-if="indice" class="migas-separador" aria-hidden="true">/</span>
+                <span v-if="indice" aria-hidden="true" class="migas-separador">/</span>
                 <a v-if="href" :href="referenceHref(href, page.props)">{{ nombre }}</a>
                 <span v-else aria-current="page">{{ nombre }}</span>
             </li>

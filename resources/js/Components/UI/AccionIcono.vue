@@ -19,18 +19,25 @@ const emit = defineEmits(['click']);
 const page = usePage();
 const destino = computed(() => referenceHref(props.href, page.props));
 // El color sigue el propósito de la acción y permite personalizar casos nuevos desde la tabla.
-const coloresPorIcono = {eye: 'consulta', file: 'consulta', edit: 'edicion', trash: 'eliminar', share: 'compartir', copy: 'duplicar'};
+const coloresPorIcono = {
+    eye: 'consulta',
+    file: 'consulta',
+    edit: 'edicion',
+    trash: 'eliminar',
+    share: 'compartir',
+    copy: 'duplicar'
+};
 const varianteVisual = computed(() => props.variante || coloresPorIcono[props.icono] || 'base');
 </script>
 
 <template>
     <VTooltip :text="texto" location="top" open-on-focus>
         <template #activator="{props: activador}">
-            <component :is="href ? 'a' : 'button'" v-bind="activador" class="accion-icono"
-                       :class="'accion-icono--' + varianteVisual"
-                       :href="destino" :type="href ? undefined : 'button'"
+            <component :is="href ? 'a' : 'button'" :aria-label="etiqueta || texto" :class="'accion-icono--' + varianteVisual"
                        :disabled="!href && deshabilitada ? true : undefined"
-                       :aria-label="etiqueta || texto" @click="emit('click', $event)">
+                       :href="destino" :type="href ? undefined : 'button'"
+                       class="accion-icono"
+                       v-bind="activador" @click="emit('click', $event)">
                 <AppIcon :name="icono"/>
             </component>
         </template>

@@ -11,10 +11,10 @@ const {proposals, invitations} = useMarketplaceRecords(props);
 
 <template>
     <section class="page shell">
-        <T eyebrow="Área profesional"
-           :title="`Hola, ${data.profile?.brand_name ?? $page.props.auth?.name ?? 'profesional'}`"
-           description="Encontrá oportunidades y seguí las conversaciones que pueden convertirse en proyectos.">
-            <B href="/oportunidades" arrow>Explorar oportunidades</B></T>
+        <T :title="`Hola, ${data.profile?.brand_name ?? $page.props.auth?.name ?? 'profesional'}`"
+           description="Encontrá oportunidades y seguí las conversaciones que pueden convertirse en proyectos."
+           eyebrow="Área profesional">
+            <B arrow href="/oportunidades">Explorar oportunidades</B></T>
         <div class="stats-grid">
             <v-card
                 v-for="[label,value] in [['Propuestas enviadas',proposals.length],['Invitaciones',invitations.filter(i=>i.status==='pending').length],['Presupuestos',data.quotes?.length ?? 0],['Proyectos',data.projects?.length ?? 0]]"
@@ -33,8 +33,8 @@ const {proposals, invitations} = useMarketplaceRecords(props);
                     </div>
                     <B :href="`/oportunidades/${p.project_request_id}`" variant="secondary">Ver solicitud</B>
                 </div>
-                <E v-if="!proposals.length" title="Tu próximo proyecto empieza acá"
-                   text="Explorá el muro y presentá una propuesta acorde a tu experiencia."/>
+                <E v-if="!proposals.length" text="Explorá el muro y presentá una propuesta acorde a tu experiencia."
+                   title="Tu próximo proyecto empieza acá"/>
             </v-card>
             <aside>
                 <v-card class="card soft-panel">

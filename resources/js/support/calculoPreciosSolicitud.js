@@ -10,8 +10,10 @@ export function referenceLine(reference, quantity = 1, segment = null, currency 
         if (!Number.isInteger(count) || count < 1 || count > 1000 || (currency && reference.currency !== currency)) {
             return {priced: false, quantity: count};
         }
-        return {priced: false, hasKnownAmount: true, partial: true, quantity: count, currency: reference.currency,
-            min: Math.round(Number(min) * 100) * count / 100, max: Math.round(Number(max) * 100) * count / 100};
+        return {
+            priced: false, hasKnownAmount: true, partial: true, quantity: count, currency: reference.currency,
+            min: Math.round(Number(min) * 100) * count / 100, max: Math.round(Number(max) * 100) * count / 100
+        };
     }
     if (min == null || max == null || !Number.isFinite(Number(min)) || !Number.isFinite(Number(max))
         || Number(min) < 0 || Number(max) < Number(min) || !Number.isInteger(count) || count < 1 || count > 1000
