@@ -322,6 +322,11 @@ class PagosProyectoTest extends TestCase
         $this->actingAs($colaborador)->get($ruta)->assertNotFound();
         $this->post("$ruta/publicaciones", ['publication_type' => 'internal_note',
             'notes' => 'Ya no pertenece al equipo'])->assertForbidden();
+        // El emisor del presupuesto sin permiso de Gestión ni responsabilidad vigente no puede publicar por la ruta anterior.
+        Organizacion::principal()->miembros()->detach($supervisor->id);
+        $this->actingAs($supervisor)->post('/acciones/proyecto', [
+            'id' => $proyecto, 'status' => 'pending', 'progress' => 0, 'notes' => 'Mensaje indebido',
+        ])->assertForbidden();
     }
 
     // Los datos de prueba representan una organización, un supervisor y una solicitud enviada.

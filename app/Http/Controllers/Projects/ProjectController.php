@@ -21,8 +21,9 @@ class ProjectController extends Controller
     {
         $user = $request->user();
         $gestion = $user->puedeGestionarSynaux();
-        if (!$gestion && $user->esProfesionalInterno()) {
-            // Un responsable interno recibe el alcance, sin cargar importes, pagos ni datos del cliente.
+        if (!$gestion && ($user->esProfesionalInterno()
+                || DB::table('projects')->where('id', $id)->where('responsable_id', $user->id)->exists())) {
+            // El equipo vigente recibe el alcance y las publicaciones internas sin importes ni pagos del cliente.
             $proyecto = $projectQueries->asignados($user->id, $id)[0] ?? abort(404);
             $proyecto['updates'] = $projectQueries->publicaciones($id, true);
             $version = $proyecto['accepted_budget_version_id'];
@@ -280,11 +281,12 @@ class ProjectController extends Controller
         DB::transaction(function () use ($request, $d, $budgetQueries, $notifications) {
             $project = DB::table('projects')->where('id', $d['id'])->lockForUpdate()->firstOrFail();
             $gestion = $request->user()->puedeGestionarSynaux();
-            $responsable = $request->user()->esProfesionalInterno() && (int)$project->responsable_id === (int)$request->user()->id;
-            $version = $gestion || $responsable
+            $responsable = (int)$project->responsable_id === (int)$request->user()->id;
+            $version = $gestion
                 ? ['issuer_id' => null]
                 : ($budgetQueries->quotes($request->user()->id, false, id: $project->accepted_budget_version_id)[0] ?? null);
-            abort_unless($version && ($gestion || $responsable || $version['issuer_id'] === $request->user()->id), 403);
+            // El emisor conserva su facultad anterior solo mientras siga siendo el ejecutor principal.
+            abort_unless($version && ($gestion || ($responsable && $version['issuer_id'] === $request->user()->id)), 403);
             // Con tareas, el avance sale del checklist; el campo manual sigue para proyectos anteriores sin tareas.
             $totalTareas = DB::table('project_tasks')->where('project_id', $project->id)->whereNull('deleted_at')->count();
             $tareasCompletadas = DB::table('project_tasks')->where('project_id', $project->id)
@@ -356,7 +358,7 @@ class ProjectController extends Controller
             $proyecto = DB::table('projects')->where('id', $id)->lockForUpdate()->firstOrFail();
             $actor = $request->user();
             $gestion = $actor->puedeGestionarSynaux();
-            $principal = $actor->esProfesionalInterno() && (int)$proyecto->responsable_id === (int)$actor->id;
+            $principal = (int)$proyecto->responsable_id === (int)$actor->id;
             $colaborador = $actor->esProfesionalInterno() && DB::table('proyecto_colaboradores')
                 ->where('project_id', $id)->where('user_id', $actor->id)->exists();
             abort_unless($gestion || $principal || ($colaborador && $datos['publication_type'] === 'internal_note'), 403);
