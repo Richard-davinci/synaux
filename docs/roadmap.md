@@ -2,6 +2,10 @@
 
 Actualizado: 29 de noviembre de 2026.
 
+## Ajuste de distribución de la landing — 29/11/2026
+
+La portada `/` usa el contenedor fluido del layout y columnas de Vuetify para el contenido principal. Sus secciones comparten márgenes laterales y separación vertical; los fondos alternados y la trama del pie siguen ocupando todo el ancho. No cambian textos, recursos ni recorridos. Compilación Vite correcta; revisión visual a cargo del usuario.
+
 ## Etapa 8.3 — Prioridades y fechas límite — 29/11/2026
 
 Implementado: prioridades baja, media y alta (media predeterminada), fecha límite opcional, marca de tareas vencidas pendientes, filtros por prioridad y vencimiento, y orden por prioridad o fecha con retorno al orden original. Gestión y responsable principal pueden editar esos campos; colaboradores conservan exclusivamente el cambio de estado de tareas propias. El vencimiento no bloquea completar. Se reutiliza `completed_at` y el historial de avance existente. Sin entregas, avisos nuevos ni notas internas.

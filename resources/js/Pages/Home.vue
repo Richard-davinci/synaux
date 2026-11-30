@@ -58,9 +58,10 @@ const steps = [
               content="Explorá los servicios de synaux y prepará tu solicitud. Recibí una propuesta con el alcance, el precio y los plazos.">
     </Head>
     <PublicLayout landing>
-        <!-- El logo conduce a la portada del sitio; la campaña mantiene su acceso al catálogo. -->
-        <section class="landing-hero shell" aria-labelledby="landing-title">
-            <div class="landing-hero-copy">
+        <!-- Las columnas de Vuetify comparten el eje del contenedor fluido sin sumar otro margen horizontal. -->
+        <section class="landing-hero py-8 py-md-16" aria-labelledby="landing-title">
+            <v-row align="start">
+                <v-col cols="12" md="6" class="landing-hero-copy">
                 <a :href="referenceHref('/inicio', $page.props)" class="landing-brand-signature"
                    aria-label="synaux, Creciendo juntos. Ir al inicio">
                     <BrandLogo :with-slogan="true"/>
@@ -78,45 +79,48 @@ const steps = [
                 </div>
                 <p v-if="!$page.props.auth" class="landing-support">Podés explorar y preparar tu solicitud sin cuenta.
                     Para enviarla, iniciá sesión o creá una cuenta.</p>
-            </div>
-            <div class="landing-visual-media">
+                </v-col>
+                <v-col cols="12" md="6" class="landing-visual-media">
                 <BrandPatternFragment class="landing-hero-pattern"/>
                 <figure class="landing-visual">
                     <img src="/images/landing/colaboracion-ricardo-catalogo.webp"
                          alt="Dos personas revisan el catálogo de synaux en una notebook."
                          width="1536" height="1024" fetchpriority="high">
                 </figure>
-            </div>
+                </v-col>
+            </v-row>
         </section>
-        <!-- Las áreas orientan al catálogo sin repetir su listado completo ni prometer servicios futuros. -->
-        <section class="landing-services" aria-labelledby="services-title">
-            <div class="shell landing-section">
-                <div class="landing-section-heading">
-                    <h2 id="services-title">Qué podés contratar</h2>
-                    <B compact href="/plataforma" variant="secondary" arrow>Explorar servicios</B></div>
-                <div class="landing-service-grid">
-                    <article v-for="area in areas" :key="area.title"><I :name="area.icon" class="landing-service-icon"/>
+        <!-- Las secciones con fondo recuperan el padding del contenedor mediante utilidades de Vuetify. -->
+        <section class="landing-services landing-section mx-n4 mx-md-n6 px-4 px-md-6 py-8 py-md-16" aria-labelledby="services-title">
+            <div class="landing-section-heading">
+                <h2 id="services-title">Qué podés contratar</h2>
+                <B compact href="/plataforma" variant="secondary" arrow>Explorar servicios</B>
+            </div>
+            <v-row class="landing-service-grid">
+                <v-col v-for="area in areas" :key="area.title" cols="12" sm="6" lg="3">
+                    <article><I :name="area.icon" class="landing-service-icon"/>
                         <h3>{{ area.title }}</h3>
                         <p>{{ area.text }}</p></article>
-                </div>
-            </div>
+                </v-col>
+            </v-row>
         </section>
         <!-- El proceso usa tres columnas equilibradas y se apila en móvil sin fotografías que generen vacíos. -->
-        <section id="como-funciona" class="shell landing-section landing-process" aria-labelledby="process-title">
+        <section id="como-funciona" class="landing-section landing-process py-8 py-md-16" aria-labelledby="process-title">
             <div class="landing-section-heading">
                 <h2 id="process-title">Cómo pedir un presupuesto</h2>
             </div>
-            <ol class="landing-steps">
-                <li v-for="(step,index) in steps" :key="step.title">
+            <v-row tag="ol" class="landing-steps">
+                <v-col v-for="(step,index) in steps" :key="step.title" tag="li" cols="12" md="4">
                     <div class="step-top"><span aria-hidden="true">0{{ index + 1 }}</span><I :name="step.icon"/></div>
                     <h3>{{ step.title }}</h3>
-                    <p>{{ step.text }}</p></li>
-            </ol>
+                    <p>{{ step.text }}</p>
+                </v-col>
+            </v-row>
         </section>
         <!-- El enlace apunta a la muestra para que el documento aparezca primero al llegar desde el inicio. -->
-        <section class="landing-budget-section" aria-labelledby="budget-title">
-            <div class="shell landing-section landing-budget">
-                <div>
+        <section class="landing-budget-section landing-section mx-n4 mx-md-n6 px-4 px-md-6 py-8 py-md-16" aria-labelledby="budget-title">
+            <v-row class="landing-budget" align="center">
+                <v-col cols="12" md="5">
                     <h2 id="budget-title">Qué incluye tu presupuesto</h2>
                     <p class="landing-lead">El precio orientativo es una referencia. La propuesta que recibís indica qué
                         se entrega, cuánto cuesta y en qué plazo.</p>
@@ -130,12 +134,14 @@ const steps = [
                     </ul>
                     <B v-if="!$page.props.auth?.es_cuenta_interna" compact href="/solicitudes/nueva" arrow>Preparar mi
                         solicitud</B>
-                </div>
-                <EjemploPresupuesto/>
-            </div>
+                </v-col>
+                <v-col cols="12" md="7">
+                    <EjemploPresupuesto/>
+                </v-col>
+            </v-row>
         </section>
         <!-- El cierre explica cuándo conviene preparar un pedido y cuándo consultar. -->
-        <section class="shell landing-section" aria-labelledby="landing-close-title">
+        <section class="landing-section py-8 py-md-16" aria-labelledby="landing-close-title">
             <div class="landing-close">
                 <div>
                     <h2 id="landing-close-title">Contanos qué necesitás</h2>
@@ -175,11 +181,7 @@ p {
 
 /* La marca y la foto arrancan sobre la misma línea, con margen superior para la trama. */
 .landing-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: clamp(24px, 5vw, 64px);
-    align-items: start;
-    padding-block: clamp(48px, 5vw, 80px) clamp(32px, 4vw, 52px);
+    min-width: 0;
 }
 
 /* El título deja espacio para leer «proyecto digital» como una unidad en escritorio. */
@@ -258,7 +260,7 @@ h1 em {
 .landing-hero-pattern {
     position: absolute;
     top: -32px;
-    right: -32px;
+    right: 0;
     width: min(76%, 380px);
     height: 180px;
     opacity: .4;
@@ -281,10 +283,6 @@ h1 em {
     height: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
-}
-
-.landing-section {
-    padding-block: clamp(40px, 5vw, 64px);
 }
 
 .landing-section h2 {
@@ -315,12 +313,11 @@ h1 em {
 }
 
 .landing-service-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    align-items: stretch;
 }
 
 .landing-service-grid article {
+    height: 100%;
     padding: 22px;
     border: 1px solid #1f6f7f22;
     border-top: 3px solid #2db3a3;
@@ -343,11 +340,7 @@ h1 em {
 
 .landing-steps {
     list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px;
     padding: 0;
-    margin: 0;
     counter-reset: landing-step;
 }
 
@@ -377,10 +370,7 @@ h1 em {
 }
 
 .landing-budget {
-    display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-    gap: clamp(24px, 5vw, 64px);
-    align-items: center;
+    min-width: 0;
 }
 
 .landing-benefits {
@@ -433,28 +423,7 @@ h1 em {
     gap: 12px;
 }
 
-/* La trama se acerca al borde de la foto cuando disminuye el margen lateral. */
-@media (max-width: 1244px) {
-    .landing-hero-pattern {
-        right: -10px;
-    }
-}
-
-@media (max-width: 1000px) {
-    .landing-service-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
 @media (max-width: 780px) {
-    .landing-hero, .landing-budget {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .landing-hero {
-        gap: 28px;
-    }
-
     /* Al apilar la foto, la trama queda separada de los enlaces y del texto de cuenta. */
     .landing-visual-media {
         padding-top: 20px;
@@ -473,11 +442,6 @@ h1 em {
         aspect-ratio: 3 / 2;
     }
 
-    .landing-steps {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 24px;
-    }
-
     .step-top {
         margin-bottom: 12px;
     }
@@ -491,10 +455,6 @@ h1 em {
 @media (max-width: 540px) {
     .landing-hero-pattern {
         top: -24px;
-    }
-
-    .landing-service-grid {
-        grid-template-columns: minmax(0, 1fr);
     }
 
     .landing-close-actions {
