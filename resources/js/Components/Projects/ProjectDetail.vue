@@ -10,6 +10,7 @@ import F from '../UI/FormField.vue';
 import PagoProyecto from './PagoProyecto.vue';
 import AsignacionProyecto from './AsignacionProyecto.vue';
 import ListaTareasProyecto from './ListaTareasProyecto.vue';
+import EntregasProyecto from './EntregasProyecto.vue';
 import HistorialPresupuesto from '../Presupuestos/HistorialPresupuesto.vue';
 import {date, money} from '../../support/formatters';
 
@@ -86,6 +87,8 @@ const guidance = computed(() => ({
                                          :integrantes="data.integrantesTareas ?? []"
                                          :proyecto-id="project.id" :tareas="data.tareas ?? []"
                                          :usuario-id="data.auth?.id"/>
+                    <EntregasProyecto :proyecto-id="project.id" :entregas="data.entregas ?? []"
+                                      :editable="data.puedeEditarEntregas === true && !data.preview"/>
                     <v-card class="card">
                         <h2>Avance del proyecto</h2>
                         <div class="section-head"><span>Progreso informado</span><strong

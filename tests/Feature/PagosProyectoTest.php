@@ -329,6 +329,95 @@ class PagosProyectoTest extends TestCase
         ])->assertForbidden();
     }
 
+    // Las versiones presentadas y sus archivos privados permanecen intactos al crear una revisión.
+    public function test_entregas_formales_versiones_y_descargas_privadas(): void
+    {
+        [$cliente, $supervisor, $datos] = $this->prepararPedido();
+        Storage::fake('local');
+        $principal = User::factory()->create();
+        $colaborador = User::factory()->create();
+        $ajeno = User::factory()->create();
+        Organizacion::principal()->miembros()->attach([$principal->id, $colaborador->id, $ajeno->id], ['rol' => 'profesional']);
+        $versionPresupuesto = $this->actingAs($supervisor)->emitir($datos);
+        $proyecto = $this->actingAs($cliente)->aceptar($versionPresupuesto);
+        $ruta = "/proyectos/$proyecto";
+        $this->actingAs($supervisor)->patch("$ruta/responsable", ['responsable_id' => $principal->id])
+            ->assertSessionHasNoErrors();
+        $this->post("$ruta/colaboradores", ['user_id' => $colaborador->id])->assertSessionHasNoErrors();
+        $archivo = fn() => UploadedFile::fake()->createWithContent('entrega.pdf', "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF");
+        $datosEntrega = ['title' => 'Primera entrega', 'description' => 'Diseño y archivos iniciales.',
+            'links' => [['label' => 'Prototipo', 'url' => 'https://example.test/prototipo']]];
+
+        $this->actingAs($cliente)->post("$ruta/entregas", $datosEntrega)->assertForbidden();
+        $this->actingAs($colaborador)->post("$ruta/entregas", $datosEntrega)->assertForbidden();
+        $this->actingAs($ajeno)->post("$ruta/entregas", $datosEntrega)->assertNotFound();
+        $this->actingAs($supervisor)->post("$ruta/entregas", [
+            ...$datosEntrega, 'links' => [['label' => 'Falso', 'url' => 'javascript:alert(1)']],
+        ])->assertSessionHasErrors('links.0.url');
+        $this->post("$ruta/entregas", [...$datosEntrega, 'files' => [UploadedFile::fake()->create('mal.exe')]])
+            ->assertSessionHasErrors('files.0');
+        $this->post("$ruta/entregas", [...$datosEntrega, 'files' => [UploadedFile::fake()->create('grande.pdf', 10241, 'application/pdf')]])
+            ->assertSessionHasErrors('files.0');
+        $this->post("$ruta/entregas", [...$datosEntrega, 'files' => [$archivo()]])->assertSessionHasNoErrors();
+        $entrega = DB::table('project_deliveries')->where('project_id', $proyecto)->value('id');
+        $adjunto = DB::table('project_delivery_files')->where('delivery_id', $entrega)->firstOrFail();
+        Storage::disk('local')->assertExists($adjunto->stored_path);
+        $this->assertStringStartsWith("entregas-proyectos/$proyecto/", $adjunto->stored_path);
+        $respuestaCliente = $this->actingAs($cliente)->get($ruta);
+        $respuestaCliente->assertInertia(fn(Assert $pagina) => $pagina->has('entregas', 0));
+        $this->get($ruta, ['X-Inertia' => 'true', 'X-Inertia-Version' => $respuestaCliente->viewData('page')['version']])
+            ->assertJsonCount(0, 'props.entregas')->assertDontSee('Primera entrega', false);
+        $this->get("$ruta/entregas/$entrega/archivos/$adjunto->id")->assertNotFound();
+        $this->actingAs($colaborador)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina->has('entregas', 0));
+        $this->get("$ruta/entregas/$entrega/archivos/$adjunto->id")->assertNotFound();
+        $this->actingAs($principal)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina
+            ->has('entregas', 1)->where('entregas.0.status', 'draft')->where('puedeEditarEntregas', true)
+            ->missing('entregas.0.files.0.stored_path'));
+        $this->get("$ruta/entregas/$entrega/archivos/$adjunto->id")->assertOk()->assertDownload('entrega.pdf');
+
+        $this->actingAs($supervisor)->patch("$ruta/entregas/$entrega/presentar")->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('project_deliveries', ['id' => $entrega, 'status' => 'presented', 'version' => 1]);
+        $this->put("$ruta/entregas/$entrega", [...$datosEntrega, 'title' => 'Cambio indebido'])->assertStatus(409);
+        $this->patch("$ruta/entregas/$entrega/presentar")->assertStatus(409);
+        $this->actingAs($cliente)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina
+            ->has('entregas', 1)->where('entregas.0.title', 'Primera entrega'));
+        $this->actingAs($colaborador)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina
+            ->has('entregas', 1)->where('puedeEditarEntregas', false));
+        $this->put("$ruta/entregas/$entrega", [...$datosEntrega, 'title' => 'Cambio del colaborador'])->assertForbidden();
+        $this->get("$ruta/entregas/$entrega/archivos/$adjunto->id")->assertOk()->assertDownload('entrega.pdf');
+        $this->actingAs($ajeno)->get("$ruta/entregas/$entrega/archivos/$adjunto->id")->assertNotFound();
+
+        $this->actingAs($principal)->post("$ruta/entregas/$entrega/version")->assertSessionHasNoErrors();
+        $nueva = DB::table('project_deliveries')->where('root_delivery_id', $entrega)->firstOrFail();
+        $this->assertSame(2, $nueva->version);
+        $this->assertSame('draft', $nueva->status);
+        $this->post("$ruta/entregas/$entrega/version")->assertStatus(409);
+        $this->put("$ruta/entregas/$nueva->id", [
+            'title' => 'Entrega revisada', 'description' => 'Archivos revisados.',
+            'links' => [['label' => 'Versión nueva', 'url' => 'https://example.test/nueva']],
+            'remove_file_ids' => [DB::table('project_delivery_files')->where('delivery_id', $nueva->id)->value('id')],
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('project_deliveries', ['id' => $entrega, 'title' => 'Primera entrega', 'status' => 'presented']);
+        $this->assertDatabaseHas('project_delivery_files', ['delivery_id' => $entrega, 'stored_path' => $adjunto->stored_path]);
+        Storage::disk('local')->assertExists($adjunto->stored_path);
+        $this->actingAs($cliente)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina
+            ->has('entregas', 1)->where('entregas.0.version', 1));
+        $this->actingAs($principal)->patch("$ruta/entregas/$nueva->id/presentar")->assertSessionHasNoErrors();
+        $this->actingAs($cliente)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina
+            ->has('entregas', 2)->where('entregas.0.version', 2)->where('entregas.1.version', 1));
+        $this->actingAs($principal)->post("$ruta/entregas/$entrega/version")->assertStatus(409);
+        $this->actingAs($supervisor)->post("$ruta/entregas", [
+            'title' => 'Segunda entrega', 'description' => 'Paquete independiente.',
+        ])->assertSessionHasNoErrors();
+        $segunda = DB::table('project_deliveries')->where('title', 'Segunda entrega')->firstOrFail();
+        $this->assertSame(1, $segunda->version);
+        $this->actingAs($cliente)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina->has('entregas', 2));
+        $this->actingAs($supervisor)->patch("$ruta/entregas/$segunda->id/presentar")->assertSessionHasNoErrors();
+        $this->actingAs($cliente)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina->has('entregas', 3));
+        $this->assertDatabaseHas('projects', ['id' => $proyecto, 'status' => 'pending', 'progress' => 0]);
+        $this->assertDatabaseCount('project_deliveries', 3);
+    }
+
     // Los datos de prueba representan una organización, un supervisor y una solicitud enviada.
 
     public function test_tareas_individuales_permisos_e_historial(): void

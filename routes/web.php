@@ -23,6 +23,7 @@ use App\Http\Controllers\Portfolio\PortfolioWorkController;
 use App\Http\Controllers\Presupuestos\PdfPresupuestoController;
 use App\Http\Controllers\Presupuestos\PresupuestoController;
 use App\Http\Controllers\Projects\PagoProyectoController;
+use App\Http\Controllers\Projects\EntregaProyectoController;
 use App\Http\Controllers\Projects\ProjectController;
 use App\Http\Controllers\PrototypeController;
 use App\Http\Controllers\PublicPageController;
@@ -93,6 +94,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/estimaciones/{id}', [EstimateController::class, 'show'])->whereNumber('id');
     Route::get('/presupuestos/{id}', [PresupuestoController::class, 'show'])->whereNumber('id');
     Route::get('/proyectos/{id}', [ProjectController::class, 'show'])->whereNumber('id');
+    // Las entregas se autorizan por proyecto y versión; ningún archivo tiene URL pública directa.
+    Route::post('/proyectos/{proyecto}/entregas', [EntregaProyectoController::class, 'crear'])
+        ->whereNumber('proyecto')->middleware('throttle:30,1');
+    Route::put('/proyectos/{proyecto}/entregas/{entrega}', [EntregaProyectoController::class, 'editar'])
+        ->whereNumber(['proyecto', 'entrega'])->middleware('throttle:30,1');
+    Route::patch('/proyectos/{proyecto}/entregas/{entrega}/presentar', [EntregaProyectoController::class, 'presentar'])
+        ->whereNumber(['proyecto', 'entrega'])->middleware('throttle:30,1');
+    Route::post('/proyectos/{proyecto}/entregas/{entrega}/version', [EntregaProyectoController::class, 'nuevaVersion'])
+        ->whereNumber(['proyecto', 'entrega'])->middleware('throttle:30,1');
+    Route::get('/proyectos/{proyecto}/entregas/{entrega}/archivos/{archivo}', [EntregaProyectoController::class, 'descargar'])
+        ->whereNumber(['proyecto', 'entrega', 'archivo'])->middleware('throttle:60,1');
     Route::post('/proyectos/{id}/publicaciones', [ProjectController::class, 'publicar'])
         ->whereNumber('id')->middleware('throttle:60,1');
     Route::patch('/proyectos/{id}/responsable', [ProjectController::class, 'asignar'])->whereNumber('id')->middleware('throttle:30,1');

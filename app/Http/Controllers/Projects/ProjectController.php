@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Notifications\NotificationCenter;
 use App\Services\Presupuestos\ConsultasPresupuestos;
 use App\Services\Projects\AsignacionesProyecto;
+use App\Services\Projects\EntregasProyecto;
 use App\Services\Projects\ProjectQueries;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -17,7 +18,7 @@ use Inertia\Inertia;
 class ProjectController extends Controller
 {
     // Comprueba el presupuesto del proyecto antes de cargar su historial y marcar sus avisos.
-    public function show(Request $request, ConsultasPresupuestos $budgetQueries, ProjectQueries $projectQueries, NotificationCenter $notifications, AsignacionesProyecto $asignaciones, int $id)
+    public function show(Request $request, ConsultasPresupuestos $budgetQueries, ProjectQueries $projectQueries, NotificationCenter $notifications, AsignacionesProyecto $asignaciones, EntregasProyecto $entregas, int $id)
     {
         $user = $request->user();
         $gestion = $user->puedeGestionarSynaux();
@@ -26,6 +27,7 @@ class ProjectController extends Controller
             // El equipo vigente recibe el alcance y las publicaciones internas sin importes ni pagos del cliente.
             $proyecto = $projectQueries->asignados($user->id, $id)[0] ?? abort(404);
             $proyecto['updates'] = $projectQueries->publicaciones($id, true);
+            $nivelEntregas = $entregas->nivel($user, $id);
             $version = $proyecto['accepted_budget_version_id'];
             $notifications->readEntity($user, 'proyecto', $id);
 
@@ -34,6 +36,8 @@ class ProjectController extends Controller
                 // Colaborar concede lectura del alcance y del checklist; solo el responsable principal modifica tareas.
                 'puedeEditarTareas' => DB::table('projects')->where('id', $id)->where('responsable_id', $user->id)->exists(),
                 'tareas' => $this->tareasProyecto($id),
+                'entregas' => $entregas->listar($id, $nivelEntregas),
+                'puedeEditarEntregas' => $entregas->puedeEditar($nivelEntregas),
                 'integrantesTareas' => $asignaciones->integrantes($id),
                 'alcanceAsignado' => [
                     'entrega' => DB::table('budget_versions')->where('id', $version)->value('estimated_delivery_days'),
@@ -48,6 +52,7 @@ class ProjectController extends Controller
         $quotes = $budgetQueries->quotes($user->id, $gestion, id: $versionId);
         $selected = $projectQueries->projects($quotes, id: $id)[0] ?? abort(404);
         if ($gestion) $selected['updates'] = $projectQueries->publicaciones($id, true);
+        $nivelEntregas = $entregas->nivel($user, $id);
         // La vista informa si hay un archivo y conserva su ubicación privada en el servidor.
         $presupuesto = $quotes[0];
         $esTitular = (int)($presupuesto['request_owner'] ?? $presupuesto['client_user_id']) === (int)$user->id;
@@ -100,6 +105,8 @@ class ProjectController extends Controller
             'area' => $gestion ? 'gestion' : 'cliente',
             'selected' => $selected,
             'tareas' => $this->tareasProyecto($id),
+            'entregas' => $entregas->listar($id, $nivelEntregas),
+            'puedeEditarEntregas' => $entregas->puedeEditar($nivelEntregas),
             'integrantesTareas' => $gestion ? $asignaciones->integrantes($id) : [],
             'pagos' => $pagos,
             'puedePresentarComprobante' => $esTitular,

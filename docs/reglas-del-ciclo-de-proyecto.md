@@ -1,6 +1,6 @@
 # Reglas del ciclo de proyecto
 
-**Actualizado:** 29 de noviembre de 2026
+**Actualizado:** 30 de noviembre de 2026
 
 **Propósito:** mantener en un solo lugar las reglas acordadas para pasar de una estimación al cierre de un proyecto.
 
@@ -32,7 +32,8 @@ completar. Cuando cambie una regla, actualizar primero esta referencia junto con
 | Proyectos anteriores sin tareas | Conservan la actualización manual del avance; pendiente corresponde a 0 % y completado a 100 %.                                                                                                                      | Implementado            |
 | Comunicación al cliente         | Las notas de avance y los próximos pasos registrados en el seguimiento son visibles para el cliente.                                                                                                                 | Implementado            |
 | Notas internas                  | Gestión y el equipo activo consultan notas privadas; solo Gestión y el responsable principal publican actualizaciones para el cliente.                                                                                 | Implementado, etapa 8.4 |
-| Entrega y revisión              | Registrar una entrega formal, permitir que el cliente la revise y ordenar el cierre según las condiciones acordadas.                                                                                                 | Pendiente               |
+| Entrega formal                   | Gestión o el responsable principal guardan borradores y presentan versiones inmutables con archivos privados y enlaces. El cliente ve solo las entregas presentadas de su proyecto.                                  | Implementado, etapa 8.5 |
+| Revisión de la entrega           | Permitir aprobación del cliente o solicitud de correcciones y ordenar el cierre según las condiciones acordadas.                                                                                                      | Pendiente, etapa 8.6    |
 
 ## Recorrido desde la estimación hasta el inicio
 
@@ -83,6 +84,12 @@ condiciones de inicio y cierre.
 ### Comunicación del proyecto — implementada en etapa 8.4
 
 Las publicaciones del seguimiento conservan autor, fecha, tipo y una instantánea del estado y avance. Las anteriores a esta etapa siguen siendo públicas. Gestión y el responsable principal pueden crear notas internas o actualizaciones para el cliente; los colaboradores activos pueden crear notas internas y consultar las publicaciones del equipo. Al desvincularse, pierden ese acceso. Los clientes consultan solo las actualizaciones públicas de sus proyectos; la consulta de base filtra las notas antes de construir las respuestas HTML o JSON. Una nota interna no modifica el último avance comunicado, los próximos pasos públicos ni genera un aviso para el cliente. Las publicaciones se muestran de la más reciente a la más antigua y se pueden filtrar por tipo. El registro no cambia el estado ni el porcentaje de avance.
+
+### Entregas formales — implementadas en etapa 8.5
+
+En **detalle del proyecto → Entregas**, Gestión y el responsable principal pueden crear varias entregas, editar sus borradores y presentarlas al cliente. Cada entrega tiene título, descripción, autor, fecha, enlaces HTTP/HTTPS y hasta diez adjuntos admitidos de 10 MB cada uno. Al presentar una versión, queda inmutable. Una revisión crea un borrador vinculado a la última versión presentada; la versión anterior y sus archivos permanecen disponibles. Las secuencias de entregas independientes empiezan en versión 1.
+
+El cliente solo recibe entregas presentadas de sus proyectos; los colaboradores activos también ven únicamente las presentadas. Las descargas pasan por autorización del servidor y los archivos se guardan en el disco privado. Los borradores no aparecen en las respuestas del cliente. Presentar una entrega no cambia el estado ni el avance del proyecto. La aprobación del cliente y el pedido de correcciones quedan para la etapa 8.6.
 
 ```mermaid
 flowchart TD
