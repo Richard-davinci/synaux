@@ -5,6 +5,8 @@ import T from '../UI/PageTitle.vue';
 import S from '../UI/StatusBadge.vue';
 import I from '../UI/AppIcon.vue';
 import ProjectUpdate from './ProjectUpdate.vue';
+import PublicacionProyecto from './PublicacionProyecto.vue';
+import F from '../UI/FormField.vue';
 import PagoProyecto from './PagoProyecto.vue';
 import AsignacionProyecto from './AsignacionProyecto.vue';
 import ListaTareasProyecto from './ListaTareasProyecto.vue';
@@ -35,6 +37,15 @@ const puedeEditarTareas = computed(() => props.data.area === 'gestion'
         && project.value.status !== 'completed' && project.value.status !== 'cancelled'));
 // Gestión reutiliza el formulario de seguimiento desde el detalle del proyecto.
 const updating = ref(false);
+const publicando = ref(null);
+const filtroPublicaciones = ref('todas');
+// El resumen toma la última comunicación pública; filtrar la lista nunca altera el dato del proyecto.
+const ultimaPublica = computed(() => project.value.updates?.find(update => update.publication_type !== 'internal_note' && update.notes));
+const publicaciones = computed(() => (project.value.updates ?? []).filter(update => filtroPublicaciones.value === 'todas'
+    || update.publication_type === filtroPublicaciones.value));
+const puedePublicar = computed(() => !props.data.preview && (props.data.area === 'gestion'
+    || (props.data.area === 'profesional' && props.data.puedeEditarTareas === true)));
+const puedeAnotar = computed(() => !props.data.preview && ['gestion', 'profesional'].includes(props.data.area));
 const guidance = computed(() => ({
     pending: ['Coordinación del inicio', 'El presupuesto fue aceptado. synaux coordinará el inicio y registrará los próximos pasos.'],
     in_progress: ['Proyecto en desarrollo', 'Consultá los avances registrados y las próximas tareas acordadas.'],
@@ -97,8 +108,8 @@ const guidance = computed(() => ({
                         <h3>Última actualización</h3>
                         <p class="preserve-lines">
                             {{ project.notes || 'Todavía no hay una actualización registrada por synaux.' }}</p>
-                        <p v-if="project.updates?.length" class="project-help">Registrada el
-                            {{ date(project.updates[0].created_at) }}</p>
+                        <p v-if="ultimaPublica" class="project-help">Registrada el
+                            {{ date(ultimaPublica.created_at) }}</p>
                     </v-card>
                     <v-card v-if="data.pagos?.length" class="card pagos-proyecto">
                         <h2>Pagos del proyecto</h2>
@@ -117,13 +128,28 @@ const guidance = computed(() => ({
                         <p class="preserve-lines">{{
                                 project.next_steps || (project.status === 'completed' ? 'El proyecto está completado. Consultá la última actualización para conocer el cierre.' : project.status === 'cancelled' ? 'No hay próximas tareas registradas para este proyecto.' : 'synaux registrará acá las próximas tareas y lo que necesite de tu parte.')
                             }}</p></v-card>
-                    <v-card v-if="!data.alcanceAsignado" class="card">
-                        <h2>Historial de avances</h2>
+                    <v-card class="card">
+                        <div class="history-heading">
+                            <h2>Comunicación del proyecto</h2>
+                            <div class="button-row">
+                                <B v-if="puedeAnotar" compact variant="secondary" @click="publicando = 'internal_note'">Nueva nota interna</B>
+                                <B v-if="puedePublicar" compact @click="publicando = 'client_update'">Actualizar al cliente</B>
+                            </div>
+                        </div>
                         <p class="project-help">Cada actualización conserva el estado y el avance informado en ese
                             momento.</p>
-                        <ol v-if="project.updates?.length" class="project-history">
-                            <li v-for="update in project.updates" :key="update.id">
-                                <div class="history-heading"><strong>{{ date(update.created_at) }} · {{
+                        <F v-if="project.updates?.length && data.area !== 'cliente'" v-model="filtroPublicaciones"
+                           label="Mostrar" type="select" :mostrar-opcion-vacia="false"
+                           :options="[{value:'todas',label:'Todas'}, {value:'client_update',label:'Actualizaciones para el cliente'}, {value:'internal_note',label:'Notas internas'}]"/>
+                        <ol v-if="publicaciones.length" class="project-history">
+                            <li v-for="update in publicaciones" :key="update.id" :class="{'publicacion-interna': update.publication_type === 'internal_note'}">
+                                <div class="history-heading">
+                                    <span class="publicacion-tipo"><I :name="update.publication_type === 'internal_note' ? 'edit' : 'share'"/>
+                                        {{ update.publication_type === 'internal_note' ? 'Nota interna' : 'Actualización para el cliente' }}
+                                    </span>
+                                    <small>{{ date(update.created_at) }} · {{ update.author_name || 'Autor anterior' }}</small>
+                                </div>
+                                <div class="history-heading"><strong>{{
                                         update.progress
                                     }}%</strong><S :status="update.status"/></div>
                                 <p v-if="update.notes" class="preserve-lines">{{ update.notes }}</p>
@@ -134,8 +160,7 @@ const guidance = computed(() => ({
                                 {{ date(update.start_date) }} · Cierre:
                                 {{ update.end_date ? date(update.end_date) : 'Sin registrar' }}</small></li>
                         </ol>
-                        <p v-else>Todavía no hay avances guardados en el historial. Las próximas actualizaciones
-                            aparecerán acá.</p>
+                        <p v-else>{{ project.updates?.length ? 'No hay publicaciones de este tipo.' : 'Todavía no hay publicaciones guardadas en el historial.' }}</p>
                     </v-card>
                 </div>
                 <aside>
@@ -177,6 +202,8 @@ const guidance = computed(() => ({
         <ProjectUpdate v-if="updating"
                        :project="{...project, pagos: data.pagos, tareas: data.tareas ?? [], responsableAsignado: data.responsableAsignado}"
                        @close="updating = false"/>
+        <PublicacionProyecto v-if="publicando" :proyecto-id="project.id" :tipo="publicando"
+                             @close="publicando = null"/>
     </section>
 </template>
 
@@ -301,6 +328,24 @@ const guidance = computed(() => ({
     padding: 0 0 22px 18px;
     margin-top: 20px;
     overflow-wrap: anywhere;
+}
+
+/* La nota del equipo se reconoce por su etiqueta y el acento azul ya usado en la vista. */
+.project-history li.publicacion-interna {
+    border-left-color: #153b64;
+}
+
+.publicacion-tipo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #153b64;
+    font-weight: 700;
+}
+
+.publicacion-tipo .icon {
+    width: 17px;
+    height: 17px;
 }
 
 .history-heading {

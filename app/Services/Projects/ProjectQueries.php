@@ -13,12 +13,31 @@ class ProjectQueries
     {
         $projects = DB::table('projects')->whereIn('accepted_budget_version_id', array_column($quotes, 'id'))
             ->when($id !== null, fn($query) => $query->where('id', $id))->orderByDesc('id')->get();
-        // El historial se consulta solo para los proyectos autorizados y no expone datos de la cuenta del gestor.
-        $updates = DB::table('project_updates')->whereIn('project_id', $projects->pluck('id'))
-            ->orderByDesc('id')->get(['id', 'project_id', 'status', 'progress', 'start_date', 'end_date', 'notes', 'next_steps', 'created_at'])->groupBy('project_id');
+        // Las listas y la vista del cliente solo reciben publicaciones públicas desde la consulta.
+        $updates = $this->consultarPublicaciones($projects->pluck('id')->all(), false);
         return $projects->map(fn($project) => [
             ...Arr::except((array)$project, ['supervisor_id', 'responsable_id']), 'updates' => ($updates[$project->id] ?? collect())->map(fn($update) => (array)$update)->all(),
         ])->all();
+    }
+
+    // El detalle autorizado de Gestión o del equipo incluye notas internas; el cliente nunca las recibe.
+    public function publicaciones(int $proyectoId, bool $incluirInternas): array
+    {
+        return $this->consultarPublicaciones([$proyectoId], $incluirInternas)->get($proyectoId, collect())->all();
+    }
+
+    private function consultarPublicaciones(array $proyectos, bool $incluirInternas)
+    {
+        return DB::table('project_updates as actualizacion')
+            ->leftJoin('users as autor', 'autor.id', '=', 'actualizacion.user_id')
+            ->whereIn('actualizacion.project_id', $proyectos)
+            ->when(!$incluirInternas, fn($consulta) => $consulta->where('actualizacion.publication_type', 'client_update'))
+            ->orderByDesc('actualizacion.id')
+            ->get(['actualizacion.id', 'actualizacion.project_id', 'actualizacion.status',
+                'actualizacion.progress', 'actualizacion.start_date', 'actualizacion.end_date',
+                'actualizacion.notes', 'actualizacion.next_steps', 'actualizacion.created_at',
+                'actualizacion.publication_type', 'autor.name as author_name'])
+            ->map(fn($publicacion) => (array)$publicacion)->groupBy('project_id');
     }
 
     // Una asignación concede la lectura del proyecto, con una selección acotada de sus campos operativos.

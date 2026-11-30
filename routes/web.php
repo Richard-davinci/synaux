@@ -93,6 +93,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/estimaciones/{id}', [EstimateController::class, 'show'])->whereNumber('id');
     Route::get('/presupuestos/{id}', [PresupuestoController::class, 'show'])->whereNumber('id');
     Route::get('/proyectos/{id}', [ProjectController::class, 'show'])->whereNumber('id');
+    Route::post('/proyectos/{id}/publicaciones', [ProjectController::class, 'publicar'])
+        ->whereNumber('id')->middleware('throttle:60,1');
     Route::patch('/proyectos/{id}/responsable', [ProjectController::class, 'asignar'])->whereNumber('id')->middleware('throttle:30,1');
     // Gestión administra seguimiento, ejecutor y colaboradores sin cambiar los roles globales.
     Route::patch('/proyectos/{id}/seguimiento', [ProjectController::class, 'asignarSeguimiento'])->whereNumber('id')->middleware('throttle:30,1');

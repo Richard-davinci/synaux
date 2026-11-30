@@ -24,6 +24,7 @@ class ProjectController extends Controller
         if (!$gestion && $user->esProfesionalInterno()) {
             // Un responsable interno recibe el alcance, sin cargar importes, pagos ni datos del cliente.
             $proyecto = $projectQueries->asignados($user->id, $id)[0] ?? abort(404);
+            $proyecto['updates'] = $projectQueries->publicaciones($id, true);
             $version = $proyecto['accepted_budget_version_id'];
             $notifications->readEntity($user, 'proyecto', $id);
 
@@ -45,6 +46,7 @@ class ProjectController extends Controller
         $versionId = $proyecto->accepted_budget_version_id;
         $quotes = $budgetQueries->quotes($user->id, $gestion, id: $versionId);
         $selected = $projectQueries->projects($quotes, id: $id)[0] ?? abort(404);
+        if ($gestion) $selected['updates'] = $projectQueries->publicaciones($id, true);
         // La vista informa si hay un archivo y conserva su ubicación privada en el servidor.
         $presupuesto = $quotes[0];
         $esTitular = (int)($presupuesto['request_owner'] ?? $presupuesto['client_user_id']) === (int)$user->id;
@@ -340,6 +342,46 @@ class ProjectController extends Controller
         });
 
         return back()->with('notice', 'Avance del proyecto actualizado.');
+    }
+
+    // El tipo se comprueba dentro de la transacción: colaborar habilita notas, pero nunca publicar al cliente.
+    public function publicar(Request $request, NotificationCenter $notifications, int $id)
+    {
+        $datos = $request->validate([
+            'publication_type' => ['required', Rule::in(['internal_note', 'client_update'])],
+            'notes' => 'required|string|max:10000',
+            'next_steps' => 'nullable|string|max:5000',
+        ]);
+        DB::transaction(function () use ($request, $notifications, $id, $datos) {
+            $proyecto = DB::table('projects')->where('id', $id)->lockForUpdate()->firstOrFail();
+            $actor = $request->user();
+            $gestion = $actor->puedeGestionarSynaux();
+            $principal = $actor->esProfesionalInterno() && (int)$proyecto->responsable_id === (int)$actor->id;
+            $colaborador = $actor->esProfesionalInterno() && DB::table('proyecto_colaboradores')
+                ->where('project_id', $id)->where('user_id', $actor->id)->exists();
+            abort_unless($gestion || $principal || ($colaborador && $datos['publication_type'] === 'internal_note'), 403);
+
+            $publica = $datos['publication_type'] === 'client_update';
+            $nota = trim($datos['notes']);
+            $pasos = $publica ? ($datos['next_steps'] ?? $proyecto->next_steps) : null;
+            $publicacionId = DB::table('project_updates')->insertGetId([
+                'project_id' => $id, 'user_id' => $actor->id, 'publication_type' => $datos['publication_type'],
+                'status' => $proyecto->status, 'progress' => $proyecto->progress,
+                'start_date' => $proyecto->start_date, 'end_date' => $proyecto->end_date,
+                'notes' => $nota, 'next_steps' => $pasos, 'created_at' => now(),
+            ]);
+            // Solo una comunicación pública actualiza el resumen que consulta el cliente.
+            if ($publica) {
+                DB::table('projects')->where('id', $id)->update([
+                    'notes' => $nota, 'next_steps' => $pasos, 'updated_at' => now(),
+                ]);
+                $notifications->send('proyecto', $id, 'proyecto-actualizado:' . $publicacionId,
+                    'Proyecto actualizado', $proyecto->title,
+                    $notifications->projectRecipients($id), management: true, actor: $actor->id);
+            }
+        });
+        return back()->with('notice', $datos['publication_type'] === 'internal_note'
+            ? 'Nota interna guardada.' : 'Actualización publicada para el cliente.');
     }
 
     // Si hay checklist activo, su proporción completada es la fuente del avance visible del proyecto.

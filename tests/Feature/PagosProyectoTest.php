@@ -262,6 +262,68 @@ class PagosProyectoTest extends TestCase
             'responsable_id' => $profesional->id, 'tipo' => 'ejecucion', 'accion' => 'desvinculado']);
     }
 
+    // La consulta filtra notas antes de serializar HTML o JSON y la escritura comprueba el vínculo activo.
+    public function test_notas_internas_y_actualizaciones_publicas_respetan_permisos_y_privacidad(): void
+    {
+        [$cliente, $supervisor, $datos] = $this->prepararPedido();
+        $principal = User::factory()->create();
+        $colaborador = User::factory()->create();
+        $ajeno = User::factory()->create();
+        Organizacion::principal()->miembros()->attach([$principal->id, $colaborador->id, $ajeno->id], ['rol' => 'profesional']);
+        $version = $this->actingAs($supervisor)->emitir($datos);
+        $proyecto = $this->actingAs($cliente)->aceptar($version);
+        $ruta = "/proyectos/$proyecto";
+        $this->actingAs($supervisor)->patch("$ruta/responsable", ['responsable_id' => $principal->id])
+            ->assertSessionHasNoErrors();
+        $this->post("$ruta/colaboradores", ['user_id' => $colaborador->id])->assertSessionHasNoErrors();
+
+        // La actualización anterior no tiene tipo explícito en su inserción y hereda visibilidad pública.
+        $this->post('/acciones/proyecto', ['id' => $proyecto, 'status' => 'pending',
+            'progress' => 0, 'notes' => 'Primer avance visible'])->assertSessionHasNoErrors();
+        $avisosCliente = DB::table('synaux_notifications')->where('user_id', $cliente->id)->count();
+        $this->actingAs($colaborador)->post("$ruta/publicaciones", [
+            'publication_type' => 'internal_note', 'notes' => 'Secreto del equipo',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame($avisosCliente, DB::table('synaux_notifications')->where('user_id', $cliente->id)->count());
+        $this->assertDatabaseHas('project_updates', ['project_id' => $proyecto,
+            'user_id' => $colaborador->id, 'publication_type' => 'internal_note', 'notes' => 'Secreto del equipo']);
+        $this->assertDatabaseHas('projects', ['id' => $proyecto, 'notes' => 'Primer avance visible']);
+
+        $respuestaCliente = $this->actingAs($cliente)->get($ruta);
+        $respuestaCliente->assertOk()->assertDontSee('Secreto del equipo', false)
+            ->assertInertia(fn(Assert $pagina) => $pagina->has('selected.updates', 1)
+                ->where('selected.updates.0.notes', 'Primer avance visible')
+                ->where('selected.updates.0.publication_type', 'client_update'));
+        $this->get($ruta, ['X-Inertia' => 'true', 'X-Inertia-Version' => $respuestaCliente->viewData('page')['version']])
+            ->assertOk()->assertDontSee('Secreto del equipo', false);
+        $this->get('/cliente/proyectos')->assertOk()->assertDontSee('Secreto del equipo', false);
+        $this->actingAs($colaborador)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina
+            ->has('selected.updates', 2)->where('selected.updates.0.notes', 'Secreto del equipo')
+            ->where('selected.updates.0.author_name', $colaborador->name));
+        $this->post("$ruta/publicaciones", ['publication_type' => 'client_update',
+            'notes' => 'Filtración prohibida'])->assertForbidden();
+        $this->actingAs($ajeno)->get($ruta)->assertNotFound();
+        $this->post("$ruta/publicaciones", ['publication_type' => 'internal_note', 'notes' => 'Intrusión'])
+            ->assertForbidden();
+        $this->actingAs($cliente)->post("$ruta/publicaciones", ['publication_type' => 'internal_note',
+            'notes' => 'Nota del cliente'])->assertForbidden();
+        $this->actingAs($principal)->post("$ruta/publicaciones", [
+            'publication_type' => 'client_update', 'notes' => 'Avance del responsable',
+            'next_steps' => 'Revisión del cliente',
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('projects', ['id' => $proyecto, 'notes' => 'Avance del responsable',
+            'next_steps' => 'Revisión del cliente']);
+        $this->actingAs($cliente)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina
+            ->has('selected.updates', 2)->where('selected.updates.0.notes', 'Avance del responsable')
+            ->missing('selected.updates.2'));
+        $this->actingAs($supervisor)->get($ruta)->assertInertia(fn(Assert $pagina) => $pagina
+            ->has('selected.updates', 3)->where('selected.updates.1.publication_type', 'internal_note'));
+        $this->delete("$ruta/colaboradores/$colaborador->id")->assertSessionHasNoErrors();
+        $this->actingAs($colaborador)->get($ruta)->assertNotFound();
+        $this->post("$ruta/publicaciones", ['publication_type' => 'internal_note',
+            'notes' => 'Ya no pertenece al equipo'])->assertForbidden();
+    }
+
     // Los datos de prueba representan una organización, un supervisor y una solicitud enviada.
 
     public function test_tareas_individuales_permisos_e_historial(): void
