@@ -316,6 +316,11 @@ pruebas de invariancia del cálculo, los precios y las estimaciones guardadas.
 
 ## Presentación común del documento
 
+Los detalles de presupuesto, solicitud enviada y estimación guardada comparten el membrete de
+`HojaDocumento.vue` y la distribución de hoja y acciones de `DetalleDocumental.vue`. La estimación guardada usa
+la base, los conceptos, la moneda y el CCL de su instantánea. La solicitud presenta sus fechas, contacto, servicios
+y respuestas.
+
 `DocumentoEstimacion.vue` reutiliza la hoja de `DocumentoPresupuesto.vue` para la solicitud del cliente.
 `presentacionEstimacion.js` formatea su resumen y presenta los renglones recuperados de la instantánea. El proveedor de
 la solicitud lee los campos comerciales de `Organizacion::datosParaEstimacion()`. El simulador tiene una presentación

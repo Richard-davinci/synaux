@@ -8,6 +8,8 @@ import T from '../UI/PageTitle.vue';
 import S from '../UI/StatusBadge.vue';
 import I from '../UI/AppIcon.vue';
 import MigasNavegacion from '../Navigation/MigasNavegacion.vue';
+import AvisoDocumento from '../Documentos/AvisoDocumento.vue';
+import DetalleDocumental from '../Documentos/DetalleDocumental.vue';
 import BudgetDocument from './DocumentoPresupuesto.vue';
 import HistorialPresupuesto from './HistorialPresupuesto.vue';
 import {date, money} from '../../support/formatters';
@@ -102,16 +104,13 @@ function decide() {
 </script>
 
 <template>
-    <section :class="{ 'workspace-view': data.area === 'cliente' }" class="page shell">
+    <section :class="{ 'workspace-view': data.area === 'cliente' }" class="page shell pagina-documental">
         <div class="client-budget">
             <MigasNavegacion :niveles="migas" class="budget-breadcrumbs" dentro-de-contenedor/>
             <T :eyebrow="data.area === 'cliente' ? undefined : 'Presupuesto formal'" :title="record.title">
                 <S :status="record.display_status ?? record.status"/></T>
-            <div :class="'budget-state--' + record.status" class="budget-state" role="status"><I :name="state.icon"/>
-                <div><strong>{{ state.title }}</strong>
-                    <p>{{ state.text }}</p>
-                </div>
-            </div>
+            <AvisoDocumento :class="'budget-state--' + record.status" :icono="state.icon" :texto="state.text"
+                            :titulo="state.title"/>
             <section v-if="record.status === 'rejected'" aria-labelledby="rejection-reason-title"
                      class="rejection-reason">
                 <div class="rejection-reason-heading">
@@ -121,44 +120,44 @@ function decide() {
                 <p v-if="record.motivo_rechazo" class="preserve-lines">{{ record.motivo_rechazo }}</p>
                 <p v-else class="rejection-reason-empty">No se registró un motivo para esta versión.</p>
             </section>
-            <div class="client-budget-grid">
-                <div class="budget-document-stage">
-                    <BudgetDocument :budget="record" :client="record.client" :issuer="record.issuer"/>
-                </div>
-                <aside class="budget-side">
-                    <v-card class="card">
-                        <h2>Resumen del presupuesto</h2>
-                        <p class="budget-total-label">Total · {{ record.currency_code }}</p>
-                        <strong class="budget-amount">{{ money(record.total, record.currency_code) }}</strong>
-                        <div :class="['button-stack', { 'budget-action-grid': canEdit }]">
-                            <B v-if="canEdit && record.status === 'draft'" :href="'/editor/presupuesto/' + record.id">
-                                Continuar borrador
-                            </B>
-                            <B v-if="!data.preview" :href="'/presupuestos/' + record.id + '/pdf'"
-                               variant="secondary">Descargar PDF</B>
-                            <p v-else class="budget-help">La descarga del PDF está disponible en tu cuenta con el
-                                presupuesto real.</p>
-                            <template v-if="canDecide"><B arrow @click="decision = 'accepted'">Aceptar presupuesto</B><B
-                                variant="secondary" @click="decision = 'rejected'">Rechazar presupuesto</B></template>
-                            <B v-if="project && record.status === 'accepted'" :href="'/proyectos/' + project.id" arrow>Ver
-                                proyecto</B>
-                            <B v-else-if="record.status === 'accepted'" arrow href="/cliente/proyectos">Ir a mis
-                                proyectos</B>
-                            <B v-if="canEdit && record.status !== 'draft'" :href="'/editor/presupuesto/' + record.id">
-                                Preparar nueva versión
-                            </B>
-                        </div>
-                        <p v-if="canDecide" class="budget-help">La aceptación crea el proyecto con esta versión. Antes
-                            de confirmar podrás revisar tu decisión.</p>
-                        <p v-if="record.display_status === 'expired' && record.current" class="budget-help">Para
-                            solicitar una actualización, contactá a synaux indicando PRE-{{ record.budget_id }}.</p>
-                    </v-card>
-                    <v-card class="card historial-en-detalle">
-                        <HistorialPresupuesto :enlace-version="enlaceVersionHistorial" :id-actual="record.id"
-                                              :notificaciones="false" :versiones="versiones"/>
-                    </v-card>
-                </aside>
-            </div>
+            <DetalleDocumental>
+                <BudgetDocument :budget="record" :client="record.client" :issuer="record.issuer"/>
+                <template #lateral>
+                    <div class="budget-side">
+                        <v-card class="card">
+                            <h2>Resumen del presupuesto</h2>
+                            <p class="budget-total-label">Total · {{ record.currency_code }}</p>
+                            <strong class="budget-amount">{{ money(record.total, record.currency_code) }}</strong>
+                            <div :class="['button-stack', { 'budget-action-grid': canEdit }]">
+                                <B v-if="canEdit && record.status === 'draft'" :href="'/editor/presupuesto/' + record.id">
+                                    Continuar borrador
+                                </B>
+                                <B v-if="!data.preview" :href="'/presupuestos/' + record.id + '/pdf'"
+                                   variant="secondary">Descargar PDF</B>
+                                <p v-else class="budget-help">La descarga del PDF está disponible en tu cuenta con el
+                                    presupuesto real.</p>
+                                <template v-if="canDecide"><B arrow @click="decision = 'accepted'">Aceptar presupuesto</B><B
+                                    variant="secondary" @click="decision = 'rejected'">Rechazar presupuesto</B></template>
+                                <B v-if="project && record.status === 'accepted'" :href="'/proyectos/' + project.id" arrow>Ver
+                                    proyecto</B>
+                                <B v-else-if="record.status === 'accepted'" arrow href="/cliente/proyectos">Ir a mis
+                                    proyectos</B>
+                                <B v-if="canEdit && record.status !== 'draft'" :href="'/editor/presupuesto/' + record.id">
+                                    Preparar nueva versión
+                                </B>
+                            </div>
+                            <p v-if="canDecide" class="budget-help">La aceptación crea el proyecto con esta versión. Antes
+                                de confirmar podrás revisar tu decisión.</p>
+                            <p v-if="record.display_status === 'expired' && record.current" class="budget-help">Para
+                                solicitar una actualización, contactá a synaux indicando PRE-{{ record.budget_id }}.</p>
+                        </v-card>
+                        <v-card class="card historial-en-detalle">
+                            <HistorialPresupuesto :enlace-version="enlaceVersionHistorial" :id-actual="record.id"
+                                                  :notificaciones="false" :versiones="versiones"/>
+                        </v-card>
+                    </div>
+                </template>
+            </DetalleDocumental>
             <!-- La decisión se envía solamente desde la confirmación y nunca al abrir el diálogo. -->
             <SidePanel :model-value="!!decision && canDecide" :persistent="form.processing" max-width="480"
                        title="Confirmar decisión" @update:model-value="decision = $event ? decision : ''">
@@ -213,18 +212,6 @@ function decide() {
 </template>
 
 <style scoped>
-/* El documento dispone de ancho propio y el resumen se apila debajo en pantallas pequeñas. */
-.client-budget-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-    gap: 24px;
-    align-items: start;
-}
-
-.client-budget-grid > * {
-    min-width: 0;
-}
-
 .budget-breadcrumbs {
     width: 100%;
     max-width: none;
@@ -232,83 +219,9 @@ function decide() {
     padding-top: 0;
 }
 
-.budget-document-stage {
-    /* El documento se lee como una pieza sobre un fondo suave, separado del resumen lateral. */
-    min-width: 0;
-    padding: clamp(12px, 2vw, 22px);
-    border: 1px solid #d4e3e8;
-    border-radius: 16px;
-    background: #f5f9fa;
-}
-
-.budget-document-stage :deep(.budget-document) {
-    box-shadow: 0 5px 16px #153b6410;
-}
-
-.budget-document-stage :deep(.document-heading) {
-    padding: 20px 22px;
-}
-
-.budget-document-stage :deep(.document-heading .brand-logo) {
-    width: 88px;
-}
-
-.budget-document-stage :deep(.document-label) {
-    margin-bottom: 5px;
-    font-size: 1.25rem;
-}
-
-.budget-document-stage :deep(.document-content) {
-    padding: 20px 22px;
-}
-
-.budget-document-stage :deep(.document-title) {
-    margin-bottom: 16px;
-    font-size: 1.12rem;
-}
-
-.budget-document-stage :deep(.document-parties) {
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.budget-document-stage :deep(.party-content) {
-    padding: 10px 12px;
-    font-size: .8rem;
-}
-
-.budget-document-stage :deep(.document-conditions) {
-    padding: 16px 22px;
-}
-
 .budget-side {
     display: grid;
     gap: 20px;
-    position: sticky;
-    top: calc(var(--navbar-height, 76px) + var(--workspace-bar-height, 0px) + 16px);
-}
-
-.budget-side .button-stack {
-    /* Las acciones mantienen su medida y quedan centradas con aire respecto de los datos del resumen. */
-    justify-items: center;
-    margin-top: 16px;
-    padding: 10px 8px 0;
-}
-
-.budget-side .button-stack .btn {
-    width: min(100%, 250px);
-    min-width: 0;
-    height: auto;
-    min-height: 44px;
-    padding: 8px 14px;
-    font-size: .9375rem;
-    line-height: 1.2;
-}
-
-.budget-side .button-stack .btn :deep(.v-btn__content) {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-align: center;
 }
 
 .budget-total-label {
@@ -323,7 +236,7 @@ function decide() {
     gap: 10px;
 }
 
-.budget-side .budget-action-grid .btn {
+.budget-side .button-stack.budget-action-grid .btn {
     padding-inline: 8px;
     font-size: .875rem;
 }
@@ -332,46 +245,6 @@ function decide() {
     font-size: clamp(1.2rem, 1.7vw, 1.5rem);
     font-weight: 700;
     line-height: 1.25;
-}
-
-.client-budget :deep(.page-title h1) {
-    font-size: clamp(1.7rem, 2.6vw, 2.15rem);
-    line-height: 1.18;
-}
-
-.client-budget :deep(.page-title > div > p:last-child) {
-    margin-top: 6px;
-}
-
-.budget-state {
-    display: flex;
-    gap: 14px;
-    margin: 24px 0;
-    padding: 20px;
-    border: 1px solid #1f6f7f33;
-    border-radius: 14px;
-    background: #f5f9fa;
-}
-
-.budget-state--rejected {
-    /* El estado se distingue con la paleta institucional sin competir con el motivo escrito. */
-    border-color: #1f6f7f66;
-    border-left: 4px solid #1f6f7f;
-    background: #eef6f7;
-}
-
-.budget-state--rejected > .icon {
-    color: #1f6f7f;
-}
-
-.budget-state--draft {
-    border-color: #c9dce2;
-    border-left: 4px solid #153b64;
-    background: #f5f9fa;
-}
-
-.budget-state--draft > .icon {
-    color: #153b64;
 }
 
 .rejection-reason {
@@ -411,29 +284,6 @@ function decide() {
 
 .rejection-reason-empty {
     font-style: italic;
-}
-
-.budget-state > .icon {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 26px;
-    color: #1f6f7f;
-}
-
-.budget-state strong {
-    font-size: 1rem;
-}
-
-.budget-state p {
-    margin: 6px 0 0;
-}
-
-.budget-state .preserve-lines {
-    overflow-wrap: anywhere;
-}
-
-.budget-state .btn {
-    margin-top: 14px;
 }
 
 .budget-amount {
@@ -494,30 +344,7 @@ function decide() {
     outline-offset: 3px;
 }
 
-@media (max-width: 950px) {
-    .client-budget-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .budget-side {
-        position: static;
-    }
-}
-
 @media (max-width: 600px) {
-    .budget-state {
-        padding: 16px;
-    }
-
-    .budget-document-stage :deep(.document-heading),
-    .budget-document-stage :deep(.document-content) {
-        padding: 16px;
-    }
-
-    .budget-document-stage :deep(.document-conditions) {
-        padding: 14px 16px;
-    }
-
     .budget-action-grid {
         grid-template-columns: minmax(0, 1fr);
     }

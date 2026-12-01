@@ -1,6 +1,6 @@
 <script setup>
 import {computed} from 'vue';
-import BrandLogo from '../Brand/BrandLogo.vue';
+import HojaDocumento from '../Documentos/HojaDocumento.vue';
 import I from '../UI/AppIcon.vue';
 import {date, money} from '../../support/formatters';
 
@@ -22,29 +22,30 @@ const mostrarCantidad = computed(() => !props.estimacion && (props.budget.items 
 const tax = computed(() => Math.round((Number(props.budget.total ?? 0) - Number(props.budget.subtotal ?? 0)) * 100) / 100);
 const scope = description => String(description ?? '').split('\n').slice(1).join('\n');
 const concept = description => String(description ?? '').split('\n')[0] || 'Servicio por definir';
+// La estimación y la muestra se identifican con su etiqueta; la numeración PRE pertenece al presupuesto.
+const identificacion = computed(() => {
+    if (props.estimacion) return props.estimacion.identificacion || 'Vista previa en vivo';
+    if (props.example) return 'Propuesta de ejemplo';
+    const folio = props.budget.budget_id ? 'PRE-' + props.budget.budget_id : 'Borrador';
+    return folio + ' · Versión ' + (props.budget.version_number ?? 1);
+});
 </script>
 <template>
-    <article :class="{ 'budget-document-compact': compact, 'documento-estimacion': estimacion,
+    <HojaDocumento :class="{ 'documento-estimacion': estimacion,
                  'documento-asistente': vistaAsistente || estimacion }"
-             class="budget-document">
-        <header class="document-heading">
-            <BrandLogo :with-slogan="false" variant="white"/>
-            <div>
-                <p class="document-label">{{ estimacion ? 'Estimación' : 'Presupuesto' }}</p>
-                <!-- La estimación en curso y la muestra pública se identifican sin numeración oficial. -->
-                <p v-if="estimacion" class="document-number">{{
-                        estimacion.identificacion || 'Vista previa en vivo'
-                    }}</p>
-                <p v-else-if="example" class="document-number">Propuesta de ejemplo</p>
-                <p v-else class="document-number">{{ budget.budget_id ? 'PRE-' + budget.budget_id : 'Borrador' }} ·
-                    Versión
-                    {{ budget.version_number ?? 1 }}</p>
-            </div>
-        </header>
-        <div v-if="estimacion" class="document-dates">Importes orientativos</div>
-        <div v-else class="document-dates"><span><I name="clock"/>Fecha: {{
-                date(budget.sent_at ?? budget.created_at ?? new Date().toISOString())
-            }}</span><span>Válido hasta: {{ date(budget.valid_until) }}</span></div>
+                  :compacto="compact" :identificacion="identificacion" :tipo="estimacion ? 'Estimación' : 'Presupuesto'">
+        <template #fechas>
+            <template v-if="estimacion">
+                <span v-if="estimacion.fecha"><I name="clock"/>Calculada el {{ date(estimacion.fecha) }}</span>
+                Importes orientativos
+            </template>
+            <template v-else>
+                <span><I name="clock"/>Fecha: {{
+                        date(budget.sent_at ?? budget.created_at ?? new Date().toISOString())
+                    }}</span>
+                <span>Válido hasta: {{ date(budget.valid_until) }}</span>
+            </template>
+        </template>
         <slot v-if="estimacion" name="estado-estimacion"/>
         <div class="document-content">
             <component :is="estimacion ? 'h3' : 'h2'" class="document-title">{{
@@ -164,6 +165,7 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
             <p v-if="!estimacion && pending" class="document-warning">Hay servicios pendientes de cotizar. El total se
                 completará al
                 definir sus precios.</p>
+            <slot name="respuestas"/>
         </div>
         <!-- La landing resume las condiciones; las vistas de trabajo conservan el documento completo. -->
         <section v-if="estimacion" class="document-conditions document-conditions-summary">
@@ -203,155 +205,9 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
             <template v-if="issuer?.email"> · {{ issuer.email }}</template>
             <template v-if="issuer?.phone"> · {{ issuer.phone }}</template>
         </footer>
-    </article>
+    </HojaDocumento>
 </template>
 <style scoped>
-/* El documento organiza marca, partes, conceptos y totales con la paleta de Synaux. */
-.budget-document {
-    container-type: inline-size;
-    background: #fff;
-    color: #153b64;
-    border: 1px solid #1f6f7f33;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-.document-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 24px;
-    background: #153b64;
-    color: #fff;
-}
-
-.document-heading :deep(.brand-logo) {
-    width: 100px;
-    height: auto;
-    flex-shrink: 0;
-}
-
-/* El encabezado mantiene contraste incluso dentro de páginas con estilos de párrafo propios. */
-.budget-document .document-heading p {
-    color: #fff;
-}
-
-.document-heading > div {
-    text-align: right;
-    min-width: 0;
-}
-
-.document-label {
-    margin: 0 0 8px;
-    text-transform: uppercase;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.45rem;
-    font-weight: 700;
-}
-
-.document-number {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: #ffffff1f;
-    margin: 0;
-    font-size: .8rem;
-}
-
-.document-dates {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 20px;
-    justify-content: space-between;
-    padding: 12px 24px;
-    background: #1f6f7f;
-    color: white;
-    font-size: .8rem;
-}
-
-.document-dates span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.document-dates .icon {
-    width: 16px;
-    height: 16px;
-}
-
-.document-content {
-    padding: 24px;
-}
-
-.document-title {
-    margin: 0 0 20px;
-    font-size: 1.25rem;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-}
-
-.document-parties {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 28px;
-}
-
-.document-parties section {
-    background: #f5f9fa;
-    border: 1px solid #1f6f7f1f;
-    border-radius: 8px;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-}
-
-.document-parties h3 {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
-    padding: 10px 12px;
-    border-bottom: 1px solid #1f6f7f1f;
-    font-size: .75rem;
-    text-transform: uppercase;
-}
-
-.document-parties .icon {
-    width: 14px;
-    height: 14px;
-}
-
-.party-content {
-    padding: 12px;
-    font-size: .85rem;
-}
-
-.party-content p {
-    margin: 4px 0 0;
-    color: #446075;
-}
-
-.party-content p:empty {
-    display: none;
-}
-
-.document-section-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 12px;
-    font-size: .85rem;
-    color: #1f6f7f;
-    text-transform: uppercase;
-}
-
-.document-section-title .icon {
-    width: 18px;
-    height: 18px;
-}
-
 .document-items {
     border: 1px solid #1f6f7f22;
     border-radius: 8px;
@@ -499,30 +355,6 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
 }
 
 /* La muestra pública prioriza conceptos, IVA y total sin reducir la legibilidad ni agregar scroll. */
-.budget-document-compact .document-heading {
-    padding: 14px 16px;
-    gap: 12px;
-}
-
-.budget-document-compact .document-heading :deep(.brand-logo) {
-    width: 64px;
-}
-
-.budget-document-compact .document-label {
-    font-size: 1.15rem;
-    margin-bottom: 4px;
-}
-
-.budget-document-compact .document-number {
-    font-size: .75rem;
-}
-
-.budget-document-compact .document-dates {
-    padding: 8px 16px;
-    gap: 6px 12px;
-    font-size: .75rem;
-}
-
 .budget-document-compact .document-content {
     padding: 16px;
 }
@@ -664,32 +496,6 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .document-heading {
-        padding: 18px;
-        gap: 12px;
-    }
-
-    .document-label {
-        font-size: 1.1rem;
-    }
-
-    .document-content {
-        padding: 16px;
-    }
-
-    .document-dates {
-        padding-inline: 16px;
-    }
-
-    .document-parties {
-        gap: 8px;
-    }
-
-    .party-content {
-        padding: 10px;
-        font-size: .8rem;
-    }
-
     .document-conditions {
         padding: 16px;
     }
@@ -707,9 +513,4 @@ const concept = description => String(description ?? '').split('\n')[0] || 'Serv
     min-width: 0;
 }
 
-@container (max-width: 320px) {
-    .document-parties {
-        grid-template-columns: 1fr;
-    }
-}
 </style>

@@ -51,7 +51,8 @@ const administration = computed(() => [
     {title: 'Catálogo', items: [['Servicios', 'servicios', 'grid'], ['Categorías', 'categorias', 'tag']]},
     {
         title: 'Precios',
-        items: [['Cotización CCL', 'tarifario', 'calculator'], ['Adicionales compartidos', 'adicionales-compartidos', 'receipt'], ['Referencias tarifarias', 'referencias-tarifarias', 'file']]
+        // Referencias tarifarias conserva su ruta administrativa para volver a incorporarla al menú más adelante.
+        items: [['Cotización CCL', 'tarifario', 'calculator'], ['Adicionales compartidos', 'adicionales-compartidos', 'receipt']]
     },
     ...(page.props.preview ? [] : [{
         title: 'Organización',

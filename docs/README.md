@@ -12,8 +12,8 @@ expresamente.
 - [Caso demostrativo LiliTech](casos/lilitech.md): carga idempotente local de tienda online, estimación, dos versiones
   de presupuesto y proyecto inicial.
 - [Motor de estimación](motor-de-estimacion.md): arquitectura, cálculo, endpoints y snapshots.
-- [Presentación económica](motor-de-estimacion.md#presentación-común-del-documento): documento del estimador y Gestión,
-  y vista técnica del simulador administrativo en una columna.
+- La [presentación común del documento](motor-de-estimacion.md#presentación-común-del-documento) cubre los detalles de
+  solicitud, estimación y presupuesto, además de las hojas del estimador y del simulador.
 - [Capturas de los asistentes](capturas/asistentes-ancho-completo/README.md): verificación de ancho fluido, proporción
   55/45 y visor móvil.
 - [Estimador del cliente](guia-del-cliente.md#catálogo-y-estimación--implementado) — Ancho fluido, formulario en una

@@ -2,6 +2,16 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## Detalles documentales y menú de Precios — 01/12/2026
+
+Implementado. Los detalles de solicitud enviada y estimación guardada comparten el membrete, el marco y el panel
+lateral del presupuesto. La estimación muestra sus importes y respuestas guardados. El menú de Administración
+oculta temporalmente Referencias tarifarias. La ruta directa mantiene su permiso administrativo.
+
+Pasaron la compilación Vite y 56 pruebas PHP de solicitudes, estimaciones, presupuestos, proyectos e importación.
+Se verificaron en Edge los tres detalles a 320, 390 y 1440 px, la estimación parcial, las acciones y el menú.
+La suite general de frontend conserva las cuatro fallas previas del estimador.
+
 ## Separadores de la tarjeta Equipo — 01/12/2026
 
 Implementado. En **Datos de la organización**, el encabezado de Equipo aporta el primer separador y las filas

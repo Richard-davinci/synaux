@@ -84,7 +84,8 @@ la misma fuente/versión se rechaza: hay que crear una versión nueva.
 
 Después de autorizar y aplicar la migración nueva:
 
-1. Abrir **Administración → Precios → Referencias tarifarias**.
+1. Abrir `/admin/referencias-tarifarias` con una cuenta administradora. El acceso del menú Precios está oculto desde el
+   01/12/2026.
 2. Elegir **Importar archivo** y seleccionar el JSON.
 3. Pulsar **Previsualizar archivo**. Todavía no se escriben referencias.
 4. Revisar fuente, versión, cantidades, precios, conversiones y errores identificados por fila/ID. Los registros

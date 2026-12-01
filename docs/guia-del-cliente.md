@@ -1,6 +1,6 @@
 # Guía del cliente
 
-Actualizado: 29 de noviembre de 2026.
+Actualizado: 1 de diciembre de 2026.
 
 ## Catálogo y estimación — implementado
 
@@ -29,9 +29,13 @@ configurar su origen administrativo.
 
 ## Solicitud y presupuesto — implementado
 
-En Mi espacio podés consultar tus estimaciones y solicitudes. Gestión revisa el pedido, prepara y envía una versión del
-presupuesto. Revisá alcance, importe, moneda, vigencia, plazo, plan de pago y condiciones. Podés descargar PDF y
-consultar versiones conservadas.
+En **Mi espacio**, el detalle de una solicitud enviada muestra una hoja con su número, fechas, contacto, servicio y
+respuestas. Desde el panel lateral podés consultar presupuestos o cerrar un pedido abierto. El detalle de una
+estimación guardada presenta los importes orientativos, las respuestas y la fecha del cálculo. Podés continuar con la
+solicitud desde esa vista.
+
+Gestión revisa el pedido, prepara y envía una versión del presupuesto. Revisá alcance, importe, moneda, vigencia,
+plazo, plan de pago y condiciones. Podés descargar el PDF del presupuesto y consultar versiones conservadas.
 
 Solo se acepta la versión vigente enviada. Para rechazar indicá el motivo y confirmá. Una aceptación crea un único
 proyecto pendiente ligado a esa versión y conserva sus condiciones; no significa que el trabajo ya haya comenzado.
