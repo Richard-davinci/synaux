@@ -2,9 +2,9 @@
 import {computed, ref, watch} from 'vue';
 import {router, useForm} from '@inertiajs/vue3';
 import ServicePicker from '../../Components/Catalog/ServicePicker.vue';
+import TarjetasTipoCliente from '../../Components/Catalog/TarjetasTipoCliente.vue';
 import B from '../../Components/UI/AppButton.vue';
 import F from '../../Components/UI/FormField.vue';
-import SelectorSegmentado from '../../Components/UI/SelectorSegmentado.vue';
 import T from '../../Components/UI/PageTitle.vue';
 import ServiceReference from '../../Components/Estimates/ServiceReference.vue';
 import EstimateResult from '../../Components/Estimates/EstimateResult.vue';
@@ -18,6 +18,8 @@ import {claveTipoCliente, esSelectorTipoCliente, referenciaPorTipoCliente} from 
 const props = defineProps({data: {type: Object, required: true}});
 const submit = useSubmit();
 const step = ref(props.data.step ?? 1);
+// Una sola selección de moneda acompaña las tarjetas, la vista previa y el resultado calculado.
+const monedaVista = ref('');
 const service = ref(props.data.selected?.id ?? props.data.pending?.service?.id ?? 'sitio-institucional');
 const selectedService = computed(() => props.data.services.find(item => item.id === service.value));
 const initial = {
@@ -53,6 +55,7 @@ const currentReference = computed(() => {
     const clave = claveTipoCliente(props.data.questions ?? [], question => form.answers[question.id]);
     return referenciaPorTipoCliente(reference, clave);
 });
+const referenciaCompleta = computed(() => props.data.references?.[service.value] ?? null);
 
 // Los resúmenes toleran opciones históricas retiradas y respuestas todavía incompletas.
 function answerLabel(question) {
@@ -145,9 +148,10 @@ function save(toRequest) {
                             <small v-if="form.errors['answers.' + question.id]" class="error"
                                    role="alert">{{ form.errors['answers.' + question.id] }}</small>
                         </fieldset>
-                        <SelectorSegmentado v-else-if="esSelectorTipoCliente(question)"
+                        <TarjetasTipoCliente v-else-if="esSelectorTipoCliente(question)"
                                             v-model="form.answers[question.id]" :error="form.errors['answers.' + question.id]"
-                                            :label="question.question" :options="question.options"/>
+                                            v-model:moneda="monedaVista" :pregunta="question"
+                                            :referencia="referenciaCompleta ?? {}"/>
                         <F v-else v-model="form.answers[question.id]" :error="form.errors['answers.' + question.id]"
                            :label="question.question"
                            :max="question.input_type === 'number' ? 10000 : undefined"
@@ -190,17 +194,19 @@ function save(toRequest) {
             </div>
 
             <aside class="estimator-reference">
-                <PrevisualizacionCliente v-if="step === 2 || step === 3" :error="live.error" :loading="live.loading"
+                <PrevisualizacionCliente v-if="step === 2 || step === 3" v-model:moneda-vista="monedaVista"
+                                         :error="live.error" :loading="live.loading"
                                          :preview="live.result" :requested="live.requested"
                                          empty-message="Completá las respuestas para actualizar el importe."/>
-                <ServiceReference v-else :reference="currentReference" :service="selectedService"/>
+                <ServiceReference v-else v-model:moneda-vista="monedaVista" :reference="currentReference" :service="selectedService"/>
                 <v-card v-if="!selectedService" class="card reference-empty"><h3>Referencia del servicio</h3>
                     <p>Elegí un servicio para ver su alcance y la referencia de precio disponible.</p></v-card>
                 <p class="estimate-note">Podés revisar los datos antes de enviar una solicitud a synaux.</p>
             </aside>
         </div>
 
-        <EstimateResult v-else-if="data.pending" :preview="Boolean(data.preview)" :result="data.pending"
+        <EstimateResult v-else-if="data.pending" v-model:moneda-vista="monedaVista"
+                        :preview="Boolean(data.preview)" :result="data.pending"
                         show-deliverables>
             <template v-if="$page.props.auth || data.preview">
                 <B :disabled="saveForm.processing" arrow @click="save(true)">Continuar con la solicitud</B>

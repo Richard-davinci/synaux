@@ -377,10 +377,12 @@ cero, y al volver a Con IVA se restaura la última tasa elegida. Al editar, se c
 cero. `DocumentoPresupuesto.vue` y el resumen leen el mismo `budgets.tax_rate`, así que la selección llega al subtotal,
 al IVA y al total del presupuesto emitido. Esta configuración no altera el cálculo orientativo sin IVA explicado arriba.
 
-`SelectorMonedaEstimacion.vue` y `monedaEstimacion.js` aplican la vista ARS/USD a las referencias, vistas previas,
-resultados guardados y sus renglones usando el CCL de la respuesta o snapshot. Si no hay CCL, se conserva la moneda de
-origen y no se habilita la conversión. Las estimaciones muestran explícitamente que no incluyen IVA y que se define en
-el presupuesto formal.
+`SelectorMonedaEstimacion.vue` y `monedaEstimacion.js` aplican la vista ARS/USD a las tarjetas de Particular/PyME/Empresa,
+los adicionales, las vistas previas y el documento de las estimaciones nuevas y solicitudes. El estado de moneda se
+comparte desde el formulario y convierte cada importe con el CCL de la respuesta o referencia. El selector se presenta
+debajo de las opciones de tipo de cliente; el resumen y la hoja siguen esa elección y muestran una sola moneda. Si no
+hay CCL, se conserva la moneda de origen y el selector no se habilita. La vista de estimaciones guardadas conserva su
+selector propio. Las estimaciones muestran explícitamente que no incluyen IVA y que se define en el presupuesto formal.
 
 El segmento Particular/PyME/Empresa es obligatorio en las estimaciones confirmadas: el control de radio bloquea el avance
 del formulario y `ServiceCatalog::calculate` devuelve un error si falta la respuesta. Las previsualizaciones pueden

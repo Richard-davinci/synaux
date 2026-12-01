@@ -7,8 +7,9 @@ Actualizado: 1 de diciembre de 2026.
 Las pestañas del navegador muestran el símbolo de synaux.
 
 1. Abrí `/plataforma`, filtrá servicios y consultá su ficha en `/servicios/{slug}`.
-2. Revisá prestaciones incluidas, exclusiones y condiciones. Elegí tu tipo de cliente y moneda de visualización en pesos
-   o dólares; se muestra el importe en la moneda seleccionada.
+2. Revisá prestaciones incluidas, exclusiones y condiciones. En la estimación, elegí Particular, PyME o Empresa y,
+   justo debajo de esas opciones, la moneda de visualización en pesos o dólares. Los precios de las tres tarjetas y el
+   documento de estimación se actualizan juntos.
 3. Iniciá la estimación. En Servicios, respondé las preguntas activas. Las condicionales aparecen cuando corresponde;
    cambiar una respuesta elimina el impacto de las preguntas ocultas. Elegí obligatoriamente Particular, PyME o Empresa
    antes de continuar.
@@ -42,8 +43,9 @@ Gestión revisa el pedido, prepara y envía una versión del presupuesto. Revis�
 plazo, plan de pago y condiciones. Podés descargar el PDF del presupuesto, que usa el mismo membrete y secciones de
 la vista en pantalla, y consultar versiones conservadas.
 
-En las vistas de estimación podés alternar entre pesos y dólares cuando el cálculo guarda una cotización CCL. Se muestra
-una sola moneda por vez. La estimación no incluye IVA; se define en el presupuesto formal.
+En una estimación nueva o una solicitud, el selector de moneda está debajo de Particular/PyME/Empresa. Cambiarlo
+actualiza las tres tarjetas, los adicionales y el resumen/documento en vivo; se muestra una sola moneda por vez cuando
+el cálculo tiene una cotización CCL. La estimación no incluye IVA; se define en el presupuesto formal.
 
 Al preparar un presupuesto, Gestión elige **Con IVA** o **Sin IVA** desde el primer paso. Los presupuestos nuevos
 comienzan con IVA del 21 %, cuya tasa se puede editar; la elección y la tasa se reflejan en el subtotal, el IVA y el
@@ -117,12 +119,12 @@ conservar la legibilidad.
 El estimador ocupa todo el ancho disponible, con 16 px de margen interior por lado en pantallas chicas y 24 px desde los
 960 px. Podés abrir la misma vista desde `/estimador` y `/solicitudes/nueva`. Los campos de los tres pasos se organizan
 en una sola columna; en escritorio, el documento permanece a la derecha. Particular, PyME y Empresa muestran su precio
-orientativo en pesos o dólares cuando hay CCL y descripción, con la tarjeta elegida identificada. Son las referencias
-publicadas del servicio seleccionado; al cambiar de servicio cambian las tarjetas. Si falta un precio, indican **A
-cotizar**; un cero explícito se conserva.
+orientativo en la moneda elegida debajo de esas tarjetas cuando hay CCL y descripción, con la tarjeta elegida identificada.
+El selector también actualiza las referencias publicadas y el documento; al cambiar de servicio cambian las tarjetas.
+Si falta un precio, indican **A cotizar**; un cero explícito se conserva.
 
 Formulario y documento se distribuyen en proporción 55/45, descontando la separación. La hoja conserva el diseño
-anterior con encabezado azul, logo original y desglose recibido; permite alternar entre pesos y dólares cuando tiene
+anterior con encabezado azul, logo original y desglose recibido; refleja la moneda elegida en las tarjetas cuando tiene
 CCL disponible, mostrando una sola moneda. Solo se desplaza la página o, al abrir el documento móvil, la pantalla
 completa del visor. El simulador administrativo mantiene su vista y ancho anteriores.
 

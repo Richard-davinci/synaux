@@ -35,6 +35,8 @@ watch(step, async () => {
 // El adicional abierto se conserva al volver al paso de servicios o recibir errores.
 const expandedExtra = ref(null);
 const pricingChanged = ref(false);
+// La moneda se elige en las tarjetas del cliente y se comparte con el documento y sus importes.
+const monedaVista = ref('');
 
 // Los datos de contacto se confirman en el mismo paso en que se envía la solicitud.
 const labels = ['Servicios', 'Proyecto', 'Confirmar y enviar'];
@@ -216,7 +218,8 @@ function save(publish) {
         <AsistenteEconomico titulo="Estimación del proyecto">
             <template #documento>
                 <RequestSummary :estimacion-guardada="estimate" :extra-name="extraName" :form="form"
-                                :issuer="data.requestIssuer" :pricing="pricing" :selected-service="selectedService"/>
+                                v-model:moneda-vista="monedaVista" :issuer="data.requestIssuer" :pricing="pricing"
+                                :selected-service="selectedService"/>
             </template>
             <template #formulario="{activador}">
                 <v-card class="card request-card">
@@ -240,7 +243,8 @@ function save(publish) {
                             </div>
                             <ServicePicker v-else v-model="form.service_id" :disabled="!!form.estimate_id"
                                            :error="form.errors.service_id" :services="data.services"/>
-                            <RequestQuestions v-if="!estimate" v-model="form.answers" :errors="form.errors"
+                            <RequestQuestions v-if="!estimate" v-model="form.answers" v-model:moneda-vista="monedaVista"
+                                              :errors="form.errors"
                                               :questions="questions" :referencia-precios="data.references?.[selectedService?.id]"
                                               prefix="answers."/>
                             <section v-if="estimateAnswers.length" class="request-answers"><h3>Respuestas de tu
@@ -252,11 +256,15 @@ function save(publish) {
                                     </div>
                                 </dl>
                             </section>
-                            <AdditionalServices v-model:expanded="expandedExtra" :additional-prices="pricing.additionalPrices" :extra-name="extraName"
+                            <AdditionalServices v-model:expanded="expandedExtra" v-model:moneda-vista="monedaVista"
+                                                :additional-prices="pricing.additionalPrices" :extra-name="extraName"
                                                 :extra-questions="extraQuestions"
                                                 :extras="extras"
+                                                :references="data.references"
                                                 :form="form" :initial-extra-answers="initialExtraAnswers"
-                                                :summary-currency="pricing.summaryCurrency"/>
+                                                :summary-currency="pricing.summaryCurrency"
+                                                :ccl="pricing.livePreview?.ccl?.valor ?? estimate?.ccl_rate_snapshot
+                                                    ?? pricing.reference?.ccl_rate"/>
                         </template>
                         <template v-else-if="step === 2">
                             <F v-model="form.title" :error="form.errors.title"

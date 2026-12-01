@@ -1,8 +1,10 @@
 <script setup>
 import {computed} from 'vue';
 import SelectorSegmentado from '../UI/SelectorSegmentado.vue';
+import SelectorMonedaEstimacion from '../Estimates/SelectorMonedaEstimacion.vue';
 import I from '../UI/AppIcon.vue';
 import {money} from '../../support/formatters';
+import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 
 // Las tarjetas presentan referencias ya publicadas; el formulario sigue enviando el ID original de la opción.
 const props = defineProps({
@@ -11,6 +13,7 @@ const props = defineProps({
     error: String
 });
 const seleccion = defineModel({type: [String, Number], default: ''});
+const monedaVista = defineModel('moneda', {type: String, default: ''});
 const descripciones = {
     particular: 'Personas y entidades sin fines de lucro',
     pyme: 'PyMEs e instituciones',
@@ -18,31 +21,44 @@ const descripciones = {
 };
 const definido = valor => valor != null && valor !== '' && Number.isFinite(Number(valor));
 const rango = (min, max, moneda) => money(min, moneda) + (Number(min) === Number(max) ? '' : ' – ' + money(max, moneda));
+const monedaEfectiva = computed(() => {
+    const origen = props.referencia.currency;
+    const destino = monedaVista.value || origen;
+    return origen === destino || Number(props.referencia.ccl_rate) > 0 ? destino : origen;
+});
 
-// La clave estable vincula cada opción con su segmento. Un faltante se muestra a cotizar y un cero explícito se conserva.
+// Cada tarjeta convierte su segmento con el CCL publicado y conserva la moneda original si no hay conversión válida.
 const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opcion => {
     const segmento = props.referencia.segments?.find(item => item.key === opcion.clave_segmento);
-    const moneda = props.referencia.currency;
-    if (!segmento || !moneda || !definido(segmento.min) || !definido(segmento.max)) return [opcion.id, {importe: 'A cotizar'}];
+    const origen = props.referencia.currency;
+    if (!segmento || !origen || !definido(segmento.min) || !definido(segmento.max)) return [opcion.id, {importe: 'A cotizar'}];
+    const convertido = convertirRangoEstimado(segmento.min, segmento.max, origen, monedaEfectiva.value,
+        props.referencia.ccl_rate);
+    const moneda = convertido ? monedaEfectiva.value : origen;
     return [opcion.id, {
-        importe: rango(segmento.min, segmento.max, moneda),
+        importe: rango(convertido?.min ?? segmento.min, convertido?.max ?? segmento.max, moneda),
     }];
 })));
 </script>
 
 <template>
-    <SelectorSegmentado v-model="seleccion" :error="error" :label="pregunta.question"
-                        :options="pregunta.options" :required="true" tarjetas>
-        <template #opcion="{opcion, seleccionada}">
-            <span class="tarjeta-tipo-cliente">
-                <span class="tarjeta-tipo-titulo">{{ opcion.label }}<I v-if="seleccionada" aria-hidden="true"
-                                                                       name="check"/></span>
-                <strong class="tarjeta-tipo-precio">{{ precios[opcion.id].importe }}</strong>
-                <span v-if="descripciones[opcion.clave_segmento]"
-                      class="tarjeta-tipo-nota">{{ descripciones[opcion.clave_segmento] }}</span>
-            </span>
-        </template>
-    </SelectorSegmentado>
+    <div class="tipo-cliente-selector">
+        <SelectorSegmentado v-model="seleccion" :error="error" :label="pregunta.question"
+                            :options="pregunta.options" :required="true" tarjetas>
+            <template #opcion="{opcion, seleccionada}">
+                <span class="tarjeta-tipo-cliente">
+                    <span class="tarjeta-tipo-titulo">{{ opcion.label }}<I v-if="seleccionada" aria-hidden="true"
+                                                                           name="check"/></span>
+                    <strong class="tarjeta-tipo-precio">{{ precios[opcion.id].importe }}</strong>
+                    <span v-if="descripciones[opcion.clave_segmento]"
+                          class="tarjeta-tipo-nota">{{ descripciones[opcion.clave_segmento] }}</span>
+                </span>
+            </template>
+        </SelectorSegmentado>
+        <!-- La moneda queda inmediatamente debajo de Particular, PyME y Empresa y modifica sus importes. -->
+        <SelectorMonedaEstimacion v-model="monedaVista" :ccl="referencia.ccl_rate"
+                                  :moneda-origen="referencia.currency || 'ARS'"/>
+    </div>
     <p v-if="referencia.partial" class="tarjeta-tipo-nota">Precios orientativos con conceptos pendientes de
         cotización.</p>
 </template>
@@ -54,6 +70,12 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
     gap: 6px;
     width: 100%;
     min-width: 0;
+}
+
+.tipo-cliente-selector {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
 }
 
 .tarjeta-tipo-titulo {

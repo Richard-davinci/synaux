@@ -1,24 +1,41 @@
 <script setup>
-import {nextTick, useId} from 'vue';
+import {computed, nextTick, useId} from 'vue';
 import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
 import I from '../UI/AppIcon.vue';
 import RequestQuestions from './PreguntasSolicitud.vue';
 import ServicePicker from '../Catalog/ServicePicker.vue';
 import {money} from '../../support/formatters';
+import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 
 // Se editan las mismas filas del formulario para conservar las respuestas y sus errores.
 const props = defineProps({
     form: {type: Object, required: true},
     extras: {type: Array, required: true},
+    references: {type: Object, default: () => ({})},
     additionalPrices: {type: Array, required: true},
     summaryCurrency: {type: String, required: true},
+    ccl: {type: [String, Number], default: null},
     extraName: {type: Function, required: true},
     extraQuestions: {type: Function, required: true},
     initialExtraAnswers: {type: Function, required: true},
 });
 const expandedExtra = defineModel('expanded', {type: Object});
+const monedaVista = defineModel('monedaVista', {type: String, default: ''});
 const extrasId = useId();
+// El resumen de cada adicional sigue la moneda elegida para el servicio principal con el mismo CCL.
+const monedaEfectiva = computed(() => monedaVista.value || props.summaryCurrency);
+
+function importeAdicional(linea) {
+    const origen = linea?.currency || props.summaryCurrency;
+    if (linea?.min == null || linea?.max == null) return null;
+    const rango = convertirRangoEstimado(linea.min, linea.max, origen, monedaEfectiva.value, props.ccl);
+    return {
+        moneda: rango ? monedaEfectiva.value : origen,
+        min: rango?.min ?? linea.min,
+        max: rango?.max ?? linea.max,
+    };
+}
 // Cada fila conserva su selector al quitar otro adicional, incluso si aún no eligió un servicio.
 const claves = new WeakMap();
 let ultimaClave = 0;
@@ -42,6 +59,12 @@ async function revealExtra(event, item) {
 function extraOptions(index) {
     const used = props.form.additional_services.filter((_, position) => position !== index).map(item => Number(item.service_id));
     return props.extras.filter(item => !used.includes(Number(item.database_id)));
+}
+
+// La tarjeta de tipo de cliente de cada adicional lee la referencia publicada de ese servicio.
+function extraReference(serviceId) {
+    const service = props.extras.find(item => item.database_id == serviceId);
+    return props.references?.[service?.id] ?? {};
 }
 
 function changeExtra(item, serviceId) {
@@ -92,9 +115,9 @@ function removeExtra(item) {
                             {{ expandedExtra === item ? 'Ocultar datos' : 'Editar datos' }} ·
                             <template v-if="additionalPrices[index].priced">
                                 <template v-if="additionalPrices[index].preliminar">Referencia · </template>
-                                {{ money(additionalPrices[index].min, summaryCurrency) }}
-                                <template v-if="additionalPrices[index].max !== additionalPrices[index].min">
-                                    – {{ money(additionalPrices[index].max, summaryCurrency) }}
+                                {{ money(importeAdicional(additionalPrices[index]).min, importeAdicional(additionalPrices[index]).moneda) }}
+                                <template v-if="importeAdicional(additionalPrices[index]).max !== importeAdicional(additionalPrices[index]).min">
+                                    – {{ money(importeAdicional(additionalPrices[index]).max, importeAdicional(additionalPrices[index]).moneda) }}
                                 </template>
                             </template>
                             <template v-else>Pendiente de cotización</template>
@@ -114,7 +137,10 @@ function removeExtra(item) {
                 <fieldset v-if="extraQuestions(item.service_id).length" class="request-extra-questions">
                     <legend>Preguntas de {{ extraName(item.service_id) }}</legend>
                     <RequestQuestions v-model="item.answers" :errors="form.errors"
-                                      :prefix="'additional_services.' + index + '.answers.'" :questions="extraQuestions(item.service_id)"/>
+                                      v-model:moneda-vista="monedaVista"
+                                      :prefix="'additional_services.' + index + '.answers.'"
+                                      :referencia-precios="extraReference(item.service_id)"
+                                      :questions="extraQuestions(item.service_id)"/>
                 </fieldset>
                 <F v-model="item.notes" :error="form.errors['additional_services.' + index + '.notes']" label="Qué necesitás de este servicio (opcional)"
                    maxlength="2000"

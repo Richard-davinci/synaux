@@ -9,7 +9,9 @@ const props = defineProps({
     estimacionGuardada: Object,
     extraName: Function
 });
+// El resumen recibe la misma moneda seleccionada debajo de las tarjetas de cliente del formulario.
+const monedaVista = defineModel('monedaVista', {type: String, default: ''});
 </script>
 <template>
-    <DocumentoEstimacion v-bind="props"/>
+    <DocumentoEstimacion v-model:moneda-vista="monedaVista" v-bind="props"/>
 </template>

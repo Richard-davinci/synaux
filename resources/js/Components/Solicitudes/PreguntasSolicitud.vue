@@ -9,6 +9,8 @@ import {esSelectorTipoCliente} from '../../support/visualizacionPregunta';
 // Las preguntas usan las mismas entradas para el servicio principal y cada adicional.
 const props = defineProps({questions: Array, errors: Object, prefix: String, referenciaPrecios: Object});
 const answers = defineModel({type: Object, required: true});
+// Todas las preguntas de cliente principal y adicionales comparten esta preferencia de visualización.
+const monedaVista = defineModel('monedaVista', {type: String, default: ''});
 const visibles = computed(() => resolverVisibilidad(props.questions ?? [], answers.value));
 // Al ocultarse una pregunta, se borra su respuesta para evitar validaciones y cargos residuales.
 watch(visibles, lista => {
@@ -34,7 +36,7 @@ watch(visibles, lista => {
             <!-- Solo el tipo del servicio principal recibe la referencia publicada; los adicionales heredan su selección. -->
             <TarjetasTipoCliente v-else-if="esSelectorTipoCliente(question)"
                                  v-model="answers[question.id]" :error="errors[prefix + question.id]" :pregunta="question"
-                                 :referencia="referenciaPrecios"/>
+                                 v-model:moneda="monedaVista" :referencia="referenciaPrecios"/>
             <F v-else v-model="answers[question.id]" :error="errors[prefix + question.id]"
                :label="question.question"
                :max="question.input_type === 'number' ? 10000 : undefined" :min="question.input_type === 'number' ? 1 : undefined"

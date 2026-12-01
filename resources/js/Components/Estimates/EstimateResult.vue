@@ -1,7 +1,6 @@
 <script setup>
-import {computed, ref} from 'vue';
+import {computed} from 'vue';
 import {date, money} from '../../support/formatters';
-import SelectorMonedaEstimacion from './SelectorMonedaEstimacion.vue';
 import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 import {renglonesEstimacionGuardada} from '../../support/presentacionEstimacion';
 
@@ -10,17 +9,18 @@ const props = defineProps({
     showDeliverables: Boolean,
     preview: Boolean,
 });
+// El resultado hereda la selección hecha en el paso de tipo de cliente.
+const monedaVista = defineModel('monedaVista', {type: String, default: ''});
 
-const monedaElegida = ref('');
-const monedaVista = computed(() => {
+const monedaEfectiva = computed(() => {
     const origen = props.result.currency;
-    const destino = monedaElegida.value || origen;
+    const destino = monedaVista.value || origen;
     return origen === destino || Number(props.result.ccl_rate) > 0 ? destino : origen;
 });
 
 function priceRange(min, max, currency) {
-    const rango = convertirRangoEstimado(min, max, currency, monedaVista.value, props.result.ccl_rate);
-    const destino = rango ? monedaVista.value : currency;
+    const rango = convertirRangoEstimado(min, max, currency, monedaEfectiva.value, props.result.ccl_rate);
+    const destino = rango ? monedaEfectiva.value : currency;
     const desde = money(rango?.min ?? min, destino);
     return Number(min) === Number(max) ? desde : desde + ' – ' + money(rango?.max ?? max, destino);
 }
@@ -31,14 +31,14 @@ const importeParcial = computed(() => parcial.value
 // El desglose conserva conceptos y rangos históricos, expresados en la moneda elegida para verlos.
 const renglones = computed(() => renglonesEstimacionGuardada({
     baseMin: convertirRangoEstimado(props.result.base_min, props.result.base_max,
-        props.result.currency, monedaVista.value, props.result.ccl_rate)?.min ?? props.result.base_min,
+        props.result.currency, monedaEfectiva.value, props.result.ccl_rate)?.min ?? props.result.base_min,
     baseMax: convertirRangoEstimado(props.result.base_min, props.result.base_max,
-        props.result.currency, monedaVista.value, props.result.ccl_rate)?.max ?? props.result.base_max,
+        props.result.currency, monedaEfectiva.value, props.result.ccl_rate)?.max ?? props.result.base_max,
     items: (props.result.items ?? []).map(item => {
         const rango = convertirRangoEstimado(item.min, item.max, props.result.currency,
-            monedaVista.value, props.result.ccl_rate);
+            monedaEfectiva.value, props.result.ccl_rate);
         return {...item, min: rango?.min ?? item.min, max: rango?.max ?? item.max};
-    }), moneda: monedaVista.value,
+    }), moneda: monedaEfectiva.value,
 }, 'Base del servicio'));
 </script>
 
@@ -50,7 +50,6 @@ const renglones = computed(() => renglonesEstimacionGuardada({
             <h2>{{
                     result.mode === 'manual' ? (importeParcial ? 'Subtotal conocido: ' + importeParcial : 'Preparemos una propuesta para tu proyecto') : priceRange(result.min, result.max, result.currency)
                 }}</h2>
-            <SelectorMonedaEstimacion v-model="monedaElegida" :ccl="result.ccl_rate" :moneda-origen="result.currency"/>
             <p>{{
                     result.mode === 'manual' ? (importeParcial ? 'Este subtotal incluye los importes disponibles. Algunos conceptos requieren revisión profesional; el subtotal no es un total definitivo.' : 'synaux necesita revisar el alcance para definir el importe y los plazos. Podés continuar con la solicitud.') : 'Calculada el ' + date(result.date) + '. El precio y las condiciones finales se confirman en el presupuesto formal.'
                 }}</p>

@@ -1,22 +1,21 @@
 <script setup>
-import {computed, ref} from 'vue';
+import {computed} from 'vue';
 import {date, money} from '../../support/formatters';
-import SelectorMonedaEstimacion from './SelectorMonedaEstimacion.vue';
 import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 
 // Muestra los datos del servicio seleccionado y la referencia inicial publicada por el servidor.
 const props = defineProps({service: Object, reference: Object, saved: Boolean});
-const monedaElegida = ref('');
-const monedaVista = computed(() => {
+const monedaVista = defineModel('monedaVista', {type: String, default: ''});
+const monedaEfectiva = computed(() => {
     const origen = props.reference?.currency || 'ARS';
-    const destino = monedaElegida.value || origen;
+    const destino = monedaVista.value || origen;
     return origen === destino || Number(props.reference?.ccl_rate) > 0 ? destino : origen;
 });
 const importe = computed(() => {
     const reference = props.reference;
     if (!reference) return null;
     return convertirRangoEstimado(reference.min, reference.max, reference.currency,
-        monedaVista.value, reference.ccl_rate) ?? reference;
+        monedaEfectiva.value, reference.ccl_rate) ?? reference;
 });
 </script>
 <template>
@@ -25,16 +24,14 @@ const importe = computed(() => {
             <div><p class="eyebrow">{{ saved ? 'Estimación guardada' : 'Referencia inicial' }}</p>
                 <h3>{{ service.name }}</h3></div>
             <div v-if="reference" class="reference-price">
-                <SelectorMonedaEstimacion v-model="monedaElegida" :ccl="reference.ccl_rate"
-                                          :moneda-origen="reference.currency"/>
-                <strong>{{ money(importe.min, monedaVista) }}
+                <strong>{{ money(importe.min, importe.currency || reference.currency) }}
                     <template v-if="importe.max !== importe.min"> – {{
-                            money(importe.max, monedaVista)
+                            money(importe.max, importe.currency || reference.currency)
                         }}
                     </template>
                 </strong>
                 <span v-if="!saved">{{ reference.segment ? 'Base para ' + reference.segment : 'Base del servicio' }} · {{
-                        monedaVista
+                        importe.currency || reference.currency
                     }}</span>
             </div>
             <strong v-else>Precio a definir al revisar el alcance</strong>

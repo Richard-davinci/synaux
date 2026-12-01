@@ -689,3 +689,14 @@ Commit de cierre **ui: usar el contenedor fluido de Vuetify en el estimador**.
 cuenta. Dentro de Gestión y Administración, el navbar muestra accesos directos a las áreas permitidas y resalta la
 actual. Se retiran esos accesos duplicados del pie del panel lateral y del menú de cuenta privado. La navegación móvil
 mantiene ambos accesos visibles. Sin cambios de permisos, rutas ni datos. Verificación: compilación del frontend.
+
+## Selector de moneda junto al tipo de cliente — 01/12/2026
+
+**Implementado.** En las estimaciones nuevas y solicitudes, el control ARS/USD quedó debajo de las tarjetas Particular,
+PyME y Empresa. Las tarjetas convierten sus precios publicados con el CCL; la misma selección se propaga al resumen,
+los adicionales y el documento en vivo o resultado de estimación. Se quitaron selectores duplicados de la referencia
+inicial, la vista previa y la hoja de solicitud. Si falta CCL, los importes y la interfaz conservan la moneda de origen.
+El editor del presupuesto formal conserva su selección monetaria existente. Sin cambios en el motor ni snapshots.
+Verificación: compilación frontend correcta y árbol de accesibilidad del navegador local confirmó el selector debajo de
+las tres tarjetas; la captura visual no se pudo completar porque la ventana quedó fuera del área capturada. Documentación
+funcional y técnica actualizada. Commit de cierre: **e7443fb**. Sin push.

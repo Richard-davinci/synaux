@@ -1,16 +1,17 @@
 <script setup>
-import {computed, ref} from 'vue';
+import {computed} from 'vue';
 import {money} from '../../support/formatters';
-import SelectorMonedaEstimacion from './SelectorMonedaEstimacion.vue';
 import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 
-defineProps({
+const props = defineProps({
     preview: {type: Object, default: null},
     loading: {type: Boolean, default: false},
     error: {type: String, default: ''},
     requested: {type: Boolean, default: false},
     emptyMessage: {type: String, default: 'Completá las preguntas para actualizar el importe.'},
 });
+// La moneda se decide debajo de las tarjetas de cliente y esta vista solo la refleja.
+const monedaVista = defineModel('monedaVista', {type: String, default: ''});
 
 const estados = {
     listo: 'Estimación completa',
@@ -23,18 +24,17 @@ const estados = {
     error_configuracion: 'El servicio requiere revisión de configuración',
 };
 
-const monedaElegida = ref('');
-const monedaVista = computed(() => {
+const monedaEfectiva = computed(() => {
     const origen = props.preview?.moneda || 'ARS';
-    const destino = monedaElegida.value || origen;
+    const destino = monedaVista.value || origen;
     return origen === destino || Number(props.preview?.ccl?.valor) > 0 ? destino : origen;
 });
 
 // Convierte cada importe mostrado con el CCL del cálculo y conserva la moneda original si no hay conversión válida.
 function importe(min, max, currency = props.preview?.moneda) {
     if (min == null || max == null) return 'A cotizar';
-    const rango = convertirRangoEstimado(min, max, currency, monedaVista.value, props.preview?.ccl?.valor);
-    const destino = rango ? monedaVista.value : currency;
+    const rango = convertirRangoEstimado(min, max, currency, monedaEfectiva.value, props.preview?.ccl?.valor);
+    const destino = rango ? monedaEfectiva.value : currency;
     const desde = money(rango?.min ?? Number(min), destino);
     return Number(min) === Number(max) ? desde : `${desde} – ${money(rango?.max ?? Number(max), destino)}`;
 }
@@ -47,11 +47,7 @@ function importe(min, max, currency = props.preview?.moneda) {
                 <p class="estimate-live-eyebrow">Cálculo del servidor</p>
                 <h3 id="estimate-live-title">Tu estimación</h3>
             </div>
-            <div class="estimate-live-heading-actions">
-                <SelectorMonedaEstimacion v-if="preview" v-model="monedaElegida" :ccl="preview.ccl?.valor"
-                                          :moneda-origen="preview.moneda"/>
-                <span v-if="loading" class="estimate-live-loading" role="status">Actualizando…</span>
-            </div>
+            <span v-if="loading" class="estimate-live-loading" role="status">Actualizando…</span>
         </header>
 
         <p v-if="!requested && !loading" class="estimate-live-empty">{{ emptyMessage }}</p>
@@ -123,7 +119,7 @@ function importe(min, max, currency = props.preview?.moneda) {
             </p>
             <p class="estimate-live-vat">La estimación no incluye IVA. Se definirá en el presupuesto formal.</p>
             <p v-if="preview.version_tarifario" class="estimate-live-tariff">
-                {{ preview.version_tarifario.nombre }} · {{ monedaVista }}
+                {{ preview.version_tarifario.nombre }} · {{ monedaEfectiva }}
             </p>
         </template>
     </section>
@@ -150,13 +146,6 @@ function importe(min, max, currency = props.preview?.moneda) {
     flex-wrap: wrap;
     align-items: center;
     margin-bottom: 14px;
-}
-
-.estimate-live-heading-actions {
-    display: grid;
-    justify-items: end;
-    gap: 6px;
-    margin-left: auto;
 }
 
 .estimate-live-eyebrow {

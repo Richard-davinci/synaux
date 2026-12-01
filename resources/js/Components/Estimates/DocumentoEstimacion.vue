@@ -1,8 +1,7 @@
 <script setup>
-import {computed, ref, watch} from 'vue';
+import {computed} from 'vue';
 import S from '../UI/StatusBadge.vue';
 import DocumentoPresupuesto from '../Presupuestos/DocumentoPresupuesto.vue';
-import SelectorMonedaEstimacion from './SelectorMonedaEstimacion.vue';
 import {referenceLine} from '../../support/calculoPreciosSolicitud';
 import {date} from '../../support/formatters';
 import {convertirRangoEstimado} from '../../support/monedaEstimacion';
@@ -24,14 +23,13 @@ const props = defineProps({
     estimacionGuardada: Object,
     extraName: {type: Function, required: true},
 });
+// El documento de solicitud sigue la moneda elegida en la pregunta de tipo de cliente.
+const monedaElegida = defineModel('monedaVista', {type: String, default: ''});
 
 const tasaCcl = computed(() => props.pricing.livePreview?.ccl?.valor
-    ?? props.estimacionGuardada?.ccl_rate_snapshot ?? null);
+    ?? props.estimacionGuardada?.ccl_rate_snapshot
+    ?? props.pricing.reference?.ccl_rate ?? null);
 const monedaOrigen = computed(() => props.pricing.summaryCurrency);
-const monedaElegida = ref('');
-watch(monedaOrigen, (actual, anterior) => {
-    if (!monedaElegida.value || monedaElegida.value === anterior) monedaElegida.value = actual;
-}, {immediate: true});
 const monedaVista = computed(() => {
     const origen = monedaOrigen.value;
     const destino = monedaElegida.value || origen;
@@ -201,8 +199,6 @@ const estadosDocumento = computed(() => {
                        :etiqueta="etiquetasEstado[estado] ?? 'Revisión pendiente'"
                        :value="pricing.livePreview.completa ? 'enabled' : 'pending'"/>
                 </div>
-                <SelectorMonedaEstimacion v-model="monedaElegida" :ccl="tasaCcl"
-                                          :moneda-origen="monedaOrigen"/>
                 <p v-if="!pricing.livePreview && !pricing.previewLoading && !pricing.previewError">
                     {{
                         estimacionGuardada ? 'Estimación guardada' : simulacion ? 'Elegí las respuestas y calculá la simulación.' : 'Completá las respuestas para actualizar la estimación.'
