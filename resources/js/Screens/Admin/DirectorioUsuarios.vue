@@ -37,6 +37,24 @@ const roles = [
     {value: 'profesional', label: 'Profesional interno'},
 ];
 
+// La confirmación identifica al miembro y envía solo su ID en la ruta.
+const restablecimientoAbierto = ref(false);
+const cuentaRestablecer = ref(null);
+const restablecimiento = useForm({});
+
+function abrirRestablecimiento(user) {
+    cuentaRestablecer.value = user;
+    restablecimiento.clearErrors();
+    restablecimientoAbierto.value = true;
+}
+
+function pedirRestablecimiento() {
+    restablecimiento.post('/admin/usuarios/' + cuentaRestablecer.value.id + '/restablecer-contrasena', {
+        preserveScroll: true,
+        onSuccess: () => restablecimientoAbierto.value = false,
+    });
+}
+
 function editarRol(user) {
     miembro.value = user;
     cambio.resetAndClearErrors();
@@ -238,6 +256,26 @@ function cambiarFilas(valor) {
             </div>
         </SidePanel>
 
+        <!-- El correo guardado queda visible para que Administración confirme la cuenta correcta. -->
+        <SidePanel v-if="esEquipo" v-model="restablecimientoAbierto" :persistent="restablecimiento.processing"
+                   title="Restablecer contraseña">
+            <form v-if="cuentaRestablecer" class="formulario-equipo" @submit.prevent="pedirRestablecimiento">
+                <h2>{{ cuentaRestablecer.name }}</h2>
+                <p class="detalle-activacion">Se generará un enlace para {{ cuentaRestablecer.email }}. La cuenta elegirá
+                    su nueva contraseña desde ese enlace.</p>
+                <p v-if="restablecimiento.errors.restablecimiento" class="error" role="alert">
+                    {{ restablecimiento.errors.restablecimiento }}
+                </p>
+                <div class="user-search-actions">
+                    <B :disabled="restablecimiento.processing" type="submit">
+                        {{ restablecimiento.processing ? 'Enviando…' : 'Enviar enlace' }}
+                    </B>
+                    <B :disabled="restablecimiento.processing" variant="secondary"
+                       @click="restablecimientoAbierto = false">Cancelar</B>
+                </div>
+            </form>
+        </SidePanel>
+
         <!-- Se puede copiar el enlace incluso si el navegador no ofrece el menú nativo de compartir. -->
         <v-card v-if="enlace" aria-labelledby="titulo-enlace" class="card alta-equipo" tag="section">
             <h2 id="titulo-enlace">Enlace para {{ contacto }}</h2>
@@ -272,7 +310,7 @@ function cambiarFilas(valor) {
                     <th scope="col">Usuario</th>
                     <th v-if="esEquipo" scope="col">Rol</th>
                     <th scope="col">Fecha de alta</th>
-                    <th scope="col">Acción</th>
+                    <th scope="col">{{ esEquipo ? 'Acciones' : 'Acción' }}</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -302,6 +340,8 @@ function cambiarFilas(valor) {
                                          @click="prepararEnlace(user)"/>
                             <AccionIcono v-if="esEquipo && !user.is_admin" :etiqueta="'Cambiar rol de ' + user.name" icono="edit"
                                          texto="Cambiar rol" @click="editarRol(user)"/>
+                            <B v-if="esEquipo" :aria-label="'Restablecer contraseña de ' + user.name" :disabled="user.activacion_pendiente"
+                               compact variant="secondary" @click="abrirRestablecimiento(user)">Restablecer contraseña</B>
                         </div>
                     </td>
                 </tr>

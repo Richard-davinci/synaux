@@ -165,6 +165,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/usuarios/equipo', [DirectorioUsuariosController::class, 'guardarMiembro'])->middleware('throttle:10,1,alta-equipo');
         Route::post('/admin/usuarios/{user}/activacion', [DirectorioUsuariosController::class, 'compartirActivacion'])
             ->whereNumber('user')->middleware('throttle:10,1,activacion-equipo');
+        // El restablecimiento del equipo exige el permiso de Administración y limita los envíos.
+        Route::post('/admin/usuarios/{user}/restablecer-contrasena', [DirectorioUsuariosController::class, 'restablecerContrasena'])
+            ->whereNumber('user')->middleware('throttle:6,1,restablecer-equipo');
         Route::patch('/admin/usuarios/{user}/rol', [DirectorioUsuariosController::class, 'cambiarRol'])->whereNumber('user')->middleware('throttle:20,1,rol-equipo');
         Route::delete('/admin/usuarios/{user}/equipo', [DirectorioUsuariosController::class, 'quitarMiembro'])->whereNumber('user')->middleware('throttle:10,1,baja-equipo');
         Route::get('/gestion/clientes', [DirectorioUsuariosController::class, 'clientes'])->name('gestion.clientes.index');

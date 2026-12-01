@@ -19,7 +19,7 @@ expresamente.
 - [Estimador del cliente](guia-del-cliente.md#catálogo-y-estimación--implementado) — Ancho fluido, formulario en una
   columna y tarjetas por tipo de cliente.
 - [Guía del cliente](guia-del-cliente.md): catálogo, estimaciones, solicitudes, presupuestos, pagos y proyectos.
-- [Roles y capacidades](roles-y-capacidades.md): permisos actuales y separación de áreas.
+- [Roles y capacidades](roles-y-capacidades.md): permisos de cada área y recuperación de acceso del equipo.
 - [Reglas del ciclo de proyecto](reglas-del-ciclo-de-proyecto.md): aceptación, equipo, tareas, prioridades, fechas
   límite, pagos, avance y cierre. Incluye el ajuste del checklist a distintos anchos en la sección de prioridades y
   vencimientos.

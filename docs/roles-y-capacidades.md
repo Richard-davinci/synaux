@@ -1,6 +1,6 @@
 # Roles y capacidades en synaux
 
-**Actualizado:** 30 de noviembre de 2026
+**Actualizado:** 1 de diciembre de 2026
 
 **Alcance:** permisos que existen hoy para la organización principal de synaux. Esta referencia describe el
 comportamiento real de las rutas y validaciones, no permisos futuros.
@@ -112,10 +112,17 @@ Desde **Administración** puede:
 - Compartir un enlace de activación de un solo uso que vence a las 48 horas. Si se genera otro, el anterior deja de
   servir.
 - Cambiar el rol de un miembro existente o quitarlo del equipo. El correo no se cambia desde la acción de rol.
+- Usar **Restablecer contraseña** en la fila de un miembro activo y confirmar el correo de destino. La persona elige
+  su nueva contraseña con un enlace de un solo uso que vence en 60 minutos. Mientras la cuenta está pendiente de
+  activación, la acción disponible es compartir su enlace de activación.
 - Consultar el listado del equipo por separado de la cartera de clientes.
 
 La persona recibe una cuenta pendiente de activación; el administrador no define ni conoce su contraseña personal. El
 cliente no se agrega al equipo ni recibe un rol interno.
+
+El POST `/admin/usuarios/{user}/restablecer-contrasena` comprueba el permiso administrativo y la pertenencia al
+equipo de synaux. Usa el correo guardado y el broker de recuperación de Laravel con sus límites de reenvío. Con el
+transporte `log` de desarrollo, el correo se registra localmente.
 
 ### 5. Usar Gestión
 

@@ -4,8 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Organizacion;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -145,6 +148,50 @@ class DirectorioUsuariosTest extends TestCase
         $this->actingAs($admin)->delete('/admin/usuarios/' . $usuario->id . '/equipo')->assertSessionHasNoErrors();
         $this->assertDatabaseMissing('organizacion_miembros', ['user_id' => $usuario->id]);
         $this->assertDatabaseHas('users', ['id' => $usuario->id, 'email' => $alta['email']]);
+    }
+
+    // Solo Administración solicita recuperación para miembros activos; el titular usa el enlace una vez.
+    public function test_administration_sends_a_one_time_password_reset_to_an_active_member(): void
+    {
+        Notification::fake();
+        $organizacion = Organizacion::principal();
+        $admin = User::factory()->create();
+        $supervisor = User::factory()->create();
+        $miembro = User::factory()->create();
+        $pendiente = User::factory()->create(['activacion_pendiente' => true]);
+        $ajeno = User::factory()->create();
+        $organizacion->miembros()->attach([
+            $admin->id => ['rol' => 'administrador'],
+            $supervisor->id => ['rol' => 'supervisor'],
+            $miembro->id => ['rol' => 'profesional'],
+            $pendiente->id => ['rol' => 'profesional'],
+        ]);
+        $listado = '/admin/usuarios?buscar=equipo';
+        $ruta = fn(User $usuario) => "/admin/usuarios/{$usuario->id}/restablecer-contrasena";
+
+        $this->post($ruta($miembro))->assertRedirect('/ingresar');
+        $this->actingAs($supervisor)->post($ruta($miembro))->assertForbidden();
+        $this->actingAs($admin)->from($listado)->post($ruta($ajeno))->assertNotFound();
+        $this->post($ruta($pendiente))->assertRedirect($listado)->assertSessionHasErrors('restablecimiento');
+        Notification::assertNothingSent();
+
+        // Un correo enviado en el formulario nunca cambia el destinatario guardado.
+        $claveAnterior = $miembro->getAuthPassword();
+        $this->post($ruta($miembro), ['email' => $ajeno->email])->assertRedirect($listado)
+            ->assertSessionHasNoErrors()->assertSessionHas('notice');
+        $this->assertSame($claveAnterior, $miembro->fresh()->getAuthPassword());
+        $this->post($ruta($miembro))->assertSessionHasErrors('restablecimiento');
+        Notification::assertCount(1);
+        Notification::assertSentTo($miembro, ResetPassword::class);
+
+        $token = Notification::sent($miembro, ResetPassword::class)->sole()->token;
+        $this->post('/salir');
+        $nuevaClave = 'PruebaDeRestablecimiento2026!';
+        $datos = ['token' => $token, 'email' => $miembro->email, 'password' => $nuevaClave,
+            'password_confirmation' => $nuevaClave];
+        $this->post('/restablecer', $datos)->assertRedirect('/ingresar')->assertSessionHasNoErrors();
+        $this->assertTrue(Hash::check($nuevaClave, $miembro->fresh()->getAuthPassword()));
+        $this->post('/restablecer', $datos)->assertSessionHasErrors('email');
     }
 
     // Una membresía usa el espacio que la emitió y nunca habilita borradores privados de otros usuarios.

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Projects\ProjectQueries;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -161,6 +162,31 @@ class DirectorioUsuariosController extends Controller
         return response()->json([
             'enlace' => rtrim(config('app.url'), '/') . route('cuenta.activar', $token, absolute: false),
         ])->header('Cache-Control', 'private, no-store');
+    }
+
+    // Solo una cuenta activa del equipo recibe el enlace y el destinatario sale de la cuenta guardada.
+    public function restablecerContrasena(User $user)
+    {
+        abort_unless(Organizacion::principal()->miembros()->whereKey($user->id)->exists(), 404);
+
+        $estado = Password::sendResetLink([
+            'id' => $user->id,
+            'email' => $user->email,
+            'activacion_pendiente' => false,
+        ]);
+
+        if ($estado !== Password::RESET_LINK_SENT) {
+            throw ValidationException::withMessages([
+                'restablecimiento' => $estado === Password::RESET_THROTTLED
+                    ? 'Ya se generó un enlace reciente. Esperá un minuto antes de volver a intentarlo.'
+                    : 'Verificá que la cuenta esté activada y actualizá el listado.',
+            ]);
+        }
+
+        // El transporte de prueba guarda el mensaje en el registro y no entrega correos.
+        return back()->with('notice', config('mail.default') === 'log'
+            ? 'El enlace quedó en el registro de correo de prueba.'
+            : 'Enviamos el enlace de restablecimiento al correo de la cuenta.');
     }
 
     // Acepta solamente los tamaños expuestos en la interfaz y conserva veinte como valor inicial.
