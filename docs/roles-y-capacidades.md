@@ -112,7 +112,7 @@ Desde **Administración** puede:
 - Compartir un enlace de activación de un solo uso que vence a las 48 horas. Si se genera otro, el anterior deja de
   servir.
 - Cambiar el rol de un miembro existente o quitarlo del equipo. El correo no se cambia desde la acción de rol.
-- Usar **Restablecer contraseña** en la fila de un miembro activo y confirmar el correo de destino. La persona elige
+- Usar el botón **Restablecer contraseña** en la columna **Acciones** de la fila y confirmar el correo de destino. La persona elige
   su nueva contraseña con un enlace de un solo uso que vence en 60 minutos. Mientras la cuenta está pendiente de
   activación, la acción disponible es compartir su enlace de activación.
 - Consultar el listado del equipo por separado de la cartera de clientes.

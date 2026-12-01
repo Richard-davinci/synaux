@@ -10,7 +10,8 @@ existente de Laravel. Ver [Administrar el equipo](roles-y-capacidades.md#4-admin
 
 Pasaron ocho pruebas de directorio e ingreso (374 aserciones) y la compilación de Vite. En Edge, con una base
 aislada, se verificaron la confirmación en escritorio y móvil, la restricción de reenvío, la entrega al transporte
-`log` y el ingreso con la nueva contraseña. Implementación en el commit `8d1a5ca`.
+`log` y el ingreso con la nueva contraseña. Implementación en el commit `8d1a5ca`. El botón de restablecimiento en
+**Acciones** usa texto visible y el mismo alto que los demás controles de la fila.
 
 ## Ajuste del checklist del proyecto — 01/12/2026
 

@@ -340,8 +340,10 @@ function cambiarFilas(valor) {
                                          @click="prepararEnlace(user)"/>
                             <AccionIcono v-if="esEquipo && !user.is_admin" :etiqueta="'Cambiar rol de ' + user.name" icono="edit"
                                          texto="Cambiar rol" @click="editarRol(user)"/>
-                            <B v-if="esEquipo" :aria-label="'Restablecer contraseña de ' + user.name" :disabled="user.activacion_pendiente"
-                               compact variant="secondary" @click="abrirRestablecimiento(user)">Restablecer contraseña</B>
+                            <!-- El botón con texto identifica el restablecimiento entre las acciones de la fila. -->
+                            <B v-if="esEquipo" :aria-label="'Restablecer contraseña de ' + user.name"
+                               :disabled="user.activacion_pendiente" type="button"
+                               @click="abrirRestablecimiento(user)">Restablecer contraseña</B>
                         </div>
                     </td>
                 </tr>
