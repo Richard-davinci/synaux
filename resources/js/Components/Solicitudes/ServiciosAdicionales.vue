@@ -27,6 +27,8 @@ const tasaIva = defineModel('tasaIva', {type: [String, Number], default: 21});
 const extrasId = useId();
 // El resumen de cada adicional sigue la moneda elegida para el servicio principal con el mismo CCL.
 const monedaEfectiva = computed(() => monedaVista.value || props.summaryCurrency);
+const factorIva = computed(() => incluyeIva.value
+    ? 1 + Math.min(100, Math.max(0, Number(tasaIva.value) || 0)) / 100 : 1);
 
 function importeAdicional(linea) {
     const origen = linea?.currency || props.summaryCurrency;
@@ -34,8 +36,8 @@ function importeAdicional(linea) {
     const rango = convertirRangoEstimado(linea.min, linea.max, origen, monedaEfectiva.value, props.ccl);
     return {
         moneda: rango ? monedaEfectiva.value : origen,
-        min: rango?.min ?? linea.min,
-        max: rango?.max ?? linea.max,
+        min: (rango?.min ?? linea.min) * factorIva.value,
+        max: (rango?.max ?? linea.max) * factorIva.value,
     };
 }
 // Cada fila conserva su selector al quitar otro adicional, incluso si aún no eligió un servicio.
