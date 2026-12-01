@@ -15,7 +15,7 @@ Implementado. La ficha presenta una única descripción junto al título, usando
 como alternativa. El acceso al catálogo se muestra como breadcrumb. La grilla completa primero la columna de
 prestaciones y la alinea con el precio en escritorio; en móvil se mantiene el precio primero. Documentación funcional
 actualizada en [guía del cliente](guia-del-cliente.md#detalle-público-de-un-servicio--01122026). El ícono de categoría
-queda junto a su etiqueta y el título del servicio debajo. Compilación Vite correcta; verificación visual pendiente.
+se retiró; la categoría queda sobre el título del servicio. Compilación Vite correcta; verificación visual pendiente.
 
 ## Presentación de presupuestos — 01/12/2026
 

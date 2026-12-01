@@ -4,7 +4,6 @@ import {computed, ref} from 'vue';
 import B from '../../Components/UI/AppButton.vue';
 import I from '../../Components/UI/AppIcon.vue';
 import {date, money} from '../../support/formatters';
-import {categoryIcons} from './serviceCategoryIcons';
 
 const props = defineProps({data: Object});
 // La ficha usa ambos textos de Administración y muestra una sola vez las descripciones iguales.
@@ -94,12 +93,9 @@ function detailEquivalentText(min, max) {
             <span aria-current="page">{{ selected.name }}</span>
         </nav>
         <header class="service-intro">
-            <!-- El ícono identifica la misma categoría que su etiqueta y deja el nombre del servicio debajo. -->
+            <!-- La categoría funciona como rótulo del servicio, sin un ícono adicional en la ficha. -->
             <div class="service-intro-heading public-page-heading">
-                <div class="service-category-heading">
-                    <I :name="categoryIcons[selected.category] ?? 'folder'" class="editorial-icon"/>
-                    <p class="eyebrow">{{ selected.category }}</p>
-                </div>
+                <p class="eyebrow">{{ selected.category }}</p>
                 <h1>{{ selected.name }}</h1>
                 <p v-if="detailIntro">{{ detailIntro }}</p>
             </div>
@@ -256,22 +252,6 @@ function detailEquivalentText(min, max) {
 
 .service-detail .service-intro :deep(.public-page-heading) {
     margin-bottom: 0;
-}
-
-.service-category-heading {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-}
-
-.service-category-heading :deep(.editorial-icon) {
-    flex-shrink: 0;
-    margin: 0;
-}
-
-.service-category-heading .eyebrow {
-    margin: 0;
 }
 
 .service-detail .service-intro-heading > p {
