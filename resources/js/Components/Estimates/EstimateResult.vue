@@ -1,7 +1,8 @@
 <script setup>
-import {computed} from 'vue';
+import {computed, ref} from 'vue';
 import {date, money} from '../../support/formatters';
-import FuenteCotizacionCcl from '../Catalog/FuenteCotizacionCcl.vue';
+import SelectorMonedaEstimacion from './SelectorMonedaEstimacion.vue';
+import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 import {renglonesEstimacionGuardada} from '../../support/presentacionEstimacion';
 
 const props = defineProps({
@@ -10,23 +11,34 @@ const props = defineProps({
     preview: Boolean,
 });
 
+const monedaElegida = ref('');
+const monedaVista = computed(() => {
+    const origen = props.result.currency;
+    const destino = monedaElegida.value || origen;
+    return origen === destino || Number(props.result.ccl_rate) > 0 ? destino : origen;
+});
+
 function priceRange(min, max, currency) {
-    return Number(min) === Number(max) ? money(min, currency) : money(min, currency) + ' – ' + money(max, currency);
+    const rango = convertirRangoEstimado(min, max, currency, monedaVista.value, props.result.ccl_rate);
+    const destino = rango ? monedaVista.value : currency;
+    const desde = money(rango?.min ?? min, destino);
+    return Number(min) === Number(max) ? desde : desde + ' – ' + money(rango?.max ?? max, destino);
 }
 
-// El equivalente del resultado usa la instantánea del cálculo, incluso al abrirlo más adelante.
-const equivalenteArs = computed(() => {
-    const {mode, currency, ccl_rate, min, max} = props.result;
-    if (mode === 'manual' || currency !== 'USD' || !Number(ccl_rate) || min == null || max == null) return '';
-    return priceRange(Number(min) * Number(ccl_rate), Number(max) * Number(ccl_rate), 'ARS');
-});
 const parcial = computed(() => props.result.pricing_partial ?? null);
 const importeParcial = computed(() => parcial.value
     ? priceRange(parcial.value.min, parcial.value.max, parcial.value.currency) : '');
-// El desglose conserva los conceptos capturados aunque todos estén pendientes de cotización.
+// El desglose conserva conceptos y rangos históricos, expresados en la moneda elegida para verlos.
 const renglones = computed(() => renglonesEstimacionGuardada({
-    baseMin: props.result.base_min, baseMax: props.result.base_max,
-    items: props.result.items, moneda: props.result.currency,
+    baseMin: convertirRangoEstimado(props.result.base_min, props.result.base_max,
+        props.result.currency, monedaVista.value, props.result.ccl_rate)?.min ?? props.result.base_min,
+    baseMax: convertirRangoEstimado(props.result.base_min, props.result.base_max,
+        props.result.currency, monedaVista.value, props.result.ccl_rate)?.max ?? props.result.base_max,
+    items: (props.result.items ?? []).map(item => {
+        const rango = convertirRangoEstimado(item.min, item.max, props.result.currency,
+            monedaVista.value, props.result.ccl_rate);
+        return {...item, min: rango?.min ?? item.min, max: rango?.max ?? item.max};
+    }), moneda: monedaVista.value,
 }, 'Base del servicio'));
 </script>
 
@@ -38,13 +50,11 @@ const renglones = computed(() => renglonesEstimacionGuardada({
             <h2>{{
                     result.mode === 'manual' ? (importeParcial ? 'Subtotal conocido: ' + importeParcial : 'Preparemos una propuesta para tu proyecto') : priceRange(result.min, result.max, result.currency)
                 }}</h2>
-            <p v-if="equivalenteArs" class="estimacion-equivalente">
-                Equivalente en pesos: {{ equivalenteArs }}
-                <FuenteCotizacionCcl :fuente="result.ccl_source"/>
-            </p>
+            <SelectorMonedaEstimacion v-model="monedaElegida" :ccl="result.ccl_rate" :moneda-origen="result.currency"/>
             <p>{{
                     result.mode === 'manual' ? (importeParcial ? 'Este subtotal incluye los importes disponibles. Algunos conceptos requieren revisión profesional; el subtotal no es un total definitivo.' : 'synaux necesita revisar el alcance para definir el importe y los plazos. Podés continuar con la solicitud.') : 'Calculada el ' + date(result.date) + '. El precio y las condiciones finales se confirman en el presupuesto formal.'
                 }}</p>
+            <p class="estimacion-iva">La estimación no incluye IVA. Se definirá en el presupuesto formal.</p>
             <div v-if="result.mode !== 'manual' || importeParcial || renglones.length > 1" class="estimate-lines">
                 <div v-for="(item, index) in renglones" :key="index">
                     <span>{{ item.description.replace('\n', ' · ') }}</span>
@@ -95,12 +105,9 @@ const renglones = computed(() => renglonesEstimacionGuardada({
     overflow-wrap: anywhere;
 }
 
-.estimacion-equivalente {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    align-items: baseline;
+.estimacion-iva {
     color: #446075;
+    font-size: .9rem;
 }
 
 .result-grid :deep(button:focus-visible) {

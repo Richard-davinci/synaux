@@ -1,6 +1,7 @@
 <script setup>
-import {computed} from 'vue';
+import {computed, ref} from 'vue';
 import DeleteEstimateButton from '../../Components/Estimates/DeleteEstimateButton.vue';
+import SelectorMonedaEstimacion from '../../Components/Estimates/SelectorMonedaEstimacion.vue';
 import FuenteCotizacionCcl from '../../Components/Catalog/FuenteCotizacionCcl.vue';
 import AvisoDocumento from '../../Components/Documentos/AvisoDocumento.vue';
 import DetalleDocumental from '../../Components/Documentos/DetalleDocumental.vue';
@@ -8,7 +9,7 @@ import RespuestasDocumento from '../../Components/Documentos/RespuestasDocumento
 import DocumentoPresupuesto from '../../Components/Presupuestos/DocumentoPresupuesto.vue';
 import B from '../../Components/UI/AppButton.vue';
 import T from '../../Components/UI/PageTitle.vue';
-import {equivalenciaCcl} from '../../support/equivalenciaCcl';
+import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 import {importeEstimado, renglonesEstimacionGuardada} from '../../support/presentacionEstimacion';
 
 const props = defineProps({data: {type: Object, required: true}});
@@ -17,14 +18,31 @@ const props = defineProps({data: {type: Object, required: true}});
 const registro = computed(() => props.data.selected);
 const servicio = computed(() => props.data.services?.find(item => item.database_id === registro.value.service_id));
 const manual = computed(() => registro.value.status === 'manual');
+const parcialGuardado = computed(() => registro.value.pricing_partial ?? null);
+const monedaOrigen = computed(() => parcialGuardado.value?.currency ?? registro.value.currency_snapshot ?? 'ARS');
+const monedaElegida = ref('');
+const monedaVista = computed(() => {
+    const origen = monedaOrigen.value;
+    const destino = monedaElegida.value || origen;
+    return origen === destino || Number(registro.value.ccl_rate_snapshot) > 0 ? destino : origen;
+});
 const documento = computed(() => ({
     title: registro.value.summary || servicio.value?.name || 'Tu estimación guardada',
-    items: renglonesEstimacionGuardada({
-        baseMin: registro.value.base_min_snapshot,
-        baseMax: registro.value.base_max_snapshot,
-        items: registro.value.items,
-        moneda: registro.value.currency_snapshot,
-    }, 'Base del servicio'),
+    currency_code: monedaVista.value,
+    items: (() => {
+        const base = convertirRangoEstimado(registro.value.base_min_snapshot, registro.value.base_max_snapshot,
+            registro.value.currency_snapshot, monedaVista.value, registro.value.ccl_rate_snapshot);
+        const items = (registro.value.items ?? []).map(item => {
+            const rango = convertirRangoEstimado(item.min, item.max, registro.value.currency_snapshot,
+                monedaVista.value, registro.value.ccl_rate_snapshot);
+            return {...item, min: rango?.min ?? item.min, max: rango?.max ?? item.max};
+        });
+        return renglonesEstimacionGuardada({
+            baseMin: base?.min ?? registro.value.base_min_snapshot,
+            baseMax: base?.max ?? registro.value.base_max_snapshot,
+            items, moneda: monedaVista.value,
+        }, 'Base del servicio');
+    })(),
 }));
 const estimacion = computed(() => {
     const guardada = registro.value;
@@ -32,22 +50,24 @@ const estimacion = computed(() => {
     const total = !manual.value && guardada.price_min != null && guardada.price_max != null
         ? importeEstimado({min: guardada.price_min, max: guardada.price_max}, moneda) : null;
     const parcial = !total && guardada.pricing_partial;
-    const subtotal = parcial ? importeEstimado(parcial, parcial.currency) : total;
-    const equivalente = total && moneda === 'USD' ? equivalenciaCcl({
-        min: guardada.price_min, max: guardada.price_max, moneda, ccl: guardada.ccl_rate_snapshot,
-    }) : null;
+    const totalConvertido = total ? convertirRangoEstimado(guardada.price_min, guardada.price_max, moneda,
+        monedaVista.value, guardada.ccl_rate_snapshot) : null;
+    const parcialConvertido = parcial ? convertirRangoEstimado(parcial.min, parcial.max, parcial.currency,
+        monedaVista.value, guardada.ccl_rate_snapshot) : null;
+    const importeTotal = totalConvertido ? importeEstimado(totalConvertido, monedaVista.value) : total;
+    const importeParcial = parcialConvertido ? importeEstimado(parcialConvertido, monedaVista.value)
+        : parcial ? importeEstimado(parcial, parcial.currency) : null;
+    const monedaImporte = totalConvertido || parcialConvertido ? monedaVista.value : (parcial?.currency ?? moneda);
     return {
         identificacion: 'EST-' + guardada.id,
         fecha: guardada.created_at,
-        moneda: parcial ? parcial.currency : moneda,
-        subtotal,
-        totalOrientativo: total,
-        importe: subtotal || 'A cotizar',
-        etiqueta: subtotal ? 'Subtotal conocido' : 'Importe orientativo',
-        iva: 'A definir en el presupuesto formal',
-        equivalente: equivalente?.texto,
-        monedaEquivalente: equivalente?.moneda,
-        ccl: equivalente ? guardada.ccl_rate_snapshot : null,
+        moneda: monedaImporte,
+        subtotal: total ? importeTotal : importeParcial,
+        totalOrientativo: importeTotal,
+        importe: (total ? importeTotal : importeParcial) || 'A cotizar',
+        etiqueta: (total ? importeTotal : importeParcial) ? 'Subtotal conocido' : 'Importe orientativo',
+        iva: 'No incluido; se define en el presupuesto formal',
+        ccl: guardada.ccl_rate_snapshot,
         pendientes: parcial ? 'Algunos conceptos requieren cotización. Este importe corresponde al subtotal conocido.' : '',
     };
 });
@@ -65,10 +85,14 @@ const newEstimateHref = computed(() => servicio.value
         <T :title="documento.title"/>
         <AvisoDocumento :titulo="manual ? 'Revisión de alcance' : 'Estimación orientativa'"
                         :texto="manual
-                            ? 'synaux revisará el alcance para definir el importe y los plazos. Podés continuar con la solicitud.'
-                            : 'El precio y las condiciones finales se confirman en el presupuesto formal.'"/>
+                            ? 'synaux revisará el alcance para definir el importe y los plazos. El subtotal no incluye IVA; se define en el presupuesto formal.'
+                            : 'La estimación no incluye IVA. El precio y las condiciones finales se confirman en el presupuesto formal.'"/>
         <DetalleDocumental>
             <DocumentoPresupuesto :budget="documento" :client="{name: $page.props.auth?.name}" :estimacion="estimacion">
+                <template #estado-estimacion>
+                    <SelectorMonedaEstimacion v-model="monedaElegida" :ccl="registro.ccl_rate_snapshot"
+                                              :moneda-origen="monedaOrigen"/>
+                </template>
                 <template #respuestas>
                     <RespuestasDocumento :respuestas="registro.answers"/>
                 </template>

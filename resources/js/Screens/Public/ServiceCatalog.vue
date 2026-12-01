@@ -131,7 +131,7 @@ const clear = () => {
     gap: 1rem;
 }
 
-/* El selector cambia la moneda principal y conserva visible el equivalente calculado con el CCL de la versión. */
+/* El selector cambia la moneda del importe principal usando el CCL guardado en la versión. */
 .currency-picker {
     display: flex;
     flex-wrap: wrap;

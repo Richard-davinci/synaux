@@ -1,18 +1,22 @@
 <script setup>
-import {computed} from 'vue';
+import {computed, ref} from 'vue';
 import {date, money} from '../../support/formatters';
-import FuenteCotizacionCcl from '../Catalog/FuenteCotizacionCcl.vue';
+import SelectorMonedaEstimacion from './SelectorMonedaEstimacion.vue';
+import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 
 // Muestra los datos del servicio seleccionado y la referencia inicial publicada por el servidor.
 const props = defineProps({service: Object, reference: Object, saved: Boolean});
-// La referencia se conserva en su moneda de cálculo y muestra aparte la equivalencia CCL guardada.
-const equivalent = computed(() => {
-    if (!props.reference?.ccl_rate) return null;
-    const from = props.reference.currency;
-    const currency = from === 'USD' ? 'ARS' : 'USD';
-    const rate = Number(props.reference.ccl_rate);
-    const convert = amount => from === 'USD' ? Number(amount) * rate : Number(amount) / rate;
-    return {min: convert(props.reference.min), max: convert(props.reference.max), currency};
+const monedaElegida = ref('');
+const monedaVista = computed(() => {
+    const origen = props.reference?.currency || 'ARS';
+    const destino = monedaElegida.value || origen;
+    return origen === destino || Number(props.reference?.ccl_rate) > 0 ? destino : origen;
+});
+const importe = computed(() => {
+    const reference = props.reference;
+    if (!reference) return null;
+    return convertirRangoEstimado(reference.min, reference.max, reference.currency,
+        monedaVista.value, reference.ccl_rate) ?? reference;
 });
 </script>
 <template>
@@ -21,21 +25,17 @@ const equivalent = computed(() => {
             <div><p class="eyebrow">{{ saved ? 'Estimación guardada' : 'Referencia inicial' }}</p>
                 <h3>{{ service.name }}</h3></div>
             <div v-if="reference" class="reference-price">
-                <strong>{{ money(reference.min, reference.currency) }}
-                    <template v-if="reference.max !== reference.min"> – {{
-                            money(reference.max, reference.currency)
+                <SelectorMonedaEstimacion v-model="monedaElegida" :ccl="reference.ccl_rate"
+                                          :moneda-origen="reference.currency"/>
+                <strong>{{ money(importe.min, monedaVista) }}
+                    <template v-if="importe.max !== importe.min"> – {{
+                            money(importe.max, monedaVista)
                         }}
                     </template>
                 </strong>
                 <span v-if="!saved">{{ reference.segment ? 'Base para ' + reference.segment : 'Base del servicio' }} · {{
-                        reference.currency
+                        monedaVista
                     }}</span>
-                <small v-if="equivalent">Equivale a {{ money(equivalent.min, equivalent.currency) }}
-                    <template v-if="Number(equivalent.max) !== Number(equivalent.min)"> –
-                        {{ money(equivalent.max, equivalent.currency) }}
-                    </template>
-                </small>
-                <FuenteCotizacionCcl v-if="equivalent" :fuente="reference.ccl_source"/>
             </div>
             <strong v-else>Precio a definir al revisar el alcance</strong>
         </div>
@@ -46,7 +46,7 @@ const equivalent = computed(() => {
         <p v-if="reference" class="reference-note">{{ saved ? 'Calculada el' : 'Referencia vigente desde' }}
             {{ date(reference.date) }}. {{
                 saved ? 'Conservamos el importe y las respuestas de tu estimación.' : 'Las respuestas pueden ajustar el importe.'
-            }} El presupuesto formal se prepara al revisar tu solicitud.</p>
+            }} La estimación no incluye IVA; se define en el presupuesto formal.</p>
         <p v-else class="reference-note">Contanos qué necesitás para que synaux prepare una propuesta.</p>
     </section>
 </template>

@@ -24,13 +24,8 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
     const segmento = props.referencia.segments?.find(item => item.key === opcion.clave_segmento);
     const moneda = props.referencia.currency;
     if (!segmento || !moneda || !definido(segmento.min) || !definido(segmento.max)) return [opcion.id, {importe: 'A cotizar'}];
-    const ccl = Number(props.referencia.ccl_rate);
-    const convertible = Number.isFinite(ccl) && ccl > 0 && ['USD', 'ARS'].includes(moneda);
-    const enPesos = convertible && moneda === 'USD';
     return [opcion.id, {
-        importe: rango(enPesos ? Number(segmento.min) * ccl : segmento.min, enPesos ? Number(segmento.max) * ccl : segmento.max, enPesos ? 'ARS' : moneda),
-        equivalente: convertible ? 'Equivale a ' + rango(moneda === 'USD' ? segmento.min : Number(segmento.min) / ccl,
-            moneda === 'USD' ? segmento.max : Number(segmento.max) / ccl, 'USD') : '',
+        importe: rango(segmento.min, segmento.max, moneda),
     }];
 })));
 </script>
@@ -43,9 +38,6 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
                 <span class="tarjeta-tipo-titulo">{{ opcion.label }}<I v-if="seleccionada" aria-hidden="true"
                                                                        name="check"/></span>
                 <strong class="tarjeta-tipo-precio">{{ precios[opcion.id].importe }}</strong>
-                <span v-if="precios[opcion.id].equivalente" class="tarjeta-tipo-nota">{{
-                        precios[opcion.id].equivalente
-                    }}</span>
                 <span v-if="descripciones[opcion.clave_segmento]"
                       class="tarjeta-tipo-nota">{{ descripciones[opcion.clave_segmento] }}</span>
             </span>

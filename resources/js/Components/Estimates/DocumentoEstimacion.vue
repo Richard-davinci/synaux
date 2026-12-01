@@ -1,16 +1,17 @@
 <script setup>
-import {computed} from 'vue';
+import {computed, ref, watch} from 'vue';
 import S from '../UI/StatusBadge.vue';
 import DocumentoPresupuesto from '../Presupuestos/DocumentoPresupuesto.vue';
+import SelectorMonedaEstimacion from './SelectorMonedaEstimacion.vue';
 import {referenceLine} from '../../support/calculoPreciosSolicitud';
 import {date} from '../../support/formatters';
+import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 import {modosCobroAdicionales} from '../../support/presentacionAdicionales';
 import {
     importeEstimado as importe,
     renglonesEstimacionGuardada,
     resumenEstimacion
 } from '../../support/presentacionEstimacion';
-import {equivalenciaCcl} from '../../support/equivalenciaCcl';
 
 // La vista previa lee los importes del mismo cálculo que usa el formulario.
 const props = defineProps({
@@ -24,16 +25,35 @@ const props = defineProps({
     extraName: {type: Function, required: true},
 });
 
+const tasaCcl = computed(() => props.pricing.livePreview?.ccl?.valor
+    ?? props.estimacionGuardada?.ccl_rate_snapshot ?? null);
+const monedaOrigen = computed(() => props.pricing.summaryCurrency);
+const monedaElegida = ref('');
+watch(monedaOrigen, (actual, anterior) => {
+    if (!monedaElegida.value || monedaElegida.value === anterior) monedaElegida.value = actual;
+}, {immediate: true});
+const monedaVista = computed(() => {
+    const origen = monedaOrigen.value;
+    const destino = monedaElegida.value || origen;
+    return origen === destino || Number(tasaCcl.value) > 0 ? destino : origen;
+});
+
+// Los importes del documento se convierten solo con el CCL guardado en el cálculo correspondiente.
+function importeEnMoneda(rango, moneda) {
+    const convertido = convertirRangoEstimado(rango.min, rango.max, moneda, monedaVista.value, tasaCcl.value);
+    return convertido ? importe(convertido, monedaVista.value) : importe(rango, moneda);
+}
+
 const documento = computed(() => {
     const {form, pricing, selectedService, extraName} = props;
-    const moneda = pricing.summaryCurrency;
+    const moneda = monedaVista.value;
     const renglones = [];
     // El documento presenta el desglose recibido; no vuelve a calcular precios, cantidades ni porcentajes.
     const vista = pricing.livePreview;
     if (vista) {
         renglones.push({
             description: [selectedService?.name, 'Precio base', vista.principal?.segmento].filter(Boolean).join('\n'),
-            importe: importe({min: vista.base?.minimo, max: vista.base?.maximo}, vista.moneda)
+            importe: importeEnMoneda({min: vista.base?.minimo, max: vista.base?.maximo}, vista.moneda)
         });
         for (const item of vista.adicionales ?? []) {
             const detalle = item.tipo_importe === 'porcentaje'
@@ -42,20 +62,20 @@ const documento = computed(() => {
             renglones.push({
                 description: [item.name, detalle, item.activado_por?.length ? 'Activado por: ' + item.activado_por.join(' · ') : ''].filter(Boolean).join('\n'),
                 importe: item.modalidad_precio === 'cotizacion' ? 'A cotizar'
-                    : importe({min: item.subtotal_minimo, max: item.subtotal_maximo}, vista.moneda)
+                    : importeEnMoneda({min: item.subtotal_minimo, max: item.subtotal_maximo}, vista.moneda)
             });
         }
         for (const item of vista.servicios_adicionales ?? []) {
             const notas = form.additional_services.find(s => s.service_id == item.service_id)?.notes?.trim();
             const conceptos = (item.conceptos ?? []).map(c => [c.name, c.quantity + ' ' + (c.unit ?? 'unidad'),
-                c.modalidad_precio === 'cotizacion' ? 'A cotizar' : 'Precio unitario: ' + importe({
+                c.modalidad_precio === 'cotizacion' ? 'A cotizar' : 'Precio unitario: ' + importeEnMoneda({
                     min: c.min,
                     max: c.max
                 }, item.moneda)].join(' · '));
             renglones.push({
                 description: [item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), notas, ...conceptos].filter(Boolean).join('\n'),
                 importe: (item.estado !== 'listo' && item.subtotal_minimo != null ? 'Subtotal conocido: ' : '')
-                    + importe({min: item.subtotal_minimo, max: item.subtotal_maximo}, item.moneda)
+                    + importeEnMoneda({min: item.subtotal_minimo, max: item.subtotal_maximo}, item.moneda)
             });
         }
         return {title: form.title.trim(), items: renglones};
@@ -64,19 +84,27 @@ const documento = computed(() => {
     const guardada = props.estimacionGuardada;
     if (guardada && (guardada.base_min_snapshot != null || guardada.items?.length)) {
         const base = [selectedService?.name ?? guardada.summary, 'Precio base', date(guardada.created_at)].filter(Boolean).join('\n');
+        const baseConvertida = convertirRangoEstimado(guardada.base_min_snapshot, guardada.base_max_snapshot,
+            guardada.currency_snapshot, monedaVista.value, tasaCcl.value);
+        const items = (guardada.items ?? []).map(item => {
+            const rango = convertirRangoEstimado(item.min, item.max, guardada.currency_snapshot,
+                monedaVista.value, tasaCcl.value);
+            return {...item, min: rango?.min ?? item.min, max: rango?.max ?? item.max};
+        });
         renglones.push(...renglonesEstimacionGuardada({
-            baseMin: guardada.base_min_snapshot, baseMax: guardada.base_max_snapshot,
-            items: guardada.items, moneda: guardada.currency_snapshot,
+            baseMin: baseConvertida?.min ?? guardada.base_min_snapshot,
+            baseMax: baseConvertida?.max ?? guardada.base_max_snapshot,
+            items, moneda: monedaVista.value,
         }, base));
     } else if (selectedService) {
-        const linea = referenceLine(pricing.reference, 1, null, moneda);
+        const linea = referenceLine(pricing.reference, 1, null, pricing.reference?.currency ?? monedaOrigen.value);
         const referencia = props.estimacionGuardada
             ? 'Estimación guardada · ' + date(props.estimacionGuardada.created_at)
             : linea.segment;
         renglones.push({
             description: [selectedService.name, referencia].filter(Boolean).join('\n'),
-            importe: linea.priced ? importe(linea, moneda)
-                : linea.hasKnownAmount ? 'Subtotal conocido: ' + importe(linea, moneda) + ' · saldo a cotizar' : 'A cotizar',
+            importe: linea.priced ? importeEnMoneda(linea, linea.currency)
+                : linea.hasKnownAmount ? 'Subtotal conocido: ' + importeEnMoneda(linea, linea.currency) + ' · saldo a cotizar' : 'A cotizar',
         });
     }
 
@@ -92,36 +120,39 @@ const documento = computed(() => {
         const referencia = linea?.preliminar ? ['Referencia preliminar', linea.segment].filter(Boolean).join(' · ') : '';
         renglones.push({
             description: [concepto, referencia, servicio.notes?.trim()].filter(Boolean).join('\n'),
-            importe: linea?.priced ? importe(linea, moneda)
-                : linea?.hasKnownAmount ? 'Subtotal conocido: ' + importe(linea, moneda) + ' · saldo a cotizar'
+            importe: linea?.priced ? importeEnMoneda(linea, linea.currency)
+                : linea?.hasKnownAmount ? 'Subtotal conocido: ' + importeEnMoneda(linea, linea.currency) + ' · saldo a cotizar'
                     : valida ? 'A cotizar' : 'Completá la cantidad',
         });
     });
 
-    return {title: form.title.trim(), items: renglones};
+    return {title: form.title.trim(), items: renglones, currency_code: moneda};
 });
 
 const estimacion = computed(() => {
     const {pricing, form} = props;
     const total = pricing.summaryPrice;
+    const totalConvertido = convertirRangoEstimado(total.min, total.max, total.currency,
+        monedaVista.value, tasaCcl.value);
+    const totalVista = totalConvertido ? {...total, ...totalConvertido} : total;
     const preliminar = pricing.preliminaryReference || pricing.pendingExtraCalculation;
     const pendientes = total.pending && documento.value.items.length ? total.pending : 0;
 
     return {
         alcance: form.description.trim(),
         identificacion: props.simulacion ? 'Simulación administrativa' : 'Vista previa en vivo',
-        moneda: pricing.summaryCurrency,
-        equivalente: equivalente.value?.texto,
-        monedaEquivalente: equivalente.value?.moneda,
+        moneda: monedaVista.value,
         ccl: pricing.livePreview?.ccl?.valor ?? props.estimacionGuardada?.ccl_rate_snapshot ?? null,
         fuenteCcl: pricing.livePreview?.ccl?.fuente ?? props.estimacionGuardada?.ccl_source_snapshot ?? null,
-        subtotal: total.hasPrice ? importe(total, pricing.summaryCurrency) : null,
-        iva: 'A definir en el presupuesto formal',
+        subtotal: total.hasPrice ? importe(totalVista, monedaVista.value) : null,
+        iva: 'No incluido; se define en el presupuesto formal',
         totalOrientativo: !pricing.previewLoading && !props.desactualizado
         && (pricing.livePreview?.completa || props.estimacionGuardada?.price_min != null)
-            ? (total.hasPrice ? importe(total, pricing.summaryCurrency) : null) : null,
+            ? (total.hasPrice ? importe(totalVista, monedaVista.value) : null) : null,
 
         ...resumenEstimacion(pricing, documento.value.items.length),
+        importe: pricing.previewLoading ? 'Actualizando…' : total.hasPrice
+            ? importe(totalVista, monedaVista.value) : 'A cotizar',
         pendientes: pricing.livePreview && !pricing.livePreview.completa ? 'El importe es parcial; pueden quedar respuestas o conceptos pendientes de cotización.' : total.hasPrice && pendientes
             ? (pendientes === 1 ? '1 servicio pendiente queda fuera del subtotal.' : pendientes + ' servicios pendientes quedan fuera del subtotal.')
             : '',
@@ -137,15 +168,6 @@ const datosDocumento = computed(() => ({
     estimacion: estimacion.value,
 }));
 
-const equivalente = computed(() => {
-    const vista = props.pricing.livePreview;
-    const total = props.pricing.summaryPrice;
-    return equivalenciaCcl({
-        min: total.hasPrice ? total.min : null, max: total.hasPrice ? total.max : null,
-        moneda: props.pricing.summaryCurrency,
-        ccl: vista?.ccl?.valor ?? props.estimacionGuardada?.ccl_rate_snapshot
-    });
-});
 const etiquetasEstado = {
     listo: 'Estimación completa',
     respuestas_pendientes: 'Faltan respuestas obligatorias',
@@ -179,6 +201,8 @@ const estadosDocumento = computed(() => {
                        :etiqueta="etiquetasEstado[estado] ?? 'Revisión pendiente'"
                        :value="pricing.livePreview.completa ? 'enabled' : 'pending'"/>
                 </div>
+                <SelectorMonedaEstimacion v-model="monedaElegida" :ccl="tasaCcl"
+                                          :moneda-origen="monedaOrigen"/>
                 <p v-if="!pricing.livePreview && !pricing.previewLoading && !pricing.previewError">
                     {{
                         estimacionGuardada ? 'Estimación guardada' : simulacion ? 'Elegí las respuestas y calculá la simulación.' : 'Completá las respuestas para actualizar la estimación.'
@@ -199,7 +223,7 @@ const estadosDocumento = computed(() => {
         </template>
         <template #referencia-estimacion>
             <p v-if="pricing.livePreview?.version_tarifario">{{ pricing.livePreview.version_tarifario.nombre }} ·
-                {{ pricing.livePreview.moneda }}</p>
+                {{ monedaVista }}</p>
         </template>
     </DocumentoPresupuesto>
 </template>

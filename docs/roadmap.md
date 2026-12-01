@@ -2,6 +2,14 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## Moneda e IVA en las estimaciones — 01/12/2026
+
+Implementado. Las referencias, vistas previas y estimaciones guardadas permiten alternar entre pesos y dólares cuando
+hay una cotización CCL disponible, y muestran una sola moneda por vez. Se quitaron las segundas líneas de importe
+equivalente. La estimación aclara que no incluye IVA y que se define en el presupuesto formal. Los presupuestos formales
+conservan el selector de IVA y su tasa editable. Documentación funcional y técnica actualizada. Compilación Vite correcta;
+verificación visual pendiente.
+
 ## IVA en el editor de presupuestos — 01/12/2026
 
 Implementado. Desde el primer paso, Gestión puede elegir con un selector compacto **Con IVA / Sin IVA**. Los

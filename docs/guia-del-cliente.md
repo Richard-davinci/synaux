@@ -7,8 +7,8 @@ Actualizado: 1 de diciembre de 2026.
 Las pestañas del navegador muestran el símbolo de synaux.
 
 1. Abrí `/plataforma`, filtrá servicios y consultá su ficha en `/servicios/{slug}`.
-2. Revisá prestaciones incluidas, exclusiones y condiciones. Elegí tu tipo de cliente y moneda de visualización; el
-   equivalente en pesos muestra el CCL aplicado.
+2. Revisá prestaciones incluidas, exclusiones y condiciones. Elegí tu tipo de cliente y moneda de visualización en pesos
+   o dólares; se muestra el importe en la moneda seleccionada.
 3. Iniciá la estimación. En Servicios, respondé las preguntas activas. Las condicionales aparecen cuando corresponde;
    cambiar una respuesta elimina el impacto de las preguntas ocultas.
 
@@ -40,6 +40,9 @@ solicitud desde esa vista.
 Gestión revisa el pedido, prepara y envía una versión del presupuesto. Revisá alcance, importe, moneda, vigencia,
 plazo, plan de pago y condiciones. Podés descargar el PDF del presupuesto, que usa el mismo membrete y secciones de
 la vista en pantalla, y consultar versiones conservadas.
+
+En las vistas de estimación podés alternar entre pesos y dólares cuando el cálculo guarda una cotización CCL. Se muestra
+una sola moneda por vez. La estimación no incluye IVA; se define en el presupuesto formal.
 
 Al preparar un presupuesto, Gestión elige **Con IVA** o **Sin IVA** desde el primer paso. Los presupuestos nuevos
 comienzan con IVA del 21 %, cuya tasa se puede editar; la elección y la tasa se reflejan en el subtotal, el IVA y el
@@ -75,7 +78,7 @@ muros y catálogos multiempresa pertenecen al alcance académico futuro.
 
 Cuando un adicional indica A cotizar, synaux necesita valorar su alcance. Se conservan nombre y cantidades elegidas.
 Podés continuar y enviar el pedido al completar las respuestas obligatorias; verás un subtotal orientativo con importes
-conocidos y su equivalente, sin total definitivo.
+conocidos en la moneda seleccionada, sin total definitivo.
 
 Una respuesta oculta o deseleccionada deja de activar el concepto. Gestión recibe el desglose y prepara el presupuesto
 formal. Un precio sin configurar es un motivo distinto. Capacidad implementada en 6.3; su migración fue aplicada en la
@@ -94,7 +97,7 @@ Un adicional porcentual muestra su tasa comercial: por ejemplo, **Entrega priori
 varias respuestas activen ese mismo concepto. Si falta una tasa o una base aplicable, el importe queda pendiente; no se
 interpreta como gratuito.
 
-El equivalente ARS usa el CCL informado por el cálculo. La estimación guardada conserva tasa, base, importe y versión
+El selector de moneda usa el CCL informado por el cálculo. La estimación guardada conserva tasa, base, importe y versión
 originales. Un presupuesto formal posterior confirma los importes y condiciones; esta etapa no cambia pagos ni
 aceptación.
 
@@ -112,14 +115,14 @@ conservar la legibilidad.
 El estimador ocupa todo el ancho disponible, con 16 px de margen interior por lado en pantallas chicas y 24 px desde los
 960 px. Podés abrir la misma vista desde `/estimador` y `/solicitudes/nueva`. Los campos de los tres pasos se organizan
 en una sola columna; en escritorio, el documento permanece a la derecha. Particular, PyME y Empresa muestran su precio
-orientativo, equivalente en USD cuando hay CCL y descripción, con la tarjeta elegida identificada. Son las referencias
+orientativo en pesos o dólares cuando hay CCL y descripción, con la tarjeta elegida identificada. Son las referencias
 publicadas del servicio seleccionado; al cambiar de servicio cambian las tarjetas. Si falta un precio, indican **A
 cotizar**; un cero explícito se conserva.
 
 Formulario y documento se distribuyen en proporción 55/45, descontando la separación. La hoja conserva el diseño
-anterior con encabezado azul, logo original y desglose recibido; debajo del importe muestra ARS y CCL cuando están
-disponibles. Solo se desplaza la página o, al abrir el documento móvil, la pantalla completa del visor. El simulador
-administrativo mantiene su vista y ancho anteriores.
+anterior con encabezado azul, logo original y desglose recibido; permite alternar entre pesos y dólares cuando tiene
+CCL disponible, mostrando una sola moneda. Solo se desplaza la página o, al abrir el documento móvil, la pantalla
+completa del visor. El simulador administrativo mantiene su vista y ancho anteriores.
 
 El documento muestra contacto, alcance, base, adicionales y total o subtotal del cálculo automático. Al retomar una
 estimación guardada, el desglose del servicio principal usa la base, los adicionales y la moneda capturados al
@@ -145,12 +148,12 @@ otro bloque debajo.
 ### Presentación de la estimación
 
 El documento muestra el estado y las respuestas pendientes debajo del encabezado. Destaca el total o subtotal conocido
-en la moneda del cálculo, seguido del equivalente orientativo en ARS y el CCL utilizado, si están disponibles. El pie
-incluye la fuente, la aclaración del presupuesto formal y el plazo solicitado cuando se indicó.
+en la moneda seleccionada, sin repetir un importe convertido en otra moneda. La estimación aclara que no incluye IVA y
+que se define en el presupuesto formal. El pie incluye la fuente y el plazo solicitado cuando se indicó.
 
 El cierre del estimador aparece a la derecha con fondo azul institucional y texto blanco, tanto para el total como para
-el subtotal parcial. En las tarjetas del catálogo y el detalle del servicio se conservan importes, equivalentes y CCL
-aplicado, sin la leyenda «Fuente CCL: DolarApi». La procedencia de la cotización sigue disponible en Administración.
+el subtotal parcial. Las tarjetas del catálogo y el detalle del servicio muestran la moneda seleccionada sin agregar una
+segunda cifra equivalente. La procedencia de la cotización sigue disponible en Administración.
 
 «Empezar de nuevo» utiliza el botón secundario outlined con borde institucional e icono de reinicio a la izquierda en
 todas sus apariciones; conserva la confirmación, posición y comportamiento.

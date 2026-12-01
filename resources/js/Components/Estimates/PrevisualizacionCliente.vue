@@ -1,5 +1,8 @@
 <script setup>
+import {computed, ref} from 'vue';
 import {money} from '../../support/formatters';
+import SelectorMonedaEstimacion from './SelectorMonedaEstimacion.vue';
+import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 
 defineProps({
     preview: {type: Object, default: null},
@@ -20,10 +23,20 @@ const estados = {
     error_configuracion: 'El servicio requiere revisión de configuración',
 };
 
-function importe(min, max, currency) {
+const monedaElegida = ref('');
+const monedaVista = computed(() => {
+    const origen = props.preview?.moneda || 'ARS';
+    const destino = monedaElegida.value || origen;
+    return origen === destino || Number(props.preview?.ccl?.valor) > 0 ? destino : origen;
+});
+
+// Convierte cada importe mostrado con el CCL del cálculo y conserva la moneda original si no hay conversión válida.
+function importe(min, max, currency = props.preview?.moneda) {
     if (min == null || max == null) return 'A cotizar';
-    const desde = money(Number(min), currency);
-    return Number(min) === Number(max) ? desde : `${desde} – ${money(Number(max), currency)}`;
+    const rango = convertirRangoEstimado(min, max, currency, monedaVista.value, props.preview?.ccl?.valor);
+    const destino = rango ? monedaVista.value : currency;
+    const desde = money(rango?.min ?? Number(min), destino);
+    return Number(min) === Number(max) ? desde : `${desde} – ${money(rango?.max ?? Number(max), destino)}`;
 }
 </script>
 
@@ -34,7 +47,11 @@ function importe(min, max, currency) {
                 <p class="estimate-live-eyebrow">Cálculo del servidor</p>
                 <h3 id="estimate-live-title">Tu estimación</h3>
             </div>
-            <span v-if="loading" class="estimate-live-loading" role="status">Actualizando…</span>
+            <div class="estimate-live-heading-actions">
+                <SelectorMonedaEstimacion v-if="preview" v-model="monedaElegida" :ccl="preview.ccl?.valor"
+                                          :moneda-origen="preview.moneda"/>
+                <span v-if="loading" class="estimate-live-loading" role="status">Actualizando…</span>
+            </div>
         </header>
 
         <p v-if="!requested && !loading" class="estimate-live-empty">{{ emptyMessage }}</p>
@@ -104,17 +121,9 @@ function importe(min, max, currency) {
                         preview.preguntas_pendientes.join(', ')
                     }}.</span>
             </p>
-            <p v-if="preview.equivalente_ars?.total_minimo != null || preview.equivalente_ars?.subtotal_minimo != null"
-               class="estimate-live-ars">
-                Equivalente orientativo en ARS:
-                {{
-                    importe(preview.completa ? preview.equivalente_ars.total_minimo : preview.equivalente_ars.subtotal_minimo,
-                        preview.completa ? preview.equivalente_ars.total_maximo : preview.equivalente_ars.subtotal_maximo, 'ARS')
-                }}
-                <span v-if="preview.ccl">· CCL {{ money(preview.ccl.valor, 'ARS') }} por USD</span>
-            </p>
+            <p class="estimate-live-vat">La estimación no incluye IVA. Se definirá en el presupuesto formal.</p>
             <p v-if="preview.version_tarifario" class="estimate-live-tariff">
-                {{ preview.version_tarifario.nombre }} · {{ preview.moneda }}
+                {{ preview.version_tarifario.nombre }} · {{ monedaVista }}
             </p>
         </template>
     </section>
@@ -138,8 +147,16 @@ function importe(min, max, currency) {
 }
 
 .estimate-live-heading {
+    flex-wrap: wrap;
     align-items: center;
     margin-bottom: 14px;
+}
+
+.estimate-live-heading-actions {
+    display: grid;
+    justify-items: end;
+    gap: 6px;
+    margin-left: auto;
 }
 
 .estimate-live-eyebrow {
@@ -246,20 +263,15 @@ function importe(min, max, currency) {
     text-align: right;
 }
 
-.estimate-live-note, .estimate-live-ars, .estimate-live-tariff {
+.estimate-live-note, .estimate-live-vat, .estimate-live-tariff {
     margin: 8px 0 0;
     color: #58748a;
     font-size: .79rem;
     line-height: 1.5;
 }
 
-.estimate-live-ars {
+.estimate-live-vat {
     font-weight: 600;
-}
-
-.estimate-live-ars span {
-    display: block;
-    font-weight: 400;
 }
 
 .estimate-live-tariff {

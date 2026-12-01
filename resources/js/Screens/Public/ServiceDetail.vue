@@ -70,17 +70,6 @@ function detailPrice(min, max, currency = priceCurrency.value) {
         : money(amount.min, amount.currency) + ' – ' + money(amount.max, amount.currency);
 }
 
-function detailEquivalent(min, max) {
-    if (!detailReference.value?.ccl_rate) return null;
-    return convertPrice(min, max, displayCurrency.value === 'ARS' ? 'USD' : 'ARS');
-}
-
-function detailEquivalentText(min, max) {
-    const amount = detailEquivalent(min, max);
-    if (!amount) return '';
-    const range = Number(amount.min) === Number(amount.max) ? '' : ' – ' + money(amount.max, amount.currency);
-    return 'Equivale a ' + money(amount.min, amount.currency) + range;
-}
 </script>
 
 <template>
@@ -150,9 +139,6 @@ function detailEquivalentText(min, max) {
                                 <span class="detail-price-label">{{ price.label }} <I
                                     v-if="price.key === chosenPrice?.key" name="check"/></span>
                                 <strong>{{ detailPrice(price.min, price.max) }}</strong>
-                                <span v-if="detailEquivalent(price.min, price.max)" class="detail-price-equivalent">{{
-                                        detailEquivalentText(price.min, price.max)
-                                    }}</span>
                                 <span v-if="segmentDescriptions[price.key]"
                                       class="detail-price-description">{{ segmentDescriptions[price.key] }}</span>
                             </button>
@@ -308,7 +294,7 @@ function detailEquivalentText(min, max) {
     margin-block: 16px;
 }
 
-/* Permite priorizar pesos o dólares sin ocultar el equivalente convertido con el CCL de la tarifa. */
+/* El selector cambia la moneda mostrada y conserva visible el importe en una sola moneda. */
 .detail-currency {
     display: flex;
     flex-wrap: wrap;
@@ -351,12 +337,6 @@ function detailEquivalentText(min, max) {
 
 .detail-ccl-reference strong {
     color: #153b64;
-}
-
-.detail-price-equivalent {
-    color: #446075;
-    font-size: .75rem;
-    line-height: 1.35;
 }
 
 .detail-price-option {

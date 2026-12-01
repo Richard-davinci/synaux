@@ -27,15 +27,6 @@ const displayedPrice = computed(() => {
     const convert = amount => sourceCurrency === 'USD' ? Number(amount) * rate : Number(amount) / rate;
     return {min: convert(price.value.min), max: convert(price.value.max), currency: props.currency};
 });
-const secondaryPrice = computed(() => {
-    if (!price.value || !props.reference.ccl_rate) return null;
-    const sourceCurrency = props.reference.currency;
-    const otherCurrency = props.currency === 'ARS' ? 'USD' : 'ARS';
-    if (otherCurrency === sourceCurrency) return {min: price.value.min, max: price.value.max, currency: otherCurrency};
-    const rate = Number(props.reference.ccl_rate);
-    const convert = amount => sourceCurrency === 'USD' ? Number(amount) * rate : Number(amount) / rate;
-    return {min: convert(price.value.min), max: convert(price.value.max), currency: otherCurrency};
-});
 </script>
 <template>
     <div class="catalog-price">
@@ -53,11 +44,6 @@ const secondaryPrice = computed(() => {
                         {{ money(displayedPrice.max, displayedPrice.currency) }}
                     </template>
                 </strong>
-                <small v-if="secondaryPrice">Equivale a {{ money(secondaryPrice.min, secondaryPrice.currency) }}
-                    <template v-if="Number(secondaryPrice.max) !== Number(secondaryPrice.min)"> –
-                        {{ money(secondaryPrice.max, secondaryPrice.currency) }}
-                    </template>
-                </small>
                 <small v-if="reference.partial">Subtotal orientativo. Incluye conceptos pendientes de cotización
                     profesional.</small>
             </template>

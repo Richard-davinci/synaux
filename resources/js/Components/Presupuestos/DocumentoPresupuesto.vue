@@ -132,13 +132,6 @@ const identificacion = computed(() => {
                         <dd>{{ estimacion.totalOrientativo || estimacion.importe }}</dd>
                     </div>
                 </dl>
-                <div v-if="estimacion.equivalente || estimacion.ccl != null" class="document-equivalente">
-                    <p v-if="estimacion.equivalente">Equivalente orientativo en {{ estimacion.monedaEquivalente }}:
-                        {{ estimacion.equivalente }}</p>
-                    <p v-if="estimacion.ccl != null">CCL aplicado: {{ money(estimacion.ccl, 'ARS') }} por USD
-                        <template v-if="estimacion.fuenteCcl"> · {{ estimacion.fuenteCcl }}</template>
-                    </p>
-                </div>
                 <p v-if="estimacion.pendientes" class="document-warning">{{ estimacion.pendientes }}</p>
                 <p v-if="estimacion.recalculo" class="document-warning">{{ estimacion.recalculo }}</p>
             </div>
@@ -448,18 +441,6 @@ const identificacion = computed(() => {
 /* Los rangos orientativos pueden necesitar más espacio que el total formal. */
 .documento-estimacion .document-totals {
     max-width: 360px;
-}
-
-.documento-estimacion .document-equivalente {
-    padding-top: 8px;
-    color: #446075;
-    font-size: .8rem;
-    text-align: right;
-}
-
-.document-equivalente p {
-    margin: 4px 0 0;
-    line-height: 1.45;
 }
 
 .documento-estimacion .document-warning + .document-warning {
