@@ -756,3 +756,4 @@ Compilación Vite correcta. Commit **14ee158**.
 
 **Implementado.** El número del paso usa texto blanco sobre el fondo verde azulado cuando está completado. El paso actual
 también conserva el número blanco sobre el fondo azul. Aplicado a los dos indicadores. Compilación Vite correcta.
+Commit **e3d4fca**.
