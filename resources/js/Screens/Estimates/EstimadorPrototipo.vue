@@ -270,11 +270,11 @@ function save(toRequest) {
     cursor: default;
 }
 
-/* Los pasos previos quedan en verde; la etapa actual conserva el azul institucional. */
+/* Los pasos previos usan el verde azulado institucional con texto blanco. */
 .estimator-progress button.step-complete {
-    border-color: #2db3a3;
-    color: #153b64;
-    background: #2db3a3;
+    border-color: #1f6f7f;
+    color: #fff;
+    background: #1f6f7f;
 }
 
 .estimator-progress button.step-complete .step-number {

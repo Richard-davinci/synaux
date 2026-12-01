@@ -69,11 +69,11 @@ const pasoActual = defineModel({type: Number, required: true});
     cursor: default;
 }
 
-/* Los pasos anteriores al actual quedan en verde para distinguirlos de la etapa activa. */
+/* Los pasos anteriores usan el verde azulado institucional y mantienen texto blanco. */
 .pasos-asistente button.paso-completado {
-    border-color: #2db3a3;
-    color: #153b64;
-    background: #2db3a3;
+    border-color: #1f6f7f;
+    color: #fff;
+    background: #1f6f7f;
 }
 
 .pasos-asistente button.paso-completado .paso-numero {

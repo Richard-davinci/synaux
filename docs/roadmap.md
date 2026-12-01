@@ -744,3 +744,9 @@ alícuota que el documento. Las preguntas condicionales vuelven a recibir la sel
 Verificado en el navegador local en `/estimador` y `/solicitudes/nueva` con el servicio de sitio institucional.
 Se comprobó la selección obligatoria, el cambio de moneda, el IVA editable y la actualización de importes.
 Compilación Vite correcta y 8 pruebas de recorrido aprobadas (234 aserciones). Commit **b15ea6b**.
+
+## Color de los pasos completados — 01/12/2026
+
+**Implementado.** Los pasos ya completados usan el verde azulado institucional `#1f6f7f` y texto blanco en los dos
+indicadores de progreso, incluidos sus números. El paso actual permanece azul y los pasos pendientes grises. Aplicado al
+asistente de solicitudes/presupuestos y al estimador.
