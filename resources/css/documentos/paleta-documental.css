@@ -1,0 +1,37 @@
+/* La hoja web y el PDF comparten la paleta. Las medidas pertenecen a cada soporte. */
+.budget-document .document-heading {
+    background-color: #153b64;
+    color: #fff;
+}
+
+.budget-document .document-heading .document-label,
+.budget-document .document-heading .document-number {
+    color: #fff;
+}
+
+.budget-document .document-dates {
+    background-color: #1f6f7f;
+    color: #fff;
+}
+
+.budget-document .document-parties section,
+.budget-document .document-party,
+.budget-document .document-items th,
+.budget-document .document-grand-total,
+.budget-document .document-conditions,
+.budget-document .document-footer {
+    background-color: #f5f9fa;
+}
+
+.budget-document .document-grand-total {
+    color: #153b64;
+}
+
+.budget-document .document-section-title {
+    color: #1f6f7f;
+    text-transform: uppercase;
+}
+
+.budget-document .document-footer {
+    color: #446075;
+}

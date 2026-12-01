@@ -3,8 +3,9 @@ import {computed, ref} from 'vue';
 import AsistenteEconomico from '../UI/AsistenteEconomico.vue';
 import SidePanel from '../UI/SidePanel.vue';
 import B from '../UI/AppButton.vue';
+import MarcoDocumento from '../Documentos/MarcoDocumento.vue';
 import BudgetDocument from './DocumentoPresupuesto.vue';
-import {money} from '../../support/formatters';
+import {resumenImportesPresupuesto} from '../../support/presentacionPresupuesto';
 
 // La vista recibe la versión en edición y deja las operaciones comerciales en manos del editor.
 const props = defineProps({
@@ -20,13 +21,8 @@ const confirmarEnvio = ref(false);
 
 // El resumen muestra el total disponible, incluido el cero explícito y los precios pendientes.
 const resumen = computed(() => {
-    const items = props.budget.items;
-    const pendiente = item => item.unit_price === '' || item.unit_price == null;
-    const hayImportes = items.some(item => !pendiente(item) && Number.isFinite(Number(item.unit_price)));
-    return {
-        etiqueta: !hayImportes ? 'Total por definir' : items.some(pendiente) ? 'Subtotal valorado' : 'Total',
-        importe: hayImportes ? money(props.budget.total, props.budget.currency_code) : 'Sin importes definidos',
-    };
+    const {etiqueta, importe} = resumenImportesPresupuesto(props.budget);
+    return {etiqueta, importe};
 });
 
 function solicitarEnvio() {
@@ -48,7 +44,9 @@ function confirmarEnvioPresupuesto() {
             <slot name="formulario" v-bind="{activador, resumen, solicitarEnvio}"/>
         </template>
         <template #documento>
-            <BudgetDocument :budget="budget" :client="client" :issuer="issuer" vista-asistente/>
+            <MarcoDocumento>
+                <BudgetDocument :budget="budget" :client="client" :issuer="issuer"/>
+            </MarcoDocumento>
         </template>
     </AsistenteEconomico>
     <SidePanel :max-width="480" :model-value="confirmarEnvio"
@@ -63,7 +61,7 @@ function confirmarEnvioPresupuesto() {
                 }}</p>
             <div class="send-confirmation-summary">
                 <strong>{{ budget.title }}</strong>
-                <span>Total · {{ money(budget.total, budget.currency_code) }}</span>
+                <span>{{ resumen.etiqueta }} · {{ resumen.importe }}</span>
             </div>
             <div class="send-confirmation-actions">
                 <B :disabled="persistent" compact variant="secondary" @click="confirmarEnvio = false">Volver</B>

@@ -13,11 +13,13 @@ import DetalleDocumental from '../Documentos/DetalleDocumental.vue';
 import BudgetDocument from './DocumentoPresupuesto.vue';
 import HistorialPresupuesto from './HistorialPresupuesto.vue';
 import {date, money} from '../../support/formatters';
+import {resumenImportesPresupuesto} from '../../support/presentacionPresupuesto';
 import {useSubmit} from '../../support/useSubmit';
 
 // El servidor entrega documentos autorizados; la vista distingue historial, decisión y proyecto.
 const props = defineProps({data: Object});
 const record = computed(() => props.data.selected ?? {});
+const resumen = computed(() => resumenImportesPresupuesto(record.value));
 const versiones = computed(() => (props.data.quotes ?? []).filter(item => item.budget_id === record.value.budget_id).sort((a, b) => b.version_number - a.version_number));
 const source = computed(() => props.data.requests?.find(item => item.id === record.value.request_id));
 const migas = computed(() => {
@@ -126,8 +128,8 @@ function decide() {
                     <div class="budget-side">
                         <v-card class="card">
                             <h2>Resumen del presupuesto</h2>
-                            <p class="budget-total-label">Total · {{ record.currency_code }}</p>
-                            <strong class="budget-amount">{{ money(record.total, record.currency_code) }}</strong>
+                            <p class="budget-total-label">{{ resumen.etiqueta }} · {{ record.currency_code }}</p>
+                            <strong class="budget-amount">{{ resumen.importe }}</strong>
                             <div :class="['button-stack', { 'budget-action-grid': canEdit }]">
                                 <B v-if="canEdit && record.status === 'draft'" :href="'/editor/presupuesto/' + record.id">
                                     Continuar borrador

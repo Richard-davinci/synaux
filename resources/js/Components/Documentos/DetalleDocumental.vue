@@ -1,7 +1,11 @@
+<script setup>
+import MarcoDocumento from './MarcoDocumento.vue';
+</script>
+
 <template>
     <!-- La hoja y las acciones comparten la misma distribución en los tres recorridos. -->
     <div class="detalle-documental">
-        <div class="marco-documento"><slot/></div>
+        <MarcoDocumento><slot/></MarcoDocumento>
         <aside v-if="$slots.lateral" class="detalle-documental-lateral"><slot name="lateral"/></aside>
     </div>
 </template>
@@ -17,54 +21,6 @@
 
 .detalle-documental > * {
     min-width: 0;
-}
-
-.marco-documento {
-    padding: clamp(12px, 2vw, 22px);
-    border: 1px solid #d4e3e8;
-    border-radius: 16px;
-    background: #f5f9fa;
-}
-
-/* Las clases internas conservan la escala del detalle de presupuesto dentro de cada hoja. */
-.marco-documento :deep(.budget-document) {
-    box-shadow: 0 5px 16px #153b6410;
-}
-
-.marco-documento :deep(.document-heading) {
-    padding: 20px 22px;
-}
-
-.marco-documento :deep(.document-heading .brand-logo) {
-    width: 88px;
-}
-
-.marco-documento :deep(.document-label) {
-    margin-bottom: 5px;
-    font-size: 1.25rem;
-}
-
-.marco-documento :deep(.document-content) {
-    padding: 20px 22px;
-}
-
-.marco-documento :deep(.document-title) {
-    margin-bottom: 16px;
-    font-size: 1.12rem;
-}
-
-.marco-documento :deep(.document-parties) {
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.marco-documento :deep(.party-content) {
-    padding: 10px 12px;
-    font-size: .8rem;
-}
-
-.marco-documento :deep(.document-conditions) {
-    padding: 16px 22px;
 }
 
 .detalle-documental-lateral {
@@ -107,26 +63,6 @@
     }
 }
 
-@media (max-width: 600px) {
-    .marco-documento :deep(.document-heading), .marco-documento :deep(.document-content) {
-        padding: 16px;
-    }
-
-    .marco-documento :deep(.document-conditions) {
-        padding: 14px 16px;
-    }
-}
-
-/* Las hojas más angostas reservan espacio para el folio y el tipo de documento. */
-@container (max-width: 300px) {
-    .marco-documento :deep(.document-heading .brand-logo) {
-        width: 72px;
-    }
-
-    .marco-documento :deep(.document-label) {
-        font-size: 1.1rem;
-    }
-}
 </style>
 
 <style>

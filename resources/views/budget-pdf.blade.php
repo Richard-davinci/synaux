@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <title>Presupuesto synaux</title>
     <style>
+        {!! file_get_contents(resource_path('css/documentos/paleta-documental.css')) !!}
+
         /* La impresión usa las fuentes y los recursos locales de la marca con paginación de tablas. */
         @font-face {
             font-family: Nunito;
@@ -57,70 +59,108 @@
             overflow-wrap: break-word;
         }
 
-        .header {
-            border-bottom: 2px solid #2db3a3;
-            padding-bottom: 12px;
-        }
-
-        .header img {
-            width: 150px;
-            height: auto;
-        }
-
-        .meta {
-            color: #446075;
-            margin: 10px 0;
-        }
-
         table {
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
         }
 
-        .parties td {
+        /* Dompdf compone el mismo membrete con celdas que se mantienen juntas al imprimir. */
+        .document-heading, .document-dates {
+            page-break-inside: avoid;
+        }
+
+        .document-heading td {
+            padding: 11px 18px;
+            vertical-align: middle;
+        }
+
+        .document-heading img {
+            display: block;
+            width: 82px;
+            height: auto;
+        }
+
+        .document-label {
+            margin: 0 0 4px;
+            font-family: SpaceGrotesk, sans-serif;
+            font-size: 17px;
+            text-transform: uppercase;
+        }
+
+        .document-number {
+            margin: 0;
+            font-size: 10px;
+        }
+
+        .document-dates td {
+            padding: 7px 14px;
+            font-size: 10px;
+        }
+
+        .document-title {
+            margin: 15px 0 9px;
+            page-break-after: avoid;
+        }
+
+        .document-section-title {
+            font-size: 12px;
+        }
+
+        .document-party {
             width: 50%;
-            background: #f5f9fa;
-            padding: 10px;
+            padding: 8px 10px;
             vertical-align: top;
             border: 4px solid white;
         }
 
-        /* Los datos de las partes mantienen la jerarquía sin extender el bloque por sus renglones vacíos. */
-        .parties p {
+        .document-party h3 {
+            margin-bottom: 7px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #d2e7e9;
+            color: #1f6f7f;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .document-party p {
             margin: 2px 0;
             line-height: 1.28;
         }
 
-        .items th {
-            background: #f5f9fa;
+        .document-items th {
             text-align: left;
             font-size: 10px;
         }
 
-        .items td, .items th {
-            padding: 9px 7px;
+        .document-items td, .document-items th {
+            padding: 7px;
             border-bottom: 1px solid #d2e7e9;
         }
 
-        .items td {
+        .document-items td {
             vertical-align: top;
             overflow-wrap: break-word;
         }
 
-        .items thead {
+        .document-items p {
+            color: #446075;
+            font-size: 10px;
+        }
+
+        .document-items thead {
             display: table-header-group;
         }
 
-        .items tr {
+        .document-items tr {
             page-break-inside: avoid;
         }
 
-        .amount, .items th.amount {
+        .amount, .document-items th.amount {
             text-align: right;
         }
 
-        .quantity, .items th.quantity {
+        .quantity, .document-items th.quantity {
             text-align: center;
         }
 
@@ -131,13 +171,13 @@
         }
 
         .totals td {
-            padding: 5px 7px;
+            padding: 4px 7px;
             border-bottom: 1px solid #d2e7e9;
         }
 
-        .total {
-            background: #f5f9fa;
+        .document-grand-total {
             font-size: 13px;
+            font-weight: bold;
         }
 
         .terms {
@@ -145,15 +185,17 @@
         }
 
         /* Las cuotas y sus instrucciones se leen juntas si el bloque cabe en una página. */
-        .payment-plan {
-            margin-top: 12px;
-            padding: 8px 10px;
+        .document-conditions {
+            margin-top: 10px;
+            padding: 8px 11px;
             border: 1px solid #d2e7e9;
-            background: #f5f9fa;
+        }
+
+        .payment-plan {
             page-break-inside: avoid;
         }
 
-        .payment-plan h2 {
+        .document-conditions h2 {
             margin: 0 0 6px;
         }
 
@@ -185,16 +227,17 @@
             clear: both;
         }
 
-        .footer {
-            margin-top: 12px;
+        .document-footer {
+            margin-top: 10px;
             page-break-before: avoid;
-            color: #446075;
             border-top: 1px solid #d2e7e9;
-            padding-top: 8px;
+            padding: 6px 12px;
+            text-align: center;
+            font-size: 10px;
         }
     </style>
 </head>
-<body>
+<body class="budget-document">
 @php
     // El documento muestra la moneda de la versión, con un formato independiente de la configuración del equipo.
     $money = fn ($value) => $budget['currency_code'].' '.number_format((float) $value, 2, ',', '.');
@@ -204,67 +247,89 @@
     $transfer = $budget['plan_pago']['instrucciones'] ?? '';
     $transferInColumns = $transfer !== '' && mb_strlen($transfer) <= 240 && substr_count($transfer, "\n") <= 4;
     // Las nuevas propuestas muestran un importe por concepto; las versiones históricas retienen sus cantidades.
-    $mostrarCantidad = collect($budget['items'])->contains(fn ($item) => (float) $item->quantity !== 1.0);
+    $items = collect($budget['items']);
+    $mostrarCantidad = $items->contains(fn ($item) => (float) $item->quantity !== 1.0);
+    $tieneImportes = $items->contains(fn ($item) => is_numeric($item->unit_price));
+    $pendiente = $items->contains(fn ($item) => $item->unit_price === null || $item->unit_price === '');
+    $formatoPrecio = fn ($value) => is_numeric($value) ? $money($value) : 'A cotizar';
 @endphp
-<div class="header">
-    <img src="{{ $logo }}" alt="synaux">
-    <h1>{{ $budget['title'] }}</h1>
-    <p>Presupuesto PRE-{{ $budget['budget_id'] }} · Versión {{ $budget['version_number'] }}
-        · {{ $budget['status'] === 'draft' ? 'Borrador' : 'Presupuesto formal' }}</p>
-</div>
-<p class="meta">Fecha: {{ $date($budget['sent_at'] ?? $budget['created_at']) }} · Vigente
-    hasta: {{ $date($budget['valid_until']) }}</p>
-<table class="parties">
+<table class="document-heading">
     <tr>
-        <td><h3>Cliente</h3>
-            <p>{{ $client['company'] ?? $client['name'] ?? 'Cliente de la solicitud' }}</p>@if(!empty($client['company']))
-                <p>{{ $client['name'] ?? '' }}</p>
+        <td><img src="{{ $logo }}" alt="synaux"></td>
+        <td class="amount">
+            <p class="document-label">Presupuesto</p>
+            <p class="document-number">PRE-{{ $budget['budget_id'] }} · Versión {{ $budget['version_number'] }}{{ $budget['status'] === 'draft' ? ' · Borrador' : '' }}</p>
+        </td>
+    </tr>
+</table>
+<table class="document-dates">
+    <tr>
+        <td>Fecha: {{ $date($budget['sent_at'] ?? $budget['created_at']) }}</td>
+        <td class="amount">Válido hasta: {{ $date($budget['valid_until']) }}</td>
+    </tr>
+</table>
+<h1 class="document-title">{{ $budget['title'] }}</h1>
+<table class="document-parties">
+    <tr>
+        <td class="document-party"><h3>Cliente</h3>
+            <p><strong>{{ ($client['company'] ?? '') ?: ($client['name'] ?? 'Cliente por definir') }}</strong></p>
+            @if(!empty($client['company']) && !empty($client['name']))
+                <p>{{ $client['name'] }}</p>
+            @endif
+            @if(!empty($client['cuit']))
+                <p>CUIT {{ $client['cuit'] }}</p>
             @endif
             @foreach(['email','phone','address'] as $field)
                 @if(!empty($client[$field]))
                     <p>{{ $client[$field] }}</p>
                 @endif
             @endforeach</td>
-        <td><h3>Emisor</h3>
-            <p>{{ $issuer['name'] ?? 'synaux' }}</p>
+        <td class="document-party"><h3>Proveedor</h3>
+            <p><strong>{{ $issuer['name'] ?? 'synaux' }}</strong></p>
             {{-- El CUIT se imprime con los datos de la versión guardada del presupuesto. --}}
             @if(!empty($issuer['cuit']))
                 <p>CUIT {{ $issuer['cuit'] }}</p>
             @endif
-            <p>{{ $issuer['contact'] ?? '' }}</p>
-            <p>{{ $issuer['email'] ?? '' }}</p>
             {{-- La identidad de emisión corresponde a la instantánea guardada con esta versión. --}}
-            @foreach(['phone','address'] as $field)
+            @foreach(['contact', 'email', 'phone', 'address'] as $field)
                 @if(!empty($issuer[$field]))
                     <p>{{ $issuer[$field] }}</p>
                 @endif
             @endforeach</td>
     </tr>
 </table>
-<h2>Detalle de servicios</h2>
-<table class="items">
+<h2 class="document-section-title">Detalle de servicios</h2>
+<table class="document-items">
     <thead>
     <tr>
-        <th style="width:{{ $mostrarCantidad ? '46%' : '72%' }}">Concepto y alcance</th>
+        <th style="width:{{ $mostrarCantidad ? '58%' : '76%' }}">Concepto y alcance</th>
         @if($mostrarCantidad)
-            <th class="quantity" style="width:10%">Cant.</th>
-            <th class="amount" style="width:22%">Precio unitario</th>
-            <th class="amount" style="width:22%">Subtotal</th>
+            <th class="quantity" style="width:8%">Cant.</th>
+            <th class="amount" style="width:17%">Precio unit.</th>
+            <th class="amount" style="width:17%">Subtotal</th>
         @else
-            <th class="amount" style="width:28%">Importe</th>
+            <th class="amount" style="width:24%">Importe</th>
         @endif
     </tr>
     </thead>
     <tbody>
     @foreach($budget['items'] as $item)
+        @php
+            // La primera línea identifica el concepto. El resto conserva el alcance guardado.
+            [$concepto, $alcance] = array_pad(explode("\n", (string) $item->description, 2), 2, '');
+        @endphp
         <tr>
-            <td class="terms">{{ $item->description }}</td>
+            <td><strong>{{ $concepto ?: 'Servicio por definir' }}</strong>
+                @if($alcance !== '')
+                    <p class="terms">{{ $alcance }}</p>
+                @endif
+            </td>
             @if($mostrarCantidad)
                 <td class="quantity">{{ $item->quantity }}</td>
-                <td class="amount">{{ $money($item->unit_price) }}</td>
-                <td class="amount">{{ $money($item->quantity * $item->unit_price) }}</td>
+                <td class="amount">{{ $formatoPrecio($item->unit_price) }}</td>
+                <td class="amount">{{ is_numeric($item->unit_price) ? $money($item->quantity * $item->unit_price) : 'A cotizar' }}</td>
             @else
-                <td class="amount">{{ $money($item->unit_price) }}</td>
+                <td class="amount">{{ $formatoPrecio($item->unit_price) }}</td>
             @endif
         </tr>
     @endforeach
@@ -272,25 +337,27 @@
 </table>
 <table class="totals">
     <tr>
-        <td>Subtotal</td>
-        <td class="amount">{{ $money($budget['subtotal']) }}</td>
+        <td>Subtotal{{ $pendiente ? ' cotizado' : '' }}</td>
+        <td class="amount">{{ $tieneImportes ? $money($budget['subtotal']) : 'Por definir' }}</td>
     </tr>
     <tr>
-        <td>Impuestos ({{ $budget['tax_rate'] }}%)</td>
-        <td class="amount">{{ $money($budget['total'] - $budget['subtotal']) }}</td>
+        <td>{{ (float) $budget['tax_rate'] > 0 ? 'IVA ('.(float) $budget['tax_rate'].'%)' : 'IVA no incluido' }}</td>
+        <td class="amount">{{ $tieneImportes ? $money($budget['total'] - $budget['subtotal']) : '—' }}</td>
     </tr>
-    <tr class="total">
-        <td>Total</td>
-        <td class="amount">{{ $money($budget['total']) }}</td>
+    <tr class="document-grand-total">
+        <td>{{ !$tieneImportes ? 'Total por definir' : ($pendiente ? 'Subtotal valorado' : 'Total') }}</td>
+        <td class="amount">{{ $tieneImportes ? $money($budget['total']) : 'Sin importes definidos' }}</td>
     </tr>
 </table>
-<h2>Plazos y condiciones</h2>
-<p>Entrega estimada: {{ $budget['estimated_delivery_days'] }} días desde el inicio acordado.</p>
-<p class="terms">{{ $budget['terms'] }}</p>
+<div class="document-conditions">
+    <h2 class="document-section-title">Plazos y condiciones</h2>
+    <p>Entrega estimada: {{ $budget['estimated_delivery_days'] }} días desde el inicio acordado.</p>
+    <p class="terms">{{ $budget['terms'] }}</p>
+</div>
 {{-- El PDF conserva las cuotas y las instrucciones de la versión emitida. --}}
 @if(!empty($budget['plan_pago']['cuotas']))
-    <div class="payment-plan{{ $transferInColumns ? ' payment-columns' : '' }}">
-        <h2>Plan de pago</h2>
+    <div class="document-conditions payment-plan{{ $transferInColumns ? ' payment-columns' : '' }}">
+        <h2 class="document-section-title">Plan de pago</h2>
         <div class="payment-installments">
             @foreach($budget['plan_pago']['cuotas'] as $cuota)
                 <p><strong>{{ $cuota['titulo'] }}@if(isset($cuota['porcentaje']))
@@ -308,6 +375,10 @@
         <div class="payment-clear"></div>
     </div>
 @endif
-<p class="footer">synaux · Creciendo juntos</p>
+<p class="document-footer">{{ $issuer['name'] ?? 'synaux' }}
+    @foreach(['email', 'phone'] as $field)
+        @if(!empty($issuer[$field])) · {{ $issuer[$field] }}@endif
+    @endforeach
+</p>
 </body>
 </html>

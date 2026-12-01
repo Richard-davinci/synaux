@@ -3,6 +3,7 @@ import {computed} from 'vue';
 import HojaDocumento from '../Documentos/HojaDocumento.vue';
 import I from '../UI/AppIcon.vue';
 import {date, money} from '../../support/formatters';
+import {resumenImportesPresupuesto} from '../../support/presentacionPresupuesto';
 
 // El editor y el documento recibido comparten los datos de una versión, sin consultar perfiles actuales.
 const props = defineProps({
@@ -12,14 +13,10 @@ const props = defineProps({
     compact: Boolean,
     example: Boolean,
     estimacion: Object,
-    vistaAsistente: Boolean,
 });
-const pending = computed(() => (props.budget.items ?? []).some(item => item.unit_price === '' || item.unit_price == null));
-// Un campo vacío no representa gratuidad; los ceros ingresados explícitamente sí son importes definidos.
-const tieneImportes = computed(() => (props.budget.items ?? []).some(item => item.unit_price !== '' && item.unit_price != null && Number.isFinite(Number(item.unit_price))));
+const resumen = computed(() => resumenImportesPresupuesto(props.budget));
 // Los documentos anteriores conservan cantidad y precio unitario solo si el concepto los necesitaba.
 const mostrarCantidad = computed(() => !props.estimacion && (props.budget.items ?? []).some(item => Number(item.quantity) !== 1));
-const tax = computed(() => Math.round((Number(props.budget.total ?? 0) - Number(props.budget.subtotal ?? 0)) * 100) / 100);
 const scope = description => String(description ?? '').split('\n').slice(1).join('\n');
 const concept = description => String(description ?? '').split('\n')[0] || 'Servicio por definir';
 // La estimación y la muestra se identifican con su etiqueta; la numeración PRE pertenece al presupuesto.
@@ -31,8 +28,7 @@ const identificacion = computed(() => {
 });
 </script>
 <template>
-    <HojaDocumento :class="{ 'documento-estimacion': estimacion,
-                 'documento-asistente': vistaAsistente || estimacion }"
+    <HojaDocumento :class="{ 'documento-estimacion': estimacion }"
                   :compacto="compact" :identificacion="identificacion" :tipo="estimacion ? 'Estimación' : 'Presupuesto'">
         <template #fechas>
             <template v-if="estimacion">
@@ -76,7 +72,7 @@ const identificacion = computed(() => {
                 </section>
             </div>
             <h3 class="document-section-title"><I name="file"/>Detalle de servicios</h3>
-            <div :class="{ 'table-scroll': !vistaAsistente && !estimacion }" class="document-items">
+            <div class="document-items">
                 <table :class="{'document-items-with-quantity': !compact && mostrarCantidad}">
                     <colgroup>
                         <col class="document-column-concept"/>
@@ -148,21 +144,19 @@ const identificacion = computed(() => {
             </div>
             <dl v-else-if="!estimacion" aria-live="polite" class="document-totals">
                 <div>
-                    <dt>Subtotal{{ pending ? ' cotizado' : '' }}</dt>
-                    <dd>{{ tieneImportes ? money(budget.subtotal, budget.currency_code) : 'Por definir' }}</dd>
+                    <dt>Subtotal{{ resumen.pendiente ? ' cotizado' : '' }}</dt>
+                    <dd>{{ resumen.subtotal }}</dd>
                 </div>
                 <div>
                     <dt>{{ Number(budget.tax_rate) > 0 ? 'IVA (' + budget.tax_rate + '%)' : 'IVA no incluido' }}</dt>
-                    <dd>{{ tieneImportes ? money(tax, budget.currency_code) : '—' }}</dd>
+                    <dd>{{ resumen.iva }}</dd>
                 </div>
                 <div class="document-grand-total">
-                    <dt>{{ !tieneImportes ? 'Total por definir' : pending ? 'Subtotal valorado' : 'Total' }} ·
-                        {{ budget.currency_code }}
-                    </dt>
-                    <dd>{{ tieneImportes ? money(budget.total, budget.currency_code) : 'Sin importes definidos' }}</dd>
+                    <dt>{{ resumen.etiqueta }} · {{ budget.currency_code }}</dt>
+                    <dd>{{ resumen.importe }}</dd>
                 </div>
             </dl>
-            <p v-if="!estimacion && pending" class="document-warning">Hay servicios pendientes de cotizar. El total se
+            <p v-if="!estimacion && resumen.pendiente" class="document-warning">Hay servicios pendientes de cotizar. El total se
                 completará al
                 definir sus precios.</p>
             <slot name="respuestas"/>
@@ -194,7 +188,7 @@ const identificacion = computed(() => {
                     <strong>{{ cuota.titulo }}
                         <template v-if="cuota.porcentaje"> · {{ cuota.porcentaje }}%</template>
                         · {{
-                            tieneImportes ? money(cuota.importe_centavos / 100, budget.currency_code) : 'Importe por definir'
+                            resumen.definido ? money(cuota.importe_centavos / 100, budget.currency_code) : 'Importe por definir'
                         }}</strong>
                     · {{ cuota.momento }}
                 </p>
@@ -243,7 +237,6 @@ const identificacion = computed(() => {
 }
 
 .document-items th {
-    background: #f5f9fa;
     text-align: left;
     color: #446075;
     font-weight: 600;
@@ -304,8 +297,6 @@ const identificacion = computed(() => {
 }
 
 .document-grand-total {
-    background: #f5f9fa;
-    color: #153b64;
     font-weight: 700;
     border-top: 1px solid #1f6f7f22;
 }
@@ -322,7 +313,6 @@ const identificacion = computed(() => {
 }
 
 .document-conditions {
-    background: #f5f9fa;
     padding: 20px 24px;
     border-top: 1px solid #1f6f7f1f;
 }
@@ -346,9 +336,7 @@ const identificacion = computed(() => {
 .document-footer {
     display: block;
     padding: 12px 24px;
-    background: #f5f9fa;
     border-top: 1px solid #1f6f7f1f;
-    color: #446075;
     text-align: center;
     font-size: .75rem;
     overflow-wrap: anywhere;
@@ -380,14 +368,6 @@ const identificacion = computed(() => {
 .budget-document-compact .document-section-title {
     margin-bottom: 8px;
     font-size: .75rem;
-}
-
-.budget-document-compact .document-items table {
-    min-width: 0;
-}
-
-.budget-document-compact .document-items td:last-child {
-    white-space: nowrap;
 }
 
 .budget-document-compact .document-totals {
@@ -428,17 +408,17 @@ const identificacion = computed(() => {
     margin: 8px 0 0;
 }
 
-/* Las hojas del asistente ajustan los importes al ancho disponible sin desplazar la tabla. */
-.documento-asistente .document-items :is(td, th) {
+/* Los rangos de estimación necesitan más ancho que un importe puntual. */
+.documento-estimacion .document-items :is(td, th) {
     white-space: normal;
     overflow-wrap: anywhere;
 }
 
-.documento-asistente .document-column-concept {
+.documento-estimacion .document-column-concept {
     width: 66%;
 }
 
-.documento-asistente .document-column-amount {
+.documento-estimacion .document-column-amount {
     width: 34%;
 }
 
@@ -491,26 +471,38 @@ const identificacion = computed(() => {
 }
 
 @container (max-width: 420px) {
-    /* Cliente y proveedor comparten fila en escritorio y se apilan cuando la hoja queda angosta. */
-    .documento-asistente .document-parties {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     .document-conditions {
         padding: 16px;
     }
 
-    .document-items table {
-        min-width: 380px;
+    /* Los importes y rótulos largos ajustan sus líneas en el detalle y en el editor. */
+    .document-items :is(td, th) {
+        overflow-wrap: anywhere;
     }
 
-    .documento-asistente .document-items table {
-        min-width: 0;
+    .document-items :is(td, th):last-child {
+        white-space: normal;
+    }
+
+    .document-column-concept {
+        width: 66%;
+    }
+
+    .document-column-amount {
+        width: 34%;
+    }
+
+    .document-items-with-quantity .document-column-concept {
+        width: 40%;
+    }
+
+    .document-items-with-quantity .document-column-quantity {
+        width: 14%;
+    }
+
+    .document-items-with-quantity .document-column-unit-price,
+    .document-items-with-quantity .document-column-amount {
+        width: 23%;
     }
 }
-
-.budget-document.budget-document-compact .document-items table {
-    min-width: 0;
-}
-
 </style>

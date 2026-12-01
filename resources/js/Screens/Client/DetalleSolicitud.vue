@@ -52,7 +52,7 @@ function closeRequest() {
             </T>
             <AvisoDocumento :texto="aviso.texto" :titulo="aviso.titulo"/>
             <DetalleDocumental>
-                <HojaDocumento :identificacion="'SOL-' + record.id" class="documento-solicitud" tipo="Solicitud">
+                <HojaDocumento :identificacion="'SOL-' + record.id" tipo="Solicitud">
                     <template #fechas>
                         <span><I name="clock"/>Enviada el {{ date(record.created_at) }}</span>
                         <span>{{ record.reviewed_at ? 'Revisada el ' + date(record.reviewed_at) : 'Pendiente de revisión' }}</span>
@@ -145,9 +145,4 @@ function closeRequest() {
     margin-top: 6px;
 }
 
-@container (max-width: 420px) {
-    .documento-solicitud .document-parties {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
 </style>

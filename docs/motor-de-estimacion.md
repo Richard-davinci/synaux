@@ -321,6 +321,12 @@ Los detalles de presupuesto, solicitud enviada y estimación guardada comparten 
 la base, los conceptos, la moneda y el CCL de su instantánea. La solicitud presenta sus fechas, contacto, servicios
 y respuestas.
 
+El editor, Gestión y el cliente usan `DocumentoPresupuesto.vue` dentro de `MarcoDocumento.vue`. El ancho de la hoja
+determina cuándo se apilan Cliente y Proveedor y cuándo se ajustan las columnas de importes. El resumen de importes
+también se usa en el visor móvil y en la confirmación. La muestra pública usa la variante compacta de la misma hoja.
+El PDF usa el mismo logo blanco y la paleta de `paleta-documental.css`. Blade conserva la composición A4 y la
+repetición de encabezados de tabla al paginar.
+
 `DocumentoEstimacion.vue` reutiliza la hoja de `DocumentoPresupuesto.vue` para la solicitud del cliente.
 `presentacionEstimacion.js` formatea su resumen y presenta los renglones recuperados de la instantánea. El proveedor de
 la solicitud lee los campos comerciales de `Organizacion::datosParaEstimacion()`. El simulador tiene una presentación

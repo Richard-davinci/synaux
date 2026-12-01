@@ -2,6 +2,16 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## Presentación de presupuestos — 01/12/2026
+
+Implementado. La vista previa del editor y el detalle de Gestión y Cliente usan la misma hoja, marco y resumen de
+importes. La muestra pública conserva la variante compacta. El PDF adopta el membrete, la paleta y las secciones de
+la hoja web con paginación A4. Ver [presentación común](motor-de-estimacion.md#presentación-común-del-documento).
+
+Verificados en Edge el detalle y la vista previa a 320, 390 y 1440 px. Se inspeccionó la salida A4 de un presupuesto
+emitido, un borrador y un documento de varias páginas. Pasaron la compilación Vite y 39 pruebas PHP de los recorridos,
+las descargas y los pagos.
+
 ## Detalles documentales y menú de Precios — 01/12/2026
 
 Implementado. Los detalles de solicitud enviada y estimación guardada comparten el membrete, el marco y el panel

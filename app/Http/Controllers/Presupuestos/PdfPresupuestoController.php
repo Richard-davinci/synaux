@@ -26,7 +26,8 @@ class PdfPresupuestoController extends Controller
             'chroot' => resource_path(), 'fontDir' => $fontDirectory, 'fontCache' => $fontDirectory,
         ]);
         $pdf = new Dompdf($options);
-        $logo = 'data:image/svg+xml;base64,' . base64_encode(file_get_contents(resource_path('images/brand/synaux-horizontal-sin-slogan-color.svg')));
+        // El membrete de impresión usa el mismo original blanco que la hoja web.
+        $logo = 'data:image/svg+xml;base64,' . base64_encode(file_get_contents(resource_path('images/brand/synaux-vertical-sin-slogan-blanco.svg')));
         $pdf->loadHtml(view('budget-pdf', ['budget' => $budget, 'logo' => $logo])->render(), 'UTF-8');
         $pdf->setPaper('A4');
         $pdf->render();

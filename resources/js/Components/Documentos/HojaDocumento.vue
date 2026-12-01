@@ -1,5 +1,6 @@
 <script setup>
 import BrandLogo from '../Brand/BrandLogo.vue';
+import '../../../css/documentos/paleta-documental.css';
 
 // Los documentos comparten el membrete, su identificación y una banda para fechas o referencias.
 defineProps({
@@ -40,18 +41,12 @@ defineProps({
     justify-content: space-between;
     gap: 20px;
     padding: 24px;
-    background: #153b64;
-    color: #fff;
 }
 
 .document-heading :deep(.brand-logo) {
     width: 100px;
     height: auto;
     flex-shrink: 0;
-}
-
-.budget-document .document-heading p {
-    color: #fff;
 }
 
 .document-heading > div {
@@ -83,8 +78,6 @@ defineProps({
     gap: 10px 20px;
     justify-content: space-between;
     padding: 12px 24px;
-    background: #1f6f7f;
-    color: white;
     font-size: .8rem;
 }
 
@@ -163,7 +156,6 @@ defineProps({
     }
 
     .document-parties section {
-        background: #f5f9fa;
         border: 1px solid #1f6f7f1f;
         border-radius: 8px;
         overflow: hidden;
@@ -206,8 +198,6 @@ defineProps({
         gap: 8px;
         margin: 0 0 12px;
         font-size: .85rem;
-        color: #1f6f7f;
-        text-transform: uppercase;
     }
 
     .document-section-title .icon {
@@ -222,6 +212,10 @@ defineProps({
 
         .document-parties {
             gap: 8px;
+        }
+
+        :scope:not(.budget-document-compact) .document-parties {
+            grid-template-columns: minmax(0, 1fr);
         }
 
         .party-content {
