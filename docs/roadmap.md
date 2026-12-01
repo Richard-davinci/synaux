@@ -725,3 +725,12 @@ IDs de opciones y la selección accesible por teclado. Tanto `/estimador` como `
 PyME y Empresa antes de moneda e IVA. Verificación: compilación frontend; revisión visual manual pendiente porque se
 detuvo el control del navegador en esta sesión. Documentación funcional y técnica actualizada. Commit de implementación:
 **509eddc**. Sin push.
+
+## Selector de cliente montado junto al servicio — 01/12/2026
+
+**Implementado.** La captura confirmó que el bloque dinámico de preguntas no aparecía en la etapa Servicios, aunque el
+resumen listaba el tipo de cliente como pendiente y Laravel enviaba las opciones activas. Para eliminar esa dependencia,
+`FormularioSolicitud.vue` ahora monta las tarjetas directamente después del selector de servicio y deja en el listado
+dinámico solo las preguntas adicionales. Se conserva la validación obligatoria, los IDs enviados, moneda e IVA. Ambas
+rutas (`/estimador` y `/solicitudes/nueva`) usan este formulario. Verificación: compilación frontend y datos de las dos
+rutas; revisión visual manual pendiente. Commit de implementación: **41366cb**. Sin push.

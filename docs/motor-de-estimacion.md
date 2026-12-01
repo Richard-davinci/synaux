@@ -30,10 +30,10 @@ La pregunta se identifica por `clave_sistema=tipo_cliente`. Las opciones tienen 
 empresa. Sus IDs se conservan al cambiar rótulos. Los servicios adicionales heredan el segmento principal mediante las
 opciones estables; sus preguntas particulares siguen validándose por separado.
 
-`TarjetasTipoCliente.vue` dibuja directamente las opciones activas como radios accesibles dentro de sus tarjetas. Lo
-comparten el estimador y la nueva solicitud; no depende del selector genérico de preguntas. El formulario recibe y envía
-los IDs originales de `estimator_options`, y la clave estable determina el precio por segmento. Moneda e IVA se muestran
-debajo del grupo sin reemplazarlo.
+`FormularioSolicitud.vue` monta directamente `TarjetasTipoCliente.vue` para el servicio principal, antes del listado de
+preguntas dinámicas. Así el selector obligatorio no depende de ese listado. El componente dibuja las opciones activas
+como radios accesibles dentro de sus tarjetas; el formulario conserva y envía los IDs originales de
+`estimator_options`, y la clave estable determina el precio por segmento. Moneda e IVA se muestran debajo del grupo.
 
 ## Preguntas, condiciones y reglas
 

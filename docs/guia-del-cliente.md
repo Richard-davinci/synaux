@@ -46,8 +46,9 @@ plazo, plan de pago y condiciones. Podés descargar el PDF del presupuesto, que 
 la vista en pantalla, y consultar versiones conservadas.
 
 En `/estimador` y `/solicitudes/nueva`, Particular, PyME y Empresa se muestran como tarjetas obligatorias con sus
-precios y descripciones. Ambas rutas usan el mismo componente para mantener visibles las tres opciones. El selector
-de moneda está debajo de esas tarjetas. Cambiarlo
+precios y descripciones. El selector aparece directamente debajo del servicio principal, antes de las preguntas
+adicionales. Ambas rutas usan el mismo componente para mostrar las tres opciones. El selector de moneda está debajo de
+esas tarjetas. Cambiarlo
 actualiza las tres tarjetas, los adicionales y el resumen/documento en vivo; se muestra una sola moneda por vez cuando
 el cálculo tiene una cotización CCL. En ese mismo paso se puede elegir **Con IVA** o **Sin IVA** y editar la alícuota,
 que comienza en 21 %. La vista previa refleja esa preferencia; no modifica el cálculo ni los importes guardados, y el
