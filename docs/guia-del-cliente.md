@@ -145,7 +145,8 @@ todas sus apariciones; conserva la confirmación, posición y comportamiento.
 La ficha pública muestra una sola descripción junto al título: prioriza la descripción completa y usa el resumen breve
 solo cuando no hay descripción completa. El precio orientativo y las prestaciones quedan en la sección siguiente. La
 navegación superior usa el breadcrumb **Catálogo / Servicio** para regresar al listado. En escritorio, las prestaciones
-empiezan a la misma altura que el precio; en móvil el precio aparece primero.
+empiezan a la misma altura que el precio; en móvil el precio aparece primero. El ícono y la categoría del servicio se
+presentan juntos, antes del título.
 
 ### Distribución del navbar
 

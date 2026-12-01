@@ -2,7 +2,6 @@
 import './public-screen.css';
 import {computed, ref} from 'vue';
 import B from '../../Components/UI/AppButton.vue';
-import T from '../../Components/UI/PageTitle.vue';
 import I from '../../Components/UI/AppIcon.vue';
 import {date, money} from '../../support/formatters';
 import {categoryIcons} from './serviceCategoryIcons';
@@ -95,10 +94,14 @@ function detailEquivalentText(min, max) {
             <span aria-current="page">{{ selected.name }}</span>
         </nav>
         <header class="service-intro">
-            <div>
-                <I :name="categoryIcons[selected.category] ?? 'folder'" class="editorial-icon"/>
-                <T :description="detailIntro" :eyebrow="selected.category" :title="selected.name"
-                   class="public-page-heading"/>
+            <!-- El ícono identifica la misma categoría que su etiqueta y deja el nombre del servicio debajo. -->
+            <div class="service-intro-heading public-page-heading">
+                <div class="service-category-heading">
+                    <I :name="categoryIcons[selected.category] ?? 'folder'" class="editorial-icon"/>
+                    <p class="eyebrow">{{ selected.category }}</p>
+                </div>
+                <h1>{{ selected.name }}</h1>
+                <p v-if="detailIntro">{{ detailIntro }}</p>
             </div>
             <img :alt="detailImage.alt" :src="detailImage.src" class="service-image" fetchpriority="high" height="800"
                  width="1200">
@@ -255,7 +258,23 @@ function detailEquivalentText(min, max) {
     margin-bottom: 0;
 }
 
-.service-detail .service-intro :deep(.public-page-heading p:not(.eyebrow)) {
+.service-category-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.service-category-heading :deep(.editorial-icon) {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.service-category-heading .eyebrow {
+    margin: 0;
+}
+
+.service-detail .service-intro-heading > p {
     max-width: 68ch;
     margin-bottom: 0;
 }
