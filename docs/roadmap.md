@@ -699,4 +699,4 @@ inicial, la vista previa y la hoja de solicitud. Si falta CCL, los importes y la
 El editor del presupuesto formal conserva su selección monetaria existente. Sin cambios en el motor ni snapshots.
 Verificación: compilación frontend correcta y árbol de accesibilidad del navegador local confirmó el selector debajo de
 las tres tarjetas; la captura visual no se pudo completar porque la ventana quedó fuera del área capturada. Documentación
-funcional y técnica actualizada. Commit de cierre: **e7443fb**. Sin push.
+funcional y técnica actualizada. Implementación registrada en el commit **c4c36b6**. Sin push.
