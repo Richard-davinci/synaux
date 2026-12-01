@@ -278,9 +278,9 @@ function save(toRequest) {
 }
 
 .estimator-progress button.step-complete .step-number {
-    border-color: #153b64;
+    border-color: #fff;
     color: #fff;
-    background: #153b64;
+    background: transparent;
 }
 
 .estimator-progress button.step-pending {

@@ -78,7 +78,7 @@ const pasoActual = defineModel({type: Number, required: true});
 
 .pasos-asistente button.paso-completado .paso-numero {
     color: #fff;
-    background: #153b64;
+    background: transparent;
 }
 
 .pasos-asistente button.paso-pendiente {
@@ -94,7 +94,8 @@ const pasoActual = defineModel({type: Number, required: true});
 }
 
 .pasos-asistente button[aria-current='step'] .paso-numero {
-    background: #fff;
+    color: #fff;
+    background: transparent;
 }
 
 .pasos-asistente button:focus-visible {

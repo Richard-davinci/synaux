@@ -66,7 +66,7 @@ El detalle de cada trabajo del portfolio incluye la ruta **Portfolio / Trabajo**
 los servicios y el recorrido desde la consulta hasta la entrega. En **Contacto**, el formulario permite enviar una
 consulta y el panel lateral muestra el correo, el teléfono y el domicilio cargados en **Administración → Datos de la
 organización**; los campos vacíos no se publican y cada rótulo queda alineado con su dato. En los asistentes, los pasos
-  completados se muestran en verde azulado con texto blanco, el paso actual en azul y los pendientes en gris.
+  completados se muestran en verde azulado con texto y número blancos, el paso actual en azul y los pendientes en gris.
 
 ## Pagos y proyectos — implementado/parcial
 

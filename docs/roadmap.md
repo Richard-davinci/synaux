@@ -751,3 +751,8 @@ Compilación Vite correcta y 8 pruebas de recorrido aprobadas (234 aserciones). 
 indicadores de progreso, incluidos sus números. El paso actual permanece azul y los pasos pendientes grises. Aplicado al
 asistente de solicitudes/presupuestos y al estimador.
 Compilación Vite correcta. Commit **14ee158**.
+
+## Número blanco en el indicador del paso — 01/12/2026
+
+**Implementado.** El número del paso usa texto blanco sobre el fondo verde azulado cuando está completado. El paso actual
+también conserva el número blanco sobre el fondo azul. Aplicado a los dos indicadores. Compilación Vite correcta.
