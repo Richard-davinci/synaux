@@ -757,3 +757,8 @@ Compilación Vite correcta. Commit **14ee158**.
 **Implementado.** El número del paso usa texto blanco sobre el fondo verde azulado cuando está completado. El paso actual
 también conserva el número blanco sobre el fondo azul. Aplicado a los dos indicadores. Compilación Vite correcta.
 Commit **e3d4fca**.
+
+## Círculo blanco en pasos completados — 01/12/2026
+
+**Implementado.** En el paso completado, el botón conserva el fondo verde azulado y el nombre blanco. El número azul
+queda dentro de un círculo blanco. Se aplica también al paso Proyecto cuando se completa, en ambos indicadores.
