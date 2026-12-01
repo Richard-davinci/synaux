@@ -2,6 +2,16 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## Restablecimiento de contraseña en el ABM de equipo — 01/12/2026
+
+Implementado. Administración puede solicitar un enlace de recuperación por cada miembro activo desde el listado de
+Equipo. La ruta exige el permiso administrativo y usa el correo guardado. El enlace sigue el flujo de recuperación
+existente de Laravel. Ver [Administrar el equipo](roles-y-capacidades.md#4-administrar-el-equipo).
+
+Pasaron ocho pruebas de directorio e ingreso (374 aserciones) y la compilación de Vite. En Edge, con una base
+aislada, se verificaron la confirmación en escritorio y móvil, la restricción de reenvío, la entrega al transporte
+`log` y el ingreso con la nueva contraseña. Implementación en el commit `8d1a5ca`.
+
 ## Ajuste del checklist del proyecto — 01/12/2026
 
 Implementado. Las casillas recuperan su tamaño, los títulos aprovechan el ancho de cada fila y los filtros y
