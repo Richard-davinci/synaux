@@ -289,6 +289,19 @@ function save(toRequest) {
     background: #f5f9fa;
 }
 
+/* El número de un paso pendiente usa un círculo azul y una cifra blanca. */
+.estimator-progress button.step-pending .step-number {
+    border-color: #153b64;
+    color: #fff;
+    background: #153b64;
+}
+
+.estimator-progress button[aria-current='step'] .step-number {
+    border-color: #fff;
+    color: #153b64;
+    background: #fff;
+}
+
 .step-number {
     display: grid;
     place-items: center;

@@ -763,3 +763,8 @@ Commit **e3d4fca**.
 **Implementado.** En el paso completado, el botón conserva el fondo verde azulado y el nombre blanco. El número azul
 queda dentro de un círculo blanco. Se aplica también al paso Proyecto cuando se completa, en ambos indicadores.
 Compilación Vite correcta. Commit **1b05163**.
+
+## Círculos de pasos actual y pendiente — 01/12/2026
+
+**Implementado.** El número del paso actual queda azul sobre círculo blanco. El número de pasos pendientes queda blanco
+sobre círculo azul. Se aplica al asistente de solicitudes/presupuestos y al estimador.
