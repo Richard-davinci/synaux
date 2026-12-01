@@ -12,10 +12,11 @@ expone una pestaña local.
 ## Ficha pública del servicio — 01/12/2026
 
 Implementado. La ficha presenta una única descripción junto al título, usando la completa cuando existe y el resumen
-como alternativa. El acceso al catálogo se muestra como breadcrumb. La grilla completa primero la columna de
-prestaciones y la alinea con el precio en escritorio; en móvil se mantiene el precio primero. Documentación funcional
-actualizada en [guía del cliente](guia-del-cliente.md#detalle-público-de-un-servicio--01122026). El ícono de categoría
-se retiró; la categoría queda sobre el título del servicio. Compilación Vite correcta; verificación visual pendiente.
+como alternativa. El acceso al catálogo se muestra como breadcrumb. En escritorio, la columna izquierda agrupa
+prestaciones incluidas y no incluidas; la derecha agrupa precio y condiciones. Si faltan prestaciones, el precio usa el
+ancho completo. En móvil, el precio aparece primero. La categoría queda sobre el título sin ícono. Documentación
+funcional actualizada en [guía del cliente](guia-del-cliente.md#detalle-público-de-un-servicio--01122026).
+Compilación Vite correcta; verificación visual pendiente.
 
 ## Presentación de presupuestos — 01/12/2026
 

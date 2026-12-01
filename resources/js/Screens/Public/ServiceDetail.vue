@@ -103,9 +103,28 @@ function detailEquivalentText(min, max) {
                  width="1200">
         </header>
 
-        <!-- El precio queda en una columna y la descripción y los entregables fluyen juntos en la otra. -->
-        <div class="service-detail-grid">
-            <section aria-labelledby="service-pricing-title" class="editorial-panel detail-pricing">
+        <!-- Las prestaciones y las condiciones se agrupan con los contenidos relacionados, sin dejar huecos entre tarjetas. -->
+        <div class="service-detail-grid"
+             :class="{'service-detail-grid--solo': !selected.includes?.length && !selected.excluded_items?.length}">
+            <div v-if="selected.includes?.length || selected.excluded_items?.length" class="service-benefits-column">
+                <article v-if="selected.includes?.length" aria-labelledby="service-includes-title"
+                         class="editorial-panel service-includes">
+                    <h2 id="service-includes-title">Prestaciones incluidas</h2>
+                    <ul class="service-deliverables">
+                        <li v-for="item in selected.includes" :key="item"><I name="check"/>{{ item }}</li>
+                    </ul>
+                </article>
+                <article v-if="selected.excluded_items?.length" aria-labelledby="service-excludes-title"
+                         class="editorial-panel service-excludes">
+                    <h2 id="service-excludes-title">Prestaciones no incluidas</h2>
+                    <ul class="service-deliverables">
+                        <li v-for="item in selected.excluded_items" :key="item"><I name="close"/>{{ item }}</li>
+                    </ul>
+                </article>
+            </div>
+
+            <div class="service-price-column">
+                <section aria-labelledby="service-pricing-title" class="editorial-panel detail-pricing">
                 <h2 id="service-pricing-title">{{
                         detailReference ? 'Precio orientativo' : 'Presupuesto a medida'
                     }}</h2>
@@ -162,23 +181,8 @@ function detailEquivalentText(min, max) {
                        arrow>{{ chosenPrice ? 'Iniciar estimación' : 'Solicitar presupuesto' }}</B>
                     <B href="/contacto" variant="secondary">Hacer una consulta</B>
                 </div>
-            </section>
+                </section>
 
-            <div class="service-description-column">
-                <article v-if="selected.includes?.length" aria-labelledby="service-includes-title"
-                         class="editorial-panel service-includes">
-                    <h2 id="service-includes-title">Prestaciones incluidas</h2>
-                    <ul class="service-deliverables">
-                        <li v-for="item in selected.includes" :key="item"><I name="check"/>{{ item }}</li>
-                    </ul>
-                </article>
-                <article v-if="selected.excluded_items?.length" aria-labelledby="service-excludes-title"
-                         class="editorial-panel service-excludes">
-                    <h2 id="service-excludes-title">Prestaciones no incluidas</h2>
-                    <ul class="service-deliverables">
-                        <li v-for="item in selected.excluded_items" :key="item"><I name="close"/>{{ item }}</li>
-                    </ul>
-                </article>
                 <article v-if="selected.conditions" aria-labelledby="service-conditions-title"
                          class="editorial-panel service-conditions">
                     <h2 id="service-conditions-title">Condiciones y limitaciones</h2>
@@ -270,21 +274,34 @@ function detailEquivalentText(min, max) {
     box-shadow: 0 6px 20px #153b6412;
 }
 
-/* Descripción y entregables comparten una columna amplia; el presupuesto conserva espacio para los segmentos. */
+/* Las prestaciones ocupan la columna izquierda y el precio y condiciones la derecha. */
 .service-detail-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    /* La colocación densa completa el hueco de la primera columna y alinea las prestaciones con el precio. */
-    grid-auto-flow: row dense;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'benefits offer';
     align-items: start;
     gap: clamp(18px, 3vw, 32px);
 }
 
-.service-description-column {
-    grid-column: 1;
+.service-benefits-column,
+.service-price-column {
     display: grid;
     align-content: start;
     gap: 18px;
+    min-width: 0;
+}
+
+.service-benefits-column {
+    grid-area: benefits;
+}
+
+.service-price-column {
+    grid-area: offer;
+}
+
+.service-detail-grid--solo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'offer';
 }
 
 .service-includes .service-deliverables {
@@ -298,14 +315,8 @@ function detailEquivalentText(min, max) {
 }
 
 .detail-pricing {
-    grid-column: 2;
     border-top: 3px solid #2db3a3;
     container-type: inline-size;
-}
-
-.detail-pricing:only-child {
-    grid-column: 1 / -1;
-    grid-row: auto;
 }
 
 .detail-price-grid {
@@ -454,10 +465,11 @@ function detailEquivalentText(min, max) {
 @media (max-width: 900px) {
     .service-detail-grid {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: 'offer' 'benefits';
     }
 
-    .detail-pricing, .service-description-column {
-        grid-column: 1;
+    .service-detail-grid--solo {
+        grid-template-areas: 'offer';
     }
 }
 

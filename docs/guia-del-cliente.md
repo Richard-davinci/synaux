@@ -143,10 +143,10 @@ todas sus apariciones; conserva la confirmación, posición y comportamiento.
 ### Detalle público de un servicio — 01/12/2026
 
 La ficha pública muestra una sola descripción junto al título: prioriza la descripción completa y usa el resumen breve
-solo cuando no hay descripción completa. El precio orientativo y las prestaciones quedan en la sección siguiente. La
-navegación superior usa el breadcrumb **Catálogo / Servicio** para regresar al listado. En escritorio, las prestaciones
-empiezan a la misma altura que el precio; en móvil el precio aparece primero. La categoría se muestra como rótulo sobre
-el título, sin ícono adicional.
+solo cuando no hay descripción completa. La navegación superior usa el breadcrumb **Catálogo / Servicio** para volver
+al listado. En escritorio, las prestaciones incluidas y no incluidas se agrupan en la columna izquierda; el precio y
+las condiciones, en la derecha. Si no hay prestaciones, el precio ocupa el ancho completo. En móvil, el precio aparece
+primero. La categoría se muestra como rótulo sobre el título, sin ícono adicional.
 
 ### Distribución del navbar
 
