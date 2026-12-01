@@ -8,6 +8,12 @@ Implementado. Correo, teléfono y domicilio quedan alineados en filas compactas.
 pasos completados son verdes, el actual azul y los pendientes grises; se aplica tanto a la solicitud y el presupuesto
 como al estimador. La compilación Vite pasó; verificación visual en navegador pendiente.
 
+## Encuadre de la galería del portfolio — 01/12/2026
+
+Implementado. Las miniaturas conservan sus columnas y contenedores 4:3; la imagen se ajusta completa dentro del marco,
+sin recortes. Documentado en la [guía del cliente](guia-del-cliente.md#portfolio-nosotros-y-contacto--implementado).
+Compilación Vite correcta.
+
 ## Portfolio, Nosotros y Contacto — 01/12/2026
 
 Implementado. El detalle del portfolio usa breadcrumb; la ficha de servicio extiende condiciones a todo el ancho. La

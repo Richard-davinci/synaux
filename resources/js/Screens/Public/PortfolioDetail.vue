@@ -235,10 +235,10 @@ figcaption [aria-hidden="true"] {
     margin: 0;
 }
 
-/* Las miniaturas comparten proporción; el visor muestra el encuadre completo. */
+/* Las miniaturas mantienen su contenedor 4:3 y muestran completa cada imagen, sin recortarla. */
 .case-gallery-grid .case-image img {
     aspect-ratio: 4 / 3;
-    object-fit: cover;
+    object-fit: contain;
 }
 
 .case-contact {

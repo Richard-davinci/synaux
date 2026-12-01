@@ -45,7 +45,8 @@ proyecto pendiente ligado a esa versión y conserva sus condiciones; no signific
 
 ## Portfolio, Nosotros y Contacto — implementado
 
-El detalle de cada trabajo del portfolio incluye la ruta **Portfolio / Trabajo**. En la ficha de servicios,
+El detalle de cada trabajo del portfolio incluye la ruta **Portfolio / Trabajo**. Las miniaturas conservan el contenedor
+4:3 de la galería y muestran la imagen completa, sin recorte. En la ficha de servicios,
 **Condiciones y limitaciones** ocupa todo el ancho debajo del precio y las prestaciones. La página **Nosotros** explica
 los servicios y el recorrido desde la consulta hasta la entrega. En **Contacto**, el formulario permite enviar una
 consulta y el panel lateral muestra el correo, el teléfono y el domicilio cargados en **Administración → Datos de la
