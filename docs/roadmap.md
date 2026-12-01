@@ -2,6 +2,12 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## Portfolio y servicios adicionales — 01/12/2026
+
+Implementado. Se quitó la acción «Hablemos de tu proyecto» del detalle del portfolio. El formulario de solicitud agrega
+**Aplicar** al pie del adicional desplegado para plegarlo conservando los datos, y **Cancelar** para quitarlo como la
+acción Quitar. Compilación Vite correcta.
+
 ## Contacto y estados de pasos — 01/12/2026
 
 Implementado. Correo, teléfono y domicilio quedan alineados en filas compactas. En el indicador de los asistentes, los

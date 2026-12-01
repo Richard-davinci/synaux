@@ -122,10 +122,6 @@ function restoreImageFocus() {
             </div>
         </section>
 
-        <div class="case-contact">
-            <B arrow href="/contacto" variant="secondary">Hablemos de tu proyecto</B>
-        </div>
-
         <v-dialog v-model="imageOpen" :content-props="{ onKeydown: navegarConTeclado }" aria-labelledby="case-viewer-title" class="case-gallery-dialog"
                   fullscreen @after-leave="restoreImageFocus">
             <div v-if="imagenActiva" class="case-viewer">
@@ -239,10 +235,6 @@ figcaption [aria-hidden="true"] {
 .case-gallery-grid .case-image img {
     aspect-ratio: 4 / 3;
     object-fit: contain;
-}
-
-.case-contact {
-    margin-top: 32px;
 }
 
 /* El encabezado reserva su propio espacio y la imagen se ajusta al resto de la pantalla. */

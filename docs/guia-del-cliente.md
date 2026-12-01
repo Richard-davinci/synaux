@@ -16,6 +16,7 @@ Las preguntas Sí/No usan opciones compactas con selección por radio; la respue
 paso.
 
 4. Podés agregar otros servicios con sus preguntas. Heredan el tipo de cliente principal.
+   **Aplicar** cierra el adicional desplegado y conserva sus valores; **Cancelar** quita ese servicio de la solicitud.
 5. La previsualización se actualiza consultando al servidor. Si faltan respuestas o precios muestra pendientes y, cuando
    existe, subtotal conocido parcial. Un faltante no significa un adicional gratis.
 6. Continuá a Proyecto y completá título, descripción, habilidades, presupuesto orientativo y plazo deseado cuando

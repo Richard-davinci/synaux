@@ -57,6 +57,15 @@ function addService() {
     props.form.additional_services.push({service_id: null, quantity: 1, notes: '', answers: {}});
     expandedExtra.value = props.form.additional_services.at(-1);
 }
+
+// Cancelar descarta el adicional abierto y Aplicar conserva sus datos mientras pliega la sección.
+function removeExtra(item) {
+    const index = props.form.additional_services.indexOf(item);
+    if (index < 0) return;
+
+    props.form.additional_services.splice(index, 1);
+    if (expandedExtra.value === item) expandedExtra.value = null;
+}
 </script>
 
 <template>
@@ -92,8 +101,9 @@ function addService() {
                         </small>
                     </span>
                 </button>
-                <B :aria-label="'Quitar servicio adicional ' + (index + 1)" class="remove-extra" variant="ghost"
-                   @click="form.additional_services.splice(index, 1)"><I name="close"/>Quitar</B>
+                <B v-if="expandedExtra !== item" :aria-label="'Quitar servicio adicional ' + (index + 1)"
+                   class="remove-extra" variant="ghost"
+                   @click="removeExtra(item)"><I name="close"/>Quitar</B>
             </div>
             <div v-show="expandedExtra === item" :id="extrasId + '-' + index" class="request-extra-body"
                  @invalid.capture="revealExtra($event, item)">
@@ -109,6 +119,10 @@ function addService() {
                 <F v-model="item.notes" :error="form.errors['additional_services.' + index + '.notes']" label="Qué necesitás de este servicio (opcional)"
                    maxlength="2000"
                    type="textarea"/>
+                <div class="request-extra-actions">
+                    <B compact @click="expandedExtra = null">Aplicar</B>
+                    <B compact variant="neutro" @click="removeExtra(item)">Cancelar</B>
+                </div>
             </div>
         </div>
         <!-- Agregar es una acción de la lista; queda separada del avance al siguiente paso. -->
@@ -202,6 +216,14 @@ function addService() {
     min-height: 40px;
     padding: 8px 10px;
     box-shadow: none;
+}
+
+.request-extra-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
 }
 
 .request-extra-heading :deep(.remove-extra .icon), .request-add-row :deep(.icon) {
