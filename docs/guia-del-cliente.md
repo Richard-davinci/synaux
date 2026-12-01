@@ -45,14 +45,11 @@ Gestión revisa el pedido, prepara y envía una versión del presupuesto. Revis�
 plazo, plan de pago y condiciones. Podés descargar el PDF del presupuesto, que usa el mismo membrete y secciones de
 la vista en pantalla, y consultar versiones conservadas.
 
-En `/estimador` y `/solicitudes/nueva`, Particular, PyME y Empresa se muestran como tarjetas obligatorias con sus
-precios y descripciones. El selector aparece directamente debajo del servicio principal, antes de las preguntas
-adicionales. Ambas rutas usan el mismo componente para mostrar las tres opciones. El selector de moneda está debajo de
-esas tarjetas. Cambiarlo
-actualiza las tres tarjetas, los adicionales y el resumen/documento en vivo; se muestra una sola moneda por vez cuando
-el cálculo tiene una cotización CCL. En ese mismo paso se puede elegir **Con IVA** o **Sin IVA** y editar la alícuota,
-que comienza en 21 %. La vista previa refleja esa preferencia; no modifica el cálculo ni los importes guardados, y el
-presupuesto formal confirma la tasa aplicable.
+En el paso **Servicios** de `/estimador` y `/solicitudes/nueva`, elegí **Particular**, **PyME** o **Empresa** debajo del
+servicio principal para poder continuar. Debajo de las tarjetas podés alternar entre **Pesos** y **Dólares** cuando hay
+una cotización CCL. También podés elegir **Con IVA** o **Sin IVA** y editar la alícuota, que comienza en 21 %. Los
+controles actualizan los precios de las tarjetas, los adicionales y el resumen en vivo. El presupuesto formal confirma
+la tasa aplicable.
 
 Al preparar un presupuesto, Gestión elige **Con IVA** o **Sin IVA** desde el primer paso. Los presupuestos nuevos
 comienzan con IVA del 21 %, cuya tasa se puede editar; la elección y la tasa se reflejan en el subtotal, el IVA y el

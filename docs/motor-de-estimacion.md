@@ -35,6 +35,10 @@ preguntas dinámicas. Así el selector obligatorio no depende de ese listado. El
 como radios accesibles dentro de sus tarjetas; el formulario conserva y envía los IDs originales de
 `estimator_options`, y la clave estable determina el precio por segmento. Moneda e IVA se muestran debajo del grupo.
 
+`PreguntasSolicitud.vue` mantiene la pregunta de tipo de cliente al evaluar condiciones y limpiar respuestas. Si el
+formulario dibuja las tarjetas aparte, el listado omite la pregunta solo de su presentación. Las tarjetas leen las
+preferencias de IVA desde sus props y aplican la misma alícuota que el documento.
+
 ## Preguntas, condiciones y reglas
 
 `estimator_questions` pertenece a un servicio o es general. `estimator_options` conserva opciones e identidad.

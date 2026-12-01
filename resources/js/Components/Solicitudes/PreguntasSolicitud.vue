@@ -7,13 +7,20 @@ import {preguntasVisibles as resolverVisibilidad} from '../../support/preguntasV
 import {esSelectorTipoCliente} from '../../support/visualizacionPregunta';
 
 // Las preguntas usan las mismas entradas para el servicio principal y cada adicional.
-const props = defineProps({questions: Array, errors: Object, prefix: String, referenciaPrecios: Object, mostrarIva: Boolean, aplicarIva: Boolean});
+const props = defineProps({
+    questions: Array, errors: Object, prefix: String, referenciaPrecios: Object,
+    mostrarIva: Boolean, aplicarIva: Boolean, tipoClienteExterno: Boolean,
+});
 const answers = defineModel({type: Object, required: true});
 // Todas las preguntas de cliente principal y adicionales comparten esta preferencia de visualización.
 const monedaVista = defineModel('monedaVista', {type: String, default: ''});
 const incluyeIva = defineModel('incluyeIva', {type: Boolean, default: true});
 const tasaIva = defineModel('tasaIva', {type: [String, Number], default: 21});
 const visibles = computed(() => resolverVisibilidad(props.questions ?? [], answers.value));
+// El formulario puede mostrar el tipo de cliente aparte, pero su respuesta sigue guiando las condiciones.
+const preguntasParaMostrar = computed(() => props.tipoClienteExterno
+    ? visibles.value.filter(pregunta => !esSelectorTipoCliente(pregunta))
+    : visibles.value);
 // Al ocultarse una pregunta, se borra su respuesta para evitar validaciones y cargos residuales.
 watch(visibles, lista => {
     const ids = new Set(lista.map(pregunta => String(pregunta.id)));
@@ -22,7 +29,7 @@ watch(visibles, lista => {
 </script>
 
 <template>
-    <template v-for="question in visibles" :key="question.id">
+    <template v-for="question in preguntasParaMostrar" :key="question.id">
         <SelectorSiNo v-if="question.is_yes_no" v-model="answers[question.id]" :error="errors[prefix + question.id]"
                       :question="question" :required="Boolean(question.required ?? true)"/>
         <template v-else>

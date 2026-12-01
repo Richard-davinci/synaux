@@ -97,8 +97,6 @@ watch(() => form.errors, errors => {
 const selectedService = computed(() => props.data.services.find(item => item.database_id == form.service_id));
 const questions = computed(() => (props.data.requestQuestions?.[form.service_id] ?? []).filter(question => !question.from_project_description));
 const preguntaTipoCliente = computed(() => questions.value.find(question => question.clave_sistema === 'tipo_cliente'));
-// El tipo de cliente se monta desde el formulario para que siempre quede visible junto al servicio principal.
-const preguntasAdicionales = computed(() => questions.value.filter(question => question.clave_sistema !== 'tipo_cliente'));
 // Si una instantánea antigua no trae el ID de la respuesta, se reconstruye desde su segmento estable.
 if (estimate && preguntaTipoCliente.value && !form.answers[preguntaTipoCliente.value.id]) {
     const opcion = preguntaTipoCliente.value.options?.find(item => item.clave_segmento === props.data.requestEstimateClientType);
@@ -263,14 +261,12 @@ function save(publish) {
                             <TarjetasTipoCliente v-if="preguntaTipoCliente" v-model="form.answers[preguntaTipoCliente.id]"
                                                  v-model:moneda="monedaVista" v-model:incluye-iva="incluyeIva"
                                                  v-model:tasa-iva="tasaIva" :mostrar-iva="true" :disabled="!!estimate"
+                                                 :error="form.errors['answers.' + preguntaTipoCliente.id]"
                                                  :pregunta="preguntaTipoCliente"
                                                  :referencia="data.references?.[selectedService?.id] ?? {}"/>
-                            <RequestQuestions v-if="!estimate" v-model="form.answers" v-model:moneda-vista="monedaVista"
-                                              v-model:incluye-iva="incluyeIva" v-model:tasa-iva="tasaIva"
-                                              :mostrar-iva="false"
-                                              :errors="form.errors"
-                                              :questions="preguntasAdicionales" :referencia-precios="data.references?.[selectedService?.id]"
-                                              prefix="answers."/>
+                            <!-- Mantiene todas las preguntas para evaluar condiciones y conservar la respuesta del segmento. -->
+                            <RequestQuestions v-if="!estimate" v-model="form.answers" :errors="form.errors"
+                                              :questions="questions" prefix="answers." tipo-cliente-externo/>
                             <section v-if="estimateAnswers.length" class="request-answers"><h3>Respuestas de tu
                                 estimación</h3>
                                 <dl>

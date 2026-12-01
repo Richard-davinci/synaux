@@ -33,6 +33,11 @@ const monedaEfectiva = computed(() => {
     return origen === destino || Number(props.referencia.ccl_rate) > 0 ? destino : origen;
 });
 
+// Lee las preferencias reactivas y aplica la misma alícuota que el documento de estimación.
+const factorIva = computed(() => (props.mostrarIva || props.aplicarIva) && incluyeIva.value
+    ? 1 + Math.min(100, Math.max(0, Number(tasaIva.value) || 0)) / 100
+    : 1);
+
 // Cada tarjeta convierte su segmento con el CCL publicado y conserva la moneda original si no hay conversión válida.
 const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
     const segmento = props.referencia.segments?.find(item => item.key === opcion.clave_segmento);
@@ -43,8 +48,8 @@ const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
     const moneda = convertido ? monedaEfectiva.value : origen;
     return [opcion.id, {
         importe: rango(
-            (convertido?.min ?? Number(segmento.min)) * ((mostrarIva || aplicarIva) && incluyeIva.value ? 1 + Number(tasaIva.value || 0) / 100 : 1),
-            (convertido?.max ?? Number(segmento.max)) * ((mostrarIva || aplicarIva) && incluyeIva.value ? 1 + Number(tasaIva.value || 0) / 100 : 1),
+            (convertido?.min ?? Number(segmento.min)) * factorIva.value,
+            (convertido?.max ?? Number(segmento.max)) * factorIva.value,
             moneda,
         ),
     }];
