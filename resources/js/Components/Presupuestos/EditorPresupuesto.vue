@@ -45,7 +45,7 @@ const quote = useForm({
     client: direct ? {name: '', email: '', company: '', phone: '', address: '', ...selected.client} : null,
     title: selected.title ?? '',
     currency_code: selected.currency_code ?? 'ARS',
-    tax_rate: selected.tax_rate ?? 0,
+    tax_rate: selected.tax_rate ?? 21,
     valid_until: selected.valid_until ?? new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
     estimated_delivery_days: selected.estimated_delivery_days ?? 30,
     terms: selected.terms ?? '',
@@ -61,7 +61,7 @@ const quote = useForm({
     items: selected.items?.map(itemComoConcepto) ?? (direct ? [emptyItem()] : []),
     send: false,
 });
-// El interruptor aplica IVA a todo el presupuesto; desactivarlo conserva la tasa para volver a incluirlo.
+// La elección aplica o quita IVA al presupuesto completo; al quitarlo se conserva la última tasa elegida.
 const previousVatRate = ref(Number(quote.tax_rate) || 21);
 const includeVat = computed({
     get: () => Number(quote.tax_rate) > 0,
@@ -302,7 +302,7 @@ function save(send) {
                         <BudgetTerms v-else :configura-pago="configuraPago" :direct="direct" :quote="quote"
                                      :requiere-transferencia="total > 0"/>
                         <!-- Una sola tasa de IVA se comparte entre servicios, condiciones y documento. -->
-                        <BudgetVatFields v-if="step > 1" v-model="includeVat" :quote="quote"/>
+                        <BudgetVatFields v-model="includeVat" :quote="quote"/>
                         <p v-if="source && !canPrepare" class="editor-note" role="status">
                             Esta solicitud ya no está abierta. Consultá el presupuesto y el estado del proyecto antes de
                             continuar.

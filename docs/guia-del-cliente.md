@@ -41,6 +41,10 @@ Gestión revisa el pedido, prepara y envía una versión del presupuesto. Revis�
 plazo, plan de pago y condiciones. Podés descargar el PDF del presupuesto, que usa el mismo membrete y secciones de
 la vista en pantalla, y consultar versiones conservadas.
 
+Al preparar un presupuesto, Gestión elige **Con IVA** o **Sin IVA** desde el primer paso. Los presupuestos nuevos
+comienzan con IVA del 21 %, cuya tasa se puede editar; la elección y la tasa se reflejan en el subtotal, el IVA y el
+total del presupuesto formal y su documento.
+
 Solo se acepta la versión vigente enviada. Para rechazar indicá el motivo y confirmá. Una aceptación crea un único
 proyecto pendiente ligado a esa versión y conserva sus condiciones; no significa que el trabajo ya haya comenzado.
 

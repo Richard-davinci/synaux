@@ -2,6 +2,14 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## IVA en el editor de presupuestos — 01/12/2026
+
+Implementado. Desde el primer paso, Gestión puede elegir con un selector compacto **Con IVA / Sin IVA**. Los
+presupuestos nuevos parten del 21 % editable; al quitar el IVA se guarda tasa cero y al reactivarlo se restaura la última
+tasa elegida. Al editar se respeta la tasa persistida. La vista previa y el documento formal usan esa misma tasa; la
+estimación orientativa sigue sin IVA. Documentado en la [guía del cliente](guia-del-cliente.md#solicitud-y-presupuesto--implementado)
+y el [motor de estimación](motor-de-estimacion.md#desglose-orientativo-e-impuestos-29112026). Compilación Vite correcta.
+
 ## Portfolio y servicios adicionales — 01/12/2026
 
 Implementado. Se quitó la acción «Hablemos de tu proyecto» del detalle del portfolio. El formulario de solicitud agrega

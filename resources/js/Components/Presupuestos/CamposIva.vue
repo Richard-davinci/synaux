@@ -1,5 +1,4 @@
 <script setup>
-import {VSwitch} from 'vuetify/components';
 import F from '../UI/FormField.vue';
 
 defineProps({quote: {type: Object, required: true}});
@@ -8,8 +7,13 @@ const includeVat = defineModel({type: Boolean});
 
 <template>
     <section aria-label="IVA del presupuesto" class="vat-settings">
-        <VSwitch v-model="includeVat" :disabled="quote.processing" color="primary" density="compact" hide-details
-                 label="Incluir IVA"/>
+        <!-- Las dos opciones compactas aplican la misma tasa a todo el documento y exponen el estado al lector de pantalla. -->
+        <div aria-label="Incluir IVA en el presupuesto" class="vat-choice" role="group">
+            <button :aria-pressed="includeVat" :disabled="quote.processing" :class="{ 'is-selected': includeVat }"
+                    type="button" @click="includeVat = true">Con IVA</button>
+            <button :aria-pressed="!includeVat" :disabled="quote.processing" :class="{ 'is-selected': !includeVat }"
+                    type="button" @click="includeVat = false">Sin IVA</button>
+        </div>
         <F v-if="includeVat" v-model="quote.tax_rate" :error="quote.errors.tax_rate" label="IVA (%)" max="100" min="0.01" required
            step="0.01" type="number"/>
         <p v-else-if="quote.errors.tax_rate" class="error" role="alert">{{ quote.errors.tax_rate }}</p>
@@ -40,16 +44,43 @@ const includeVat = defineModel({type: Boolean});
     margin: 0;
 }
 
-.vat-settings :deep(.v-switch) {
-    grid-column: 1;
-    grid-row: 1;
-    width: max-content;
-    max-width: 100%;
-    margin: 0;
+.vat-choice {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid #1f6f7f26;
+    border-radius: 999px;
+    background: #fff;
 }
 
-.vat-settings :deep(.v-switch .v-selection-control) {
-    min-height: 36px;
+.vat-choice button {
+    min-height: 32px;
+    padding: 5px 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: #446075;
+    background: transparent;
+    font: 700 .82rem/1.2 'Nunito', sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.vat-choice button.is-selected {
+    border-color: #2db3a3;
+    color: #153b64;
+    background: #2db3a326;
+}
+
+.vat-choice button:disabled {
+    cursor: default;
+    opacity: .65;
+}
+
+.vat-choice button:focus-visible {
+    outline: 2px solid #153b64;
+    outline-offset: 2px;
 }
 
 .vat-settings p {

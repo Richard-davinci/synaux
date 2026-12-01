@@ -371,6 +371,12 @@ ficticia. Los conceptos pendientes mantienen el importe conocido como subtotal, 
 La equivalencia USD/ARS se presenta en ambas direcciones con el CCL de la respuesta del cálculo o del snapshot de la
 estimación guardada; sin CCL no aparece una equivalencia. La fuente del CCL se indica cuando el cálculo la provee.
 
+En el presupuesto formal, `EditorPresupuesto.vue` muestra desde el primer paso una elección compacta **Con IVA / Sin
+IVA** y la tasa editable. Los presupuestos nuevos comienzan con `tax_rate = 21`; al elegir Sin IVA la tasa enviada es
+cero, y al volver a Con IVA se restaura la última tasa elegida. Al editar, se conserva la tasa guardada, incluso si es
+cero. `DocumentoPresupuesto.vue` y el resumen leen el mismo `budgets.tax_rate`, así que la selección llega al subtotal,
+al IVA y al total del presupuesto emitido. Esta configuración no altera el cálculo orientativo sin IVA explicado arriba.
+
 ## Desvinculaciones y bajas seguras (29/11/2026)
 
 `preguntas_desvinculadas_servicio` registra exclusiones por servicio; `ServiceCatalog::questions` las filtra antes de
