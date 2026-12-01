@@ -12,8 +12,10 @@ expone una pestaña local.
 ## Ficha pública del servicio — 01/12/2026
 
 Implementado. La ficha presenta una única descripción junto al título, usando la completa cuando existe y el resumen
-como alternativa. El acceso al catálogo se muestra como breadcrumb. Documentación funcional actualizada en
-[guía del cliente](guia-del-cliente.md#detalle-público-de-un-servicio--01122026). Verificación visual pendiente.
+como alternativa. El acceso al catálogo se muestra como breadcrumb. La grilla completa primero la columna de
+prestaciones y la alinea con el precio en escritorio; en móvil se mantiene el precio primero. Documentación funcional
+actualizada en [guía del cliente](guia-del-cliente.md#detalle-público-de-un-servicio--01122026). Compilación Vite
+correcta; verificación visual pendiente.
 
 ## Presentación de presupuestos — 01/12/2026
 

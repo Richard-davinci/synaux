@@ -275,6 +275,8 @@ function detailEquivalentText(min, max) {
 .service-detail-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    /* La colocación densa completa el hueco de la primera columna y alinea las prestaciones con el precio. */
+    grid-auto-flow: row dense;
     align-items: start;
     gap: clamp(18px, 3vw, 32px);
 }
