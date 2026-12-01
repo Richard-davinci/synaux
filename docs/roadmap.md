@@ -716,3 +716,12 @@ Documentación funcional y técnica actualizada. Implementación registrada en *
 como tarjetas, preseleccionado y bloqueado para respetar el segmento y precio de la instantánea. El control ARS/USD y la
 preferencia de IVA siguen visibles para la presentación. Las solicitudes nuevas mantienen la selección obligatoria.
 Verificación: compilación frontend. Documentación funcional y técnica actualizada. Implementación registrada en **a1b5ca6**. Sin push.
+
+## Selector de cliente visible en estimador y solicitud — 01/12/2026
+
+**Implementado.** La pregunta de tipo de cliente está presente en los datos del servidor, pero el grupo no se veía en
+las pantallas compartidas. `TarjetasTipoCliente.vue` ahora dibuja sus radios y tarjetas directamente, conservando los
+IDs de opciones y la selección accesible por teclado. Tanto `/estimador` como `/solicitudes/nueva` muestran Particular,
+PyME y Empresa antes de moneda e IVA. Verificación: compilación frontend; revisión visual manual pendiente porque se
+detuvo el control del navegador en esta sesión. Documentación funcional y técnica actualizada. Commit de implementación:
+**509eddc**. Sin push.
