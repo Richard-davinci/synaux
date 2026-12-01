@@ -120,8 +120,8 @@ function removeExtra(item) {
                    maxlength="2000"
                    type="textarea"/>
                 <div class="request-extra-actions">
-                    <B compact @click="expandedExtra = null">Aplicar</B>
                     <B compact variant="neutro" @click="removeExtra(item)">Cancelar</B>
+                    <B compact @click="expandedExtra = null">Aplicar</B>
                 </div>
             </div>
         </div>
@@ -220,7 +220,7 @@ function removeExtra(item) {
 
 .request-extra-actions {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 14px;
