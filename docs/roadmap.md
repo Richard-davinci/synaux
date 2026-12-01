@@ -715,4 +715,4 @@ Documentación funcional y técnica actualizada. Implementación registrada en *
 **Implementado.** Al preparar una solicitud desde una estimación guardada, Particular/PyME/Empresa vuelve a mostrarse
 como tarjetas, preseleccionado y bloqueado para respetar el segmento y precio de la instantánea. El control ARS/USD y la
 preferencia de IVA siguen visibles para la presentación. Las solicitudes nuevas mantienen la selección obligatoria.
-Verificación: compilación frontend. Documentación funcional y técnica actualizada. Commit: pendiente.
+Verificación: compilación frontend. Documentación funcional y técnica actualizada. Implementación registrada en **a1b5ca6**. Sin push.
