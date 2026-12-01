@@ -45,7 +45,9 @@ la vista en pantalla, y consultar versiones conservadas.
 
 En una estimación nueva o una solicitud, el selector de moneda está debajo de Particular/PyME/Empresa. Cambiarlo
 actualiza las tres tarjetas, los adicionales y el resumen/documento en vivo; se muestra una sola moneda por vez cuando
-el cálculo tiene una cotización CCL. La estimación no incluye IVA; se define en el presupuesto formal.
+el cálculo tiene una cotización CCL. En ese mismo paso se puede elegir **Con IVA** o **Sin IVA** y editar la alícuota,
+que comienza en 21 %. La vista previa refleja esa preferencia; no modifica el cálculo ni los importes guardados, y el
+presupuesto formal confirma la tasa aplicable.
 
 Al preparar un presupuesto, Gestión elige **Con IVA** o **Sin IVA** desde el primer paso. Los presupuestos nuevos
 comienzan con IVA del 21 %, cuya tasa se puede editar; la elección y la tasa se reflejan en el subtotal, el IVA y el
@@ -121,7 +123,8 @@ El estimador ocupa todo el ancho disponible, con 16 px de margen interior por la
 en una sola columna; en escritorio, el documento permanece a la derecha. Particular, PyME y Empresa muestran su precio
 orientativo en la moneda elegida debajo de esas tarjetas cuando hay CCL y descripción, con la tarjeta elegida identificada.
 El selector también actualiza las referencias publicadas y el documento; al cambiar de servicio cambian las tarjetas.
-Si falta un precio, indican **A cotizar**; un cero explícito se conserva.
+El control de IVA ajusta los importes de las tarjetas y el total del documento, con su tasa editable. Si falta un precio,
+indican **A cotizar**; un cero explícito se conserva.
 
 Formulario y documento se distribuyen en proporción 55/45, descontando la separación. La hoja conserva el diseño
 anterior con encabezado azul, logo original y desglose recibido; refleja la moneda elegida en las tarjetas cuando tiene

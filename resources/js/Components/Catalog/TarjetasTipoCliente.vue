@@ -2,6 +2,7 @@
 import {computed} from 'vue';
 import SelectorSegmentado from '../UI/SelectorSegmentado.vue';
 import SelectorMonedaEstimacion from '../Estimates/SelectorMonedaEstimacion.vue';
+import SelectorIvaEstimacion from '../Estimates/SelectorIvaEstimacion.vue';
 import I from '../UI/AppIcon.vue';
 import {money} from '../../support/formatters';
 import {convertirRangoEstimado} from '../../support/monedaEstimacion';
@@ -10,10 +11,14 @@ import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 const props = defineProps({
     pregunta: {type: Object, required: true},
     referencia: {type: Object, default: () => ({})},
-    error: String
+    error: String,
+    mostrarIva: Boolean,
+    aplicarIva: Boolean,
 });
 const seleccion = defineModel({type: [String, Number], default: ''});
 const monedaVista = defineModel('moneda', {type: String, default: ''});
+const incluyeIva = defineModel('incluyeIva', {type: Boolean, default: true});
+const tasaIva = defineModel('tasaIva', {type: [String, Number], default: 21});
 const descripciones = {
     particular: 'Personas y entidades sin fines de lucro',
     pyme: 'PyMEs e instituciones',
@@ -36,7 +41,11 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
         props.referencia.ccl_rate);
     const moneda = convertido ? monedaEfectiva.value : origen;
     return [opcion.id, {
-        importe: rango(convertido?.min ?? segmento.min, convertido?.max ?? segmento.max, moneda),
+        importe: rango(
+            (convertido?.min ?? Number(segmento.min)) * ((mostrarIva || aplicarIva) && incluyeIva.value ? 1 + Number(tasaIva.value || 0) / 100 : 1),
+            (convertido?.max ?? Number(segmento.max)) * ((mostrarIva || aplicarIva) && incluyeIva.value ? 1 + Number(tasaIva.value || 0) / 100 : 1),
+            moneda,
+        ),
     }];
 })));
 </script>
@@ -58,6 +67,7 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
         <!-- La moneda queda inmediatamente debajo de Particular, PyME y Empresa y modifica sus importes. -->
         <SelectorMonedaEstimacion v-model="monedaVista" :ccl="referencia.ccl_rate"
                                   :moneda-origen="referencia.currency || 'ARS'"/>
+        <SelectorIvaEstimacion v-if="mostrarIva" v-model="incluyeIva" v-model:tasa-iva="tasaIva"/>
     </div>
     <p v-if="referencia.partial" class="tarjeta-tipo-nota">Precios orientativos con conceptos pendientes de
         cotización.</p>
@@ -74,8 +84,18 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
 
 .tipo-cliente-selector {
     display: grid;
-    justify-items: start;
+    width: 100%;
+    min-width: 0;
+    justify-items: stretch;
     gap: 10px;
+}
+
+.tipo-cliente-selector :deep(.estimate-currency) {
+    justify-self: start;
+}
+
+.tipo-cliente-selector :deep(.selector-segmentado) {
+    width: 100%;
 }
 
 .tarjeta-tipo-titulo {

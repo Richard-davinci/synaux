@@ -22,6 +22,8 @@ const props = defineProps({
 });
 const expandedExtra = defineModel('expanded', {type: Object});
 const monedaVista = defineModel('monedaVista', {type: String, default: ''});
+const incluyeIva = defineModel('incluyeIva', {type: Boolean, default: true});
+const tasaIva = defineModel('tasaIva', {type: [String, Number], default: 21});
 const extrasId = useId();
 // El resumen de cada adicional sigue la moneda elegida para el servicio principal con el mismo CCL.
 const monedaEfectiva = computed(() => monedaVista.value || props.summaryCurrency);
@@ -138,7 +140,9 @@ function removeExtra(item) {
                     <legend>Preguntas de {{ extraName(item.service_id) }}</legend>
                     <RequestQuestions v-model="item.answers" :errors="form.errors"
                                       v-model:moneda-vista="monedaVista"
+                                      v-model:incluye-iva="incluyeIva" v-model:tasa-iva="tasaIva"
                                       :prefix="'additional_services.' + index + '.answers.'"
+                                      :aplicar-iva="true"
                                       :referencia-precios="extraReference(item.service_id)"
                                       :questions="extraQuestions(item.service_id)"/>
                 </fieldset>

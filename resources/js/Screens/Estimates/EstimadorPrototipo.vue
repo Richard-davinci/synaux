@@ -20,6 +20,9 @@ const submit = useSubmit();
 const step = ref(props.data.step ?? 1);
 // Una sola selección de moneda acompaña las tarjetas, la vista previa y el resultado calculado.
 const monedaVista = ref('');
+// El IVA afecta la vista orientativa; el servidor y la estimación guardada mantienen sus importes netos.
+const incluyeIva = ref(true);
+const tasaIva = ref(21);
 const service = ref(props.data.selected?.id ?? props.data.pending?.service?.id ?? 'sitio-institucional');
 const selectedService = computed(() => props.data.services.find(item => item.id === service.value));
 const initial = {
@@ -150,7 +153,8 @@ function save(toRequest) {
                         </fieldset>
                         <TarjetasTipoCliente v-else-if="esSelectorTipoCliente(question)"
                                             v-model="form.answers[question.id]" :error="form.errors['answers.' + question.id]"
-                                            v-model:moneda="monedaVista" :pregunta="question"
+                                            v-model:moneda="monedaVista" v-model:incluye-iva="incluyeIva"
+                                            v-model:tasa-iva="tasaIva" :mostrar-iva="true" :pregunta="question"
                                             :referencia="referenciaCompleta ?? {}"/>
                         <F v-else v-model="form.answers[question.id]" :error="form.errors['answers.' + question.id]"
                            :label="question.question"
@@ -195,6 +199,7 @@ function save(toRequest) {
 
             <aside class="estimator-reference">
                 <PrevisualizacionCliente v-if="step === 2 || step === 3" v-model:moneda-vista="monedaVista"
+                                         v-model:incluye-iva="incluyeIva" v-model:tasa-iva="tasaIva"
                                          :error="live.error" :loading="live.loading"
                                          :preview="live.result" :requested="live.requested"
                                          empty-message="Completá las respuestas para actualizar el importe."/>
@@ -206,6 +211,7 @@ function save(toRequest) {
         </div>
 
         <EstimateResult v-else-if="data.pending" v-model:moneda-vista="monedaVista"
+                        v-model:incluye-iva="incluyeIva" v-model:tasa-iva="tasaIva"
                         :preview="Boolean(data.preview)" :result="data.pending"
                         show-deliverables>
             <template v-if="$page.props.auth || data.preview">

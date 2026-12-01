@@ -18,7 +18,7 @@ expresamente.
   55/45 y visor móvil.
 - [Estimador del cliente](guia-del-cliente.md#catálogo-y-estimación--implementado) — Ancho fluido, formulario en una
   columna y tarjetas por tipo de cliente. ARS/USD se elige debajo de esas tarjetas y se refleja en los importes de la
-  estimación o solicitud.
+  estimación o solicitud; el selector de IVA permite ajustar la vista previa con una tasa editable.
 - [Guía del cliente](guia-del-cliente.md): catálogo, estimaciones, solicitudes, presupuestos, pagos y proyectos.
 - [Origen de la marca](../resources/images/brand/ORIGEN.md): originales aprobados y uso del símbolo como icono de pestaña.
 - [Roles y capacidades](roles-y-capacidades.md): permisos de cada área y recuperación de acceso del equipo.

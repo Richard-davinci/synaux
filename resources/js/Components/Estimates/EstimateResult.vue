@@ -11,6 +11,9 @@ const props = defineProps({
 });
 // El resultado hereda la selección hecha en el paso de tipo de cliente.
 const monedaVista = defineModel('monedaVista', {type: String, default: ''});
+const incluyeIva = defineModel('incluyeIva', {type: Boolean, default: true});
+const tasaIva = defineModel('tasaIva', {type: [String, Number], default: 21});
+const factorIva = computed(() => incluyeIva.value ? 1 + Math.min(100, Math.max(0, Number(tasaIva.value) || 0)) / 100 : 1);
 
 const monedaEfectiva = computed(() => {
     const origen = props.result.currency;
@@ -21,8 +24,8 @@ const monedaEfectiva = computed(() => {
 function priceRange(min, max, currency) {
     const rango = convertirRangoEstimado(min, max, currency, monedaEfectiva.value, props.result.ccl_rate);
     const destino = rango ? monedaEfectiva.value : currency;
-    const desde = money(rango?.min ?? min, destino);
-    return Number(min) === Number(max) ? desde : desde + ' – ' + money(rango?.max ?? max, destino);
+    const desde = money((rango?.min ?? min) * factorIva.value, destino);
+    return Number(min) === Number(max) ? desde : desde + ' – ' + money((rango?.max ?? max) * factorIva.value, destino);
 }
 
 const parcial = computed(() => props.result.pricing_partial ?? null);
@@ -53,7 +56,7 @@ const renglones = computed(() => renglonesEstimacionGuardada({
             <p>{{
                     result.mode === 'manual' ? (importeParcial ? 'Este subtotal incluye los importes disponibles. Algunos conceptos requieren revisión profesional; el subtotal no es un total definitivo.' : 'synaux necesita revisar el alcance para definir el importe y los plazos. Podés continuar con la solicitud.') : 'Calculada el ' + date(result.date) + '. El precio y las condiciones finales se confirman en el presupuesto formal.'
                 }}</p>
-            <p class="estimacion-iva">La estimación no incluye IVA. Se definirá en el presupuesto formal.</p>
+            <p class="estimacion-iva">{{ incluyeIva ? `IVA incluido (${tasaIva}%).` : 'Sin IVA agregado.' }} El presupuesto formal confirma la tasa aplicable.</p>
             <div v-if="result.mode !== 'manual' || importeParcial || renglones.length > 1" class="estimate-lines">
                 <div v-for="(item, index) in renglones" :key="index">
                     <span>{{ item.description.replace('\n', ' · ') }}</span>

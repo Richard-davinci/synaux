@@ -700,3 +700,12 @@ El editor del presupuesto formal conserva su selección monetaria existente. Sin
 Verificación: compilación frontend correcta y árbol de accesibilidad del navegador local confirmó el selector debajo de
 las tres tarjetas; la captura visual no se pudo completar porque la ventana quedó fuera del área capturada. Documentación
 funcional y técnica actualizada. Implementación registrada en el commit **c4c36b6**. Sin push.
+
+## Tarjetas del cliente, moneda e IVA en solicitudes — 01/12/2026
+
+**Implementado.** Las tarjetas de Particular/PyME/Empresa ahora ocupan el ancho disponible en el formulario y dejan de
+partir los importes USD en líneas. El selector ARS/USD vuelve a actualizar esas cifras y el documento compartido. Se
+agregó debajo un control compacto **Con IVA / Sin IVA**, con tasa editable (21 % inicial), en estimador y solicitud. La
+vista previa ajusta importes/totales con esa tasa; el cálculo y los importes guardados permanecen netos. Sin cambios a
+los campos IVA persistidos del presupuesto formal. Verificación: compilación Vite; revisión visual interactiva pendiente.
+Documentación funcional y técnica actualizada. Commit: pendiente.

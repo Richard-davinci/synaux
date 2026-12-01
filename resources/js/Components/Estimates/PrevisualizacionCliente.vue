@@ -12,6 +12,9 @@ const props = defineProps({
 });
 // La moneda se decide debajo de las tarjetas de cliente y esta vista solo la refleja.
 const monedaVista = defineModel('monedaVista', {type: String, default: ''});
+const incluyeIva = defineModel('incluyeIva', {type: Boolean, default: true});
+const tasaIva = defineModel('tasaIva', {type: [String, Number], default: 21});
+const factorIva = computed(() => incluyeIva.value ? 1 + Math.min(100, Math.max(0, Number(tasaIva.value) || 0)) / 100 : 1);
 
 const estados = {
     listo: 'Estimación completa',
@@ -37,6 +40,17 @@ function importe(min, max, currency = props.preview?.moneda) {
     const destino = rango ? monedaEfectiva.value : currency;
     const desde = money(rango?.min ?? Number(min), destino);
     return Number(min) === Number(max) ? desde : `${desde} – ${money(rango?.max ?? Number(max), destino)}`;
+}
+
+// El total incorpora el IVA optativo sin modificar el desglose neto que devuelve el servidor.
+function totalConIva(min, max, currency = props.preview?.moneda) {
+    if (min == null || max == null) return 'A cotizar';
+    const rango = convertirRangoEstimado(min, max, currency, monedaEfectiva.value, props.preview?.ccl?.valor);
+    const moneda = rango ? monedaEfectiva.value : currency;
+    const minimo = (rango?.min ?? Number(min)) * factorIva.value;
+    const maximo = (rango?.max ?? Number(max)) * factorIva.value;
+    const desde = money(minimo, moneda);
+    return Number(min) === Number(max) ? desde : `${desde} – ${money(maximo, moneda)}`;
 }
 </script>
 
@@ -104,11 +118,11 @@ function importe(min, max, currency = props.preview?.moneda) {
             <div v-else class="estimate-live-no-extras">Todavía no seleccionaste adicionales.</div>
 
             <div class="estimate-live-total">
-                <span>{{ preview.completa ? 'Total estimado' : 'Subtotal conocido' }}</span>
+                <span>{{ preview.completa ? 'Total estimado' : 'Subtotal conocido' }}{{ incluyeIva ? ' con IVA' : ' sin IVA' }}</span>
                 <strong>{{
                         preview.completa
-                            ? importe(preview.total_estimado?.minimo, preview.total_estimado?.maximo, preview.moneda)
-                            : importe(preview.subtotal_conocido?.minimo, preview.subtotal_conocido?.maximo, preview.moneda)
+                            ? totalConIva(preview.total_estimado?.minimo, preview.total_estimado?.maximo, preview.moneda)
+                            : totalConIva(preview.subtotal_conocido?.minimo, preview.subtotal_conocido?.maximo, preview.moneda)
                     }}</strong>
             </div>
             <p v-if="!preview.completa" class="estimate-live-note">
@@ -117,7 +131,7 @@ function importe(min, max, currency = props.preview?.moneda) {
                         preview.preguntas_pendientes.join(', ')
                     }}.</span>
             </p>
-            <p class="estimate-live-vat">La estimación no incluye IVA. Se definirá en el presupuesto formal.</p>
+            <p class="estimate-live-vat">{{ incluyeIva ? `IVA incluido (${tasaIva}%).` : 'Sin IVA agregado.' }} El presupuesto formal confirma la tasa aplicable.</p>
             <p v-if="preview.version_tarifario" class="estimate-live-tariff">
                 {{ preview.version_tarifario.nombre }} · {{ monedaEfectiva }}
             </p>

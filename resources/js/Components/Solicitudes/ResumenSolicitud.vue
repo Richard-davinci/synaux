@@ -11,7 +11,10 @@ const props = defineProps({
 });
 // El resumen recibe la misma moneda seleccionada debajo de las tarjetas de cliente del formulario.
 const monedaVista = defineModel('monedaVista', {type: String, default: ''});
+const incluyeIva = defineModel('incluyeIva', {type: Boolean, default: true});
+const tasaIva = defineModel('tasaIva', {type: [String, Number], default: 21});
 </script>
 <template>
-    <DocumentoEstimacion v-model:moneda-vista="monedaVista" v-bind="props"/>
+    <DocumentoEstimacion v-model:moneda-vista="monedaVista" v-model:incluye-iva="incluyeIva"
+                         v-model:tasa-iva="tasaIva" v-bind="props"/>
 </template>

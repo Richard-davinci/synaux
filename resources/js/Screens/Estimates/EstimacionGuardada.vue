@@ -65,8 +65,8 @@ const estimacion = computed(() => {
         subtotal: total ? importeTotal : importeParcial,
         totalOrientativo: importeTotal,
         importe: (total ? importeTotal : importeParcial) || 'A cotizar',
-        etiqueta: (total ? importeTotal : importeParcial) ? 'Subtotal conocido' : 'Importe orientativo',
-        iva: 'No incluido; se define en el presupuesto formal',
+        etiqueta: total ? 'Total orientativo sin IVA' : importeParcial ? 'Subtotal conocido' : 'Importe orientativo',
+        iva: 'No incluido',
         ccl: guardada.ccl_rate_snapshot,
         pendientes: parcial ? 'Algunos conceptos requieren cotización. Este importe corresponde al subtotal conocido.' : '',
     };

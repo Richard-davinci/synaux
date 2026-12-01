@@ -37,6 +37,9 @@ const expandedExtra = ref(null);
 const pricingChanged = ref(false);
 // La moneda se elige en las tarjetas del cliente y se comparte con el documento y sus importes.
 const monedaVista = ref('');
+// IVA y tasa son preferencias de visualización de esta estimación, no campos de la solicitud guardada.
+const incluyeIva = ref(true);
+const tasaIva = ref(21);
 
 // Los datos de contacto se confirman en el mismo paso en que se envía la solicitud.
 const labels = ['Servicios', 'Proyecto', 'Confirmar y enviar'];
@@ -218,7 +221,8 @@ function save(publish) {
         <AsistenteEconomico titulo="Estimación del proyecto">
             <template #documento>
                 <RequestSummary :estimacion-guardada="estimate" :extra-name="extraName" :form="form"
-                                v-model:moneda-vista="monedaVista" :issuer="data.requestIssuer" :pricing="pricing"
+                                v-model:moneda-vista="monedaVista" v-model:incluye-iva="incluyeIva"
+                                v-model:tasa-iva="tasaIva" :issuer="data.requestIssuer" :pricing="pricing"
                                 :selected-service="selectedService"/>
             </template>
             <template #formulario="{activador}">
@@ -244,6 +248,8 @@ function save(publish) {
                             <ServicePicker v-else v-model="form.service_id" :disabled="!!form.estimate_id"
                                            :error="form.errors.service_id" :services="data.services"/>
                             <RequestQuestions v-if="!estimate" v-model="form.answers" v-model:moneda-vista="monedaVista"
+                                              v-model:incluye-iva="incluyeIva" v-model:tasa-iva="tasaIva"
+                                              :mostrar-iva="true"
                                               :errors="form.errors"
                                               :questions="questions" :referencia-precios="data.references?.[selectedService?.id]"
                                               prefix="answers."/>
@@ -257,6 +263,7 @@ function save(publish) {
                                 </dl>
                             </section>
                             <AdditionalServices v-model:expanded="expandedExtra" v-model:moneda-vista="monedaVista"
+                                                v-model:incluye-iva="incluyeIva" v-model:tasa-iva="tasaIva"
                                                 :additional-prices="pricing.additionalPrices" :extra-name="extraName"
                                                 :extra-questions="extraQuestions"
                                                 :extras="extras"

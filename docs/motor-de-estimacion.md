@@ -382,7 +382,12 @@ los adicionales, las vistas previas y el documento de las estimaciones nuevas y 
 comparte desde el formulario y convierte cada importe con el CCL de la respuesta o referencia. El selector se presenta
 debajo de las opciones de tipo de cliente; el resumen y la hoja siguen esa elección y muestran una sola moneda. Si no
 hay CCL, se conserva la moneda de origen y el selector no se habilita. La vista de estimaciones guardadas conserva su
-selector propio. Las estimaciones muestran explícitamente que no incluyen IVA y que se define en el presupuesto formal.
+selector propio y presenta los importes netos; las nuevas estimaciones permiten alternar la presentación con o sin IVA.
+
+En el formulario de estimación/solicitud, `SelectorIvaEstimacion.vue` permite ver los importes **Con IVA** o **Sin IVA**
+y editar la tasa (21 % inicial). La preferencia solo modifica la presentación: las tarjetas y totales incluyen el IVA
+elegido, el desglose conserva los valores netos y el cálculo/snapshot persistido no cambia. El presupuesto formal
+continúa guardando su propia tasa mediante `CamposIva.vue`.
 
 El segmento Particular/PyME/Empresa es obligatorio en las estimaciones confirmadas: el control de radio bloquea el avance
 del formulario y `ServiceCatalog::calculate` devuelve un error si falta la respuesta. Las previsualizaciones pueden

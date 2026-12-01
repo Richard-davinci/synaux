@@ -25,6 +25,8 @@ const props = defineProps({
 });
 // El documento de solicitud sigue la moneda elegida en la pregunta de tipo de cliente.
 const monedaElegida = defineModel('monedaVista', {type: String, default: ''});
+const incluyeIva = defineModel('incluyeIva', {type: Boolean, default: true});
+const tasaIva = defineModel('tasaIva', {type: [String, Number], default: 21});
 
 const tasaCcl = computed(() => props.pricing.livePreview?.ccl?.valor
     ?? props.estimacionGuardada?.ccl_rate_snapshot
@@ -35,6 +37,8 @@ const monedaVista = computed(() => {
     const destino = monedaElegida.value || origen;
     return origen === destino || Number(tasaCcl.value) > 0 ? destino : origen;
 });
+const alicuotaAplicable = computed(() => Math.min(100, Math.max(0, Number(tasaIva.value) || 0)));
+const factorIva = computed(() => incluyeIva.value ? 1 + alicuotaAplicable.value / 100 : 1);
 
 // Los importes del documento se convierten solo con el CCL guardado en el cálculo correspondiente.
 function importeEnMoneda(rango, moneda) {
@@ -132,7 +136,18 @@ const estimacion = computed(() => {
     const total = pricing.summaryPrice;
     const totalConvertido = convertirRangoEstimado(total.min, total.max, total.currency,
         monedaVista.value, tasaCcl.value);
-    const totalVista = totalConvertido ? {...total, ...totalConvertido} : total;
+    const subtotalVista = totalConvertido ? {...total, ...totalConvertido} : total;
+    const ivaVista = total.hasPrice ? {
+        min: subtotalVista.min * (factorIva.value - 1),
+        max: subtotalVista.max * (factorIva.value - 1),
+        currency: monedaVista.value,
+    } : null;
+    const totalVista = total.hasPrice ? {
+        ...subtotalVista,
+        min: subtotalVista.min * factorIva.value,
+        max: subtotalVista.max * factorIva.value,
+        currency: monedaVista.value,
+    } : subtotalVista;
     const preliminar = pricing.preliminaryReference || pricing.pendingExtraCalculation;
     const pendientes = total.pending && documento.value.items.length ? total.pending : 0;
 
@@ -142,8 +157,11 @@ const estimacion = computed(() => {
         moneda: monedaVista.value,
         ccl: pricing.livePreview?.ccl?.valor ?? props.estimacionGuardada?.ccl_rate_snapshot ?? null,
         fuenteCcl: pricing.livePreview?.ccl?.fuente ?? props.estimacionGuardada?.ccl_source_snapshot ?? null,
-        subtotal: total.hasPrice ? importe(totalVista, monedaVista.value) : null,
-        iva: 'No incluido; se define en el presupuesto formal',
+        subtotal: total.hasPrice ? importe(subtotalVista, monedaVista.value) : null,
+        iva: incluyeIva.value
+            ? (ivaVista ? importe(ivaVista, monedaVista.value) + ' · ' + alicuotaAplicable.value + '% incluido' : alicuotaAplicable.value + '% incluido')
+            : 'No incluido',
+        etiqueta: incluyeIva.value ? 'Total orientativo con IVA' : 'Total orientativo sin IVA',
         totalOrientativo: !pricing.previewLoading && !props.desactualizado
         && (pricing.livePreview?.completa || props.estimacionGuardada?.price_min != null)
             ? (total.hasPrice ? importe(totalVista, monedaVista.value) : null) : null,

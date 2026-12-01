@@ -126,7 +126,7 @@ const identificacion = computed(() => {
                         <dd>{{ estimacion.iva }}</dd>
                     </div>
                     <div class="document-grand-total">
-                        <dt>{{ estimacion.totalOrientativo ? 'Total orientativo sin IVA' : estimacion.etiqueta }}
+                        <dt>{{ estimacion.totalOrientativo ? (estimacion.etiqueta || 'Total orientativo sin IVA') : estimacion.etiqueta }}
                             <template v-if="estimacion.moneda"> · {{ estimacion.moneda }}</template>
                         </dt>
                         <dd>{{ estimacion.totalOrientativo || estimacion.importe }}</dd>
