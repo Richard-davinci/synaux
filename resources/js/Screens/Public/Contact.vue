@@ -118,6 +118,7 @@ const sent = computed(() => page.url.includes('enviado=1') || props.data.referen
     margin: 4px 0 0;
 }
 
+/* Cada dato de contacto ocupa una fila compacta con rótulo y valor alineados. */
 .contact-data {
     margin-top: 22px;
     padding-top: 18px;
@@ -136,6 +137,13 @@ const sent = computed(() => page.url.includes('enviado=1') || props.data.referen
     margin: 0;
 }
 
+.contact-data dl > div {
+    display: grid;
+    grid-template-columns: minmax(72px, auto) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 12px;
+}
+
 .contact-data dt {
     color: #446075;
     font-size: .85rem;
@@ -146,6 +154,7 @@ const sent = computed(() => page.url.includes('enviado=1') || props.data.referen
     margin: 2px 0 0;
     color: #153b64;
     overflow-wrap: anywhere;
+    text-align: right;
 }
 
 .contact-data a {

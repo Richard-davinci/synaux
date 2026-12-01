@@ -7,7 +7,9 @@ const pasoActual = defineModel({type: Number, required: true});
 <template>
     <ol :aria-label="etiqueta" :style="{'--cantidad-pasos': pasos.length}" class="pasos-asistente">
         <li v-for="(paso, index) in pasos" :key="paso">
-            <button :aria-current="pasoActual === index + 1 ? 'step' : undefined" :disabled="bloqueado || index + 1 > pasoActual"
+            <button :aria-current="pasoActual === index + 1 ? 'step' : undefined"
+                    :class="{'paso-completado': index + 1 < pasoActual, 'paso-pendiente': index + 1 > pasoActual}"
+                    :disabled="bloqueado || index + 1 > pasoActual"
                     type="button" @click="pasoActual = index + 1">
                 <span class="paso-numero">{{ index + 1 }}</span>
                 <span>{{ paso }}</span>
@@ -65,6 +67,24 @@ const pasoActual = defineModel({type: Number, required: true});
     background: #f5f9fa;
     opacity: 1;
     cursor: default;
+}
+
+/* Los pasos anteriores al actual quedan en verde para distinguirlos de la etapa activa. */
+.pasos-asistente button.paso-completado {
+    border-color: #2db3a3;
+    color: #153b64;
+    background: #2db3a3;
+}
+
+.pasos-asistente button.paso-completado .paso-numero {
+    color: #fff;
+    background: #153b64;
+}
+
+.pasos-asistente button.paso-pendiente {
+    border-color: #d8e3e8;
+    color: #446075;
+    background: #f5f9fa;
 }
 
 .pasos-asistente button[aria-current='step'] {

@@ -2,6 +2,12 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## Contacto y estados de pasos — 01/12/2026
+
+Implementado. Correo, teléfono y domicilio quedan alineados en filas compactas. En el indicador de los asistentes, los
+pasos completados son verdes, el actual azul y los pendientes grises; se aplica tanto a la solicitud y el presupuesto
+como al estimador. La compilación Vite pasó; verificación visual en navegador pendiente.
+
 ## Portfolio, Nosotros y Contacto — 01/12/2026
 
 Implementado. El detalle del portfolio usa breadcrumb; la ficha de servicio extiende condiciones a todo el ancho. La

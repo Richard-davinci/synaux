@@ -109,7 +109,9 @@ function save(toRequest) {
         </T>
         <ol aria-label="Pasos de la estimación" class="estimator-progress">
             <li v-for="(label, index) in labels" :key="label">
-                <button :aria-current="step === index + 1 ? 'step' : undefined" :disabled="index + 1 > step"
+                <button :aria-current="step === index + 1 ? 'step' : undefined"
+                        :class="{'step-complete': index + 1 < step, 'step-pending': index + 1 > step}"
+                        :disabled="index + 1 > step"
                         type="button" @click="step = index + 1">
                     <span class="step-number">{{ index + 1 }}</span>{{ label }}
                 </button>
@@ -252,7 +254,27 @@ function save(toRequest) {
 
 .estimator-progress button:disabled {
     color: #446075;
+    background: #f5f9fa;
     cursor: default;
+}
+
+/* Los pasos previos quedan en verde; la etapa actual conserva el azul institucional. */
+.estimator-progress button.step-complete {
+    border-color: #2db3a3;
+    color: #153b64;
+    background: #2db3a3;
+}
+
+.estimator-progress button.step-complete .step-number {
+    border-color: #153b64;
+    color: #fff;
+    background: #153b64;
+}
+
+.estimator-progress button.step-pending {
+    border-color: #d8e3e8;
+    color: #446075;
+    background: #f5f9fa;
 }
 
 .step-number {
