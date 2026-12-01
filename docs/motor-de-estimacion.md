@@ -1,6 +1,6 @@
 # Motor de estimación
 
-Actualizado: 29 de noviembre de 2026.
+Actualizado: 1 de diciembre de 2026.
 
 ## Arquitectura y estados
 
@@ -29,6 +29,11 @@ no se ofrece como precio cuando falta una variante válida.
 La pregunta se identifica por `clave_sistema=tipo_cliente`. Las opciones tienen `clave_segmento`: particular, pyme o
 empresa. Sus IDs se conservan al cambiar rótulos. Los servicios adicionales heredan el segmento principal mediante las
 opciones estables; sus preguntas particulares siguen validándose por separado.
+
+`TarjetasTipoCliente.vue` dibuja directamente las opciones activas como radios accesibles dentro de sus tarjetas. Lo
+comparten el estimador y la nueva solicitud; no depende del selector genérico de preguntas. El formulario recibe y envía
+los IDs originales de `estimator_options`, y la clave estable determina el precio por segmento. Moneda e IVA se muestran
+debajo del grupo sin reemplazarlo.
 
 ## Preguntas, condiciones y reglas
 

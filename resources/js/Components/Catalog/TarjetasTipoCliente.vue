@@ -1,6 +1,5 @@
 <script setup>
 import {computed} from 'vue';
-import SelectorSegmentado from '../UI/SelectorSegmentado.vue';
 import SelectorMonedaEstimacion from '../Estimates/SelectorMonedaEstimacion.vue';
 import SelectorIvaEstimacion from '../Estimates/SelectorIvaEstimacion.vue';
 import I from '../UI/AppIcon.vue';
@@ -25,6 +24,7 @@ const descripciones = {
     pyme: 'PyMEs e instituciones',
     empresa: 'Grandes empresas'
 };
+const opciones = computed(() => props.pregunta.options ?? []);
 const definido = valor => valor != null && valor !== '' && Number.isFinite(Number(valor));
 const rango = (min, max, moneda) => money(min, moneda) + (Number(min) === Number(max) ? '' : ' – ' + money(max, moneda));
 const monedaEfectiva = computed(() => {
@@ -34,7 +34,7 @@ const monedaEfectiva = computed(() => {
 });
 
 // Cada tarjeta convierte su segmento con el CCL publicado y conserva la moneda original si no hay conversión válida.
-const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opcion => {
+const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
     const segmento = props.referencia.segments?.find(item => item.key === opcion.clave_segmento);
     const origen = props.referencia.currency;
     if (!segmento || !origen || !definido(segmento.min) || !definido(segmento.max)) return [opcion.id, {importe: 'A cotizar'}];
@@ -53,18 +53,27 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
 
 <template>
     <div class="tipo-cliente-selector">
-        <SelectorSegmentado v-model="seleccion" :error="error" :label="pregunta.question"
-                            :options="pregunta.options" :required="true" :disabled="disabled" tarjetas>
-            <template #opcion="{opcion, seleccionada}">
-                <span class="tarjeta-tipo-cliente">
-                    <span class="tarjeta-tipo-titulo">{{ opcion.label }}<I v-if="seleccionada" aria-hidden="true"
-                                                                           name="check"/></span>
-                    <strong class="tarjeta-tipo-precio">{{ precios[opcion.id].importe }}</strong>
-                    <span v-if="descripciones[opcion.clave_segmento]"
-                          class="tarjeta-tipo-nota">{{ descripciones[opcion.clave_segmento] }}</span>
-                </span>
-            </template>
-        </SelectorSegmentado>
+        <!-- Las tres opciones se dibujan en este componente para que el selector siga visible en ambas rutas públicas. -->
+        <fieldset :disabled="disabled" :aria-invalid="!!error" class="tipo-cliente-opciones">
+            <legend>{{ pregunta.question }} *</legend>
+            <div aria-label="Tipo de cliente" class="tipo-cliente-tarjetas" role="radiogroup">
+                <label v-for="opcion in opciones" :key="opcion.id"
+                       :class="{'esta-seleccionada': String(seleccion) === String(opcion.id)}"
+                       class="tipo-cliente-tarjeta">
+                    <input :checked="String(seleccion) === String(opcion.id)" :name="'tipo-cliente-' + pregunta.id"
+                           :value="String(opcion.id)" required type="radio"
+                           @change="seleccion = String(opcion.id)">
+                    <span class="tarjeta-tipo-cliente">
+                        <span class="tarjeta-tipo-titulo">{{ opcion.label }}<I
+                            v-if="String(seleccion) === String(opcion.id)" aria-hidden="true" name="check"/></span>
+                        <strong class="tarjeta-tipo-precio">{{ precios[opcion.id].importe }}</strong>
+                        <span v-if="descripciones[opcion.clave_segmento]"
+                              class="tarjeta-tipo-nota">{{ descripciones[opcion.clave_segmento] }}</span>
+                    </span>
+                </label>
+            </div>
+            <small v-if="error" class="error" role="alert">{{ error }}</small>
+        </fieldset>
         <!-- La moneda queda inmediatamente debajo de Particular, PyME y Empresa y modifica sus importes. -->
         <SelectorMonedaEstimacion v-model="monedaVista" :ccl="referencia.ccl_rate"
                                   :moneda-origen="referencia.currency || 'ARS'"/>
@@ -95,8 +104,68 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
     justify-self: start;
 }
 
-.tipo-cliente-selector :deep(.selector-segmentado) {
+.tipo-cliente-opciones {
     width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    margin: 0;
+}
+
+.tipo-cliente-opciones legend {
+    margin-bottom: 9px;
+    color: #173f68;
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+.tipo-cliente-tarjetas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.tipo-cliente-tarjeta {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 12px;
+    border: 1px solid #1f6f7f33;
+    border-radius: 10px;
+    color: #153b64;
+    cursor: pointer;
+    text-align: left;
+}
+
+.tipo-cliente-tarjeta.esta-seleccionada {
+    border-color: #1f6f7f;
+    background: #2db3a31a;
+}
+
+.tipo-cliente-tarjeta:focus-within {
+    outline: 2px solid #267a8c;
+    outline-offset: 2px;
+}
+
+.tipo-cliente-tarjeta:has(input:disabled) {
+    cursor: default;
+    opacity: .82;
+}
+
+.tipo-cliente-tarjeta input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+@media (max-width: 600px) {
+    .tipo-cliente-tarjetas {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .tarjeta-tipo-titulo {
