@@ -1,6 +1,6 @@
 # Reglas del ciclo de proyecto
 
-**Actualizado:** 30 de noviembre de 2026
+**Actualizado:** 1 de diciembre de 2026
 
 **Propósito:** mantener en un solo lugar las reglas acordadas para pasar de una estimación al cierre de un proyecto.
 
@@ -80,6 +80,14 @@ prioridad o por fecha más próxima; «Orden original» recupera la secuencia gu
 se guarda automáticamente `completed_at` y la persona que realizó la acción; al reabrir se limpian esos campos del
 estado vigente. El historial de avances del proyecto existente se mantiene. No cambian la fórmula de avance ni las
 condiciones de inicio y cierre.
+
+El checklist agrupa la persona responsable, la prioridad y el plazo debajo del título de cada tarea. Cuando hay menos
+espacio, las acciones bajan debajo de esos datos y los formularios pasan a una columna. Los filtros cambian de
+distribución según el ancho de la tarjeta.
+
+El componente [ListaTareasProyecto.vue](../resources/js/Components/Projects/ListaTareasProyecto.vue) aplica los puntos
+de corte con consultas de contenedor, ya que el detalle puede tener columnas laterales. La casilla nativa tiene un
+tamaño local que prevalece sobre los estilos generales de los campos del panel.
 
 ### Comunicación del proyecto — implementada en etapa 8.4
 

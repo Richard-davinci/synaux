@@ -43,7 +43,7 @@ const opcionesFiltro = computed(() => {
     // Las tareas terminadas pueden conservar responsables que ya salieron del equipo activo.
     const personas = new Map((props.tareas ?? []).filter(tarea => tarea.assigned_to)
         .map(tarea => [String(tarea.assigned_to), tarea.responsable_nombre || 'Cuenta anterior']));
-    return [{value: 'todos', label: 'Todos los responsables'},
+    return [{value: 'todos', label: 'Todos'},
         {value: 'sin_asignar', label: 'Sin asignar'},
         ...(props.usuarioId ? [{value: 'propias', label: 'Mis tareas'}] : []),
         ...Array.from(personas, ([value, label]) => ({value, label}))];
@@ -155,49 +155,55 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
                     }}/{{ grupo.tareas.length }}</span></h3>
                 <ul class="lista-tareas">
                     <li v-for="tarea in grupo.tareas" :key="tarea.id">
+                        <!-- El título y sus datos comparten columna; las acciones bajan juntas cuando falta espacio. -->
                         <div class="fila-tarea">
-                            <label><input :checked="Boolean(tarea.completed)" :disabled="!puedeCambiarEstado(tarea)"
-                                          type="checkbox"
-                                          @change="cambiar(tarea)"/>
-                                <span :class="{'tarea-completa': tarea.completed}">{{ tarea.title }}</span></label>
+                            <div class="contenido-tarea">
+                                <label class="titulo-tarea">
+                                    <input :checked="Boolean(tarea.completed)" :disabled="!puedeCambiarEstado(tarea)"
+                                           type="checkbox" @change="cambiar(tarea)"/>
+                                    <span :class="{'tarea-completa': tarea.completed}">{{ tarea.title }}</span>
+                                </label>
+                                <div class="metadatos-tarea">
+                                    <div class="responsable-tarea">
+                                        <template v-if="tarea.assigned_to">
+                                            <v-avatar :aria-label="`Responsable: ${tarea.responsable_nombre}`" color="primary"
+                                                      size="28">
+                                                <v-img v-if="tarea.responsable_foto" :alt="tarea.responsable_nombre"
+                                                       :src="tarea.responsable_foto"/>
+                                                <span v-else>{{ iniciales(tarea.responsable_nombre) }}</span>
+                                            </v-avatar>
+                                            <span>{{ tarea.responsable_nombre || 'Cuenta anterior' }}</span>
+                                            <strong v-if="Number(tarea.assigned_to) === Number(usuarioId)">Mi tarea</strong>
+                                        </template>
+                                        <span v-else class="sin-responsable">Sin asignar</span>
+                                        <small v-if="tarea.completed && tarea.completada_por">Completada por {{
+                                                tarea.completada_por
+                                            }}</small>
+                                    </div>
+                                    <div class="datos-tarea">
+                                        <VChip :color="tarea.priority === 'alta' ? 'error' : tarea.priority === 'baja' ? 'secondary' : 'primary'" size="small"
+                                               variant="tonal">
+                                            {{
+                                                opcionesPrioridad.find(opcion => opcion.value === (tarea.priority || 'media'))?.label || 'Media'
+                                            }}
+                                        </VChip>
+                                        <span v-if="tarea.due_date" :class="{'fecha-vencida': tareaVencida(tarea, hoy)}"
+                                              class="fecha-tarea">
+                                            <I name="clock"/> {{
+                                                tareaVencida(tarea, hoy) ? 'Vencida' : 'Límite'
+                                            }}: {{ date(tarea.due_date) }}
+                                        </span>
+                                        <span v-else class="fecha-tarea">Sin fecha límite</span>
+                                        <small v-if="tarea.completed && tarea.completed_at">Finalizada el
+                                            {{ date(tarea.completed_at) }}</small>
+                                        <small v-if="orden !== 'original'">{{ tarea.etapa || 'Ejecución' }}</small>
+                                    </div>
+                                </div>
+                            </div>
                             <div v-if="editable" class="acciones-tarea">
                                 <B compact variant="secondary" @click="abrirEdicion(tarea)">Editar</B>
                                 <B compact variant="neutro" @click="eliminar(tarea)">Eliminar</B>
                             </div>
-                        </div>
-                        <div class="responsable-tarea">
-                            <template v-if="tarea.assigned_to">
-                                <v-avatar :aria-label="`Responsable: ${tarea.responsable_nombre}`" color="primary"
-                                          size="28">
-                                    <v-img v-if="tarea.responsable_foto" :alt="tarea.responsable_nombre"
-                                           :src="tarea.responsable_foto"/>
-                                    <span v-else>{{ iniciales(tarea.responsable_nombre) }}</span>
-                                </v-avatar>
-                                <span>{{ tarea.responsable_nombre || 'Cuenta anterior' }}</span>
-                                <strong v-if="Number(tarea.assigned_to) === Number(usuarioId)">Mi tarea</strong>
-                            </template>
-                            <span v-else class="sin-responsable">Sin asignar</span>
-                            <small v-if="tarea.completed && tarea.completada_por">Completada por {{
-                                    tarea.completada_por
-                                }}</small>
-                        </div>
-                        <div class="datos-tarea">
-                            <VChip :color="tarea.priority === 'alta' ? 'error' : tarea.priority === 'baja' ? 'secondary' : 'primary'" size="small"
-                                   variant="tonal">
-                                {{
-                                    opcionesPrioridad.find(opcion => opcion.value === (tarea.priority || 'media'))?.label || 'Media'
-                                }}
-                            </VChip>
-                            <span v-if="tarea.due_date" :class="{'fecha-vencida': tareaVencida(tarea, hoy)}"
-                                  class="fecha-tarea">
-                                <I name="clock"/> {{
-                                    tareaVencida(tarea, hoy) ? 'Vencida' : 'Límite'
-                                }}: {{ date(tarea.due_date) }}
-                            </span>
-                            <span v-else class="fecha-tarea">Sin fecha límite</span>
-                            <small v-if="tarea.completed && tarea.completed_at">Finalizada el
-                                {{ date(tarea.completed_at) }}</small>
-                            <small v-if="orden !== 'original'">{{ tarea.etapa || 'Ejecución' }}</small>
                         </div>
                         <details v-if="tarea.historial_asignaciones?.length > 1" class="historial-tarea">
                             <summary>Historial de responsables</summary>
@@ -246,46 +252,80 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
             <F v-model="nueva.priority" :error="nueva.errors.priority" :mostrar-opcion-vacia="false" :options="opcionesPrioridad"
                label="Prioridad" required type="select"/>
             <CampoFecha v-model="nueva.due_date" :error="nueva.errors.due_date" label="Fecha límite (opcional)"/>
-            <B :disabled="nueva.processing || !nueva.title.trim()" compact type="submit">Agregar tarea</B>
+            <B :disabled="nueva.processing || !nueva.title.trim()" class="enviar-tarea" type="submit">Agregar tarea</B>
         </form>
     </v-card>
 </template>
 
 <style scoped>
-/* Las tareas se leen como una lista breve y los cambios conservan el color accesible del sitio. */
+/* La lista se ajusta al ancho de la tarjeta, incluso si la vista tiene una columna lateral. */
 .tareas-proyecto {
+    container: checklist / inline-size;
     display: grid;
     gap: 16px;
 }
 
-/* Los filtros y los responsables utilizan controles nativos y conservan espacio para nombres largos. */
+/* Los filtros ganan columnas cuando hay espacio para las opciones predefinidas de mayor longitud. */
 .filtros-tareas {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-    gap: 12px;
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px 12px;
 }
 
-.editar-tarea {
+/* El espacio entre campos lo define cada cuadrícula para alinear controles y errores por fila. */
+.agregar-tarea, .editar-tarea {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-    align-items: end;
+    align-items: start;
 }
 
-.fila-tarea, .responsable-tarea, .acciones-tarea {
+.filtros-tareas > .field, .agregar-tarea > .field, .editar-tarea > .field {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+/* El botón principal y las acciones de edición quedan al final de sus respectivos formularios. */
+.enviar-tarea {
+    align-self: end;
+}
+
+.editar-tarea > .acciones-tarea {
+    align-self: end;
+}
+
+/* La columna del título crece y los metadatos pueden pasar a la línea siguiente. */
+.fila-tarea {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 16px;
+}
+
+.contenido-tarea {
+    display: grid;
+    gap: 4px;
+    overflow-wrap: anywhere;
+}
+
+.metadatos-tarea {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.metadatos-tarea, .historial-tarea, .fila-tarea > .acciones-tarea {
+    margin-inline-start: calc(var(--ancho-casilla-tarea) + var(--separacion-casilla-tarea));
+}
+
+.responsable-tarea, .acciones-tarea {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
-.fila-tarea {
-    justify-content: space-between;
-}
-
 .responsable-tarea {
-    padding-left: 25px;
-    flex-wrap: wrap;
     color: #446075;
     font-size: .875rem;
 }
@@ -304,7 +344,6 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
     align-items: center;
     flex-wrap: wrap;
     gap: 8px 12px;
-    padding-left: 25px;
     color: #446075;
     font-size: .875rem;
 }
@@ -330,7 +369,6 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
 }
 
 .historial-tarea {
-    padding-left: 25px;
     color: #446075;
     font-size: .875rem;
 }
@@ -342,6 +380,7 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
 .historial-tarea ul {
     margin: 5px 0 0;
     padding-left: 18px;
+    overflow-wrap: anywhere;
 }
 
 .editar-tarea {
@@ -353,6 +392,7 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
 
 .tareas-titulo {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
@@ -415,27 +455,43 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
 }
 
 .lista-tareas {
+    --ancho-casilla-tarea: 18px;
+    --separacion-casilla-tarea: 10px;
+
     display: grid;
-    gap: 8px;
+    gap: 10px;
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.lista-tareas label {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-}
-
-.lista-tareas li {
+/* La casilla nativa conserva su tamaño y deja al título todo el ancho libre de la fila. */
+.titulo-tarea {
     display: grid;
-    gap: 3px;
+    grid-template-columns: var(--ancho-casilla-tarea) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--separacion-casilla-tarea);
+    color: #153b64;
+    font-weight: 700;
 }
 
-.lista-tareas input {
+.lista-tareas > li {
+    display: grid;
+    gap: 8px;
+}
+
+.lista-tareas > li + li {
+    border-block-start: 1px solid #d5e5e9;
+    padding-block-start: 10px;
+}
+
+.titulo-tarea input {
+    width: var(--ancho-casilla-tarea);
+    height: var(--ancho-casilla-tarea);
+    min-height: 0;
+    margin: .15em 0 0;
+    padding: 0;
     accent-color: #1f6f7f;
-    margin-top: 5px;
 }
 
 .tarea-completa {
@@ -448,31 +504,63 @@ const iniciales = nombre => String(nombre || '').split(/\s+/).slice(0, 2).map(pa
     color: #446075;
 }
 
-.agregar-tarea {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
-    gap: 12px;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .avance-checklist span {
         transition: none;
     }
 }
 
-@media (max-width: 600px) {
-    .agregar-tarea, .filtros-tareas, .editar-tarea {
-        grid-template-columns: 1fr;
+/* Los filtros de estado y vencimiento reciben más ancho en la segunda columna. */
+@container checklist (min-width: 19rem) {
+    .filtros-tareas {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    }
+
+    .filtros-tareas > :where(:last-child) {
+        grid-column: 1 / -1;
+    }
+}
+
+/* En ancho medio entran tres filtros arriba, las acciones junto al título y formularios de dos columnas. */
+@container checklist (min-width: 33rem) {
+    .filtros-tareas {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .filtros-tareas > * {
+        grid-column: span 2;
+    }
+
+    .filtros-tareas > :where(:nth-last-child(-n + 2)) {
+        grid-column: span 3;
     }
 
     .fila-tarea {
-        align-items: flex-start;
-        flex-direction: column;
+        grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .agregar-tarea :deep(.btn) {
-        width: 100%;
+    .fila-tarea > .acciones-tarea {
+        margin-inline-start: 0;
+    }
+
+    .agregar-tarea, .editar-tarea {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .enviar-tarea, .editar-tarea > .acciones-tarea {
+        justify-self: end;
+    }
+}
+
+/* En una fila, los filtros con opciones largas conservan un ancho mínimo para que se lean completas. */
+@container checklist (min-width: 53rem) {
+    .filtros-tareas {
+        grid-template-columns: minmax(0, 1.3fr) minmax(10rem, 1fr) minmax(0, 1fr)
+            minmax(9.25rem, 1.2fr) minmax(14rem, 1.5fr);
+    }
+
+    .filtros-tareas > * {
+        grid-column: auto;
     }
 }
 </style>
