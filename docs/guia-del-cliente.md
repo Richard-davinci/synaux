@@ -17,7 +17,9 @@ Las pestañas del navegador muestran el símbolo de synaux.
 Las preguntas Sí/No usan opciones compactas con selección por radio; la respuesta elegida se conserva al continuar de
 paso.
 
-4. Podés agregar otros servicios con sus preguntas. Heredan el tipo de cliente principal.
+4. Si partís de una estimación guardada, el formulario conserva y muestra las tarjetas Particular, PyME o Empresa con
+   el segmento de esa estimación bloqueado. Para cambiarlo, editá primero la estimación. Podés agregar otros servicios
+   con sus preguntas; heredan el tipo de cliente principal.
    **Aplicar** cierra el adicional desplegado y conserva sus valores; **Cancelar** quita ese servicio de la solicitud.
 5. La previsualización se actualiza consultando al servidor. Si faltan respuestas o precios muestra pendientes y, cuando
    existe, subtotal conocido parcial. Un faltante no significa un adicional gratis.

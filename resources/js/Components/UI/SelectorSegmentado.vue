@@ -6,13 +6,15 @@ defineProps({
     error: {type: String, default: ''},
     required: {type: Boolean, default: true},
     tarjetas: Boolean,
+    disabled: Boolean,
 });
 
 const emit = defineEmits(['update:modelValue']);
 </script>
 
 <template>
-    <fieldset :aria-invalid="!!error" :class="{'selector-segmentado-tarjetas': tarjetas}" class="selector-segmentado">
+    <fieldset :aria-invalid="!!error" :disabled="disabled"
+              :class="{'selector-segmentado-tarjetas': tarjetas}" class="selector-segmentado">
         <legend>{{ label }}{{ required ? ' *' : ' (opcional)' }}</legend>
         <div :aria-label="label" class="selector-segmentado-opciones" role="radiogroup">
             <label v-for="option in options" :key="option.id"
@@ -90,6 +92,11 @@ const emit = defineEmits(['update:modelValue']);
     box-shadow: 0 1px 4px #173f6820, inset 0 -3px #25b5a6;
     color: #173f68;
     font-weight: 700;
+}
+
+.selector-segmentado:disabled .selector-segmentado-opcion {
+    cursor: default;
+    opacity: .82;
 }
 
 .selector-segmentado-opcion:focus-within {

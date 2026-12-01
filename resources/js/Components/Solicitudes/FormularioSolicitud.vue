@@ -5,6 +5,7 @@ import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
 import I from '../UI/AppIcon.vue';
 import ServicePicker from '../Catalog/ServicePicker.vue';
+import TarjetasTipoCliente from '../Catalog/TarjetasTipoCliente.vue';
 import RequestQuestions from './PreguntasSolicitud.vue';
 import AdditionalServices from './ServiciosAdicionales.vue';
 import RequestSummary from './ResumenSolicitud.vue';
@@ -84,7 +85,9 @@ const form = useForm({
         service_id: item.service_id, quantity: item.quantity, notes: item.notes ?? '',
         answers: initialExtraAnswers(item.service_id, item.answers),
     })),
-    answers: {...(pending.answers ?? props.data.requestInitialAnswers ?? {})},
+    answers: {...(pending.answers ?? old?.answers ?? (estimate
+        ? Object.fromEntries((estimate.answers ?? []).map(answer => [answer.id, answer.value]))
+        : props.data.requestInitialAnswers ?? {}))},
     publish: false,
 });
 watch(() => form.errors, errors => {
@@ -93,6 +96,12 @@ watch(() => form.errors, errors => {
 }, {deep: true});
 const selectedService = computed(() => props.data.services.find(item => item.database_id == form.service_id));
 const questions = computed(() => (props.data.requestQuestions?.[form.service_id] ?? []).filter(question => !question.from_project_description));
+const preguntaTipoCliente = computed(() => questions.value.find(question => question.clave_sistema === 'tipo_cliente'));
+// Si una instantánea antigua no trae el ID de la respuesta, se reconstruye desde su segmento estable.
+if (estimate && preguntaTipoCliente.value && !form.answers[preguntaTipoCliente.value.id]) {
+    const opcion = preguntaTipoCliente.value.options?.find(item => item.clave_segmento === props.data.requestEstimateClientType);
+    if (opcion) form.answers[preguntaTipoCliente.value.id] = String(opcion.id);
+}
 const initializeAnswers = () => {
     for (const question of questions.value) {
         if (question.input_type === 'multiple_choice' && !Array.isArray(form.answers[question.id])) form.answers[question.id] = [];
@@ -101,7 +110,8 @@ const initializeAnswers = () => {
 initializeAnswers();
 const extras = computed(() => props.data.services.filter(item => item.database_id != form.service_id));
 // La estimación del servidor solo se muestra como actual si coinciden todas las respuestas.
-const estimateAnswers = computed(() => estimate?.answers ?? old?.answers ?? []);
+const estimateAnswers = computed(() => (estimate?.answers ?? old?.answers ?? []).filter(answer =>
+    !estimate || String(answer.id) !== String(preguntaTipoCliente.value?.id)));
 const pricing = reactive(useRequestPricing(toRef(props, 'data'), form, {
     estimate,
     old,
@@ -253,6 +263,12 @@ function save(publish) {
                                               :errors="form.errors"
                                               :questions="questions" :referencia-precios="data.references?.[selectedService?.id]"
                                               prefix="answers."/>
+                            <!-- Una estimación guardada conserva su segmento original y lo muestra sin permitir cambiar su snapshot. -->
+                            <TarjetasTipoCliente v-else-if="preguntaTipoCliente" v-model="form.answers[preguntaTipoCliente.id]"
+                                                 v-model:moneda="monedaVista" v-model:incluye-iva="incluyeIva"
+                                                 v-model:tasa-iva="tasaIva" :mostrar-iva="true" :disabled="true"
+                                                 :pregunta="preguntaTipoCliente"
+                                                 :referencia="data.references?.[selectedService?.id] ?? {}"/>
                             <section v-if="estimateAnswers.length" class="request-answers"><h3>Respuestas de tu
                                 estimación</h3>
                                 <dl>

@@ -389,6 +389,10 @@ y editar la tasa (21 % inicial). La preferencia solo modifica la presentación: 
 elegido, el desglose conserva los valores netos y el cálculo/snapshot persistido no cambia. El presupuesto formal
 continúa guardando su propia tasa mediante `CamposIva.vue`.
 
+Al iniciar una solicitud desde una estimación guardada, `FormularioSolicitud.vue` conserva y muestra la selección
+Particular/PyME/Empresa de la instantánea como solo lectura. La hoja mantiene el precio calculado de esa estimación; el
+cliente debe editarla para generar otra con un segmento diferente.
+
 El segmento Particular/PyME/Empresa es obligatorio en las estimaciones confirmadas: el control de radio bloquea el avance
 del formulario y `ServiceCatalog::calculate` devuelve un error si falta la respuesta. Las previsualizaciones pueden
 seguir mostrando un cálculo incompleto mientras se completa el formulario.

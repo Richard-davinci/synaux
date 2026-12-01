@@ -709,3 +709,10 @@ agregó debajo un control compacto **Con IVA / Sin IVA**, con tasa editable (21 
 vista previa ajusta importes/totales con esa tasa; el cálculo y los importes guardados permanecen netos. Sin cambios a
 los campos IVA persistidos del presupuesto formal. Verificación: compilación Vite; revisión visual interactiva pendiente.
 Documentación funcional y técnica actualizada. Implementación registrada en **b1a1298** y **9d283d4**. Sin push.
+
+## Tipo de cliente visible al retomar una estimación — 01/12/2026
+
+**Implementado.** Al preparar una solicitud desde una estimación guardada, Particular/PyME/Empresa vuelve a mostrarse
+como tarjetas, preseleccionado y bloqueado para respetar el segmento y precio de la instantánea. El control ARS/USD y la
+preferencia de IVA siguen visibles para la presentación. Las solicitudes nuevas mantienen la selección obligatoria.
+Verificación: compilación frontend. Documentación funcional y técnica actualizada. Commit: pendiente.

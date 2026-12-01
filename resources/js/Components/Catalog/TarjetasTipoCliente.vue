@@ -14,6 +14,7 @@ const props = defineProps({
     error: String,
     mostrarIva: Boolean,
     aplicarIva: Boolean,
+    disabled: Boolean,
 });
 const seleccion = defineModel({type: [String, Number], default: ''});
 const monedaVista = defineModel('moneda', {type: String, default: ''});
@@ -53,7 +54,7 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
 <template>
     <div class="tipo-cliente-selector">
         <SelectorSegmentado v-model="seleccion" :error="error" :label="pregunta.question"
-                            :options="pregunta.options" :required="true" tarjetas>
+                            :options="pregunta.options" :required="true" :disabled="disabled" tarjetas>
             <template #opcion="{opcion, seleccionada}">
                 <span class="tarjeta-tipo-cliente">
                     <span class="tarjeta-tipo-titulo">{{ opcion.label }}<I v-if="seleccionada" aria-hidden="true"
