@@ -32,7 +32,7 @@ const precios = computed(() => Object.fromEntries(props.pregunta.options.map(opc
 
 <template>
     <SelectorSegmentado v-model="seleccion" :error="error" :label="pregunta.question"
-                        :options="pregunta.options" :required="Boolean(pregunta.required ?? true)" tarjetas>
+                        :options="pregunta.options" :required="true" tarjetas>
         <template #opcion="{opcion, seleccionada}">
             <span class="tarjeta-tipo-cliente">
                 <span class="tarjeta-tipo-titulo">{{ opcion.label }}<I v-if="seleccionada" aria-hidden="true"

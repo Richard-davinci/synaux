@@ -56,9 +56,11 @@ const guidance = computed(() => ({
 </script>
 
 <template>
-    <section :class="{ 'workspace-view': data.area === 'cliente' }" class="page shell">
+    <!-- Las vistas internas usan la misma escala tipográfica y espaciado del panel. -->
+    <section :class="{ 'workspace-view': ['cliente', 'gestion', 'profesional'].includes(data.area) }" class="page shell">
         <div class="project-detail">
-            <B v-if="data.area !== 'cliente'" :href="listadoProyectos"
+            <!-- Gestión entra desde su listado y permanece en el seguimiento; el regreso queda para el área profesional. -->
+            <B v-if="data.area === 'profesional'" :href="listadoProyectos"
                variant="ghost">← Volver a proyectos</B>
             <T :eyebrow="data.area === 'cliente' ? undefined : 'PRY-' + project.id + ' · Proyecto'"
                :title="project.title">
@@ -211,7 +213,7 @@ const guidance = computed(() => ({
 </template>
 
 <style scoped>
-/* El seguimiento y las condiciones se leen en columnas amplias y se apilan en móvil. */
+/* El seguimiento y las condiciones mantienen columnas amplias y la escala tipográfica del panel. */
 .historial-del-proyecto {
     margin-top: 16px;
 }
@@ -266,12 +268,12 @@ const guidance = computed(() => ({
 }
 
 .project-detail h2 {
-    font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+    font-size: 1.35rem;
     font-weight: 700;
 }
 
 .project-detail h3 {
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 700;
     margin-top: 22px;
 }
@@ -294,7 +296,7 @@ const guidance = computed(() => ({
 }
 
 .project-guidance strong {
-    font-size: 1.1rem;
+    font-size: 1rem;
 }
 
 .project-guidance p {
@@ -302,7 +304,7 @@ const guidance = computed(() => ({
 }
 
 .project-percent {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     font-family: 'Space Grotesk', sans-serif;
 }
 
@@ -366,7 +368,7 @@ const guidance = computed(() => ({
 
 .project-total {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     overflow-wrap: anywhere;
 }
 

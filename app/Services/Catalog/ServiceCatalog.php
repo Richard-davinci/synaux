@@ -245,8 +245,14 @@ class ServiceCatalog
             $value = $answers[$q['id']] ?? null;
             $values = $q['input_type'] === 'multiple_choice' ? (array)$value : [$value];
             if ($value === null || $value === '' || $values === []) {
-                // Si falta el tipo de cliente, un servicio con variantes queda a revisión.
-                if (($q['clave_sistema'] ?? null) === TipoCliente::PREGUNTA) continue;
+                // La vista previa puede quedar incompleta; los cálculos confirmados exigen elegir el segmento.
+                if (($q['clave_sistema'] ?? null) === TipoCliente::PREGUNTA) {
+                    if ($allowIncomplete) {
+                        $incomplete = true;
+                        continue;
+                    }
+                    throw ValidationException::withMessages(["answers.{$q['id']}" => 'Elegí Particular, PyME o Empresa.']);
+                }
                 // Una respuesta opcional vacía no agrega componentes ni altera el importe.
                 if (!($q['required'] ?? true)) continue;
                 if ($allowIncomplete) {

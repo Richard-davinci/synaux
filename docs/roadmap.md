@@ -2,6 +2,13 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## Validación del segmento y vista de seguimiento — 01/12/2026
+
+Implementado. El estimador exige elegir Particular, PyME o Empresa para avanzar y el servidor rechaza el cálculo
+confirmado si falta la respuesta; la vista previa sigue admitiendo respuestas incompletas. En Gestión, el detalle de
+seguimiento comparte la tipografía y escala del panel y ya no muestra el botón **Volver a proyectos**. Compilación Vite
+correcta; verificación visual pendiente.
+
 ## Moneda e IVA en las estimaciones — 01/12/2026
 
 Implementado. Las referencias, vistas previas y estimaciones guardadas permiten alternar entre pesos y dólares cuando

@@ -18,8 +18,9 @@ const emit = defineEmits(['update:modelValue']);
             <label v-for="option in options" :key="option.id"
                    :class="{ 'esta-seleccionada': String(modelValue) === String(option.id) }"
                    class="selector-segmentado-opcion">
+                <!-- La validación nativa bloquea el paso hasta elegir una opción del grupo obligatorio. -->
                 <input :checked="String(modelValue) === String(option.id)" :name="'segmento-' + label" :value="String(option.id)"
-                       type="radio"
+                       :required="required" type="radio"
                        @change="emit('update:modelValue', String(option.id))">
                 <!-- El contenido ampliado reutiliza la selección nativa y conserva los identificadores de opción. -->
                 <slot :opcion="option" :seleccionada="String(modelValue) === String(option.id)" name="opcion">

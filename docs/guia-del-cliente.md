@@ -10,7 +10,8 @@ Las pestañas del navegador muestran el símbolo de synaux.
 2. Revisá prestaciones incluidas, exclusiones y condiciones. Elegí tu tipo de cliente y moneda de visualización en pesos
    o dólares; se muestra el importe en la moneda seleccionada.
 3. Iniciá la estimación. En Servicios, respondé las preguntas activas. Las condicionales aparecen cuando corresponde;
-   cambiar una respuesta elimina el impacto de las preguntas ocultas.
+   cambiar una respuesta elimina el impacto de las preguntas ocultas. Elegí obligatoriamente Particular, PyME o Empresa
+   antes de continuar.
 
 Las preguntas Sí/No usan opciones compactas con selección por radio; la respuesta elegida se conserva al continuar de
 paso.
@@ -69,7 +70,8 @@ responsable y la seña confirmada, si corresponde.
 
 Consultá estado, fechas, tareas, avance, notas y próximos pasos. Con checklist el porcentaje deriva de tareas
 completadas. El estado de pago se informa por separado del avance. La entrega formal con revisión y conformidad del
-cliente sigue pendiente; el estado Completado no representa por sí solo ese circuito.
+cliente sigue pendiente; el estado Completado no representa por sí solo ese circuito. El seguimiento de Gestión usa la
+misma tipografía y escala de texto del panel, sin un botón de regreso redundante al listado.
 
 Ver [Reglas del proyecto](reglas-del-ciclo-de-proyecto.md), [Roles](roles-y-capacidades.md) y [Roadmap](roadmap.md). Los
 muros y catálogos multiempresa pertenecen al alcance académico futuro.

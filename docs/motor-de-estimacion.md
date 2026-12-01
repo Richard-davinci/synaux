@@ -382,6 +382,10 @@ resultados guardados y sus renglones usando el CCL de la respuesta o snapshot. S
 origen y no se habilita la conversión. Las estimaciones muestran explícitamente que no incluyen IVA y que se define en
 el presupuesto formal.
 
+El segmento Particular/PyME/Empresa es obligatorio en las estimaciones confirmadas: el control de radio bloquea el avance
+del formulario y `ServiceCatalog::calculate` devuelve un error si falta la respuesta. Las previsualizaciones pueden
+seguir mostrando un cálculo incompleto mientras se completa el formulario.
+
 ## Desvinculaciones y bajas seguras (29/11/2026)
 
 `preguntas_desvinculadas_servicio` registra exclusiones por servicio; `ServiceCatalog::questions` las filtra antes de
