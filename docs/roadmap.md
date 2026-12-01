@@ -768,3 +768,4 @@ Compilación Vite correcta. Commit **1b05163**.
 
 **Implementado.** El número del paso actual queda azul sobre círculo blanco. El número de pasos pendientes queda blanco
 sobre círculo azul. Se aplica al asistente de solicitudes/presupuestos y al estimador.
+Compilación Vite correcta. Commit **7b22f48**.
