@@ -331,7 +331,7 @@ function cambiarFilas(valor) {
                         <time v-if="user.created_at" :datetime="user.created_at">{{ date(user.created_at) }}</time>
                         <span v-else>—</span></td>
                     <td>
-                        <div class="user-search-actions">
+                        <div class="user-search-actions acciones-tabla">
                             <AccionIcono v-if="!esEquipo" :etiqueta="'Ver ficha de ' + user.name" :href="profileHref(user.id)" icono="eye"
                                          texto="Ver ficha"/>
                             <AccionIcono v-if="user.activacion_pendiente && user.rol_organizacion" :deshabilitada="preparandoEnlace"
@@ -340,10 +340,10 @@ function cambiarFilas(valor) {
                                          @click="prepararEnlace(user)"/>
                             <AccionIcono v-if="esEquipo && !user.is_admin" :etiqueta="'Cambiar rol de ' + user.name" icono="edit"
                                          texto="Cambiar rol" @click="editarRol(user)"/>
-                            <!-- El botón con texto identifica el restablecimiento entre las acciones de la fila. -->
-                            <B v-if="esEquipo" :aria-label="'Restablecer contraseña de ' + user.name"
-                               :disabled="user.activacion_pendiente" type="button"
-                               @click="abrirRestablecimiento(user)">Restablecer contraseña</B>
+                            <!-- La flecha circular usa la misma ayuda y etiqueta accesible que las demás acciones. -->
+                            <AccionIcono v-if="esEquipo" :deshabilitada="user.activacion_pendiente"
+                                         :etiqueta="'Restablecer contraseña de ' + user.name" icono="restart"
+                                         texto="Restablecer contraseña" @click="abrirRestablecimiento(user)"/>
                         </div>
                     </td>
                 </tr>

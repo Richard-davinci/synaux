@@ -218,7 +218,7 @@ function saveCategory() {
                                 }}</span>
                         </button>
                     </th>
-                    <th class="celda-acciones-catalogo" scope="col">Acciones</th>
+                    <th scope="col">Acciones</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -234,8 +234,8 @@ function saveCategory() {
                         <time v-if="row.updated_at" :datetime="row.updated_at">{{ date(row.updated_at) }}</time>
                         <span v-else>Sin registro</span>
                     </td>
-                    <td class="celda-acciones-catalogo">
-                        <div class="acciones-catalogo">
+                    <td>
+                        <div class="acciones-catalogo acciones-tabla">
                             <AccionIcono :etiqueta="'Vista previa de ' + row.name" icono="eye"
                                          texto="Vista previa" @click="vistaPrevia = row"/>
                             <AccionIcono v-if="categoriesView" :etiqueta="'Editar categoría ' + row.name" icono="edit"
@@ -366,15 +366,6 @@ function saveCategory() {
 
 th[aria-sort] .orden-catalogo, th[aria-sort] .orden-catalogo span {
     color: #153b64;
-}
-
-/* La columna de acciones queda a la derecha aunque cambie el ancho de la tabla. */
-.workspace-table .celda-acciones-catalogo {
-    text-align: right;
-}
-
-.acciones-catalogo {
-    justify-content: flex-end;
 }
 
 .fecha-catalogo time {

@@ -60,6 +60,10 @@
     .workspace-view .workspace-table td:last-child, .workspace-view .workspace-table th:last-child {
         text-align: right;
     }
+    /* Los grupos flexibles acompañan el borde derecho de su celda, igual que los botones individuales. */
+    .workspace-view .workspace-table .acciones-tabla {
+        justify-content: flex-end;
+    }
     .workspace-view .workspace-table td[colspan] {
         text-align: left;
         color: #446075;

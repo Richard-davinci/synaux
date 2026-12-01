@@ -201,7 +201,7 @@ function limpiar() {
                         </button>
                     </td>
                     <td>
-                        <div class="shared-actions">
+                        <div class="shared-actions acciones-tabla">
                             <AccionIcono :etiqueta="'Editar concepto ' + component.name" icono="edit"
                                          texto="Editar concepto" @click="edit(component)"/>
                             <AccionIcono :deshabilitada="component.modalidad_precio === 'cotizacion'" :etiqueta="'Administrar precio de ' + component.name" icono="calculator"
@@ -464,7 +464,6 @@ function limpiar() {
 
 .shared-table .shared-actions {
     flex-wrap: nowrap;
-    justify-content: flex-end;
 }
 
 .shared-actions {
