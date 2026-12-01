@@ -2,6 +2,12 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## Separadores de la tarjeta Equipo — 01/12/2026
+
+Implementado. En **Datos de la organización**, el encabezado de Equipo aporta el primer separador y las filas
+siguientes agregan un borde entre integrantes. Compilación Vite y 11 pruebas de perfil y directorio correctas.
+Separadores verificados en Edge a 390 y 1440 px.
+
 ## Restablecimiento de contraseña en el ABM de equipo — 01/12/2026
 
 Implementado. Administración puede solicitar un enlace de recuperación por cada miembro activo desde el listado de

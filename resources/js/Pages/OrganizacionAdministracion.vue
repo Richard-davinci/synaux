@@ -144,8 +144,9 @@ function guardar() {
     padding: 20px;
 }
 
+/* El encabezado separa la primera fila con su propio borde. */
 .equipo-organizacion h2 {
-    margin: 0 0 12px;
+    margin: 0;
     padding-bottom: 12px;
     border-bottom: 1px solid #1f6f7f26;
     font-size: 1.2rem;
@@ -163,6 +164,10 @@ function guardar() {
     justify-content: space-between;
     gap: 8px;
     padding: 12px 0;
+}
+
+/* El borde superior de las filas siguientes separa a los integrantes. */
+.equipo-organizacion li + li {
     border-top: 1px solid #1f6f7f26;
 }
 

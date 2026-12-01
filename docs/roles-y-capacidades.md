@@ -104,6 +104,7 @@ Desde **Administración** puede:
 
 - Actualizar razón social, CUIT, correo, teléfono y domicilio usados como datos de emisión.
 - Configurar el dominio de correo permitido para las cuentas del equipo.
+- Consultar los nombres y roles de los integrantes en la tarjeta **Equipo** de la ficha.
 - Los presupuestos emitidos conservan su propia copia de los datos de emisión.
 
 ### 4. Administrar el equipo
