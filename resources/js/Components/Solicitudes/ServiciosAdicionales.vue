@@ -220,7 +220,7 @@ function removeExtra(item) {
 
 .request-extra-actions {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 14px;

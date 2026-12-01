@@ -6,7 +6,8 @@ Actualizado: 1 de diciembre de 2026.
 
 Implementado. Se quitó la acción «Hablemos de tu proyecto» del detalle del portfolio. El formulario de solicitud agrega
 **Aplicar** al pie del adicional desplegado para plegarlo conservando los datos, y **Cancelar** para quitarlo como la
-acción Quitar. **Cancelar** queda a la izquierda y **Aplicar** a la derecha. Compilación Vite correcta.
+acción Quitar. Los botones quedan agrupados a la izquierda, con **Cancelar** primero y **Aplicar** al lado. Compilación
+Vite correcta.
 
 ## Contacto y estados de pasos — 01/12/2026
 
