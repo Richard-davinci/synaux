@@ -750,3 +750,4 @@ Compilación Vite correcta y 8 pruebas de recorrido aprobadas (234 aserciones). 
 **Implementado.** Los pasos ya completados usan el verde azulado institucional `#1f6f7f` y texto blanco en los dos
 indicadores de progreso, incluidos sus números. El paso actual permanece azul y los pasos pendientes grises. Aplicado al
 asistente de solicitudes/presupuestos y al estimador.
+Compilación Vite correcta. Commit **14ee158**.
