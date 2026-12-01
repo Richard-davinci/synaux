@@ -13,7 +13,8 @@ const selected = computed(() => props.data.selected ?? {});
 const detailDescription = computed(() => selected.value.description?.trim() || '');
 const detailIntro = computed(() => {
     const summary = selected.value.summary?.trim();
-    return summary !== detailDescription.value ? summary : undefined;
+    // La ficha muestra una sola descripción cerca del título: prioriza el texto completo y usa el breve como respaldo.
+    return detailDescription.value || summary || undefined;
 });
 // El detalle reutiliza los importes publicados del catálogo, con todos los segmentos visibles.
 const detailReference = computed(() => props.data.references?.[selected.value.id]);
@@ -87,7 +88,12 @@ function detailEquivalentText(min, max) {
 <template>
     <!-- La ficha reúne el alcance y la modalidad de presupuesto de cada servicio. -->
     <section class="page shell service-detail public-editorial public-typography" data-public-screen>
-        <B class="project-back" compact href="/plataforma" variant="ghost">← Volver al catálogo</B>
+        <!-- La ruta de navegación permite volver al catálogo sin ocupar una fila con un botón independiente. -->
+        <nav aria-label="Ruta de navegación" class="service-breadcrumbs">
+            <a href="/plataforma">Catálogo</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ selected.name }}</span>
+        </nav>
         <header class="service-intro">
             <div>
                 <I :name="categoryIcons[selected.category] ?? 'folder'" class="editorial-icon"/>
@@ -160,12 +166,6 @@ function detailEquivalentText(min, max) {
             </section>
 
             <div class="service-description-column">
-                <section v-if="detailDescription" aria-labelledby="service-description-title"
-                         class="service-description-section">
-                    <h2 id="service-description-title">Descripción del servicio</h2>
-                    <p class="service-description text-block">{{ detailDescription }}</p>
-                </section>
-
                 <article v-if="selected.includes?.length" aria-labelledby="service-includes-title"
                          class="editorial-panel service-includes">
                     <h2 id="service-includes-title">Prestaciones incluidas</h2>
@@ -200,6 +200,32 @@ function detailEquivalentText(min, max) {
     list-style: none;
 }
 
+/* La ruta conserva contexto y ocupa menos espacio que el botón anterior. */
+.service-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: #446075;
+    font-size: .9rem;
+}
+
+.service-breadcrumbs a {
+    color: #1f6f7f;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.service-breadcrumbs a:hover {
+    text-decoration: underline;
+}
+
+.service-breadcrumbs [aria-current='page'] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .service-deliverables li {
     display: flex;
     align-items: start;
@@ -229,6 +255,11 @@ function detailEquivalentText(min, max) {
     margin-bottom: 0;
 }
 
+.service-detail .service-intro :deep(.public-page-heading p:not(.eyebrow)) {
+    max-width: 68ch;
+    margin-bottom: 0;
+}
+
 .service-image {
     display: block;
     width: 100%;
@@ -253,14 +284,6 @@ function detailEquivalentText(min, max) {
     display: grid;
     align-content: start;
     gap: 18px;
-}
-
-.service-description-section {
-    max-width: 75ch;
-}
-
-.service-description-section p {
-    margin: 0;
 }
 
 .service-includes .service-deliverables {

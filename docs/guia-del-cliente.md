@@ -138,6 +138,12 @@ aplicado, sin la leyenda «Fuente CCL: DolarApi». La procedencia de la cotizaci
 «Empezar de nuevo» utiliza el botón secundario outlined con borde institucional e icono de reinicio a la izquierda en
 todas sus apariciones; conserva la confirmación, posición y comportamiento.
 
+### Detalle público de un servicio — 01/12/2026
+
+La ficha pública muestra una sola descripción junto al título: prioriza la descripción completa y usa el resumen breve
+solo cuando no hay descripción completa. El precio orientativo y las prestaciones quedan en la sección siguiente. La
+navegación superior usa el breadcrumb **Catálogo / Servicio** para regresar al listado.
+
 ### Distribución del navbar
 
 Actualización: 29 de noviembre de 2026. El navbar utiliza todo el ancho: logotipo a la izquierda y navegación/acciones
