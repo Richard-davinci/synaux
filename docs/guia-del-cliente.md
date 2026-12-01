@@ -4,6 +4,8 @@ Actualizado: 1 de diciembre de 2026.
 
 ## Catálogo y estimación — implementado
 
+Las pestañas del navegador muestran el símbolo de synaux.
+
 1. Abrí `/plataforma`, filtrá servicios y consultá su ficha en `/servicios/{slug}`.
 2. Revisá prestaciones incluidas, exclusiones y condiciones. Elegí tu tipo de cliente y moneda de visualización; el
    equivalente en pesos muestra el CCL aplicado.

@@ -20,6 +20,13 @@ hasta la x. El recurso es una imagen única, sin texto HTML superpuesto.
 Mínimos del aprobado: 100 px de ancho sin eslogan, 200 px con eslogan y 64 px de alto para el símbolo independiente.
 Mantener espacio libre alrededor y escalar proporcionalmente.
 
+## Icono de pestaña
+
+`public/favicon.svg` copia sin cambios `synaux-simbolo-color.svg` para que Laravel lo sirva directamente en todas las
+rutas. La referencia se incorpora en `resources/views/app.blade.php`; ambas copias deben conservar el mismo SHA-256.
+El viewBox original (254 × 334) mantiene la proporción del símbolo en el navegador. Revisión visual en navegador
+pendiente: este entorno no expone una pestaña local para comprobar el renderizado final.
+
 Los recursos horizontales anteriores permanecen en esta carpeta como referencia histórica, sin cambios.
 
 ## Logo horizontal actualizado

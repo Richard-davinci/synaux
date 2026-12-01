@@ -4,6 +4,8 @@
     {{-- Codificación y escala inicial para mostrar correctamente el español y las pantallas móviles. --}}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- El navegador usa el símbolo original de synaux como icono de la pestaña. --}}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     {{-- Carga la entrada de Vue y los estilos mediante Vite, en desarrollo o en la versión compilada. --}}
     @vite('resources/js/app.js')
     {{-- Metadatos de respaldo; cada página puede definir su propio título y descripción con Head. --}}

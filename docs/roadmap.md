@@ -2,6 +2,13 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## Símbolo en las pestañas del navegador — 01/12/2026
+
+Implementado. Todas las páginas de la aplicación enlazan `public/favicon.svg`, una copia exacta del símbolo de marca
+(SHA-256 coincidente con el original). La compilación Vite y `php artisan view:cache` pasaron; el servidor local devuelve
+el SVG con estado 200 y tipo `image/svg+xml`. Revisión visual del icono en navegador pendiente porque este entorno no
+expone una pestaña local.
+
 ## Ficha pública del servicio — 01/12/2026
 
 Implementado. La ficha presenta una única descripción junto al título, usando la completa cuando existe y el resumen
