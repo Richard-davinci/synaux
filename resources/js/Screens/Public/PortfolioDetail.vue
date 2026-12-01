@@ -79,7 +79,12 @@ function restoreImageFocus() {
 
 <template>
     <section class="page shell public-editorial public-typography" data-public-screen>
-        <B class="project-back" compact href="/portfolio" variant="ghost">← Volver al portfolio</B>
+        <!-- La ruta ubica el trabajo dentro del portfolio y mantiene el regreso al listado. -->
+        <nav aria-label="Ruta de navegación" class="public-breadcrumbs">
+            <a href="/portfolio">Portfolio</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ selected.title }}</span>
+        </nav>
         <T :description="selected.description" :eyebrow="selected.category" :title="selected.title"
            class="public-page-heading case-heading"/>
         <div v-if="selected.live_url || selected.year" class="case-links">

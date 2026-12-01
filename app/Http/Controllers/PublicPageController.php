@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Organizacion;
 use App\Services\Catalog\ServiceCatalog;
 use App\Services\Catalog\TipoCliente;
 use App\Services\Marketplace\MarketplaceQueries;
@@ -58,6 +59,15 @@ class PublicPageController extends Controller
         }
         $ownProfile = $request->user() ? DB::table('professional_profiles')->where('user_id', $request->user()->id)->first() : null;
         $data['profile'] = $ownProfile ? $this->marketplaceQueries->profile($ownProfile) : null;
+        if ($screen === 'contacto') {
+            // La página pública muestra solo los datos comerciales configurados para la organización.
+            $organizacion = Organizacion::principal();
+            $data['contact'] = [
+                'email' => $organizacion->correo,
+                'phone' => $organizacion->telefono,
+                'address' => $organizacion->domicilio,
+            ];
+        }
         if ($screen === 'servicio') {
             $data['selected'] = $this->catalog->service($id);
             // El catálogo puede indicar el segmento inicial, pero el servidor conserva el control de los precios.

@@ -87,7 +87,7 @@ function detailEquivalentText(min, max) {
     <!-- La ficha reúne el alcance y la modalidad de presupuesto de cada servicio. -->
     <section class="page shell service-detail public-editorial public-typography" data-public-screen>
         <!-- La ruta de navegación permite volver al catálogo sin ocupar una fila con un botón independiente. -->
-        <nav aria-label="Ruta de navegación" class="service-breadcrumbs">
+        <nav aria-label="Ruta de navegación" class="public-breadcrumbs">
             <a href="/plataforma">Catálogo</a>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{{ selected.name }}</span>
@@ -105,7 +105,7 @@ function detailEquivalentText(min, max) {
 
         <!-- Las prestaciones y las condiciones se agrupan con los contenidos relacionados, sin dejar huecos entre tarjetas. -->
         <div class="service-detail-grid"
-             :class="{'service-detail-grid--solo': !selected.includes?.length && !selected.excluded_items?.length}">
+             :class="{'service-detail-grid--sin-prestaciones': !selected.includes?.length && !selected.excluded_items?.length}">
             <div v-if="selected.includes?.length || selected.excluded_items?.length" class="service-benefits-column">
                 <article v-if="selected.includes?.length" aria-labelledby="service-includes-title"
                          class="editorial-panel service-includes">
@@ -125,70 +125,69 @@ function detailEquivalentText(min, max) {
 
             <div class="service-price-column">
                 <section aria-labelledby="service-pricing-title" class="editorial-panel detail-pricing">
-                <h2 id="service-pricing-title">{{
+                    <h2 id="service-pricing-title">{{
                         detailReference ? 'Precio orientativo' : 'Presupuesto a medida'
                     }}</h2>
-                <template v-if="detailReference">
-                    <p v-if="detailReference.segments?.length">Elegí el tipo de cliente para ver el importe en
-                        {{ priceCurrency }}.</p>
-                    <div v-if="detailReference.ccl_rate" aria-label="Moneda principal del precio" class="detail-currency"
-                         role="group">
-                        <span>Mostrar en</span>
-                        <button v-for="currency in ['ARS', 'USD']" :key="currency" :aria-pressed="displayCurrency === currency"
-                                type="button" @click="displayCurrency = currency">
-                            {{ currency }}
-                        </button>
-                        <span class="detail-ccl-reference">CCL aplicado: <strong>{{
-                                money(detailReference.ccl_rate, 'ARS')
-                            }}</strong> por USD</span>
+                    <template v-if="detailReference">
+                        <p v-if="detailReference.segments?.length">Elegí el tipo de cliente para ver el importe en
+                            {{ priceCurrency }}.</p>
+                        <div v-if="detailReference.ccl_rate" aria-label="Moneda principal del precio" class="detail-currency"
+                             role="group">
+                            <span>Mostrar en</span>
+                            <button v-for="currency in ['ARS', 'USD']" :key="currency" :aria-pressed="displayCurrency === currency"
+                                    type="button" @click="displayCurrency = currency">
+                                {{ currency }}
+                            </button>
+                            <span class="detail-ccl-reference">CCL aplicado: <strong>{{
+                                    money(detailReference.ccl_rate, 'ARS')
+                                }}</strong> por USD</span>
+                        </div>
+                        <div v-if="detailReference.segments?.length" aria-label="Precio por tipo de cliente" class="detail-price-grid"
+                             role="group">
+                            <button v-for="price in detailPrices" :key="price.key" :aria-pressed="price.key === chosenPrice?.key"
+                                    class="detail-price-option"
+                                    type="button" @click="detailSegment = price.key">
+                                <span class="detail-price-label">{{ price.label }} <I
+                                    v-if="price.key === chosenPrice?.key" name="check"/></span>
+                                <strong>{{ detailPrice(price.min, price.max) }}</strong>
+                                <span v-if="detailEquivalent(price.min, price.max)" class="detail-price-equivalent">{{
+                                        detailEquivalentText(price.min, price.max)
+                                    }}</span>
+                                <span v-if="segmentDescriptions[price.key]"
+                                      class="detail-price-description">{{ segmentDescriptions[price.key] }}</span>
+                            </button>
+                        </div>
+                        <p v-if="detailReference.partial">Subtotal orientativo: hay conceptos incluidos pendientes de
+                            valoración profesional.</p>
+                        <p v-if="!chosenPrice">Para el tipo de cliente elegido, el precio se define al revisar la
+                            solicitud.</p>
+                        <p v-else-if="!detailReference.segments?.length" class="detail-base-price">
+                            <strong>{{ detailPrice(chosenPrice.min, chosenPrice.max) }}</strong> {{
+                                priceCurrency
+                            }}</p>
+                        <p class="detail-price-date">Valores vigentes desde {{ date(detailReference.date) }}.
+                        </p>
+                        <div class="detail-price-info">
+                            <I name="info"/>
+                            <p>El importe final depende del alcance, los entregables y los plazos acordados. Se confirma en
+                                el presupuesto formal.</p>
+                        </div>
+                    </template>
+                    <p v-else>Contanos qué necesitás. Revisamos tu objetivo y preparamos una propuesta con entregables,
+                        precio, plazo y condiciones.</p>
+                    <div class="editorial-actions detail-actions">
+                        <B v-if="!$page.props.auth?.es_cuenta_interna || data.preview"
+                           :href="chosenPrice ? estimateHref : requestHref"
+                           arrow>{{ chosenPrice ? 'Iniciar estimación' : 'Solicitar presupuesto' }}</B>
+                        <B href="/contacto" variant="secondary">Hacer una consulta</B>
                     </div>
-                    <div v-if="detailReference.segments?.length" aria-label="Precio por tipo de cliente" class="detail-price-grid"
-                         role="group">
-                        <button v-for="price in detailPrices" :key="price.key" :aria-pressed="price.key === chosenPrice?.key"
-                                class="detail-price-option"
-                                type="button" @click="detailSegment = price.key">
-                            <span class="detail-price-label">{{ price.label }} <I
-                                v-if="price.key === chosenPrice?.key" name="check"/></span>
-                            <strong>{{ detailPrice(price.min, price.max) }}</strong>
-                            <span v-if="detailEquivalent(price.min, price.max)" class="detail-price-equivalent">{{
-                                    detailEquivalentText(price.min, price.max)
-                                }}</span>
-                            <span v-if="segmentDescriptions[price.key]"
-                                  class="detail-price-description">{{ segmentDescriptions[price.key] }}</span>
-                        </button>
-                    </div>
-                    <p v-if="detailReference.partial">Subtotal orientativo: hay conceptos incluidos pendientes de
-                        valoración profesional.</p>
-                    <p v-if="!chosenPrice">Para el tipo de cliente elegido, el precio se define al revisar la
-                        solicitud.</p>
-                    <p v-else-if="!detailReference.segments?.length" class="detail-base-price">
-                        <strong>{{ detailPrice(chosenPrice.min, chosenPrice.max) }}</strong> {{
-                            priceCurrency
-                        }}</p>
-                    <p class="detail-price-date">Valores vigentes desde {{ date(detailReference.date) }}.
-                    </p>
-                    <div class="detail-price-info">
-                        <I name="info"/>
-                        <p>El importe final depende del alcance, los entregables y los plazos acordados. Se confirma en
-                            el presupuesto formal.</p>
-                    </div>
-                </template>
-                <p v-else>Contanos qué necesitás. Revisamos tu objetivo y preparamos una propuesta con entregables,
-                    precio, plazo y condiciones.</p>
-                <div class="editorial-actions detail-actions">
-                    <B v-if="!$page.props.auth?.es_cuenta_interna || data.preview"
-                       :href="chosenPrice ? estimateHref : requestHref"
-                       arrow>{{ chosenPrice ? 'Iniciar estimación' : 'Solicitar presupuesto' }}</B>
-                    <B href="/contacto" variant="secondary">Hacer una consulta</B>
-                </div>
                 </section>
-
-                <article v-if="selected.conditions" aria-labelledby="service-conditions-title"
-                         class="editorial-panel service-conditions">
-                    <h2 id="service-conditions-title">Condiciones y limitaciones</h2>
-                    <p class="service-description text-block">{{ selected.conditions }}</p>
-                </article>
             </div>
+            <article v-if="selected.conditions" aria-labelledby="service-conditions-title"
+                     class="editorial-panel service-conditions">
+                <h2 id="service-conditions-title">Condiciones y limitaciones</h2>
+                <p class="service-description text-block">{{ selected.conditions }}</p>
+            </article>
         </div>
     </section>
 </template>
@@ -201,32 +200,6 @@ function detailEquivalentText(min, max) {
     margin: .25rem 0 .5rem;
     padding: 0;
     list-style: none;
-}
-
-/* La ruta conserva contexto y ocupa menos espacio que el botón anterior. */
-.service-breadcrumbs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 18px;
-    color: #446075;
-    font-size: .9rem;
-}
-
-.service-breadcrumbs a {
-    color: #1f6f7f;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.service-breadcrumbs a:hover {
-    text-decoration: underline;
-}
-
-.service-breadcrumbs [aria-current='page'] {
-    min-width: 0;
-    overflow-wrap: anywhere;
 }
 
 .service-deliverables li {
@@ -274,11 +247,10 @@ function detailEquivalentText(min, max) {
     box-shadow: 0 6px 20px #153b6412;
 }
 
-/* Las prestaciones ocupan la columna izquierda y el precio y condiciones la derecha. */
+/* Las condiciones se extienden debajo de ambas columnas para aprovechar el ancho de la ficha. */
 .service-detail-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: 'benefits offer';
     align-items: start;
     gap: clamp(18px, 3vw, 32px);
 }
@@ -292,16 +264,26 @@ function detailEquivalentText(min, max) {
 }
 
 .service-benefits-column {
-    grid-area: benefits;
+    grid-column: 1;
+    grid-row: 1;
 }
 
 .service-price-column {
-    grid-area: offer;
+    grid-column: 2;
+    grid-row: 1;
 }
 
-.service-detail-grid--solo {
+.service-conditions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+.service-detail-grid--sin-prestaciones {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'offer';
+}
+
+.service-detail-grid--sin-prestaciones .service-price-column {
+    grid-column: 1;
 }
 
 .service-includes .service-deliverables {
@@ -465,11 +447,25 @@ function detailEquivalentText(min, max) {
 @media (max-width: 900px) {
     .service-detail-grid {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: 'offer' 'benefits';
     }
 
-    .service-detail-grid--solo {
-        grid-template-areas: 'offer';
+    .service-benefits-column {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .service-price-column {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .service-conditions {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    .service-detail-grid--sin-prestaciones .service-conditions {
+        grid-row: 2;
     }
 }
 

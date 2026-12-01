@@ -88,6 +88,37 @@
     gap: 10px;
 }
 
+/* Las fichas públicas comparten la misma ruta de regreso al listado. */
+[data-public-screen] .public-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: #446075;
+    font-size: .9rem;
+}
+
+[data-public-screen] .public-breadcrumbs a {
+    color: #1f6f7f;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+[data-public-screen] .public-breadcrumbs a:hover {
+    text-decoration: underline;
+}
+
+[data-public-screen] .public-breadcrumbs a:focus-visible {
+    outline: 2px solid #153b64;
+    outline-offset: 3px;
+}
+
+[data-public-screen] .public-breadcrumbs [aria-current='page'] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 [data-public-screen] .editorial-split {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);

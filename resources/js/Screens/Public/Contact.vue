@@ -12,6 +12,11 @@ const props = defineProps({data: Object});
 const page = usePage();
 const submit = useSubmit();
 const form = useForm({name: '', email: '', topic: 'Consulta general', message: ''});
+// El vínculo telefónico conserva solo los caracteres válidos para iniciar una llamada desde el dispositivo.
+const phoneHref = computed(() => {
+    const phone = props.data.contact?.phone?.trim();
+    return phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : null;
+});
 
 // La confirmación representa el envío registrado o el estado de ejemplo del prototipo.
 const sent = computed(() => page.url.includes('enviado=1') || props.data.referenceKey === 'contacto-enviado');
@@ -50,12 +55,34 @@ const sent = computed(() => page.url.includes('enviado=1') || props.data.referen
                 </form>
             </div>
             <aside class="editorial-panel contact-next">
-                <I class="editorial-icon" name="file"/>
-                <h2>¿Ya sabés qué servicio necesitás?</h2>
+                <div class="contact-next-heading">
+                    <I class="editorial-icon" name="file"/>
+                    <h2>¿Ya sabés qué servicio necesitás?</h2>
+                </div>
                 <p>Elegí un servicio y prepará una solicitud para que podamos cotizar tu proyecto.</p>
                 <B v-if="!$page.props.auth?.es_cuenta_interna || data.preview" arrow
                    href="/solicitudes/nueva"
                    variant="secondary">Preparar mi solicitud</B>
+
+                <!-- Publica solo los medios de contacto presentes en los datos de Administración. -->
+                <section v-if="data.contact?.email || data.contact?.phone || data.contact?.address"
+                         aria-labelledby="contact-details-title" class="contact-data">
+                    <h3 id="contact-details-title">Datos de contacto</h3>
+                    <dl>
+                        <div v-if="data.contact.email">
+                            <dt>Correo</dt>
+                            <dd><a :href="'mailto:' + data.contact.email">{{ data.contact.email }}</a></dd>
+                        </div>
+                        <div v-if="data.contact.phone">
+                            <dt>Teléfono</dt>
+                            <dd><a :href="phoneHref">{{ data.contact.phone }}</a></dd>
+                        </div>
+                        <div v-if="data.contact.address">
+                            <dt>Dirección</dt>
+                            <dd>{{ data.contact.address }}</dd>
+                        </div>
+                    </dl>
+                </section>
             </aside>
         </div>
     </section>
@@ -72,5 +99,58 @@ const sent = computed(() => page.url.includes('enviado=1') || props.data.referen
 
 .contact-next {
     background: #f5f9fa;
+}
+
+/* El icono comparte la fila del título y los datos comerciales quedan juntos debajo de la acción. */
+.contact-next-heading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.contact-next-heading .editorial-icon {
+    margin: 0;
+}
+
+.contact-next-heading h2 {
+    margin: 4px 0 0;
+}
+
+.contact-data {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #1f6f7f26;
+}
+
+.contact-data h3 {
+    margin: 0 0 12px;
+    color: #153b64;
+    font-size: 1.1rem;
+}
+
+.contact-data dl {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+.contact-data dt {
+    color: #446075;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.contact-data dd {
+    margin: 2px 0 0;
+    color: #153b64;
+    overflow-wrap: anywhere;
+}
+
+.contact-data a {
+    color: #1f6f7f;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
 }
 </style>

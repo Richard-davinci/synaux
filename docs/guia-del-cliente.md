@@ -43,6 +43,14 @@ la vista en pantalla, y consultar versiones conservadas.
 Solo se acepta la versión vigente enviada. Para rechazar indicá el motivo y confirmá. Una aceptación crea un único
 proyecto pendiente ligado a esa versión y conserva sus condiciones; no significa que el trabajo ya haya comenzado.
 
+## Portfolio, Nosotros y Contacto — implementado
+
+El detalle de cada trabajo del portfolio incluye la ruta **Portfolio / Trabajo**. En la ficha de servicios,
+**Condiciones y limitaciones** ocupa todo el ancho debajo del precio y las prestaciones. La página **Nosotros** explica
+los servicios y el recorrido desde la consulta hasta la entrega. En **Contacto**, el formulario permite enviar una
+consulta y el panel lateral muestra el correo, el teléfono y el domicilio cargados en **Administración → Datos de la
+organización**; los campos vacíos no se publican.
+
 ## Pagos y proyectos — implementado/parcial
 
 Si el plan incluye seña, presentá el comprobante privado por transferencia desde el proyecto. Gestión confirma

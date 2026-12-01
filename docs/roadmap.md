@@ -2,6 +2,14 @@
 
 Actualizado: 1 de diciembre de 2026.
 
+## Portfolio, Nosotros y Contacto — 01/12/2026
+
+Implementado. El detalle del portfolio usa breadcrumb; la ficha de servicio extiende condiciones a todo el ancho. La
+página Nosotros explica disciplinas y etapas de trabajo. Contacto alinea el icono con el encabezado y muestra los datos
+comerciales existentes de la organización sin publicar campos vacíos. La página lee esos datos desde
+`Organizacion::principal()` y expone únicamente correo, teléfono y domicilio. Compilación Vite correcta; la revisión
+visual en navegador queda pendiente.
+
 ## Símbolo en las pestañas del navegador — 01/12/2026
 
 Implementado. Todas las páginas de la aplicación enlazan `public/favicon.svg`, una copia exacta del símbolo de marca
