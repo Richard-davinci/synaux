@@ -1,6 +1,16 @@
 # Roadmap de synaux
 
-Actualizado: 30 de noviembre de 2026.
+Actualizado: 1 de diciembre de 2026.
+
+## Ajuste del checklist del proyecto — 01/12/2026
+
+Implementado. Las casillas recuperan su tamaño, los títulos aprovechan el ancho de cada fila y los filtros y
+formularios se adaptan al contenedor. El [ciclo de proyecto](reglas-del-ciclo-de-proyecto.md) describe la distribución.
+
+La compilación Vite, ocho pruebas de formularios y filtros y cuatro pruebas PHP de tareas y permisos pasaron. La
+pantalla compilada se verificó en Edge con datos de prueba entre 320 y 1920 px, incluidos títulos largos, filtros,
+edición e historial. El conjunto completo de pruebas de frontend conserva cuatro fallas del estimador, reproducidas
+en la revisión anterior. Implementación en el commit `847bc81`.
 
 ## Etapa 8.5 — Entregas formales — 30/11/2026
 
