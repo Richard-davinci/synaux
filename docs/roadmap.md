@@ -734,3 +734,13 @@ resumen listaba el tipo de cliente como pendiente y Laravel enviaba las opciones
 dinámico solo las preguntas adicionales. Se conserva la validación obligatoria, los IDs enviados, moneda e IVA. Ambas
 rutas (`/estimador` y `/solicitudes/nueva`) usan este formulario. Verificación: compilación frontend y datos de las dos
 rutas; revisión visual manual pendiente. Commit de implementación: **41366cb**. Sin push.
+
+## Restauración del tipo de cliente, moneda e IVA — 01/12/2026
+
+**Implementado.** La consola del navegador confirmó que una variable de IVA sin definir interrumpía el renderizado de
+las tarjetas y ambos controles. El componente lee las preferencias reactivas y actualiza los importes con la misma
+alícuota que el documento. Las preguntas condicionales vuelven a recibir la selección de tipo de cliente.
+
+Verificado en el navegador local en `/estimador` y `/solicitudes/nueva` con el servicio de sitio institucional.
+Se comprobó la selección obligatoria, el cambio de moneda, el IVA editable y la actualización de importes.
+Compilación Vite correcta y 8 pruebas de recorrido aprobadas (234 aserciones). Commit **b15ea6b**.
