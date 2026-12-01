@@ -708,4 +708,4 @@ partir los importes USD en líneas. El selector ARS/USD vuelve a actualizar esas
 agregó debajo un control compacto **Con IVA / Sin IVA**, con tasa editable (21 % inicial), en estimador y solicitud. La
 vista previa ajusta importes/totales con esa tasa; el cálculo y los importes guardados permanecen netos. Sin cambios a
 los campos IVA persistidos del presupuesto formal. Verificación: compilación Vite; revisión visual interactiva pendiente.
-Documentación funcional y técnica actualizada. Implementación registrada en **b1a1298**. Sin push.
+Documentación funcional y técnica actualizada. Implementación registrada en **b1a1298** y **9d283d4**. Sin push.
