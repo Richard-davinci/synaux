@@ -161,8 +161,8 @@ defineProps({
         border-radius: 10px;
         overflow: hidden;
         overflow-wrap: anywhere;
-        background: #f5f9fa;
-        box-shadow: 0 4px 12px #153b6418;
+        background: #fff;
+        box-shadow: 0 6px 18px #153b6426;
     }
 
     .document-parties h3 {
@@ -171,24 +171,28 @@ defineProps({
         gap: 6px;
         margin: 0;
         padding: 10px 12px;
-        background: #eaf4f4;
+        background: #1f6f7f;
+        color: #fff;
         font-size: .75rem;
+        font-weight: 700;
         text-transform: uppercase;
     }
 
     .document-parties .icon {
         width: 14px;
         height: 14px;
+        color: #fff;
     }
 
     .party-content {
         padding: 12px;
         font-size: .85rem;
+        line-height: 1.5;
     }
 
     .party-content p {
         margin: 4px 0 0;
-        color: #446075;
+        color: #35536b;
     }
 
     .party-content p:empty {
@@ -200,7 +204,8 @@ defineProps({
         align-items: center;
         gap: 8px;
         margin: 0 0 12px;
-        font-size: .85rem;
+        font-size: .9rem;
+        font-weight: 700;
     }
 
     .document-section-title .icon {

@@ -153,7 +153,7 @@ const estimacion = computed(() => {
 
     return {
         alcance: form.description.trim(),
-        identificacion: props.simulacion ? 'Simulación administrativa' : 'Vista previa en vivo',
+        identificacion: props.simulacion ? 'Simulación administrativa' : 'Estimación · Vista previa',
         moneda: monedaVista.value,
         ccl: pricing.livePreview?.ccl?.valor ?? props.estimacionGuardada?.ccl_rate_snapshot ?? null,
         fuenteCcl: pricing.livePreview?.ccl?.fuente ?? props.estimacionGuardada?.ccl_source_snapshot ?? null,

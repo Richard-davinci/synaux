@@ -21,7 +21,7 @@ const scope = description => String(description ?? '').split('\n').slice(1).join
 const concept = description => String(description ?? '').split('\n')[0] || 'Servicio por definir';
 // La estimación y la muestra se identifican con su etiqueta; la numeración PRE pertenece al presupuesto.
 const identificacion = computed(() => {
-    if (props.estimacion) return props.estimacion.identificacion || 'Vista previa en vivo';
+    if (props.estimacion) return props.estimacion.identificacion || 'Estimación · Vista previa';
     if (props.example) return 'Propuesta de ejemplo';
     const folio = props.budget.budget_id ? 'PRE-' + props.budget.budget_id : 'Borrador';
     return folio + ' · Versión ' + (props.budget.version_number ?? 1);
@@ -234,7 +234,7 @@ const identificacion = computed(() => {
 .document-items th {
     text-align: left;
     color: #446075;
-    font-weight: 600;
+    font-weight: 700;
     border-bottom: 2px solid #1f6f7f45;
 }
 
@@ -348,8 +348,8 @@ const identificacion = computed(() => {
 
 .document-footer {
     display: block;
-    padding: 12px 24px;
-    margin-top: 8px;
+    padding: 6px 16px;
+    margin-top: 0;
     text-align: center;
     font-size: .75rem;
     overflow-wrap: anywhere;
@@ -376,6 +376,7 @@ const identificacion = computed(() => {
 
 .budget-document-compact .party-content {
     padding: 8px 10px;
+    font-size: .84rem;
 }
 
 .budget-document-compact .document-section-title {
@@ -469,6 +470,16 @@ const identificacion = computed(() => {
 
 .documento-estimacion .document-conditions {
     overflow-wrap: anywhere;
+}
+
+.documento-estimacion .document-conditions-summary {
+    padding: 12px 16px;
+    font-size: .8rem;
+}
+
+.documento-estimacion .document-footer {
+    padding-block: 6px;
+    font-size: .7rem;
 }
 
 @container (max-width: 420px) {
