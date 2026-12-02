@@ -2,6 +2,10 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Encabezado del catálogo de Administración — 02/12/2026
+
+Implementado. Se quitó «Revisar etapa 2» del encabezado de `CatalogList.vue` en `/admin/servicios` y se regeneraron los recursos de Vite del servidor local. La recarga en Brave confirmó que el encabezado muestra **Nuevo servicio** y que **Destacados del Inicio** sigue disponible debajo. Pasaron las siete pruebas de Catálogo y acceso a la etapa 2. El recorrido está en la [guía de carga de servicios](guia-carga-de-servicios.md#2-crear-la-ficha-del-servicio).
+
 ## Auditoría del tablero — 02/12/2026
 
 Se contrastó la instantánea de tablero del 17/11 con el checkout local `c895a8a`. Categorías, administración de usuarios y entregas versionadas avanzaron desde entonces; revisión/aprobación de entregas sigue pendiente. La ejecución actual registró 16 fallas PHP y 9 fallas frontend. README específico, CI y validación de despliegue siguen pendientes. El detalle, las prioridades y el límite entre código implementado y funcionalidad validada están en la [auditoría del tablero](auditoria-tablero-2026-12-02.md), documentada en el commit `60f7727`. El [texto completo actualizado](tablero-synaux-actualizado-2026-12-02.txt) conserva la estructura original y las casillas. El checkout estaba cinco commits por delante de `origin/main` al iniciar la revisión; Trello y GitHub no fueron modificados.

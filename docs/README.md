@@ -10,7 +10,7 @@ Esta documentación describe el código vigente. Las funcionalidades sujetas a m
 expresamente.
 
 - [Carga de servicios](guia-carga-de-servicios.md): pasos de Administración, precios, preguntas, adicionales y
-  publicación.
+  publicación. Incluye la acción **Nuevo servicio** y el acceso a **Destacados del Inicio** desde el catálogo.
 - [Caso demostrativo LiliTech](casos/lilitech.md): carga idempotente local de tienda online, estimación, dos versiones
   de presupuesto y proyecto inicial.
 - [Motor de estimación](motor-de-estimacion.md): arquitectura, cálculo, endpoints y snapshots.

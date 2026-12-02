@@ -1,6 +1,6 @@
 # Guía para cargar y configurar servicios
 
-**Actualizado:** 29 de noviembre de 2026
+**Actualizado:** 2 de diciembre de 2026
 
 **Alcance:** procedimiento de Administración y comportamiento real del catálogo y el estimador en synaux.
 
@@ -56,6 +56,8 @@ No se puede eliminar una categoría que todavía tenga servicios. Se puede desac
 sus datos.
 
 ### 2. Crear la ficha del servicio
+
+El encabezado de **Catálogo de servicios** ofrece la acción **Nuevo servicio**. Debajo, **Destacados del Inicio** permite elegir los servicios que aparecen en la página de inicio.
 
 En **Administración → Servicios → Nuevo servicio**, completar:
 

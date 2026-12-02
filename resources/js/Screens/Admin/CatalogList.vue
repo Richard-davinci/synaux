@@ -187,8 +187,6 @@ function saveCategory() {
         <T :description="categoriesView ? 'Organizá los servicios de synaux por especialidad.' : 'Administrá la publicación, las preguntas y los precios de cada servicio.'" :title="categoriesView ? 'Categorías de servicios' : 'Catálogo de servicios'"
            eyebrow="Catálogo">
             <div class="button-row">
-                <B v-if="!categoriesView && $page.props.auth?.is_admin" compact href="/admin/etapa-2"
-                   variant="secondary">Revisar etapa 2</B>
                 <B v-if="categoriesView" compact @click="editCategory()">Nueva categoría</B>
                 <B v-else compact href="/admin/servicios/nuevo">Nuevo servicio</B>
             </div>
