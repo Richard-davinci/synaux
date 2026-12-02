@@ -2,6 +2,12 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Acciones compactas en servicios adicionales — 02/12/2026
+
+Editar, ocultar y quitar se muestran como botones de ícono para despejar la fila; cada uno mantiene su título accesible y
+texto al pasar el cursor. Compilación Vite correcta; revisión visual pendiente para el usuario. Documentación funcional
+y técnica actualizada. Commit de implementación `97db247`.
+
 ## Solicitud pública: preguntas y adicionales — 02/12/2026
 
 Se unificaron tipografía y altura mínima de dos líneas para los rótulos de preguntas; «Elegí los servicios» y

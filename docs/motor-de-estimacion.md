@@ -45,9 +45,10 @@ formulario dibuja las tarjetas aparte, el listado omite la pregunta solo de su p
 preferencias de IVA desde sus props y aplican la misma alícuota que el documento.
 
 En las solicitudes públicas, cada rótulo de pregunta reserva dos líneas mínimas y comparte peso tipográfico. Los
-adicionales presentan por separado estado de cotización, edición y eliminación. **Aplicar** valida servicio y respuestas
-obligatorias; **Quitar** confirma mediante SweetAlert el nombre del servicio. El botón **Limpiar** también confirma con
-SweetAlert y, desde una solicitud, vuelve a `/solicitudes/nueva`.
+adicionales presentan por separado estado de cotización, edición y eliminación; editar, ocultar y quitar usan botones
+solo con ícono y etiquetas accesibles. **Aplicar** valida servicio y respuestas obligatorias; **Quitar** confirma mediante
+SweetAlert el nombre del servicio. El botón **Limpiar** también confirma con SweetAlert y, desde una solicitud, vuelve a
+`/solicitudes/nueva`.
 
 ## Preguntas, condiciones y reglas
 
