@@ -3,11 +3,11 @@ import '../../css/alertas.css';
 
 // Reúne la confirmación de borrado y su presentación; recibe el nombre visible y una acción asíncrona.
 // La acción devuelve true si se borró, o el motivo que debe permanecer visible si el servidor lo impide.
-export function mostrarConfirmacionEliminacion({entidad, nombre, eliminar}) {
+export function mostrarConfirmacionEliminacion({entidad, nombre, detalle, eliminar}) {
     const articulo = entidad === 'categoría' ? 'esta' : 'este';
     return Swal.fire({
         title: `¿Eliminar ${articulo} ${entidad}?`,
-        text: `${nombre}. El borrado es definitivo y solo está disponible si no tiene datos asociados.`,
+        text: detalle || `${nombre}. El borrado es definitivo y solo está disponible si no tiene datos asociados.`,
         icon: 'warning',
         iconColor: '#a13b42',
         width: 440,

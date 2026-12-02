@@ -9,6 +9,7 @@ import SidePanel from '../../Components/UI/SidePanel.vue';
 import AccionIcono from '../../Components/UI/AccionIcono.vue';
 import SelectorFilasPorPagina from '../../Components/UI/SelectorFilasPorPagina.vue';
 import {date} from '../../support/formatters';
+import {mostrarConfirmacionEliminacion} from '../../support/confirmarEliminacion';
 
 const props = defineProps({data: {type: Object, required: true}});
 
@@ -35,7 +36,6 @@ const rangoUsuarios = computed(() => props.data.users.data.length
 const altaAbierta = ref(false);
 const rolAbierto = ref(false);
 const miembro = ref(null);
-const confirmarBaja = ref(false);
 const equipo = useForm({email: '', name: '', rol: ''});
 const cambio = useForm({rol: ''});
 const baja = useForm({});
@@ -49,13 +49,7 @@ function editarRol(user) {
     miembro.value = user;
     cambio.resetAndClearErrors();
     cambio.rol = user.rol_organizacion;
-    confirmarBaja.value = false;
     rolAbierto.value = true;
-}
-
-function prepararBaja(user) {
-    editarRol(user);
-    confirmarBaja.value = true;
 }
 
 function guardarEquipo() {
@@ -73,13 +67,21 @@ function guardarRol() {
     });
 }
 
-function quitarDelEquipo() {
-    baja.delete('/admin/usuarios/' + miembro.value.id + '/equipo', {
-        preserveScroll: true, onSuccess: () => {
-            enlace.value = '';
-            mensajeEnlace.value = '';
-            rolAbierto.value = false;
-        },
+function quitarDelEquipo(user) {
+    mostrarConfirmacionEliminacion({
+        entidad: 'miembro del equipo',
+        nombre: user.name,
+        detalle: `${user.name}: se quitará su rol de synaux y se eliminará la cuenta del sistema. Esta acción no se puede deshacer.`,
+        eliminar: () => new Promise(resolve => baja.delete('/admin/usuarios/' + user.id + '/equipo', {
+            preserveScroll: true,
+            onSuccess: () => {
+                enlace.value = '';
+                mensajeEnlace.value = '';
+                resolve(true);
+            },
+            onError: errors => resolve(errors.baja ?? 'No se pudo eliminar al miembro del equipo.'),
+            onCancel: () => resolve('No se pudo completar la eliminación.'),
+        })),
     });
 }
 
@@ -215,7 +217,7 @@ function cambiarFilas(valor) {
         </T>
 
         <!-- El perfil elegido identifica a la cuenta. Solo el rol se envía al guardar. -->
-        <SidePanel v-if="esEquipo" v-model="rolAbierto" :persistent="cambio.processing || baja.processing"
+        <SidePanel v-if="esEquipo" v-model="rolAbierto" :persistent="cambio.processing"
                    title="Cambiar rol">
             <div v-if="miembro" class="formulario-equipo">
                 <h2>{{ miembro.name }}</h2>
@@ -230,28 +232,13 @@ function cambiarFilas(valor) {
                     </fieldset>
                     <p v-if="cambio.errors.rol" class="error" role="alert">{{ cambio.errors.rol }}</p>
                     <div class="user-search-actions">
-                        <B :disabled="cambio.processing || baja.processing || cambio.rol === miembro.rol_organizacion"
+                        <B :disabled="cambio.processing || cambio.rol === miembro.rol_organizacion"
                            type="submit">Guardar
                             rol</B>
-                        <B :disabled="cambio.processing || baja.processing" variant="secondary"
+                        <B :disabled="cambio.processing" variant="secondary"
                            @click="rolAbierto = false">Cancelar</B>
                     </div>
                 </form>
-                <div class="baja-equipo">
-                    <B v-if="!confirmarBaja" :disabled="cambio.processing || Boolean(miembro.motivo_baja)" variant="danger"
-                       @click="confirmarBaja = true">Quitar del equipo</B>
-                    <p v-if="miembro.motivo_baja" class="error" role="status">{{ miembro.motivo_baja }}</p>
-                    <template v-else>
-                        <p class="detalle-activacion">Se quitará el rol de esta cuenta y se eliminará del sistema. Esta acción no se puede deshacer.</p>
-                        <p v-if="miembro.motivo_baja" class="error" role="alert">{{ miembro.motivo_baja }}</p>
-                        <p v-if="baja.errors.baja" class="error" role="alert">{{ baja.errors.baja }}</p>
-                        <div class="user-search-actions">
-                            <B :disabled="baja.processing || Boolean(miembro.motivo_baja)" variant="danger" @click="quitarDelEquipo">Eliminar cuenta
-                                del equipo</B>
-                            <B :disabled="baja.processing" variant="ghost" @click="confirmarBaja = false">Volver</B>
-                        </div>
-                    </template>
-                </div>
             </div>
         </SidePanel>
 
@@ -323,7 +310,7 @@ function cambiarFilas(valor) {
                                          texto="Cambiar rol" @click="editarRol(user)"/>
                             <AccionIcono v-if="esEquipo && !user.is_admin" :deshabilitada="Boolean(user.motivo_baja)"
                                          :etiqueta="'Eliminar cuenta de ' + user.name" icono="trash"
-                                         :texto="user.motivo_baja || 'Eliminar cuenta del equipo'" @click="prepararBaja(user)"/>
+                                         :texto="user.motivo_baja || 'Eliminar cuenta del equipo'" @click="quitarDelEquipo(user)"/>
                             <!-- La flecha circular usa la misma ayuda y etiqueta accesible que las demás acciones. -->
                         </div>
                     </td>
