@@ -139,7 +139,8 @@ const estados = {
                             </label>
                         </fieldset>
                         <F v-else-if="pregunta.input_type === 'number'" v-model="respuestas[pregunta.id]"
-                           max="10000" min="1" placeholder="Ingresá una cantidad" step="1" type="number"/>
+                           max="10000" :min="pregunta.quantity_component_id ? 0 : 1"
+                           :placeholder="pregunta.quantity_component_id ? '0' : 'Ingresá una cantidad'" step="1" type="number"/>
                         <F v-else v-model="respuestas[pregunta.id]" placeholder="Escribí una respuesta de prueba"
                            type="textarea"/>
                     </template>

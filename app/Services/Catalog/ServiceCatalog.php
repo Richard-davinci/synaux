@@ -280,8 +280,10 @@ class ServiceCatalog
                         else $opcionHeredada = $option->id;
                     }
                 } elseif ($q['input_type'] === 'number') {
-                    if (!is_numeric($v) || $v <= 0 || $v > 10000) {
-                        throw ValidationException::withMessages(["answers.{$q['id']}" => 'Ingresá una cantidad entre 1 y 10000.']);
+                    // Cero expresa que no hacen falta unidades del adicional vinculado; las demás cantidades empiezan en uno.
+                    $cantidadMinima = !empty($q['quantity_component_id']) ? 0 : 1;
+                    if (!is_numeric($v) || $v < $cantidadMinima || $v > 10000) {
+                        throw ValidationException::withMessages(["answers.{$q['id']}" => "Ingresá una cantidad entre {$cantidadMinima} y 10000."]);
                     }
                     if ($q['quantity_component_id']) {
                         $cantidadesIngresadas[$q['quantity_component_id']][] = (float)$v;
