@@ -3,7 +3,6 @@ import {computed} from 'vue';
 import S from '../UI/StatusBadge.vue';
 import DocumentoPresupuesto from '../Presupuestos/DocumentoPresupuesto.vue';
 import {referenceLine} from '../../support/calculoPreciosSolicitud';
-import {date} from '../../support/formatters';
 import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 import {modosCobroAdicionales} from '../../support/presentacionAdicionales';
 import {
@@ -54,7 +53,7 @@ const documento = computed(() => {
     const vista = pricing.livePreview;
     if (vista) {
         renglones.push({
-            description: [selectedService?.name, 'Precio base', vista.principal?.segmento].filter(Boolean).join('\n'),
+            description: selectedService?.name ?? 'Servicio por definir',
             importe: importeEnMoneda({min: vista.base?.minimo, max: vista.base?.maximo}, vista.moneda)
         });
         for (const item of vista.adicionales ?? []) {
@@ -76,8 +75,7 @@ const documento = computed(() => {
                 }, item.moneda)].join(' · '));
             renglones.push({
                 description: [item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), notas, ...conceptos].filter(Boolean).join('\n'),
-                importe: (item.estado !== 'listo' && item.subtotal_minimo != null ? 'Subtotal conocido: ' : '')
-                    + importeEnMoneda({min: item.subtotal_minimo, max: item.subtotal_maximo}, item.moneda)
+                importe: importeEnMoneda({min: item.subtotal_minimo, max: item.subtotal_maximo}, item.moneda)
             });
         }
         return {title: form.title.trim(), items: renglones};
@@ -85,7 +83,7 @@ const documento = computed(() => {
     // Al retomar una estimación, el servicio principal conserva su base y adicionales históricos.
     const guardada = props.estimacionGuardada;
     if (guardada && (guardada.base_min_snapshot != null || guardada.items?.length)) {
-        const base = [selectedService?.name ?? guardada.summary, 'Precio base', date(guardada.created_at)].filter(Boolean).join('\n');
+        const base = selectedService?.name ?? guardada.summary;
         const baseConvertida = convertirRangoEstimado(guardada.base_min_snapshot, guardada.base_max_snapshot,
             guardada.currency_snapshot, monedaVista.value, tasaCcl.value);
         const items = (guardada.items ?? []).map(item => {
@@ -100,13 +98,10 @@ const documento = computed(() => {
         }, base));
     } else if (selectedService) {
         const linea = referenceLine(pricing.reference, 1, null, pricing.reference?.currency ?? monedaOrigen.value);
-        const referencia = props.estimacionGuardada
-            ? 'Estimación guardada · ' + date(props.estimacionGuardada.created_at)
-            : linea.segment;
         renglones.push({
-            description: [selectedService.name, referencia].filter(Boolean).join('\n'),
+            description: selectedService.name,
             importe: linea.priced ? importeEnMoneda(linea, linea.currency)
-                : linea.hasKnownAmount ? 'Subtotal conocido: ' + importeEnMoneda(linea, linea.currency) + ' · saldo a cotizar' : 'A cotizar',
+                : linea.hasKnownAmount ? importeEnMoneda(linea, linea.currency) : 'A cotizar',
         });
     }
 
@@ -123,7 +118,7 @@ const documento = computed(() => {
         renglones.push({
             description: [concepto, referencia, servicio.notes?.trim()].filter(Boolean).join('\n'),
             importe: linea?.priced ? importeEnMoneda(linea, linea.currency)
-                : linea?.hasKnownAmount ? 'Subtotal conocido: ' + importeEnMoneda(linea, linea.currency) + ' · saldo a cotizar'
+                : linea?.hasKnownAmount ? importeEnMoneda(linea, linea.currency)
                     : valida ? 'A cotizar' : 'Completá la cantidad',
         });
     });
@@ -276,5 +271,7 @@ const estadosDocumento = computed(() => {
 .documento-insignias :deep(.status) {
     white-space: normal;
     max-width: 100%;
+    border: 0;
+    box-shadow: none;
 }
 </style>

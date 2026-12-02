@@ -6,7 +6,6 @@ const tasa = defineModel('tasaIva', {type: [String, Number], default: 21});
 
 <template>
     <section aria-label="IVA de la estimación" class="estimate-vat">
-        <span class="estimate-vat-label">IVA</span>
         <div aria-label="Mostrar importes con o sin IVA" class="estimate-vat-choice" role="group">
             <button :aria-pressed="incluyeIva" :class="{'is-selected': incluyeIva}" type="button"
                     @click="incluyeIva = true">Con IVA</button>
@@ -32,11 +31,6 @@ const tasa = defineModel('tasaIva', {type: [String, Number], default: 21});
     max-width: 100%;
     color: #446075;
     font-size: .82rem;
-}
-
-.estimate-vat-label {
-    color: #153b64;
-    font-weight: 700;
 }
 
 .estimate-vat-choice {

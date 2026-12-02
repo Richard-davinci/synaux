@@ -233,8 +233,9 @@ const identificacion = computed(() => {
 
 .document-items th {
     text-align: left;
-    color: #446075;
+    color: #153b64;
     font-weight: 700;
+    background: #edf5f6;
     border-bottom: 2px solid #1f6f7f45;
 }
 

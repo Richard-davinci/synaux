@@ -11,7 +11,6 @@ const disponible = computed(() => ['ARS', 'USD'].includes(props.monedaOrigen) &&
 
 <template>
     <div v-if="disponible" aria-label="Moneda para mostrar los importes" class="estimate-currency" role="group">
-        <span>Ver en</span>
         <button :aria-pressed="(moneda || monedaOrigen) === 'ARS'" :class="{'is-selected': (moneda || monedaOrigen) === 'ARS'}"
                 type="button" @click="moneda = 'ARS'">Pesos</button>
         <button :aria-pressed="(moneda || monedaOrigen) === 'USD'" :class="{'is-selected': (moneda || monedaOrigen) === 'USD'}"
@@ -32,11 +31,6 @@ const disponible = computed(() => ['ARS', 'USD'].includes(props.monedaOrigen) &&
     background: #fff;
     color: #58748a;
     font-size: .76rem;
-}
-
-.estimate-currency span {
-    padding-inline: 7px 3px;
-    white-space: nowrap;
 }
 
 .estimate-currency button {

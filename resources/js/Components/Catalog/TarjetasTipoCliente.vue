@@ -194,7 +194,7 @@ const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
 
 /* Las tres opciones comparten elevación; el fondo turquesa y el tilde identifican la seleccionada. */
 .tipo-cliente-tarjeta.esta-seleccionada {
-    background: #2db3a31a;
+    background: #2db3a333;
 }
 
 .tipo-cliente-tarjeta:focus-within {
@@ -233,6 +233,10 @@ const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
     height: 16px;
     color: #1f6f7f;
     flex-shrink: 0;
+}
+
+.tipo-cliente-tarjeta.esta-seleccionada .tarjeta-tipo-titulo .icon {
+    stroke-width: 3.25;
 }
 
 .tarjeta-tipo-precio {
