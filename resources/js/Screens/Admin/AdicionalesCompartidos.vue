@@ -13,6 +13,7 @@ import SidePanel from '../../Components/UI/SidePanel.vue';
 import {useSubmit} from '../../support/useSubmit';
 import {ayudaCotizacion, modalidadesPrecio} from '../../support/modalidadesPrecio';
 import {money} from '../../support/formatters';
+import {mostrarConfirmacionEliminacion} from '../../support/confirmarEliminacion';
 
 const props = defineProps({data: {type: Object, required: true}});
 const submit = useSubmit();
@@ -34,6 +35,7 @@ const componentForm = useForm({
     active: true
 });
 const priceForm = useForm({price_min: '', price_max: ''});
+const removalForm = useForm({});
 const modes = modosCobroAdicionales;
 
 // El panel reutiliza el mismo formulario para altas y ediciones sin alterar la identidad del concepto.
@@ -95,6 +97,18 @@ const labelPrecio = component => component.modalidad_precio === 'cotizacion' ? '
         ? money(component.price_min, moneda.value)
         : `${money(component.price_min, moneda.value)} a ${money(component.price_max, moneda.value)}`;
 const modo = value => modes.find(item => item.value === value)?.label ?? value;
+function remove(component) {
+    mostrarConfirmacionEliminacion({
+        entidad: 'adicional compartido',
+        nombre: component.name,
+        eliminar: () => new Promise(resolve => removalForm.delete(`/admin/adicionales-compartidos/${component.id}`, {
+            preserveScroll: true,
+            onSuccess: () => resolve(true),
+            onError: errors => resolve(errors.eliminar ?? 'No se pudo eliminar el adicional.'),
+            onCancel: () => resolve('No se pudo completar la eliminación.'),
+        })),
+    });
+}
 // Los filtros y la paginación solo organizan la colección autorizada; no cambian precios ni vínculos.
 const busqueda = ref('');
 const estado = ref('');
@@ -131,7 +145,7 @@ function limpiar() {
 
 <template>
     <section class="page shell workspace-view shared-addons">
-        <T description="Creá conceptos reutilizables y administrá un único precio versionado para todos sus servicios." eyebrow="Administración · Precios"
+        <T description="Creá conceptos reutilizables y administrá un único precio versionado para todos sus servicios."
            title="Adicionales compartidos"/>
 
         <p v-if="!administration.sharedComponentsReady" class="notice" role="status">
@@ -208,6 +222,10 @@ function limpiar() {
                                          texto="Administrar precio"
                                          variante="consulta"
                                          @click="editPrice(component)"/>
+                            <AccionIcono :deshabilitada="Boolean(component.linked_services?.length) || removalForm.processing"
+                                         :etiqueta="'Eliminar adicional compartido ' + component.name" icono="trash"
+                                         :texto="component.linked_services?.length ? 'Desvinculá los servicios antes de eliminar' : 'Eliminar adicional compartido'"
+                                         @click="remove(component)"/>
                         </div>
                     </td>
                 </tr>
@@ -248,6 +266,8 @@ function limpiar() {
                     <B compact variant="secondary" @click="edit(component)">Editar concepto</B>
                     <B :disabled="component.modalidad_precio === 'cotizacion'" compact variant="secondary"
                        @click="editPrice(component)">Administrar precio</B>
+                    <B :disabled="Boolean(component.linked_services?.length) || removalForm.processing" compact variant="danger"
+                       @click="remove(component)">Eliminar</B>
                 </div>
             </v-card>
         </div>
@@ -420,15 +440,10 @@ function limpiar() {
     font-size: .82rem;
 }
 
-.shared-addons .shared-table th, .shared-addons .shared-table td {
+.shared-addons .shared-table td {
     padding: 12px 9px;
     white-space: normal;
     overflow-wrap: anywhere;
-}
-
-.shared-table th {
-    background: #f5f9fa;
-    color: #446075;
 }
 
 .shared-table th:first-child {

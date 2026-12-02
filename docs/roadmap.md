@@ -1,6 +1,15 @@
 # Roadmap de synaux
 
 Actualizado: 2 de diciembre de 2026.
+## Revisión de Administración — 02/12/2026
+
+Implementados los ajustes acordados para catálogo, simulador, configuración de servicios, categorías, cotización CCL,
+organización y equipo. Los destacados se muestran como chips; la vista previa del servicio incluye precios y preguntas;
+el simulador usa el modal común y presenta sus acciones en el pie. Preguntas y reglas, incluidas las económicas combinadas,
+se presentan en tablas con sus acciones. Se agregaron filtros y validaciones al equipo, protecciones para eliminar servicios,
+categorías, miembros y adicionales, y se corrigieron los enlaces de activación. La lista completa está en la [revisión de
+Administración](Revisi%C3%B3n/revisi%C3%B3n%20de%20administraci%C3%B3n.md). Compilación Vite y sintaxis PHP correctas;
+validación visual pendiente para el usuario. Commit `d0fab5a`.
 
 ## Encabezado del catálogo de Administración — 02/12/2026
 

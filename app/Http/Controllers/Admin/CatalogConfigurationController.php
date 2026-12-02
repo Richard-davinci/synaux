@@ -68,6 +68,12 @@ class CatalogConfigurationController extends Controller
             DB::transaction(function () use ($tabla, $id, $relaciones, $esServicio, $esConcepto, $request) {
                 $registro = DB::table($tabla)->where('id', $id);
                 $fila = $registro->lockForUpdate()->firstOrFail();
+                if ($esServicio && Schema::hasTable('projects') && Schema::hasTable('budget_versions') && Schema::hasTable('budgets')
+                    && DB::table('projects as p')->join('budget_versions as v', 'v.id', '=', 'p.accepted_budget_version_id')
+                        ->join('budgets as b', 'b.id', '=', 'v.budget_id')->where('b.direct_service_id', $id)
+                        ->whereNotIn('p.status', ['completed', 'cancelled'])->exists()) {
+                    throw ValidationException::withMessages(['eliminar_catalogo' => 'El servicio tiene proyectos pendientes.']);
+                }
                 if ($esConcepto) {
                     $contexto = $request->validate(['service_id' => 'required|integer'])['service_id'];
                     abort_unless((int)$fila->service_id === (int)$contexto, 404);

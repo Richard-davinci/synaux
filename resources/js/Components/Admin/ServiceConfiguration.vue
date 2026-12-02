@@ -7,6 +7,7 @@ import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
 import S from '../UI/StatusBadge.vue';
 import AppIcon from '../UI/AppIcon.vue';
+import AccionIcono from '../UI/AccionIcono.vue';
 import {confirmarAccionConfiguracion, mostrarConfirmacionEliminacion} from '../../support/confirmarEliminacion';
 import {demoNotice} from '../../support/prototype';
 import ImportesServicio from './ImportesServicio.vue';
@@ -391,6 +392,7 @@ const tieneAdicionalesCompartidos = computed(() => conceptosActivos.value.some(c
 const panelPrecios = ref(false);
 const formularioPrecios = useForm({precios: {segmentos: [], conceptos: []}});
 const panelCompartidos = ref(false);
+const preguntaVistaPrevia = ref(null);
 const formularioVinculo = useForm({shared_component_id: ''});
 const vinculosOcupados = ref(false);
 const eliminacion = useForm({service_id: props.service.id});
@@ -428,10 +430,13 @@ function operarConfiguracion(tipo, id, accion, nombre = '') {
         onCancel: () => resolve('Acción cancelada.'),
     }));
     const mensaje = accion === 'eliminar' ? `Eliminar ${nombre} definitivamente` : `${accion} ${nombre}`;
+    const pregunta = tipo === 'pregunta' ? props.administration.questions.find(item => Number(item.id) === Number(id)) : null;
     confirmarAccionConfiguracion({
         titulo: `¿${mensaje}?`, detalle: accion === 'desvincular'
             ? 'La pregunta dejará de aparecer solo en este servicio. Las respuestas guardadas se conservan.'
-            : accion === 'desactivar' ? 'Dejará de aplicarse a nuevas estimaciones; el historial se conserva.'
+            : accion === 'desactivar' ? pregunta?.service_id == null
+                ? 'La pregunta quedará inactiva para todos los servicios. Se conservarán las respuestas históricas.'
+                : 'La pregunta dejará de aplicarse a este servicio en las nuevas estimaciones. Se conservarán las respuestas históricas.'
                 : 'Solo se permite si no existen dependencias ni registros históricos.',
         accion: accion === 'eliminar' ? 'Eliminar' : accion === 'desvincular' ? 'Desvincular' : 'Desactivar', ejecutar
     });
@@ -584,35 +589,33 @@ function importe(precio) {
                 <p v-if="!grupo.registros.length" class="notice">{{
                         grupo.id === 'generales' ? 'Todavía no hay preguntas generales.' : 'Todavía no hay preguntas propias de este servicio.'
                     }}</p>
-                <article v-for="question in grupo.registros" :key="question.id" class="configuration-row">
-                    <div>
-                        <div class="estado-configuracion"><h3>{{ question.question }}</h3><S
-                            :value="question.active ? 'enabled' : 'disabled'"/></div>
-                        <p>{{ question.is_yes_no ? 'Sí/No' : labelFor(question.input_type) }} ·
-                            {{ question.required ? 'Obligatoria' : 'Opcional' }} ·
-                            Orden {{ question.sort_order }}</p>
-                        <div v-if="question.options.some(o => o.active)" class="opciones-pregunta">
-                            <div v-for="opcion in question.options.filter(o => o.active)" :key="opcion.id">
-                                <strong>{{ opcion.label }}</strong>
-                                <span>{{ conceptosDeOpcion(opcion.id).join(' · ') || 'Sin adicional asociado' }}</span>
-                            </div>
-                        </div>
-                        <p v-if="question.quantity_component_id">La cantidad se vincula con
-                            «{{ componentName(question.quantity_component_id) }}».</p>
-                    </div>
-                    <div class="acciones-fila">
-                        <B :aria-label="'Editar pregunta ' + question.question" compact variant="secondary"
-                           @click="edit('preguntas', question)">Editar</B>
-                        <B :aria-label="'Desvincular pregunta ' + question.question" compact variant="secondary"
-                           @click="operarConfiguracion('pregunta', question.id, 'desvincular', question.question)">Desvincular</B>
-                        <B v-if="question.active" :aria-label="'Desactivar pregunta ' + question.question" compact
-                           variant="secondary"
-                           @click="operarConfiguracion('pregunta', question.id, 'desactivar', question.question)">Desactivar</B>
-                        <B v-if="question.service_id != null" :aria-label="'Eliminar pregunta ' + question.question" compact
-                           variant="ghost"
-                           @click="operarConfiguracion('pregunta', question.id, 'eliminar', question.question)">Eliminar</B>
-                    </div>
-                </article>
+                <div v-if="grupo.registros.length" class="table-scroll workspace-table">
+                    <table>
+                        <thead><tr><th>Pregunta</th><th>Estado</th><th>Tipo de respuesta o concepto</th><th>Acciones</th></tr></thead>
+                        <tbody>
+                        <tr v-for="question in grupo.registros" :key="question.id">
+                            <td>
+                                <strong>{{ question.question }}</strong>
+                                <div v-if="question.options.some(o => o.active)" class="opciones-pregunta">
+                                    <span v-for="option in question.options.filter(o => o.active)" :key="option.id">
+                                        {{ option.label }} · {{ conceptosDeOpcion(option.id).join(', ') || 'Sin concepto asociado' }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td><S :value="question.active ? 'enabled' : 'disabled'"/></td>
+                            <td>{{ question.is_yes_no ? 'Sí/No' : labelFor(question.input_type) }} · {{ question.required ? 'Obligatoria' : 'Opcional' }}<span v-if="question.quantity_component_id"> · {{ componentName(question.quantity_component_id) }}</span></td>
+                            <td><div class="acciones-tabla">
+                                <AccionIcono :etiqueta="'Vista previa de ' + question.question" icono="eye" texto="Vista previa" @click="preguntaVistaPrevia = question"/>
+                                <AccionIcono :etiqueta="'Reutilizar pregunta ' + question.question" icono="copy" texto="Reutilizar" @click="abrirReutilizacion('preguntas')"/>
+                                <AccionIcono :etiqueta="'Editar ' + question.question" icono="edit" texto="Editar" @click="edit('preguntas', question)"/>
+                                <AccionIcono :etiqueta="'Desvincular ' + question.question" icono="unlink" texto="Desvincular" @click="operarConfiguracion('pregunta', question.id, 'desvincular', question.question)"/>
+                                <AccionIcono v-if="question.active" :etiqueta="'Desactivar ' + question.question" icono="eye-off" texto="Desactivar" @click="operarConfiguracion('pregunta', question.id, 'desactivar', question.question)"/>
+                                <AccionIcono :etiqueta="'Eliminar ' + question.question" icono="trash" texto="Eliminar" @click="operarConfiguracion('pregunta', question.id, 'eliminar', question.question)"/>
+                            </div></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
                 <div v-if="grupo.id === 'propias' && preguntasParaRestaurar.length" class="preguntas-desvinculadas">
                     <h3>Desvinculadas de este servicio</h3>
                     <div v-for="pregunta in preguntasParaRestaurar" :key="pregunta.id" class="configuration-row">
@@ -657,25 +660,27 @@ function importe(precio) {
                 <p v-if="!opcionesActivas.length || !conceptosActivos.length" class="notice">Para crear una regla
                     necesitás una pregunta activa con opciones y un concepto activo.</p>
                 <p v-else-if="!rules.length" class="notice">Todavía no hay reglas de cálculo.</p>
-                <article v-for="regla in rules" :key="regla.id" class="configuration-row">
-                    <div>
-                        <div class="estado-configuracion"><h3>{{ questionFor(regla.estimator_option_id)?.question }} ·
-                            {{ optionLabel(regla.estimator_option_id) }} →
-                            {{ componentName(regla.service_component_id) }}</h3>
-                            <S :value="ruleIsCurrent(regla) && conceptosActivos.some(c => c.id == regla.service_component_id) ? 'enabled' : 'disabled'"/>
-                        </div>
-                        <p>{{ questionFor(regla.estimator_option_id)?.question }}</p>
-                        <p>Unidades que suma {{ regla.quantity }}</p>
-                    </div>
-                    <div class="acciones-fila">
-                        <B :aria-label="'Editar regla ' + regla.id" compact variant="secondary"
-                           @click="edit('reglas', regla)">Editar</B>
-                        <B v-if="regla.active" :aria-label="'Desactivar regla ' + regla.id" compact variant="secondary"
-                           @click="operarConfiguracion('simple', regla.id, 'desactivar', 'la regla')">Desactivar</B>
-                        <B :aria-label="'Eliminar regla ' + regla.id" compact variant="ghost"
-                           @click="operarConfiguracion('simple', regla.id, 'eliminar', 'la regla')">Eliminar</B>
-                    </div>
-                </article>
+                <div v-if="rules.length" class="table-scroll workspace-table">
+                    <table>
+                        <thead><tr><th>Regla</th><th>Estado</th><th>Unidades</th><th>Acciones</th></tr></thead>
+                        <tbody>
+                        <tr v-for="regla in rules" :key="regla.id">
+                            <td><strong>{{ questionFor(regla.estimator_option_id)?.question }} ·
+                                {{ optionLabel(regla.estimator_option_id) }} → {{ componentName(regla.service_component_id) }}</strong></td>
+                            <td><S :value="ruleIsCurrent(regla) && conceptosActivos.some(c => c.id == regla.service_component_id) ? 'enabled' : 'disabled'"/></td>
+                            <td>{{ regla.quantity }}</td>
+                            <td><div class="acciones-tabla">
+                                <B :aria-label="'Editar regla ' + regla.id" compact variant="secondary"
+                                   @click="edit('reglas', regla)">Editar</B>
+                                <B v-if="regla.active" :aria-label="'Desactivar regla ' + regla.id" compact variant="secondary"
+                                   @click="operarConfiguracion('simple', regla.id, 'desactivar', 'la regla')">Desactivar</B>
+                                <B :aria-label="'Eliminar regla ' + regla.id" compact variant="danger"
+                                   @click="operarConfiguracion('simple', regla.id, 'eliminar', 'la regla')">Eliminar</B>
+                            </div></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </v-card>
             <ReglasEconomicasCombinadas :administration="administration" :components="components" :questions="questions"
                                         :service="service"/>
@@ -783,7 +788,16 @@ function importe(precio) {
             </section>
         </v-card>
 
-        <SidePanel v-model="panelCompartidos" :persistent="formularioVinculo.processing"
+        <SidePanel :model-value="Boolean(preguntaVistaPrevia)" :centered="true" :title="preguntaVistaPrevia?.question ?? 'Vista previa de pregunta'"
+                   @update:model-value="preguntaVistaPrevia = null">
+            <div v-if="preguntaVistaPrevia" class="form-configuracion">
+                <p>{{ preguntaVistaPrevia.required ? 'Respuesta obligatoria' : 'Respuesta opcional' }}</p>
+                <p>{{ preguntaVistaPrevia.is_yes_no ? 'Sí/No' : labelFor(preguntaVistaPrevia.input_type) }}</p>
+                <ul v-if="preguntaVistaPrevia.options?.length"><li v-for="option in preguntaVistaPrevia.options.filter(item => item.active)" :key="option.id">{{ option.label }}</li></ul>
+            </div>
+            <template #footer><B variant="secondary" @click="preguntaVistaPrevia = null">Cerrar</B></template>
+        </SidePanel>
+        <SidePanel v-model="panelCompartidos" :centered="true" :persistent="formularioVinculo.processing"
                    title="Vincular adicional compartido">
             <form id="shared-component-link-form" class="form-configuracion" @submit.prevent="vincularCompartido">
                 <div class="contexto-configuracion"><span>Servicio</span><strong>{{ service.name }}</strong></div>

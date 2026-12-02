@@ -37,8 +37,8 @@ final class AccionesConfiguracionEconomicaController extends Controller
             DB::table('estimator_questions')->where('id', $question)->update(['active' => false]);
             return back()->with('notice', 'Pregunta desactivada. Las respuestas históricas se conservaron.');
         }
-        // Solo se elimina una pregunta local sin respuestas ni referencias; las opciones se revisan antes del borrado.
-        abort_unless((int)$pregunta->service_id === $service, 422, 'Las preguntas generales se administran sin eliminarlas desde un servicio.');
+        // La pregunta general puede eliminarse desde cualquier servicio si no conserva usos ni historial.
+        abort_unless($pregunta->service_id === null || (int)$pregunta->service_id === $service, 404);
         $this->protegerDependencias($question, null);
         $opciones = DB::table('estimator_options')->where('question_id', $question)->pluck('id');
         foreach ([['estimate_answers', 'question_id'], ['project_request_answers', 'question_id'],
@@ -67,9 +67,12 @@ final class AccionesConfiguracionEconomicaController extends Controller
             }
         }
         try {
-            DB::transaction(function () use ($service, $question) {
+            DB::transaction(function () use ($service, $question, $pregunta) {
                 DB::table('estimator_questions')->where('id', $question)->lockForUpdate()->firstOrFail();
-                DB::table('preguntas_desvinculadas_servicio')->where('service_id', $service)->where('question_id', $question)->delete();
+                if (Schema::hasTable('preguntas_desvinculadas_servicio')) {
+                    DB::table('preguntas_desvinculadas_servicio')->where('question_id', $question)
+                        ->when($pregunta->service_id !== null, fn($query) => $query->where('service_id', $service))->delete();
+                }
                 DB::table('estimator_options')->where('question_id', $question)->delete();
                 DB::table('estimator_questions')->where('id', $question)->delete();
             }, 3);

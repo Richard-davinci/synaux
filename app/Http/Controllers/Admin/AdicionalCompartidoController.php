@@ -63,6 +63,23 @@ class AdicionalCompartidoController extends Controller
             'La migración de adicionales compartidos todavía está pendiente de aplicación.');
     }
 
+    // El borrado central solo se permite cuando ningún servicio ni versión de precio conserva el concepto.
+    public function eliminar(Request $request, int $shared)
+    {
+        $this->autorizar($request);
+        DB::transaction(function () use ($shared) {
+            $concepto = DB::table('shared_components')->where('id', $shared)->lockForUpdate()->firstOrFail();
+            $vinculos = DB::table('service_components')->where('shared_component_id', $shared)->exists();
+            $precios = Schema::hasTable('shared_component_prices') && DB::table('shared_component_prices')->where('shared_component_id', $shared)->exists();
+            if ($vinculos || $precios) {
+                throw ValidationException::withMessages(['eliminar' => 'No se puede eliminar porque el adicional tiene servicios vinculados o precios históricos.']);
+            }
+            DB::table('shared_components')->where('id', $concepto->id)->delete();
+        }, 3);
+
+        return back()->with('notice', 'Adicional compartido eliminado.');
+    }
+
     // El precio central siempre crea una versión nueva para conservar las referencias económicas anteriores.
 
     public function savePrice(Request $request, int $shared, PreciosCatalogo $catalogo)

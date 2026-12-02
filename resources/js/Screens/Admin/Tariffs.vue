@@ -84,7 +84,7 @@ function actualizarManual() {
 
 <template>
     <section class="page shell workspace-view">
-        <T description="Administrá el valor de referencia que usa el catálogo para mostrar precios en pesos." eyebrow="Administración"
+        <T description="Administrá el valor de referencia que usa el catálogo para mostrar precios en pesos."
            title="Cotización CCL"/>
         <v-card aria-labelledby="cotizacion-vigente" class="card ficha-cotizacion" tag="section">
             <div :class="{'con-propuesta': propuesta}" class="comparacion-cotizacion">
@@ -204,13 +204,14 @@ function actualizarManual() {
 
 .formulario-cotizacion {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
     align-items: start;
     gap: 12px;
     margin-top: 12px;
 }
 
 .formulario-cotizacion :deep(.field) {
+    grid-column: span 4;
     margin: 0;
 }
 
@@ -231,6 +232,10 @@ function actualizarManual() {
     .formulario-cotizacion > button {
         justify-self: start;
         margin-top: 0;
+    }
+
+    .formulario-cotizacion :deep(.field) {
+        grid-column: auto;
     }
 }
 </style>

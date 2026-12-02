@@ -58,6 +58,9 @@ defineProps({name: {type: String, default: 'arrow'}});
             <path
                 d="m3 3 18 18M10.6 5.1A12 12 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3 4M6.3 6.3A20 20 0 0 0 2 12s3.5 7 10 7a12 12 0 0 0 5.7-1.7M10 10a3 3 0 0 0 4 4"/>
         </g>
+        <g v-else-if="name === 'unlink'">
+            <path d="m10 13 4-4m-6 7H6a4 4 0 0 1 0-8h4m4 0h4a4 4 0 0 1 0 8h-4m5-13L5 21"/>
+        </g>
         <!-- El cesto identifica acciones de eliminación con confirmación. -->
         <g v-else-if="name === 'trash'">
             <path d="M4 7h16m-10 4v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>

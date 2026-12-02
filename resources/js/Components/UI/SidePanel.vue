@@ -6,6 +6,7 @@ defineOptions({inheritAttrs: false});
 const props = defineProps({
     modelValue: Boolean,
     persistent: Boolean,
+    centered: Boolean,
     maxWidth: {type: [Number, String], default: 560},
     title: {type: String, default: 'Detalles'},
     bodyLabel: String,
@@ -22,7 +23,7 @@ function update(value) {
 <template>
     <v-dialog :aria-label="$attrs['aria-labelledby'] ? undefined : title" :max-width="maxWidth" :model-value="modelValue" :persistent="persistent"
               :style="{ '--side-panel-width': typeof maxWidth === 'number' || /^\d+$/.test(String(maxWidth)) ? `${maxWidth}px` : maxWidth }"
-              class="synaux-side-panel"
+              :class="{'synaux-dialog-centered': centered}" class="synaux-side-panel"
               transition="slide-x-reverse-transition" v-bind="$attrs"
               @update:model-value="update">
         <!-- Los accesos y acciones opcionales usan el mismo panel y conservan su recorrido por teclado. -->
@@ -60,6 +61,27 @@ function update(value) {
     max-width: 100vw;
     height: 100dvh;
     max-height: 100dvh !important;
+}
+
+.v-dialog.synaux-dialog-centered {
+    justify-content: center;
+    align-items: center;
+}
+
+.v-dialog.synaux-dialog-centered > .v-overlay__content {
+    position: relative;
+    inset: auto;
+    width: min(calc(100vw - 32px), var(--side-panel-width, 560px));
+    height: auto;
+    max-height: calc(100dvh - 32px) !important;
+    margin: auto !important;
+}
+
+.synaux-dialog-centered .side-panel-surface {
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    border-radius: 14px;
+    box-shadow: 0 12px 28px #153b6424;
 }
 
 .synaux-side-panel .side-panel-surface {

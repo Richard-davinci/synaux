@@ -9,6 +9,7 @@ El [tablero completo actualizado en texto](tablero-synaux-actualizado-2026-12-02
 Esta documentación describe el código vigente. Las funcionalidades sujetas a migración o decisión se identifican
 expresamente.
 
+- [Revisión de Administración](Revisión/revisión de administración.md): ajustes acordados y validación visual pendiente.
 - [Carga de servicios](guia-carga-de-servicios.md): pasos de Administración, precios, preguntas, adicionales y
   publicación. Incluye la acción **Nuevo servicio** y el acceso a **Destacados del Inicio** desde el catálogo.
 - [Caso demostrativo LiliTech](casos/lilitech.md): carga idempotente local de tienda online, estimación, dos versiones

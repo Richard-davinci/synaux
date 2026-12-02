@@ -51,7 +51,9 @@ function saveFeatured() {
     <section aria-labelledby="featured-overview-title" class="featured-overview">
         <div>
             <h2 id="featured-overview-title">Destacados del Inicio</h2>
-            <p v-if="featuredNames.length">{{ featuredNames.join(' · ') }}</p>
+            <div v-if="featuredNames.length" class="featured-chips">
+                <span v-for="name in featuredNames" :key="name" class="featured-chip">{{ name }}</span>
+            </div>
             <p v-else>Actualmente no hay servicios destacados.</p>
         </div>
         <!-- El contador y los límites se aplican al conjunto, incluso si cambia el filtro de la tabla. -->
@@ -119,6 +121,21 @@ function saveFeatured() {
 .featured-overview p {
     margin: 0;
     overflow-wrap: anywhere;
+}
+
+.featured-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.featured-chip {
+    padding: 4px 10px;
+    border: 1px solid #1f6f7f30;
+    border-radius: 999px;
+    background: white;
+    color: #153b64;
+    font-size: .88rem;
 }
 
 .featured-form {

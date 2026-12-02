@@ -14,14 +14,22 @@ const props = defineProps({data: {type: Object, required: true}});
 
 // La búsqueda vuelve a la primera página y la URL conserva el filtro al navegar por el listado.
 const search = ref(props.data.userSearch);
+const roleFilter = ref(props.data.userRole ?? '');
+const dateFilter = ref(props.data.userDate ?? '');
 watch(() => props.data.userSearch, valor => search.value = valor);
+watch(() => props.data.userRole, valor => roleFilter.value = valor ?? '');
+watch(() => props.data.userDate, valor => dateFilter.value = valor ?? '');
 const filasPorPagina = ref(String(props.data.userPageSize ?? '20'));
 watch(() => props.data.userPageSize, valor => filasPorPagina.value = String(valor ?? '20'));
 
 // El alta y el cambio de rol usan paneles independientes y envían datos distintos.
 const esEquipo = props.data.section === 'usuarios';
 const rutaListado = esEquipo ? '/admin/usuarios' : '/gestion/clientes';
-const rutaSinBusqueda = computed(() => rutaListado + (filasPorPagina.value === '20' ? '' : '?por_pagina=' + filasPorPagina.value));
+const rutaSinBusqueda = computed(() => {
+    const filtros = parametrosListado('');
+    const query = new URLSearchParams(filtros);
+    return rutaListado + (query.size ? '?' + query.toString() : '');
+});
 const rangoUsuarios = computed(() => props.data.users.data.length
     ? `${props.data.users.from}–${props.data.users.to}` : '0');
 const altaAbierta = ref(false);
@@ -37,30 +45,17 @@ const roles = [
     {value: 'profesional', label: 'Profesional interno'},
 ];
 
-// La confirmación identifica al miembro y envía solo su ID en la ruta.
-const restablecimientoAbierto = ref(false);
-const cuentaRestablecer = ref(null);
-const restablecimiento = useForm({});
-
-function abrirRestablecimiento(user) {
-    cuentaRestablecer.value = user;
-    restablecimiento.clearErrors();
-    restablecimientoAbierto.value = true;
-}
-
-function pedirRestablecimiento() {
-    restablecimiento.post('/admin/usuarios/' + cuentaRestablecer.value.id + '/restablecer-contrasena', {
-        preserveScroll: true,
-        onSuccess: () => restablecimientoAbierto.value = false,
-    });
-}
-
 function editarRol(user) {
     miembro.value = user;
     cambio.resetAndClearErrors();
     cambio.rol = user.rol_organizacion;
     confirmarBaja.value = false;
     rolAbierto.value = true;
+}
+
+function prepararBaja(user) {
+    editarRol(user);
+    confirmarBaja.value = true;
 }
 
 function guardarEquipo() {
@@ -169,6 +164,8 @@ function profileHref(id) {
 function parametrosListado(buscar) {
     return {
         ...(buscar ? {buscar} : {}),
+        ...(esEquipo && roleFilter.value ? {rol: roleFilter.value} : {}),
+        ...(esEquipo && dateFilter.value ? {fecha: dateFilter.value} : {}),
         ...(filasPorPagina.value === '20' ? {} : {por_pagina: filasPorPagina.value}),
     };
 }
@@ -185,7 +182,7 @@ function cambiarFilas(valor) {
 
 <template>
     <section class="page shell workspace-view">
-        <T :description="esEquipo ? 'Administrá las cuentas y los roles del equipo de synaux.' : 'Consultá las cuentas vinculadas a la cartera de synaux.'" :eyebrow="esEquipo ? 'Administración' : 'Gestión'"
+        <T :description="esEquipo ? 'Administrá las cuentas y los roles del equipo de synaux.' : 'Consultá las cuentas vinculadas a la cartera de synaux.'" :eyebrow="esEquipo ? undefined : 'Gestión'"
            :title="esEquipo ? 'Equipo' : 'Clientes'">
             <SidePanel v-if="esEquipo" v-model="altaAbierta" :persistent="equipo.processing" title="Agregar miembro">
                 <template #activator="{props: activador}">
@@ -241,39 +238,21 @@ function cambiarFilas(valor) {
                     </div>
                 </form>
                 <div class="baja-equipo">
-                    <B v-if="!confirmarBaja" :disabled="cambio.processing" variant="ghost"
+                    <B v-if="!confirmarBaja" :disabled="cambio.processing || Boolean(miembro.motivo_baja)" variant="danger"
                        @click="confirmarBaja = true">Quitar del equipo</B>
+                    <p v-if="miembro.motivo_baja" class="error" role="status">{{ miembro.motivo_baja }}</p>
                     <template v-else>
-                        <p class="detalle-activacion">Se quitará el rol de esta cuenta y se revocará su enlace de
-                            activación pendiente.</p>
+                        <p class="detalle-activacion">Se quitará el rol de esta cuenta y se eliminará del sistema. Esta acción no se puede deshacer.</p>
+                        <p v-if="miembro.motivo_baja" class="error" role="alert">{{ miembro.motivo_baja }}</p>
+                        <p v-if="baja.errors.baja" class="error" role="alert">{{ baja.errors.baja }}</p>
                         <div class="user-search-actions">
-                            <B :disabled="baja.processing" variant="secondary" @click="quitarDelEquipo">Confirmar baja
+                            <B :disabled="baja.processing || Boolean(miembro.motivo_baja)" variant="danger" @click="quitarDelEquipo">Eliminar cuenta
                                 del equipo</B>
                             <B :disabled="baja.processing" variant="ghost" @click="confirmarBaja = false">Volver</B>
                         </div>
                     </template>
                 </div>
             </div>
-        </SidePanel>
-
-        <!-- El correo guardado queda visible para que Administración confirme la cuenta correcta. -->
-        <SidePanel v-if="esEquipo" v-model="restablecimientoAbierto" :persistent="restablecimiento.processing"
-                   title="Restablecer contraseña">
-            <form v-if="cuentaRestablecer" class="formulario-equipo" @submit.prevent="pedirRestablecimiento">
-                <h2>{{ cuentaRestablecer.name }}</h2>
-                <p class="detalle-activacion">Se generará un enlace para {{ cuentaRestablecer.email }}. La cuenta elegirá
-                    su nueva contraseña desde ese enlace.</p>
-                <p v-if="restablecimiento.errors.restablecimiento" class="error" role="alert">
-                    {{ restablecimiento.errors.restablecimiento }}
-                </p>
-                <div class="user-search-actions">
-                    <B :disabled="restablecimiento.processing" type="submit">
-                        {{ restablecimiento.processing ? 'Enviando…' : 'Enviar enlace' }}
-                    </B>
-                    <B :disabled="restablecimiento.processing" variant="secondary"
-                       @click="restablecimientoAbierto = false">Cancelar</B>
-                </div>
-            </form>
         </SidePanel>
 
         <!-- Se puede copiar el enlace incluso si el navegador no ofrece el menú nativo de compartir. -->
@@ -292,9 +271,11 @@ function cambiarFilas(valor) {
         </v-card>
         <p v-if="mensajeEnlace" role="status">{{ mensajeEnlace }}</p>
 
-        <form aria-label="Buscar usuarios" class="filters workspace-filters workspace-filters-single user-search"
+        <form aria-label="Filtrar usuarios" class="filters workspace-filters workspace-filters-single user-search"
               role="search" @submit.prevent="findUsers">
             <F v-model="search" :maxlength="120" label="Buscar por nombre o correo" type="search"/>
+            <F v-if="esEquipo" v-model="roleFilter" :options="[{value: '', label: 'Todos'}, ...roles]" label="Rol" type="select"/>
+            <F v-if="esEquipo" v-model="dateFilter" label="Fecha de alta" type="date"/>
             <div class="user-search-actions">
                 <B type="submit">Buscar</B>
                 <B v-if="data.userSearch" :href="rutaSinBusqueda" variant="ghost">Limpiar búsqueda</B>
@@ -340,10 +321,10 @@ function cambiarFilas(valor) {
                                          @click="prepararEnlace(user)"/>
                             <AccionIcono v-if="esEquipo && !user.is_admin" :etiqueta="'Cambiar rol de ' + user.name" icono="edit"
                                          texto="Cambiar rol" @click="editarRol(user)"/>
+                            <AccionIcono v-if="esEquipo && !user.is_admin" :deshabilitada="Boolean(user.motivo_baja)"
+                                         :etiqueta="'Eliminar cuenta de ' + user.name" icono="trash"
+                                         :texto="user.motivo_baja || 'Eliminar cuenta del equipo'" @click="prepararBaja(user)"/>
                             <!-- La flecha circular usa la misma ayuda y etiqueta accesible que las demás acciones. -->
-                            <AccionIcono v-if="esEquipo" :deshabilitada="user.activacion_pendiente"
-                                         :etiqueta="'Restablecer contraseña de ' + user.name" icono="restart"
-                                         texto="Restablecer contraseña" @click="abrirRestablecimiento(user)"/>
                         </div>
                     </td>
                 </tr>
@@ -508,6 +489,10 @@ function cambiarFilas(valor) {
 /* El correo puede cortarse en varias líneas y los roles tienen nombre visible además del color. */
 .users-table table {
     min-width: 520px;
+}
+
+.workspace-view .user-search {
+    grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr) minmax(150px, 1fr) auto;
 }
 
 .users-table:focus-visible {

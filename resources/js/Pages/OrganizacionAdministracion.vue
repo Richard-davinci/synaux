@@ -56,7 +56,7 @@ function guardar() {
         <section class="page workspace-view organization-settings-view">
             <div class="organization-settings-content">
                 <PageTitle :description="organizacion.tipo === 'empresa' ? 'Empresa' : 'Profesional independiente'" :title="organizacion.nombre"
-                           eyebrow="Administración"/>
+                           />
                 <div class="ficha-organizacion">
                     <TarjetaPerfil id="emision" :datos="datos" :editando="editando" :guardando="form.processing"
                                    :modificado="form.isDirty"
@@ -108,8 +108,8 @@ function guardar() {
     max-width: none;
     min-height: calc(100vh - var(--navbar-height, 76px));
     margin: 0;
-    padding: clamp(28px, 4vw, 48px) clamp(20px, 3.5vw, 56px) 64px;
-    background: #f5f9fa;
+    padding: clamp(24px, 3vw, 40px) clamp(16px, 2vw, 32px) 56px;
+    background: #fff;
 }
 
 .organization-settings-content {

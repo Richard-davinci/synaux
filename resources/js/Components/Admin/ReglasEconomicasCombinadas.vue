@@ -115,24 +115,30 @@ function operarRegla(regla, accion) {
             aplicación.</p>
         <p v-else-if="!reglas.length" class="notice">Todavía no hay reglas combinadas. Las vinculaciones simples se
             configuran en Preguntas.</p>
-        <article v-for="r in reglas" :key="r.id" class="regla-fila">
-            <div>
-                <div class="regla-estado"><h3>{{ r.nombre }}</h3><S :status="r.active ? 'enabled' : 'disabled'"/></div>
-                <p>{{ nombreConcepto(r.service_component_id) }} ·
-                    {{ cantidadConNombre(Number(r.quantity), 'unidad', 'unidades') }} una vez por regla cumplida</p>
-                <p><strong>{{
-                        r.combinador === 'and' ? 'Todas las condiciones (AND)' : 'Al menos una condición (OR)'
-                    }}</strong></p>
-                <ul>
-                    <li v-for="c in r.condiciones" :key="c.id">{{ describir(c) }}</li>
-                </ul>
-            </div>
-            <div class="regla-acciones">
-                <B :aria-label="'Editar regla combinada ' + r.nombre" compact variant="secondary" @click="editar(r)">Editar</B>
-                <B v-if="r.active" compact variant="secondary" @click="operarRegla(r,'desactivar')">Desactivar</B>
-                <B compact variant="ghost" @click="operarRegla(r,'eliminar')">Eliminar</B>
-            </div>
-        </article>
+        <div v-if="reglas.length" class="table-scroll workspace-table">
+            <table>
+                <thead><tr><th>Regla</th><th>Concepto y condiciones</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody>
+                <tr v-for="r in reglas" :key="r.id">
+                    <td><strong>{{ r.nombre }}</strong></td>
+                    <td>
+                        {{ nombreConcepto(r.service_component_id) }} ·
+                        {{ cantidadConNombre(Number(r.quantity), 'unidad', 'unidades') }} ·
+                        {{ r.combinador === 'and' ? 'Todas (AND)' : 'Alguna (OR)' }}
+                        <ul class="regla-condiciones">
+                            <li v-for="c in r.condiciones" :key="c.id">{{ describir(c) }}</li>
+                        </ul>
+                    </td>
+                    <td><S :status="r.active ? 'enabled' : 'disabled'"/></td>
+                    <td><div class="regla-acciones">
+                        <B :aria-label="'Editar regla combinada ' + r.nombre" compact variant="secondary" @click="editar(r)">Editar</B>
+                        <B v-if="r.active" compact variant="secondary" @click="operarRegla(r,'desactivar')">Desactivar</B>
+                        <B compact variant="danger" @click="operarRegla(r,'eliminar')">Eliminar</B>
+                    </div></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
         <SidePanel v-model="abierto" :persistent="form.processing"
                    :title="form.id ? 'Editar regla combinada' : 'Agregar regla combinada'">
             <form id="regla-combinada-form" class="regla-form" @submit.prevent="guardar">
@@ -196,12 +202,6 @@ function operarRegla(regla, accion) {
     margin: 6px 0;
 }
 
-.regla-fila {
-    padding: 18px 0;
-    border-top: 1px solid #2574a930;
-    align-items: flex-start;
-}
-
 .regla-acciones {
     display: flex;
     align-items: center;
@@ -209,15 +209,10 @@ function operarRegla(regla, accion) {
     flex-wrap: wrap;
 }
 
-.regla-fila > div {
-    min-width: 0;
-    flex: 1 1 260px;
-    overflow-wrap: anywhere;
-}
-
-.regla-fila ul {
+.regla-condiciones {
     padding-left: 20px;
     color: #446075;
+    margin: 8px 0 0;
 }
 
 .regla-form {

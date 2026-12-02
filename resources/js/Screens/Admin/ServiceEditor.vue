@@ -1,7 +1,6 @@
 <script setup>
 import {computed, ref, useId, watch} from 'vue';
-import {VNavigationDrawer, VTab, VTabs} from 'vuetify/components';
-import {useDisplay} from 'vuetify';
+import {VTab, VTabs} from 'vuetify/components';
 import MigasNavegacion from '../../Components/Navigation/MigasNavegacion.vue';
 import {useForm, usePage} from '@inertiajs/vue3';
 import ServiceConfiguration from '../../Components/Admin/ServiceConfiguration.vue';
@@ -9,6 +8,7 @@ import SimuladorEstimacion from '../../Components/Admin/SimuladorEstimacion.vue'
 import B from '../../Components/UI/AppButton.vue';
 import F from '../../Components/UI/FormField.vue';
 import T from '../../Components/UI/PageTitle.vue';
+import SidePanel from '../../Components/UI/SidePanel.vue';
 import {useSubmit} from '../../support/useSubmit';
 import {slugify} from './catalogSlug';
 
@@ -24,7 +24,6 @@ const tabs = [
 ];
 const configurationTab = ref('informacion');
 const simuladorAbierto = ref(false);
-const {xs} = useDisplay();
 // El panel se conserva montado al cerrarlo para mantener las respuestas hasta abandonar el servicio.
 const preguntasSimulador = computed(() => {
     const excluidas = new Set((catalog.value.questionExclusions ?? [])
@@ -176,14 +175,12 @@ function guardar() {
                 </div>
             </form>
         </div>
-        <VNavigationDrawer v-if="selected" v-model="simuladorAbierto" :width="xs ? '100vw' : 600" aria-label="Simulador de estimación"
-                           class="panel-simulador" location="right" temporary>
-            <div class="panel-simulador-cabecera">
-                <strong>Prueba interna del servicio</strong>
-                <B compact variant="secondary" @click="simuladorAbierto = false">Cerrar</B>
-            </div>
+        <SidePanel v-if="selected" v-model="simuladorAbierto" :max-width="900" title="Simulación de estimación">
             <SimuladorEstimacion :key="selected.id" :questions="preguntasSimulador" :service="selected"/>
-        </VNavigationDrawer>
+            <template #footer>
+                <B variant="secondary" @click="simuladorAbierto = false">Cerrar</B>
+            </template>
+        </SidePanel>
     </section>
 </template>
 

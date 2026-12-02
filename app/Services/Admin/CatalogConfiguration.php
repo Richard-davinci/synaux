@@ -22,6 +22,8 @@ class CatalogConfiguration
         $modalidades = ModalidadPrecio::deVersion($vigente?->id);
         $hayCompartidos = Schema::hasTable('shared_components') && Schema::hasTable('shared_component_prices')
             && Schema::hasColumn('service_components', 'shared_component_id');
+        $preciosBaseServicio = $vigente ? DB::table('service_prices')->where('tariff_version_id', $vigente->id)->get()->keyBy('service_id') : collect();
+        $preciosSegmentoServicio = $vigente ? DB::table('service_segment_prices')->where('tariff_version_id', $vigente->id)->get()->groupBy('service_id') : collect();
 
         return [
             'featuredServiceIds' => array_column($this->catalog->featuredServices(), 'database_id'),
@@ -32,6 +34,13 @@ class CatalogConfiguration
                 ...((array)$s),
                 'deliverables' => json_decode($s->deliverables ?? '[]', true),
                 'excluded_items' => json_decode($s->excluded_items ?? '[]', true),
+                'precio_base_vigente' => $preciosBaseServicio->get($s->id),
+                'precios_segmento_vigentes' => $preciosSegmentoServicio->get($s->id, collect())->values(),
+                'proyectos_pendientes' => Schema::hasTable('projects') && Schema::hasTable('budget_versions') && Schema::hasTable('budgets')
+                    ? DB::table('projects as p')->join('budget_versions as v', 'v.id', '=', 'p.accepted_budget_version_id')
+                        ->join('budgets as b', 'b.id', '=', 'v.budget_id')->where('b.direct_service_id', $s->id)
+                        ->whereNotIn('p.status', ['completed', 'cancelled'])->count()
+                    : 0,
                 'updated_at' => $s->updated_at ? Carbon::parse($s->updated_at, 'UTC')->toISOString() : null,
             ]),
             // Los registros locales actúan como vínculos y conservan los IDs que usan las reglas existentes.

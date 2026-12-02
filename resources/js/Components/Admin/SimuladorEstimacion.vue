@@ -106,11 +106,10 @@ const estados = {
     <section aria-labelledby="titulo-simulador" class="card simulador-estimacion">
         <header class="simulador-cabecera">
             <div>
-                <p class="simulador-eyebrow">Prueba interna · usa configuración guardada</p>
+                <p class="simulador-eyebrow">Simulación de estimación</p>
                 <h2 id="titulo-simulador">Simulador de estimación</h2>
                 <p>Probá las respuestas y comprobá el precio antes de publicar el servicio.</p>
             </div>
-            <span class="simulador-servicio">{{ service.active ? 'Servicio publicado' : 'Servicio en borrador' }}</span>
         </header>
 
         <div class="simulador-columnas">

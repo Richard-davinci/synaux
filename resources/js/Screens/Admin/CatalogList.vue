@@ -12,7 +12,7 @@ import AccionIcono from '../../Components/UI/AccionIcono.vue';
 import SelectorFilasPorPagina from '../../Components/UI/SelectorFilasPorPagina.vue';
 import ServiciosDestacados from '../../Components/Admin/ServiciosDestacados.vue';
 import {useSubmit} from '../../support/useSubmit';
-import {date} from '../../support/formatters';
+import {date, money} from '../../support/formatters';
 import {slugify} from './catalogSlug';
 
 const props = defineProps({data: {type: Object, required: true}});
@@ -119,8 +119,23 @@ function clearFilters() {
 // La vista previa lee los datos guardados y ofrece el detalle público cuando está disponible.
 const vistaPrevia = ref(null);
 const serviciosVinculados = computed(() => catalog.value.services.filter(s => Number(s.service_category_id) === Number(vistaPrevia.value?.id)));
+const preguntasVistaPrevia = computed(() => vistaPrevia.value
+    ? catalog.value.questions.filter(question => question.active
+        && (question.service_id == null || Number(question.service_id) === Number(vistaPrevia.value.id))
+        && !(catalog.value.questionExclusions ?? []).some(exclusion => Number(exclusion.service_id) === Number(vistaPrevia.value.id)
+            && Number(exclusion.question_id) === Number(question.id)))
+    : []);
 const publicado = computed(() => Boolean(vistaPrevia.value?.active && catalog.value.categories.some(c =>
     c.active && Number(c.id) === Number(vistaPrevia.value?.service_category_id))));
+const preciosVistaPrevia = computed(() => {
+    const servicio = vistaPrevia.value;
+    if (!servicio || servicio.estimation_mode !== 'automatic') return [];
+    return catalog.value.clientSegments.map(segment => {
+        const precio = servicio.precios_segmento_vigentes?.find(row => Number(row.estimator_option_id) === Number(segment.id))
+            ?? servicio.precio_base_vigente;
+        return {label: segment.label, importe: precio?.price_min == null ? 'Sin precio vigente' : money(precio.price_min, catalog.value.currentTariff?.currency_code ?? 'ARS')};
+    });
+});
 
 // El diálogo compartido espera la respuesta de Laravel; ambos recursos conservan sus reglas de vínculos.
 const eliminacion = useForm({});
@@ -184,8 +199,7 @@ function saveCategory() {
 
 <template>
     <section class="page shell catalog-admin workspace-view">
-        <T :description="categoriesView ? 'Organizá los servicios de synaux por especialidad.' : 'Administrá la publicación, las preguntas y los precios de cada servicio.'" :title="categoriesView ? 'Categorías de servicios' : 'Catálogo de servicios'"
-           eyebrow="Catálogo">
+        <T :description="categoriesView ? 'Organizá los servicios de synaux por especialidad.' : 'Administrá la publicación, las preguntas y los precios de cada servicio.'" :title="categoriesView ? 'Categorías de servicios' : 'Catálogo de servicios'">
             <div class="button-row">
                 <B v-if="categoriesView" compact @click="editCategory()">Nueva categoría</B>
                 <B v-else compact href="/admin/servicios/nuevo">Nuevo servicio</B>
@@ -222,7 +236,7 @@ function saveCategory() {
                 <tbody>
                 <tr v-for="row in filasVisibles" :key="row.id">
                     <td>{{ row.name }}</td>
-                    <td>{{
+                    <td :class="{ 'cantidad-servicios-categoria': categoriesView }">{{
                             categoriesView ? cantidadServicios(row) : categoryName(row.service_category_id)
                         }}
                     </td>
@@ -241,7 +255,8 @@ function saveCategory() {
                             <AccionIcono v-else :etiqueta="'Editar servicio ' + row.name" :href="'/admin/servicios/' + row.id + '/editar'"
                                          icono="edit"
                                          texto="Editar servicio"/>
-                            <AccionIcono :etiqueta="'Eliminar ' + entidad + ' ' + row.name" :texto="'Eliminar ' + entidad"
+                            <AccionIcono :deshabilitada="(categoriesView && cantidadServicios(row) > 0) || (!categoriesView && row.proyectos_pendientes > 0)"
+                                 :etiqueta="'Eliminar ' + entidad + ' ' + row.name" :texto="categoriesView && cantidadServicios(row) > 0 ? 'No se puede eliminar mientras tenga servicios' : !categoriesView && row.proyectos_pendientes > 0 ? 'No se puede eliminar mientras tenga proyectos pendientes' : 'Eliminar ' + entidad"
                                          icono="trash"
                                          @click="confirmarEliminacion(row)"/>
                         </div>
@@ -317,6 +332,22 @@ function saveCategory() {
                         <li v-for="(entregable, indice) in vistaPrevia.deliverables" :key="indice">{{ entregable }}</li>
                     </ul>
                 </div>
+                <div v-if="!categoriesView">
+                    <h3>Precios vigentes</h3>
+                    <p v-if="vistaPrevia.estimation_mode !== 'automatic'">Se define en el presupuesto a medida.</p>
+                    <template v-else>
+                        <p v-for="precio in preciosVistaPrevia" :key="precio.label">
+                            {{ precio.label }} · {{ precio.importe }}
+                        </p>
+                    </template>
+                </div>
+                <div v-if="!categoriesView">
+                    <h3>Preguntas asociadas</h3>
+                    <ul v-if="preguntasVistaPrevia.length">
+                        <li v-for="question in preguntasVistaPrevia" :key="question.id">{{ question.question }}</li>
+                    </ul>
+                    <p v-else>No hay preguntas asociadas.</p>
+                </div>
                 <div v-if="categoriesView && serviciosVinculados.length">
                     <h3>Servicios vinculados</h3>
                     <ul>
@@ -372,6 +403,10 @@ th[aria-sort] .orden-catalogo, th[aria-sort] .orden-catalogo span {
 
 .fecha-catalogo span {
     color: #446075;
+}
+
+.cantidad-servicios-categoria {
+    text-align: center;
 }
 
 /* La navegación queda debajo de la tabla. */

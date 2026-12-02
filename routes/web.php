@@ -203,6 +203,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('throttle:30,1')->group(function () {
             Route::post('/admin/servicios/{service}/precios', [TariffController::class, 'guardarServicio'])->whereNumber('service');
             Route::post('/admin/adicionales-compartidos', [AdicionalCompartidoController::class, 'save']);
+            Route::delete('/admin/adicionales-compartidos/{shared}', [AdicionalCompartidoController::class, 'eliminar'])->whereNumber('shared');
             Route::post('/admin/adicionales-compartidos/{shared}/precio', [AdicionalCompartidoController::class, 'savePrice'])->whereNumber('shared');
             Route::post('/admin/servicios/{service}/adicionales-compartidos/{shared}', [AdicionalCompartidoController::class, 'link'])
                 ->whereNumber(['service', 'shared']);
