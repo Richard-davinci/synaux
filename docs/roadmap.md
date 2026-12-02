@@ -1,6 +1,10 @@
 # Roadmap de synaux
 
 Actualizado: 2 de diciembre de 2026.
+## Reactivar preguntas desde el menú — 02/12/2026
+
+El menú de acciones alterna Desactivar y Activar según el estado de la pregunta. El endpoint admite reactivación y conserva el alcance global o por servicio; la confirmación explica dónde volverá a estar disponible. Sintaxis PHP y compilación Vite correctas. Commit `PENDIENTE`.
+
 ## Acciones de preguntas y profundidad del panel — 02/12/2026
 
 La tabla de preguntas deja visibles Vista previa y Editar, y agrupa Reutilizar, Desvincular, Desactivar y Eliminar en el menú de tres puntos. La vista previa ahora muestra metadatos y opciones con tratamiento de formulario. Administración, Gestión y Mi espacio comparten un fondo degradado tenue y elevación del panel lateral. Compilación Vite correcta; revisión visual pendiente para el usuario. Commit `PENDIENTE`.
