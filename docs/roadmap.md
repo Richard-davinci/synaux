@@ -9,7 +9,7 @@ el simulador usa el modal común y presenta sus acciones en el pie. Preguntas y 
 se presentan en tablas con sus acciones. Se agregaron filtros y validaciones al equipo, protecciones para eliminar servicios,
 categorías, miembros y adicionales, y se corrigieron los enlaces de activación. La lista completa está en la [revisión de
 Administración](Revisi%C3%B3n/revisi%C3%B3n%20de%20administraci%C3%B3n.md). Compilación Vite y sintaxis PHP correctas;
-validación visual pendiente para el usuario. Commit `d0fab5a`.
+validación visual pendiente para el usuario. Commit `6821528`.
 
 ## Encabezado del catálogo de Administración — 02/12/2026
 
