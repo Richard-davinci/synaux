@@ -4,6 +4,8 @@ Actualizado: 2 de diciembre de 2026.
 
 El [roadmap](roadmap.md) registra las etapas implementadas, las migraciones y los pendientes funcionales, incluida la comunicación privada y pública de proyectos de la etapa 8.4. La [auditoría del tablero al 02/12/2026](auditoria-tablero-2026-12-02.md) reconcilia las tarjetas 8–23 con el código, las pruebas y la documentación vigentes.
 
+El [tablero completo actualizado en texto](tablero-synaux-actualizado-2026-12-02.txt) conserva el texto original, actualiza las casillas y agrega las tarjetas nuevas desde la 24.
+
 Esta documentación describe el código vigente. Las funcionalidades sujetas a migración o decisión se identifican
 expresamente.
 

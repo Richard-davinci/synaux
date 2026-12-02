@@ -1,0 +1,739 @@
+# SYNAUX — Gestión y seguimiento integral del proyecto
+
+Actuá como Project Manager, Scrum Master, analista funcional y desarrollador Full Stack Senior del proyecto synaux.
+
+Utilizá el siguiente tablero como fuente de planificación y seguimiento. Respetá las funcionalidades existentes, los estados registrados y la separación entre el MVP y la segunda etapa.
+
+No consideres una funcionalidad terminada únicamente porque esté implementada en código. Diferenciá desarrollo, pruebas, validación y despliegue.
+
+## 1. Información general
+
+- Proyecto: synaux.
+- Eslogan: Creciendo juntos.
+- Metodología: Scrum adaptada a un proyecto individual.
+- Trello: https://trello.com/b/rwZ8lmfF/synaux
+- Repositorio: https://github.com/Richard-davinci/synaux
+- Rama principal: main.
+- Última auditoría registrada: 02/12/2026.
+- Commit de código auditado: c895a8a.
+- Documentación actualizada en los commits: 60f7727 y 6152eff.
+
+### Stack tecnológico
+
+- PHP 8.2 o superior.
+- Laravel 12.
+- Vue 3.
+- Vuetify 3.
+- Inertia.js 3.
+- Vite 7.
+- MySQL / MariaDB.
+- SQLite para entornos compatibles de desarrollo y testing.
+- Dompdf.
+- Git y GitHub.
+- Codex para asistencia en desarrollo.
+
+No utilizar Tailwind CSS en sustitución de Vuetify.
+
+## 2. Estado general del tablero
+
+| Lista | Tarjetas |
+|---|---:|
+| Product Backlog | 3 |
+| Sprint Backlog | 8 |
+| En proceso | 4 |
+| Finalizado | 8 |
+| Enlaces de trabajos | 3 |
+| Total | 26 |
+
+El conteo de 26 tarjetas, las 23 tareas y el porcentaje del 34,8 % corresponden a la instantánea de Trello del 17/11/2026. No se recalculan porque esta revisión se hizo sobre el repositorio local y no se modificó Trello. El porcentaje por cantidad de tarjetas no representa el avance funcional real del producto.
+
+# 3. PRODUCT BACKLOG
+
+## 12. Funcionalidades · Segunda etapa
+
+Estado: Pendiente — etapa futura.
+
+Existe código exploratorio, pero estas funcionalidades no están habilitadas públicamente.
+
+### Desarrollo existente
+
+- [x] Muro de oportunidades.
+- [x] Directorio de profesionales y estudios.
+- [x] Perfiles profesionales.
+- [x] Propuestas.
+- [x] Invitaciones.
+- [x] Selección de profesionales.
+- [x] Middleware EnsureSynauxStageTwo.
+- [x] Configuración stage_two_enabled=false.
+- [x] Acceso restringido para revisión administrativa.
+
+### Pendientes
+
+- [ ] Definir el alcance de incorporación de profesionales y estudios.
+- [ ] Validar los permisos de acceso.
+- [ ] Verificar privacidad y seguridad.
+- [ ] Validar el flujo de propuestas.
+- [ ] Validar el flujo de invitaciones.
+- [ ] Validar el proceso de selección.
+- [ ] Completar matching entre clientes y profesionales.
+- [ ] Implementar sugerencias de profesionales.
+- [ ] Definir reglas de publicación.
+- [ ] Revisar experiencia de usuario.
+- [ ] Realizar pruebas de integración.
+- [ ] Ejecutar pruebas funcionales de segunda etapa.
+
+Restricción: no habilitar la segunda etapa hasta estabilizar el MVP con un único prestador.
+
+Referencia:
+https://github.com/Richard-davinci/synaux/blob/main/config/synaux.php
+
+## 13. Funcionalidades · Entregas y mejoras
+
+Estado: Parcial — las entregas versionadas y otros componentes ya están implementados; faltan revisión, aprobaciones y cierre formal.
+
+### Desarrollo existente
+
+- [x] Creación de proyectos desde presupuestos aceptados.
+- [x] Estado del proyecto.
+- [x] Porcentaje de avance.
+- [x] Fechas del proyecto.
+- [x] Notas.
+- [x] Próximos pasos.
+- [x] Historial de actualizaciones.
+
+### Pendientes
+
+- [x] Implementar entregables versionados.
+- [x] Permitir envío de entregables al cliente.
+- [ ] Implementar revisión de entregables por el cliente.
+- [ ] Permitir solicitudes de cambios sobre entregas.
+- [ ] Implementar aprobaciones parciales.
+- [ ] Implementar aprobación final.
+- [ ] Implementar cierre formal de proyectos.
+
+### Funcionalidades a evaluar
+
+- [x] Archivos y documentación por proyecto.
+- [x] Gestión de tareas.
+- [x] Responsables y fechas.
+- [x] Mensajería interna y actualizaciones visibles al cliente.
+- [ ] Notificaciones de eventos.
+- [x] Registro y seguimiento de pagos dentro de la plataforma; no implica integración con una pasarela externa.
+- [x] Señas y anticipos.
+- [ ] Agenda.
+- [ ] Reseñas.
+- [x] Comprobantes de pagos.
+- [ ] Métricas.
+
+No asumir que las integraciones de pago ya están implementadas o aprobadas.
+
+Referencia:
+https://github.com/Richard-davinci/synaux/blob/main/app/Services/SynauxBudgets.php
+
+## 23. Completar operación y contenido del portfolio
+
+Prioridad: Media.
+
+### Desarrollo existente
+
+- [x] Portfolio público.
+- [x] Detalle de proyectos.
+- [x] Editor de trabajos.
+- [x] Imagen de portada.
+- [x] Galería de imágenes.
+- [x] Visibilidad pública y privada.
+
+### Pendientes
+
+- [ ] Cargar proyectos reales de synaux.
+- [ ] Cargar descripciones y contenido definitivo.
+- [ ] Revisar reemplazo de imágenes.
+- [ ] Revisar eliminación de imágenes.
+- [ ] Definir bajas de trabajos.
+- [ ] Verificar privacidad de archivos.
+- [ ] Optimizar imágenes.
+- [ ] Validar estados vacíos.
+- [ ] Revisar responsive.
+
+Criterio de finalización: portfolio administrable, con proyectos reales, imágenes seguras y visualización verificada.
+
+# 4. SPRINT BACKLOG
+
+## 11. Funcionalidades · Profesional, estudio y administración
+
+Estado: Implementación parcial.
+
+### Desarrollo existente
+
+- [x] Gestión de solicitudes.
+- [x] Gestión de presupuestos versionados.
+- [x] Seguimiento de proyectos.
+- [x] Administración de consultas.
+- [x] Editor de portfolio.
+- [x] Portada y galería.
+- [x] Datos del emisor en perfil administrativo.
+- [x] Configuración de servicios.
+- [x] Configuración de preguntas.
+- [x] Configuración de componentes.
+- [x] Configuración de reglas de estimación.
+- [x] Versiones del tarifario.
+- [x] Roles de cliente y administrador.
+- [x] Middleware de protección del panel Gestión.
+
+### Pendientes
+
+- [x] Completar interfaz administrativa de categorías.
+- [x] Implementar administración de usuarios del equipo.
+- [x] Implementar administración de roles y permisos del equipo.
+- [ ] Definir auditoría de operaciones administrativas.
+- [ ] Revisar bajas y desactivación de servicios.
+- [ ] Revisar operaciones del portfolio.
+- [ ] Revisar gestión de imágenes.
+- [x] Probar validaciones administrativas existentes.
+- [ ] Probar estados.
+- [ ] Verificar accesos entre cuentas.
+
+Los perfiles profesionales y las funcionalidades del marketplace pertenecen a la segunda etapa.
+
+## 16. Ejecutar y estabilizar pruebas automatizadas
+
+Prioridad: Alta.
+
+- [x] Comprobar instalación local.
+- [x] Configurar entorno de testing.
+- [x] Garantizar aislamiento de datos reales en el entorno de pruebas.
+- [x] Ejecutar php artisan test. Resultado actual: 215 aprobadas y 16 fallidas (4.570 aserciones).
+- [ ] Ejecutar node --test tests/Frontend/requestPricing.test.mjs. Ese archivo no existe en el checkout actual; la suite vigente se ejecuta con node --test tests/Frontend/*.test.mjs.
+- [x] Registrar resultados.
+- [x] Identificar pruebas fallidas.
+- [ ] Corregir las fallas abiertas. Suite frontend actual: 28 aprobadas y 9 fallidas (37 pruebas).
+- [ ] Incorporar GitHub Actions.
+- [ ] Automatizar pruebas de backend.
+- [ ] Automatizar pruebas de frontend.
+- [ ] Automatizar compilación del frontend.
+
+Criterio de finalización: suite de pruebas exitosa y CI operativo, o impedimentos debidamente documentados. La compilación `npm run build` pasó el 02/12/2026.
+
+Referencia:
+https://github.com/Richard-davinci/synaux/tree/main/tests
+
+## 17. Revisar seeders y seguridad para publicación
+
+Prioridad: Alta.
+
+Hallazgo confirmado: `database/seeders/DatabaseSeeder.php` crea `test@example.com` con una contraseña de factory sin protección por entorno. `.env.example` usa SQLite local y `MAIL_MAILER=log`; no es configuración productiva.
+
+- [ ] Evitar creación de cuentas de demostración en producción.
+- [ ] Revisar DatabaseSeeder.php.
+- [ ] Documentar orden de migraciones.
+- [ ] Documentar orden de seeders.
+- [ ] Inicializar catálogo de servicios.
+- [ ] Inicializar versiones del tarifario.
+- [ ] Revisar configuración de cookies.
+- [ ] Revisar sesiones.
+- [ ] Revisar configuración de correo.
+- [ ] Proteger variables de entorno.
+- [ ] Proteger secretos y credenciales.
+- [ ] Revisar permisos de archivos.
+- [ ] Revisar errores en producción.
+- [ ] Validar accesos por rol.
+- [ ] Ejecutar pruebas con cuentas aisladas.
+
+Criterio de finalización: inicialización segura y reproducible, sin credenciales de prueba activas en producción.
+
+## 18. Completar administración de categorías
+
+Prioridad: Alta.
+
+Hallazgo original desactualizado: la interfaz administrativa de categorías ya existe y cuenta con rutas, persistencia y pruebas.
+
+- [x] Soporte de categorías en backend.
+- [x] Crear listado de categorías.
+- [x] Incorporar opción al menú administrativo.
+- [x] Crear formulario de alta.
+- [x] Crear formulario de edición.
+- [x] Permitir activación.
+- [x] Permitir desactivación.
+- [x] Gestionar categorías relacionadas con servicios.
+- [x] Preservar integridad referencial.
+- [x] Incorporar validaciones.
+- [x] Verificar acceso exclusivo de administradores.
+- [x] Realizar pruebas de administración de categorías.
+
+Criterio de finalización: administración funcional desde la interfaz, persistencia correcta y pruebas aprobadas.
+
+## 19. Implementar administración de usuarios y permisos
+
+Prioridad: Alta.
+
+### Desarrollo existente
+
+- [x] Registro público de clientes.
+- [x] Creación de usuarios sin privilegios administrativos.
+- [x] Comando synaux:admin para promoción administrativa.
+
+### Pendientes
+
+- [x] Crear listado de usuarios del equipo.
+- [x] Incorporar búsqueda de usuarios del equipo.
+- [ ] Crear vista de detalle.
+- [x] Mostrar datos asociados en el directorio del equipo.
+- [x] Definir operaciones administrativas permitidas para miembros del equipo.
+- [ ] Implementar edición de usuarios.
+- [x] Implementar baja/desactivación de miembros del equipo.
+- [ ] Evaluar eliminación de usuarios según integridad de datos.
+- [x] Proteger operaciones mediante autorización del servidor.
+- [x] Evitar autoasignación de permisos administrativos.
+- [x] Incorporar pruebas de autorización.
+- [x] Verificar aislamiento entre cuentas.
+- [x] Validar formularios administrativos existentes.
+
+Criterio de finalización: gestión administrativa segura desde la interfaz, sin exposición de datos de otros usuarios.
+
+## 20. Configurar correos y avisos de eventos
+
+Prioridad: Media.
+
+### Desarrollo existente
+
+- [x] Persistencia de consultas del formulario de contacto.
+- [x] Recuperación de contraseña mediante Laravel.
+
+### Pendientes
+
+- [ ] Configurar SMTP o transporte de correo.
+- [ ] Proteger credenciales.
+- [ ] Verificar envío de recuperación de contraseña.
+- [ ] Definir aviso de solicitud recibida.
+- [ ] Definir aviso de presupuesto enviado.
+- [ ] Definir aviso de aceptación o rechazo.
+- [ ] Evaluar avisos de avances del proyecto.
+- [ ] Revisar privacidad de notificaciones.
+- [ ] Evaluar colas.
+- [ ] Configurar reintentos si corresponde.
+- [ ] Gestionar errores de envío.
+- [ ] Realizar pruebas de correos.
+
+Criterio de finalización: envío de correos verificado en un entorno real o de pruebas documentado.
+
+## 21. QA integral del MVP y responsive
+
+Prioridad: Alta.
+
+### Recorrido principal
+
+Visitante → Estimación o solicitud → Registro o login → Envío de solicitud → Presupuesto formal → Aceptación o rechazo → Proyecto → Seguimiento.
+
+### Checklist de validación
+
+- [ ] Probar navegación pública.
+- [ ] Probar registro.
+- [ ] Probar inicio de sesión.
+- [ ] Probar recuperación de contraseña.
+- [ ] Probar estimador.
+- [ ] Probar solicitud directa.
+- [ ] Probar solicitud desde estimación.
+- [ ] Probar servicios adicionales.
+- [ ] Probar cantidades.
+- [ ] Probar borradores.
+- [ ] Probar envío de solicitud.
+- [ ] Probar recepción administrativa.
+- [ ] Probar creación de presupuesto.
+- [ ] Probar edición y versionado.
+- [ ] Probar envío de presupuesto.
+- [ ] Probar generación de PDF.
+- [ ] Probar aceptación.
+- [ ] Probar rechazo.
+- [ ] Probar creación automática del proyecto.
+- [ ] Probar actualización de avances.
+- [ ] Probar historial.
+- [ ] Verificar conservación de versiones.
+- [x] Verificar aislamiento entre cuentas.
+- [ ] Verificar permisos.
+- [ ] Probar doble envío.
+- [ ] Probar presupuestos vencidos.
+- [ ] Validar campos obligatorios.
+- [ ] Validar mensajes de error.
+- [ ] Revisar dispositivos móviles.
+- [ ] Revisar tablets.
+- [ ] Revisar escritorio.
+- [ ] Verificar navegación mediante teclado.
+- [ ] Verificar contraste.
+- [ ] Verificar accesibilidad de formularios.
+- [ ] Registrar evidencias.
+- [ ] Corregir problemas detectados.
+
+Criterio de finalización: recorrido completo validado, evidencias disponibles y checklist de aceptación aprobado.
+
+## 22. Documentar instalación y preparar despliegue
+
+Prioridad: Media.
+
+Hallazgo: el README registrado corresponde todavía al predeterminado de Laravel. No existe despliegue verificado en la auditoría.
+
+- [ ] Crear README específico de synaux.
+- [ ] Documentar descripción del proyecto.
+- [ ] Documentar stack tecnológico.
+- [ ] Documentar arquitectura.
+- [ ] Documentar requisitos de instalación.
+- [ ] Documentar comandos.
+- [ ] Actualizar .env.example.
+- [ ] Documentar migraciones.
+- [ ] Documentar seeders.
+- [ ] Documentar creación segura de administrador.
+- [ ] Documentar roles y permisos.
+- [ ] Definir hosting.
+- [ ] Definir base de datos de producción.
+- [ ] Definir estrategia de backups.
+- [ ] Configurar logs.
+- [ ] Definir estrategia de despliegue.
+- [x] Ejecutar npm run build. Compilación correcta; Vite informa un chunk mayor a 500 kB.
+- [ ] Validar migraciones.
+- [ ] Preparar entorno de staging.
+- [ ] Ejecutar smoke test.
+- [ ] Verificar funcionamiento del despliegue.
+
+Criterio de finalización: instalación reproducible por otra persona y estrategia de despliegue documentada.
+
+## 24. Estimador: tipo de cliente, moneda e IVA
+
+Estado: Implementado en código; estabilización de pruebas pendiente.
+
+- [x] Exigir Particular, PyME o Empresa en la estimación confirmada y en la nueva solicitud.
+- [x] Permitir alternar la visualización entre pesos y dólares debajo del tipo de cliente.
+- [x] Actualizar los importes de Particular, PyME y Empresa con la moneda elegida.
+- [x] Incluir selector Con IVA / Sin IVA y alícuota editable en el formulario de estimación.
+- [x] Reflejar moneda e IVA en las vistas previas y en el presupuesto formal según corresponda.
+- [ ] Corregir las fallas actuales de pruebas PHP y frontend relacionadas con contratos y presentación del estimador.
+- [ ] Verificar visualmente /estimador y /solicitudes/nueva en escritorio y móvil.
+
+## 25. Presentación compartida de presupuestos, solicitudes y estimaciones
+
+Estado: Implementado; regresiones automatizadas y QA integral pendientes.
+
+- [x] Compartir el componente de documento entre el detalle del presupuesto y las vistas relacionadas.
+- [x] Presentar detalle de solicitud y estimación con una estructura coherente con el presupuesto.
+- [x] Mantener la hoja pública del presupuesto en una variante compacta.
+- [x] Compartir la presentación del PDF formal con la hoja web.
+- [ ] Mantener verdes las pruebas automatizadas de estas vistas; hoy hay aserciones frontend fallidas.
+
+## 26. Sitio público: servicio, Nosotros, Contacto y portfolio
+
+Estado: Implementado en código; revisión visual general pendiente.
+
+- [x] Usar breadcrumb en el detalle del servicio y quitar el botón Volver al catálogo.
+- [x] Evitar duplicar la descripción breve y completa del servicio.
+- [x] Organizar prestaciones, precio y condiciones en columnas adaptables; condiciones a todo el ancho cuando corresponde.
+- [x] Añadir información sobre Nosotros y cómo trabaja synaux.
+- [x] Mostrar en Contacto correo, teléfono y domicilio disponibles en Datos de la organización.
+- [x] Ajustar la galería para que la imagen completa entre en el contenedor.
+- [x] Quitar el botón Hablemos de tu proyecto del detalle del portfolio y agregar breadcrumb al proyecto.
+- [x] Agregar el símbolo de synaux como favicon.
+- [ ] Verificar integralmente estados vacíos, accesibilidad y responsive.
+
+## 27. Gestión de proyectos, entregas y equipo
+
+Estado: Implementación parcial avanzada; aprobación/cierre de entregas pendientes.
+
+- [x] Incorporar miembros y responsables por proyecto.
+- [x] Asignar tareas individuales y permitir filtros por responsable y estado.
+- [x] Incorporar prioridad y fecha límite opcional en las tareas.
+- [x] Registrar notas internas y actualizaciones visibles al cliente.
+- [x] Crear entregas versionadas con archivos privados y presentación al cliente.
+- [ ] Permitir al cliente revisar entregas y solicitar correcciones.
+- [ ] Implementar aprobación parcial, aprobación final y cierre formal del proyecto.
+- [ ] Verificar visualmente todas las vistas y permisos del ciclo completo.
+
+## 28. Administración y ajustes de interfaz
+
+Estado: Parcial.
+
+- [x] Agregar restablecimiento de contraseña por ícono en Acciones del directorio del equipo.
+- [x] Alinear a la derecha los botones de las tablas administrativas.
+- [x] Ocultar temporalmente el acceso del menú a Referencias tarifarias; la ruta administrativa permanece disponible con permisos.
+- [ ] Ajustar el paso deshabilitado del asistente al color azul con texto blanco solicitado; hoy la regla del componente lo muestra gris claro.
+- [ ] Revisar nuevamente el color de los pasos en estimador, solicitud y presupuesto después del ajuste.
+
+# 5. EN PROCESO
+
+## 8. Arquitectura y diseño de pantallas
+
+Estado: Pantallas principales implementadas; validación de navegación, responsive y accesibilidad sigue pendiente.
+
+### Pantallas existentes en código
+
+- [x] Landing page.
+- [x] Catálogo de servicios.
+- [x] Detalle de servicios.
+- [x] Contacto.
+- [x] Autenticación.
+- [x] Estimador.
+- [x] Solicitudes.
+- [x] Panel del cliente.
+- [x] Panel de Gestión.
+- [x] Presupuestos.
+- [x] Seguimiento de proyectos.
+- [x] Portfolio.
+- [x] Tipografías de synaux.
+- [x] Logo y estilos visuales.
+
+### Pendientes
+
+- [ ] Validar navegación completa.
+- [ ] Verificar estados de error.
+- [ ] Verificar estados vacíos.
+- [ ] Revisar responsive móvil.
+- [ ] Revisar responsive tablet.
+- [ ] Revisar responsive escritorio.
+- [ ] Revisar accesibilidad.
+- [ ] Revisar foco y navegación por teclado.
+- [ ] Revisar contraste.
+- [ ] Ajustar inconsistencias visuales.
+- [ ] Documentar flujos reales.
+- [ ] Documentar permisos por rol.
+
+No rehacer pantallas existentes innecesariamente.
+
+## 9. Funcionalidades · Sitio público y acceso
+
+Estado: Implementado en código; pruebas E2E, accesibilidad y responsive integral pendientes.
+
+### Desarrollo existente
+
+- [x] Landing page.
+- [x] Catálogo dinámico.
+- [x] Once servicios iniciales mediante seeders.
+- [x] Búsqueda de servicios.
+- [x] Filtros de servicios.
+- [x] Detalle de servicios.
+- [x] Precios orientativos cuando corresponda.
+- [x] Portfolio.
+- [x] Nosotros.
+- [x] Contacto.
+- [x] Persistencia de consultas en base de datos.
+- [x] Presupuestador con preguntas.
+- [x] Cálculo de estimaciones en servidor.
+- [x] Integración de estimaciones con solicitudes.
+- [x] Registro de clientes.
+- [x] Login.
+- [x] Logout.
+- [x] Recuperación de contraseña.
+- [x] Conservación de estimaciones mediante sesión.
+- [x] Continuación de solicitudes después del inicio de sesión.
+
+### Pendientes
+
+- [ ] Ejecutar pruebas E2E.
+- [x] Validar formularios administrativos existentes.
+- [ ] Revisar accesibilidad.
+- [ ] Revisar responsive.
+- [ ] Verificar recuperación de contraseña por correo.
+
+El registro público de profesionales y estudios queda reservado para la segunda etapa.
+
+## 10. Funcionalidades · Área del cliente
+
+Estado: Flujo principal implementado en código; validación E2E integral pendiente y hay fallas automatizadas abiertas.
+
+### Desarrollo existente
+
+- [x] Panel del cliente.
+- [x] Perfil.
+- [x] Edición de datos de contacto.
+- [x] Historial de estimaciones.
+- [x] Baja lógica de estimaciones propias.
+- [x] Conservación de solicitudes vinculadas.
+- [x] Solicitud directa.
+- [x] Solicitud basada en estimación.
+- [x] Servicios adicionales.
+- [x] Gestión de cantidades.
+- [x] Borradores.
+- [x] Presupuestos formales.
+- [x] Ítems de presupuestos.
+- [x] Versionado de presupuestos.
+- [x] Inmutabilidad de versiones enviadas.
+- [x] Historial de presupuestos.
+- [x] Generación de PDF.
+- [x] Aceptación de presupuesto.
+- [x] Rechazo de presupuesto.
+- [x] Creación de proyecto al aceptar presupuesto.
+- [x] Consulta de proyectos.
+- [x] Estado del proyecto.
+- [x] Porcentaje de avance.
+- [x] Historial de avances.
+
+### Pendientes
+
+- [ ] Validar recorrido E2E en navegador.
+- [ ] Probar casos de error.
+- [ ] Probar doble envío.
+- [ ] Configurar avisos al cliente.
+- [ ] Configurar avisos de presupuestos.
+- [ ] Evaluar avisos de avances.
+- [ ] Revisar responsive.
+- [ ] Revisar accesibilidad.
+
+## 14. Desarrollo funcional
+
+Estado: Desarrollo activo.
+
+### Desarrollo existente
+
+- [x] Base del DER.
+- [x] Migraciones.
+- [x] Catálogo de servicios.
+- [x] Seeders.
+- [x] Motor de tarifas.
+- [x] Autenticación.
+- [x] Sesiones.
+- [x] Recuperación de contraseña.
+- [x] Perfil de usuario.
+- [x] Control administrativo.
+- [x] Sitio público.
+- [x] Catálogo dinámico.
+- [x] Estimador.
+- [x] Solicitudes.
+- [x] Servicios adicionales.
+- [x] Presupuestos versionados.
+- [x] Aprobación de presupuestos.
+- [x] Rechazo de presupuestos.
+- [x] PDF de presupuestos.
+- [x] Creación de proyectos.
+- [x] Seguimiento de proyectos.
+- [x] Panel del cliente.
+- [x] Panel de Gestión.
+- [x] Portfolio editable.
+- [x] Pruebas de backend incorporadas.
+- [x] Pruebas de frontend incorporadas.
+
+### Pendientes generales
+
+- [x] Ejecutar pruebas automatizadas; el resultado actual incluye fallas abiertas.
+- [ ] Ejecutar pruebas E2E.
+- [ ] Corregir fallas.
+- [ ] Revisar seeders.
+- [ ] Revisar seguridad.
+- [x] Completar administración de categorías.
+- [x] Completar administración de usuarios del equipo.
+- [ ] Completar operaciones administrativas.
+- [ ] Configurar correos.
+- [ ] Configurar notificaciones.
+- [ ] Revisar responsive.
+- [ ] Revisar accesibilidad.
+- [ ] Documentar instalación.
+- [ ] Documentar entorno.
+- [ ] Documentar seeders.
+- [ ] Documentar permisos.
+- [ ] Configurar CI.
+- [ ] Preparar despliegue.
+- [ ] Verificar puesta en producción.
+
+Los cambios locales no subidos al repositorio no fueron incluidos en la última auditoría.
+
+# 6. FINALIZADO
+
+## 1. Organizar Trello
+
+- [x] Organizar Trello.
+
+## 2. Investigación inicial
+
+- [x] Investigación inicial.
+
+## 3. Cerrar investigación TP1
+
+- [x] Cerrar investigación TP1.
+
+## 4. Exploración visual y bocetos
+
+- [x] Exploración visual y bocetos.
+
+## 5. Desarrollo de la marca
+
+- [x] Desarrollo de la marca.
+
+## 6. Variantes y cierre de identidad
+
+- [x] Variantes y cierre de identidad.
+
+## 7. Presentación TP1
+
+- [x] Presentación TP1.
+
+## 15. Maqueta navegable de pantallas
+
+### Alcance de la maqueta
+
+- [x] Landing page.
+- [x] Catálogo.
+- [x] Servicios.
+- [x] Portfolio.
+- [x] Nosotros.
+- [x] Contacto.
+- [x] Registro.
+- [x] Perfiles.
+- [x] Estimador.
+- [x] Solicitudes.
+- [x] Presupuestos.
+- [x] Proyectos.
+- [x] Entregas.
+- [x] Ajustes.
+- [x] Aprobaciones.
+- [x] Cierre de proyectos.
+- [x] Área del cliente.
+- [x] Área profesional.
+- [x] Área de estudios.
+- [x] Administración.
+- [x] Directorio.
+- [x] Oportunidades.
+- [x] Propuestas.
+- [x] Invitaciones.
+
+Importante: corresponde a una maqueta de pantallas y navegación. No implica autenticación funcional, persistencia de datos ni implementación completa de las funcionalidades representadas.
+
+# 7. ENLACES DE TRABAJOS
+
+## Investigación
+
+Documentación de investigación, análisis de competencia y modelo de negocio.
+
+https://drive.google.com/file/d/1wI5XHRgs0XprQdBpSWtcaw0VWBpOgOu-/view?usp=drive_link
+
+## Identidad
+
+Documentación y recursos de identidad visual de synaux.
+
+https://drive.google.com/file/d/12G6SISzJ-_p4mg8e7c13aNIG7gWaB4nn/view?usp=drive_link
+
+## Presentación · Investigación de synaux
+
+Estado: Finalizado.
+
+https://trello.com/c/5L2nc68k
+
+# 8. INSTRUCCIONES PARA ACTUALIZAR EL PROYECTO
+
+A partir de este tablero:
+
+1. Revisar el estado actual del repositorio de GitHub.
+2. Comparar cada funcionalidad registrada con el código existente.
+3. Identificar funcionalidades nuevas que todavía no estén registradas.
+4. Detectar tareas desactualizadas.
+5. Diferenciar funcionalidades diseñadas, implementadas y verificadas.
+6. Actualizar los checklists según evidencia.
+7. Detectar tareas duplicadas.
+8. Identificar dependencias entre funcionalidades.
+9. Establecer prioridades.
+10. Mantener la separación entre el MVP y la segunda etapa.
+11. No eliminar funcionalidades existentes sin justificación.
+12. No marcar tareas como finalizadas sin comprobar su criterio de aceptación.
+13. Mantener la numeración de las tarjetas.
+14. Proponer nuevas tarjetas a partir del número 24.
+15. Identificar las tareas necesarias para completar el TP3 de Pretesis.
+16. Presentar primero un diagnóstico y después una propuesta de actualización.
+
+No modificar automáticamente el alcance del proyecto ni eliminar tareas existentes sin autorización.
+
+## Registro de esta actualización — 02/12/2026
+
+La revisión se realizó sobre el checkout local del repositorio, commit de código `c895a8a`. La compilación `npm run build` pasó. Las pruebas registraron 215 aprobadas y 16 fallidas en PHP, y 28 aprobadas y 9 fallidas en frontend. Trello y GitHub no se actualizaron; la fuente de la auditoría fue el repositorio local. Los números originales del tablero se conservan como instantánea histórica y no como conteo vigente.
