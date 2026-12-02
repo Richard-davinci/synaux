@@ -18,6 +18,7 @@ const emit = defineEmits(['update:modelValue']);
 // Usa el identificador de categoría cuando está disponible y conserva los datos de ejemplos antiguos.
 const categoryKey = item => item.service_category_id ?? item.category;
 const selected = computed(() => props.services.find(item => item[props.valueKey] == props.modelValue));
+const serviceDescription = computed(() => String(selected.value?.summary || selected.value?.description || '').trim());
 const categories = computed(() => [...new Map(props.services.map(item => [
     categoryKey(item), {value: categoryKey(item), label: item.category},
 ])).values()]);
@@ -77,9 +78,7 @@ function invalidSelection() {
                    tabindex="-1" type="text"
                    @invalid.prevent="invalidSelection">
         </div>
-        <p v-if="category">{{ available.length }}
-            {{ available.length === 1 ? 'servicio disponible' : 'servicios disponibles' }} · Podés
-            buscar por nombre.</p>
+        <p v-if="serviceDescription" class="service-picker-summary">{{ serviceDescription }}</p>
     </div>
 </template>
 <style scoped>
@@ -120,11 +119,13 @@ function invalidSelection() {
     font-weight: 600;
 }
 
-.service-picker > p {
+.service-picker-summary {
     grid-column: 1 / -1;
     margin: 0;
     font-size: .85rem;
-    color: #446075;
+    line-height: 1.5;
+    color: #35536b;
+    overflow-wrap: anywhere;
 }
 
 @media (max-width: 600px) {

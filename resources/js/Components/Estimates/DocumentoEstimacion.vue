@@ -271,7 +271,7 @@ const estadosDocumento = computed(() => {
 .documento-insignias :deep(.status) {
     white-space: normal;
     max-width: 100%;
-    border: 0;
-    box-shadow: none;
+    border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+    box-shadow: 0 1px 3px #153b641a;
 }
 </style>

@@ -256,6 +256,9 @@ function save(publish) {
                             <div v-if="form.estimate_id && selectedService" class="request-saved-service">
                                 <small>Servicio de tu estimación</small>
                                 <strong>{{ selectedService.name }}</strong>
+                                <p v-if="selectedService.summary || selectedService.description">
+                                    {{ selectedService.summary || selectedService.description }}
+                                </p>
                             </div>
                             <ServicePicker v-else v-model="form.service_id" :disabled="!!form.estimate_id"
                                            :error="form.errors.service_id" :services="data.services"/>
@@ -496,6 +499,12 @@ function save(publish) {
 
 .request-saved-service small {
     color: #446075;
+}
+
+.request-saved-service p {
+    margin: 2px 0 0;
+    color: #35536b;
+    line-height: 1.5;
 }
 
 .request-answers dl {
