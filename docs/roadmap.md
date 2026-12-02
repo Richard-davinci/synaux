@@ -2,6 +2,12 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Bordes y elevación de las tarjetas de cliente — 02/12/2026
+
+Se quitaron los bordes de las tarjetas internas de Particular, PyME y Empresa. La opción seleccionada usa `elevation-8`
+de Vuetify junto con el fondo turquesa. Compilación Vite correcta; revisión visual pendiente para el usuario.
+Documentación técnica actualizada. Commit de implementación `6a5691a`.
+
 ## Elevación del segmento seleccionado — 02/12/2026
 
 La tarjeta activa de Particular, PyME o Empresa se eleva 2 px y suma una sombra sutil con transición breve, para hacer
