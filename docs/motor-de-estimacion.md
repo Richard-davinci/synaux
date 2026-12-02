@@ -44,6 +44,11 @@ preferencias globales y las secciones que dependen del servicio.
 formulario dibuja las tarjetas aparte, el listado omite la pregunta solo de su presentación. Las tarjetas leen las
 preferencias de IVA desde sus props y aplican la misma alícuota que el documento.
 
+En las solicitudes públicas, cada rótulo de pregunta reserva dos líneas mínimas y comparte peso tipográfico. Los
+adicionales presentan por separado estado de cotización, edición y eliminación. **Aplicar** valida servicio y respuestas
+obligatorias; **Quitar** confirma mediante SweetAlert el nombre del servicio. El botón **Limpiar** también confirma con
+SweetAlert y, desde una solicitud, vuelve a `/solicitudes/nueva`.
+
 ## Preguntas, condiciones y reglas
 
 `estimator_questions` pertenece a un servicio o es general. `category` guarda el título opcional de la sección visual;

@@ -2,6 +2,14 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Solicitud pública: preguntas y adicionales — 02/12/2026
+
+Se unificaron tipografía y altura mínima de dos líneas para los rótulos de preguntas; «Elegí los servicios» y
+«Servicios adicionales» comparten acento turquesa. El adicional separa precio/estado de las acciones, destaca
+«Agregar servicio», confirma «Quitar» con el nombre y valida campos obligatorios antes de aplicar. «Limpiar» usa
+SweetAlert y vuelve a la solicitud nueva. Compilación Vite y sintaxis PHP correctas; revisión visual pendiente para el
+usuario. Guía funcional y documentación técnica actualizadas. Commit de implementación `cb03ae3`.
+
 ## Elevación pareja para las tarjetas de cliente — 02/12/2026
 
 Las tres tarjetas de Particular, PyME y Empresa usan `elevation-4`; el fondo turquesa y el tilde siguen marcando la

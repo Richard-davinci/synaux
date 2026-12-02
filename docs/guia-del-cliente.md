@@ -51,6 +51,10 @@ una cotización CCL. También podés elegir **Con IVA** o **Sin IVA** y editar l
 controles actualizan los precios de las tarjetas, los adicionales y el resumen en vivo. El presupuesto formal confirma
 la tasa aplicable.
 
+En cada servicio adicional, completá sus respuestas obligatorias antes de **Aplicar**. **Editar** vuelve a abrir sus
+datos; **Quitar** pide confirmación y muestra el nombre del servicio. **Limpiar** descarta la preparación después de
+confirmarlo y vuelve al primer paso de la solicitud.
+
 Al preparar un presupuesto, Gestión elige **Con IVA** o **Sin IVA** desde el primer paso. Los presupuestos nuevos
 comienzan con IVA del 21 %, cuya tasa se puede editar; la elección y la tasa se reflejan en el subtotal, el IVA y el
 total del presupuesto formal y su documento.
