@@ -2,6 +2,10 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Secciones para las preguntas del servicio — 02/12/2026
+
+Se agregó `estimator_questions.category`, editable como **Sección del formulario** en Administración. Las listas administrativas y el formulario público agrupan preguntas con el mismo título, conservan su orden y muestran las no clasificadas aparte. La migración asignó categorías a las preguntas actuales de Landing y Tienda Online: alcance/revisiones e identidad visual; plataforma/catálogo, pagos/integraciones y diseño/marca. Los seeders conservan las secciones en las instalaciones nuevas. Migración aplicada a SQLite local y datos verificados; compilación Vite y sintaxis PHP correctas. Validación visual pendiente. Commit `15ccb01`.
+
 ## Ajustes de panel y acciones pendientes — 02/12/2026
 
 El panel lateral de Gestión, incluida Administración, usa 270 px; se unificó la cabecera de las tablas del panel y se quitó «Revisar etapa 2» de Configuración de referencia. Compilación Vite correcta. Verificación visual pendiente para el usuario. La lista de revisión de Gestión quedó actualizada. Commit de código `b391851`.

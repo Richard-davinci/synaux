@@ -41,7 +41,9 @@ preferencias de IVA desde sus props y aplican la misma alícuota que el document
 
 ## Preguntas, condiciones y reglas
 
-`estimator_questions` pertenece a un servicio o es general. `estimator_options` conserva opciones e identidad.
+`estimator_questions` pertenece a un servicio o es general. `category` guarda el título opcional de la sección visual;
+no modifica orden, visibilidad, reglas ni cálculo. Preguntas con el mismo título se agrupan en Administración y en el
+formulario público; las no clasificadas permanecen bajo «Sin sección» en Administración. `estimator_options` conserva opciones e identidad.
 `estimation_rules` asocia una opción a un concepto local y una cantidad. Una respuesta puede activar múltiples
 conceptos; una selección múltiple no duplica IDs repetidos.
 
@@ -60,8 +62,9 @@ motor aparte.
 | Acumulativo  | Suma de cantidades ingresadas, o defecto, más unidades de reglas.                      |
 | Por cantidad | Suma de cantidades ingresadas; si no hay, unidades de reglas; si tampoco hay, defecto. |
 
-Los valores numéricos válidos son mayores que cero y hasta 10000. Un opcional no elegido no agrega líneas. Un
-seleccionado sin precio conserva una línea pendiente: no es gratuito. Cero explícito es un precio válido.
+Las cantidades vinculadas a un concepto aceptan de 0 a 10000; cero no agrega unidades. Otras respuestas numéricas
+aceptan de 1 a 10000. Un opcional no elegido no agrega líneas. Un seleccionado sin precio conserva una línea pendiente:
+no es gratuito. Cero explícito es un precio válido.
 `EconomiaEstimada` suma solo importes conocidos y no presenta el subtotal parcial como total definitivo.
 
 ## Compartidos — etapa 6.2

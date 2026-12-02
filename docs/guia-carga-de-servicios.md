@@ -97,8 +97,10 @@ cantidad inicial si está incluido por defecto. La tabla presenta por separado i
 vinculaciones y acciones; oculta descripciones que repiten el nombre y muestra solo los conteos de uso mayores que cero.
 Reutilizar concepto copia un específico independiente, sin compartir precios ni reglas.
 
-En Preguntas, cada respuesta puede seleccionar cero, uno o varios conceptos con chips removibles. Hay selección única,
-múltiple, Sí/No, cantidad y texto libre. Sí/No crea dos opciones estables; no convierte preguntas anteriores. Cantidad
+En Preguntas, cada respuesta puede seleccionar cero, uno o varios conceptos con chips removibles. La **Sección del
+formulario** agrupa preguntas relacionadas tanto en Administración como en la pantalla pública; repetí el mismo nombre
+para mantenerlas juntas y dejá el campo vacío para no asignar sección. Hay selección única, múltiple, Sí/No, cantidad y
+texto libre. Sí/No crea dos opciones estables; no convierte preguntas anteriores. Cantidad
 puede vincular un concepto propio y admite entre 0 y 10000; el cero indica que no se necesitan unidades adicionales.
 Las preguntas numéricas sin vínculo mantienen un mínimo de 1. Texto libre registra información sin activar reglas
 económicas.
