@@ -1,6 +1,10 @@
 # Roadmap de synaux
 
 Actualizado: 2 de diciembre de 2026.
+## Confirmación de baja de equipo — 02/12/2026
+
+El botón Eliminar del listado usa SweetAlert2 con identificación de la cuenta, explicación de la baja irreversible y manejo de bloqueos del servidor. La compilación Vite pasó; las pruebas visuales quedan pendientes para el usuario. Commit `27175d2`.
+
 ## Revisión de Administración — 02/12/2026
 
 Implementados los ajustes acordados para catálogo, simulador, configuración de servicios, categorías, cotización CCL,
