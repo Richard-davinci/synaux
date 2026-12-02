@@ -381,6 +381,14 @@ px de separación (16 px en celular). El formulario del cliente dispone sus camp
 el CCL disponible; no calcula adicionales ni sustituye al motor. El simulador administrativo mantiene su vista técnica y
 menú habitual. No se modifican el motor, los snapshots ni las versiones emitidas.
 
+La selección usa tonos de la paleta institucional: turquesa para el fondo y el tilde, con mayor contraste en el estado
+activo. Las preferencias muestran solo Pesos/Dólares y Con IVA/Sin IVA; los nombres de grupo se conservan como etiquetas
+accesibles.
+
+El documento presenta el nombre de cada servicio junto a su importe, sin repetir «Precio base» ni «Subtotal conocido»
+en cada fila. El estado parcial se expresa en el resumen general. Los chips de estado tienen fondos tintados sin borde ni
+sombra para reducir ruido visual.
+
 En Gestión, `EditorPresupuesto.vue` actualiza el documento con los importes ingresados y conserva subtotal, IVA y plan
 de pago. `VistaPreviaPresupuesto.vue` usa ese resultado para el resumen móvil y mantiene la confirmación del envío o la
 emisión. El guardado usa las mismas rutas de Laravel y las mismas reglas de validación, persistencia e historial.

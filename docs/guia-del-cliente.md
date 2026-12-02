@@ -1,6 +1,6 @@
 # Guía del cliente
 
-Actualizado: 1 de diciembre de 2026.
+Actualizado: 2 de diciembre de 2026.
 
 ## Catálogo y estimación — implementado
 
@@ -8,8 +8,9 @@ Las pestañas del navegador muestran el símbolo de synaux.
 
 1. Abrí `/plataforma`, filtrá servicios y consultá su ficha en `/servicios/{slug}`.
 2. Revisá prestaciones incluidas, exclusiones y condiciones. En la estimación, elegí Particular, PyME o Empresa y,
-   justo debajo de esas opciones, la moneda de visualización en pesos o dólares. Los precios de las tres tarjetas y el
-   documento de estimación se actualizan juntos.
+   justo debajo de esas opciones, la moneda de visualización (Pesos o Dólares) y si los importes incluyen IVA. Los
+   precios de las tres tarjetas y el documento de estimación se actualizan juntos; los controles muestran solo las
+   opciones, sin repetir sus títulos.
 3. Iniciá la estimación. En Servicios, respondé las preguntas activas. Las condicionales aparecen cuando corresponde;
    cambiar una respuesta elimina el impacto de las preguntas ocultas. Elegí obligatoriamente Particular, PyME o Empresa
    antes de continuar.
@@ -22,7 +23,8 @@ paso.
    con sus preguntas; heredan el tipo de cliente principal.
    **Aplicar** cierra el adicional desplegado y conserva sus valores; **Cancelar** quita ese servicio de la solicitud.
 5. La previsualización se actualiza consultando al servidor. Si faltan respuestas o precios muestra pendientes y, cuando
-   existe, subtotal conocido parcial. Un faltante no significa un adicional gratis.
+   existe, subtotal conocido parcial. En el detalle se muestra el importe por servicio sin repetir ese rótulo; el
+   subtotal conocido se identifica en el resumen general. Un faltante no significa un adicional gratis.
 6. Continuá a Proyecto y completá título, descripción, habilidades, presupuesto orientativo y plazo deseado cuando
    corresponda.
 7. En Confirmar y enviar, revisá nombre, correo y demás datos de contacto, incluido CUIT cuando se requiera en el

@@ -2,6 +2,14 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Preferencias y detalle de la estimación — 02/12/2026
+
+Los controles de moneda muestran solo Pesos/Dólares y los de IVA Con IVA/Sin IVA. Se reforzó con el turquesa de marca
+el fondo y el tilde de la opción de cliente seleccionada. Los estados de la estimación usan chips planos. El documento
+destaca el encabezado de la tabla y muestra cada servicio con su importe, dejando «Subtotal conocido» en el resumen
+general. Compilación Vite correcta; revisión visual pendiente para el usuario. Documentación funcional y técnica
+actualizada. Commit de implementación `b8cfa57`.
+
 ## Contraste y jerarquía del documento — 02/12/2026
 
 Cliente y Proveedor tienen encabezados turquesa con texto blanco, contenido más oscuro y sombras más visibles. La
