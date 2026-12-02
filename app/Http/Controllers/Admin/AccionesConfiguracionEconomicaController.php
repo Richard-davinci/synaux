@@ -141,4 +141,21 @@ final class AccionesConfiguracionEconomicaController extends Controller
         }
         return back()->with('notice', $accion === 'desactivar' ? 'Regla desactivada.' : 'Regla eliminada definitivamente.');
     }
+
+    // Los adicionales locales se pueden activar o desactivar sin borrar sus dependencias ni el historial.
+    public function componente(Request $request, int $service, int $component)
+    {
+        abort_unless($request->user()->puedeAdministrarSynaux(), 403);
+        $accion = $request->validate(['accion' => ['required', Rule::in(['activar', 'desactivar'])]])['accion'];
+
+        DB::transaction(function () use ($service, $component, $accion) {
+            DB::table('services')->where('id', $service)->lockForUpdate()->firstOrFail();
+            $concepto = DB::table('service_components')->where('id', $component)
+                ->where('service_id', $service)->lockForUpdate()->firstOrFail();
+            abort_if($concepto->shared_component_id, 422, 'Los adicionales compartidos se administran desde el catálogo central.');
+            DB::table('service_components')->where('id', $concepto->id)->update(['active' => $accion === 'activar']);
+        }, 3);
+
+        return back()->with('notice', $accion === 'activar' ? 'Adicional activado nuevamente.' : 'Adicional desactivado.');
+    }
 }

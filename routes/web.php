@@ -185,6 +185,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/servicios/{service}/reglas-combinadas', [ReglaCombinadaController::class, 'save'])->whereNumber('service')->middleware('throttle:60,1');
         Route::post('/admin/servicios/{service}/preguntas/{question}/accion', [AccionesConfiguracionEconomicaController::class, 'pregunta'])
             ->whereNumber(['service', 'question'])->middleware('throttle:30,1');
+        Route::post('/admin/servicios/{service}/componentes/{component}/accion', [AccionesConfiguracionEconomicaController::class, 'componente'])
+            ->whereNumber(['service', 'component'])->middleware('throttle:30,1');
         Route::post('/admin/servicios/{service}/reglas/{tipo}/{id}/accion', [AccionesConfiguracionEconomicaController::class, 'regla'])
             ->whereNumber(['service', 'id'])->whereIn('tipo', ['simple', 'combinada'])->middleware('throttle:30,1');
         Route::post('/admin/servicios/{service}/simular', [SimuladorEstimacionesController::class, 'preview'])

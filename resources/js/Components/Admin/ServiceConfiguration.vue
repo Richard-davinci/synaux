@@ -393,6 +393,7 @@ const panelPrecios = ref(false);
 const formularioPrecios = useForm({precios: {segmentos: [], conceptos: []}});
 const panelCompartidos = ref(false);
 const preguntaVistaPrevia = ref(null);
+const conceptoVistaPrevia = ref(null);
 const formularioVinculo = useForm({shared_component_id: ''});
 const vinculosOcupados = ref(false);
 const eliminacion = useForm({service_id: props.service.id});
@@ -422,7 +423,8 @@ function operarConfiguracion(tipo, id, accion, nombre = '') {
     }
     const ruta = tipo === 'pregunta'
         ? `/admin/servicios/${props.service.id}/preguntas/${id}/accion`
-        : `/admin/servicios/${props.service.id}/reglas/${tipo}/${id}/accion`;
+        : tipo === 'componente' ? `/admin/servicios/${props.service.id}/componentes/${id}/accion`
+            : `/admin/servicios/${props.service.id}/reglas/${tipo}/${id}/accion`;
     const ejecutar = () => new Promise(resolve => router.post(ruta, {accion}, {
         preserveScroll: true,
         onSuccess: () => resolve(true),
@@ -431,16 +433,22 @@ function operarConfiguracion(tipo, id, accion, nombre = '') {
     }));
     const mensaje = accion === 'eliminar' ? `Eliminar ${nombre} definitivamente` : `${accion} ${nombre}`;
     const pregunta = tipo === 'pregunta' ? props.administration.questions.find(item => Number(item.id) === Number(id)) : null;
-    confirmarAccionConfiguracion({
-        titulo: `¿${mensaje}?`, detalle: accion === 'desvincular'
-            ? 'La pregunta dejará de aparecer solo en este servicio. Las respuestas guardadas se conservan.'
+    const detalle = tipo === 'pregunta'
+        ? accion === 'desvincular' ? 'La pregunta dejará de aparecer solo en este servicio. Las respuestas guardadas se conservan.'
             : accion === 'desactivar' ? pregunta?.service_id == null
                 ? 'La pregunta quedará inactiva para todos los servicios. Se conservarán las respuestas históricas.'
                 : 'La pregunta dejará de aplicarse a este servicio en las nuevas estimaciones. Se conservarán las respuestas históricas.'
                 : accion === 'activar' ? pregunta?.service_id == null
                     ? 'La pregunta volverá a estar disponible en todos los servicios.'
                     : 'La pregunta volverá a estar disponible en este servicio.'
-                : 'Solo se permite si no existen dependencias ni registros históricos.',
+                    : 'Solo se permite si no existen dependencias ni registros históricos.'
+        : tipo === 'componente'
+            ? accion === 'desactivar' ? 'El adicional dejará de aplicarse a nuevas estimaciones. Se conservarán las configuraciones y respuestas históricas.'
+                : 'El adicional volverá a aplicarse en las próximas estimaciones.'
+            : accion === 'desactivar' ? 'La regla dejará de aplicarse a las próximas estimaciones.'
+                : 'Solo se permite si no existen dependencias ni registros históricos.';
+    confirmarAccionConfiguracion({
+        titulo: `¿${mensaje}?`, detalle,
         accion: accion === 'eliminar' ? 'Eliminar' : accion === 'desvincular' ? 'Desvincular' : accion === 'activar' ? 'Activar' : 'Desactivar', ejecutar
     });
 }
@@ -502,12 +510,25 @@ const otrosVinculos = id => Number(components.value.find(c => Number(c.id) === N
 // El vínculo queda inactivo para preservar la referencia que podrían usar los snapshots históricos.
 function desvincularCompartido(concepto) {
     if (reglasDependientes(concepto.id).length || quantityQuestionsFor(concepto.id).length || otrosVinculos(concepto.id)) return;
-    vinculosOcupados.value = true;
-    router.delete(`/admin/servicios/${props.service.id}/adicionales-compartidos/${concepto.shared_component_id}`, {
-        preserveScroll: true, onFinish: () => {
-            vinculosOcupados.value = false;
-        },
+    confirmarAccionConfiguracion({
+        titulo: `¿Desvincular ${concepto.name}?`,
+        detalle: 'El adicional dejará de estar disponible en este servicio. Su definición y precio central se conservarán.',
+        accion: 'Desvincular',
+        ejecutar: () => new Promise(resolve => {
+            vinculosOcupados.value = true;
+            router.delete(`/admin/servicios/${props.service.id}/adicionales-compartidos/${concepto.shared_component_id}`, {
+                preserveScroll: true,
+                onSuccess: () => resolve(true),
+                onError: errores => resolve(errores.shared_component_id ?? 'No se pudo desvincular el adicional.'),
+                onCancel: () => resolve('Acción cancelada.'),
+                onFinish: () => vinculosOcupados.value = false,
+            });
+        }),
     });
+}
+
+function operarComponente(concepto, accion) {
+    operarConfiguracion('componente', concepto.id, accion, `el adicional ${concepto.name}`);
 }
 
 const gruposConceptos = computed(() => [
@@ -747,56 +768,53 @@ function importe(precio) {
                 Adicionales compartidos.</p>
             <section v-for="grupo in gruposConceptos" :key="grupo.id" class="grupo-conceptos">
                 <h3>{{ grupo.titulo }}</h3>
-                <article v-for="concepto in grupo.registros" :key="concepto.id" class="configuration-row concept-row">
-                    <div>
-                        <div class="estado-configuracion"><h3>{{ concepto.name }}</h3><S
-                            :value="concepto.active ? 'enabled' : 'disabled'"/></div>
-                        <p v-if="concepto.description">{{ concepto.description }}</p>
-                        <p class="concepto-detalle">{{
-                                concepto.modalidad_precio === 'cotizacion' ? 'A cotizar' : concepto.tipo_importe === 'porcentaje' ? referenciaPorcentual(concepto) : importe(precioConcepto(concepto.id))
-                            }} · {{ concepto.unit_code }} ·
-                            {{
-                                concepto.tipo_importe === 'porcentaje' && concepto.modalidad_precio !== 'cotizacion' ? 'Una vez por servicio' : (modosCobro.find(m => m.value === concepto.modo_cobro)?.label ?? modosCobro[0].label)
-                            }}</p>
-                        <p v-if="concepto.component_kind === 'shared'" class="concepto-compartido">
-                            Precio y configuración centralizados · reutilizable entre servicios.
-                        </p>
-                        <p v-if="concepto.component_kind === 'shared' && (reglasDependientes(concepto.id).length || quantityQuestionsFor(concepto.id).length || otrosVinculos(concepto.id))"
-                           class="aviso-dependencias">
-                            Para desvincular, retirale {{
-                                cantidadConNombre(reglasDependientes(concepto.id).length, 'regla activa', 'reglas activas')
-                            }} y
-                            {{
-                                cantidadConNombre(quantityQuestionsFor(concepto.id).length, 'pregunta de cantidad', 'preguntas de cantidad')
-                            }} en Preguntas.
-                            <span v-if="otrosVinculos(concepto.id)">También tiene {{
-                                    cantidadConNombre(otrosVinculos(concepto.id), 'dependencia adicional', 'dependencias adicionales')
-                                }}; revisalas en el catálogo central.</span>
-                        </p>
-                        <p v-if="concepto.is_default">Incluido en el precio base · cantidad inicial
-                            {{ concepto.default_quantity }}</p>
-                        <p v-for="pregunta in quantityQuestionsFor(concepto.id)" :key="pregunta.id">Cantidad definida
-                            por «{{ pregunta.question }}».</p>
-                        <p class="concepto-uso">Uso:
-                            {{ cantidadConNombre(usoDelConcepto(concepto.id).preguntas, 'pregunta') }},
-                            {{ cantidadConNombre(usoDelConcepto(concepto.id).opciones, 'opción', 'opciones') }} y
-                            {{ cantidadConNombre(usoDelConcepto(concepto.id).reglas, 'regla') }}.</p>
-                    </div>
-                    <div class="acciones-concepto">
-                        <B v-if="concepto.component_kind !== 'shared'" :aria-label="'Editar adicional específico ' + concepto.name" compact
-                           variant="secondary"
-                           @click="edit('componentes', concepto)">Editar</B>
-                        <B v-if="concepto.component_kind !== 'shared'" :aria-label="'Eliminar concepto ' + concepto.name" :disabled="eliminacion.processing"
-                           compact
-                           variant="danger" @click="eliminarConcepto(concepto)">Eliminar</B>
-                        <B v-else compact href="/admin/adicionales-compartidos" variant="secondary">Administrar
-                            central</B>
-                        <B v-if="concepto.component_kind === 'shared'" :aria-label="'Desvincular adicional ' + concepto.name" :disabled="vinculosOcupados || reglasDependientes(concepto.id).length > 0 || quantityQuestionsFor(concepto.id).length > 0 || otrosVinculos(concepto.id) > 0"
-                           compact
-                           variant="secondary"
-                           @click="desvincularCompartido(concepto)">Desvincular</B>
-                    </div>
-                </article>
+                <div class="table-scroll workspace-table">
+                    <table>
+                        <thead><tr><th>Adicional</th><th>Estado</th><th>Precio y modalidad</th><th>Uso y dependencias</th><th>Acciones</th></tr></thead>
+                        <tbody>
+                        <tr v-for="concepto in grupo.registros" :key="concepto.id">
+                            <td>
+                                <strong>{{ concepto.name }}</strong>
+                                <p v-if="concepto.description" class="tabla-adicional-descripcion">{{ concepto.description }}</p>
+                                <p v-if="concepto.is_default" class="tabla-adicional-detalle">Incluido en el precio base · cantidad inicial {{ concepto.default_quantity }}</p>
+                                <p v-if="concepto.component_kind === 'shared'" class="tabla-adicional-detalle">Configuración y precio centralizados · reutilizable entre servicios.</p>
+                                <p v-if="concepto.component_kind === 'shared' && (reglasDependientes(concepto.id).length || quantityQuestionsFor(concepto.id).length || otrosVinculos(concepto.id))"
+                                   class="aviso-dependencias">
+                                    Para desvincular, retirale {{ cantidadConNombre(reglasDependientes(concepto.id).length, 'regla activa', 'reglas activas') }} y
+                                    {{ cantidadConNombre(quantityQuestionsFor(concepto.id).length, 'pregunta de cantidad', 'preguntas de cantidad') }}.
+                                    <span v-if="otrosVinculos(concepto.id)">También conserva {{ cantidadConNombre(otrosVinculos(concepto.id), 'otra dependencia', 'otras dependencias') }}.</span>
+                                </p>
+                            </td>
+                            <td><S :value="concepto.active ? 'enabled' : 'disabled'"/></td>
+                            <td>
+                                <strong>{{ concepto.modalidad_precio === 'cotizacion' ? 'A cotizar' : concepto.tipo_importe === 'porcentaje' ? referenciaPorcentual(concepto) : importe(precioConcepto(concepto.id)) }}</strong>
+                                <span class="tabla-adicional-detalle">{{ concepto.unit_code }} · {{ concepto.tipo_importe === 'porcentaje' && concepto.modalidad_precio !== 'cotizacion' ? 'Una vez por servicio' : (modosCobro.find(m => m.value === concepto.modo_cobro)?.label ?? modosCobro[0].label) }}</span>
+                            </td>
+                            <td>
+                                <span>{{ cantidadConNombre(usoDelConcepto(concepto.id).preguntas, 'pregunta') }}, {{ cantidadConNombre(usoDelConcepto(concepto.id).opciones, 'opción', 'opciones') }} y {{ cantidadConNombre(usoDelConcepto(concepto.id).reglas, 'regla') }}</span>
+                                <span v-for="pregunta in quantityQuestionsFor(concepto.id)" :key="pregunta.id" class="tabla-adicional-detalle">Cantidad definida por «{{ pregunta.question }}».</span>
+                            </td>
+                            <td><div class="acciones-tabla acciones-preguntas">
+                                <AccionIcono :etiqueta="'Vista previa de ' + concepto.name" icono="eye" texto="Vista previa" @click="conceptoVistaPrevia = concepto"/>
+                                <AccionIcono v-if="concepto.component_kind !== 'shared'" :etiqueta="'Editar ' + concepto.name" icono="edit" texto="Editar" @click="edit('componentes', concepto)"/>
+                                <AccionIcono v-else :etiqueta="'Administrar ' + concepto.name + ' en el catálogo central'" href="/admin/adicionales-compartidos" icono="edit" texto="Administrar central"/>
+                                <VMenu location="bottom end">
+                                    <template #activator="{props: menuProps}">
+                                        <button v-bind="menuProps" :aria-label="'Más opciones para ' + concepto.name"
+                                                class="pregunta-mas-acciones" type="button"><AppIcon name="more"/></button>
+                                    </template>
+                                    <VList class="menu-acciones-pregunta" density="compact" role="menu">
+                                        <VListItem role="menuitem" title="Reutilizar" @click="abrirReutilizacion('componentes')"/>
+                                        <VListItem v-if="concepto.component_kind !== 'shared'" role="menuitem" :title="concepto.active ? 'Desactivar' : 'Activar'" @click="operarComponente(concepto, concepto.active ? 'desactivar' : 'activar')"/>
+                                        <VListItem v-else :disabled="vinculosOcupados || reglasDependientes(concepto.id).length > 0 || quantityQuestionsFor(concepto.id).length > 0 || otrosVinculos(concepto.id) > 0" role="menuitem" title="Desvincular" @click="desvincularCompartido(concepto)"/>
+                                        <VListItem v-if="concepto.component_kind !== 'shared'" :disabled="eliminacion.processing" class="menu-accion-eliminar" role="menuitem" title="Eliminar" @click="eliminarConcepto(concepto)"/>
+                                    </VList>
+                                </VMenu>
+                            </div></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </v-card>
 
@@ -822,6 +840,26 @@ function importe(precio) {
                 </div>
             </div>
             <template #footer><B variant="secondary" @click="preguntaVistaPrevia = null">Cerrar</B></template>
+        </SidePanel>
+        <SidePanel :model-value="Boolean(conceptoVistaPrevia)" :centered="true" :max-width="520"
+                   :title="conceptoVistaPrevia?.name ?? 'Vista previa de adicional'"
+                   @update:model-value="conceptoVistaPrevia = null">
+            <div v-if="conceptoVistaPrevia" class="vista-previa-pregunta">
+                <p class="vista-previa-intro">Así se presenta este adicional dentro de la estimación del servicio.</p>
+                <div class="vista-previa-etiquetas">
+                    <span>{{ conceptoVistaPrevia.active ? 'Activo' : 'Inactivo' }}</span>
+                    <span>{{ conceptoVistaPrevia.unit_code }}</span>
+                    <span>{{ conceptoVistaPrevia.component_kind === 'shared' ? 'Compartido' : 'Específico' }}</span>
+                </div>
+                <p v-if="conceptoVistaPrevia.description" class="vista-previa-descripcion">{{ conceptoVistaPrevia.description }}</p>
+                <dl class="vista-previa-concepto">
+                    <div><dt>Precio</dt><dd>{{ conceptoVistaPrevia.modalidad_precio === 'cotizacion' ? 'A cotizar' : conceptoVistaPrevia.tipo_importe === 'porcentaje' ? referenciaPorcentual(conceptoVistaPrevia) : importe(precioConcepto(conceptoVistaPrevia.id)) }}</dd></div>
+                    <div><dt>Modalidad</dt><dd>{{ conceptoVistaPrevia.tipo_importe === 'porcentaje' && conceptoVistaPrevia.modalidad_precio !== 'cotizacion' ? 'Una vez por servicio' : (modosCobro.find(m => m.value === conceptoVistaPrevia.modo_cobro)?.label ?? modosCobro[0].label) }}</dd></div>
+                    <div v-if="conceptoVistaPrevia.is_default"><dt>Incluido por defecto</dt><dd>{{ conceptoVistaPrevia.default_quantity }} {{ conceptoVistaPrevia.unit_code }}</dd></div>
+                    <div><dt>Vinculaciones</dt><dd>{{ cantidadConNombre(usoDelConcepto(conceptoVistaPrevia.id).preguntas, 'pregunta') }}, {{ cantidadConNombre(usoDelConcepto(conceptoVistaPrevia.id).opciones, 'opción', 'opciones') }} y {{ cantidadConNombre(usoDelConcepto(conceptoVistaPrevia.id).reglas, 'regla') }}</dd></div>
+                </dl>
+            </div>
+            <template #footer><B variant="secondary" @click="conceptoVistaPrevia = null">Cerrar</B></template>
         </SidePanel>
         <SidePanel v-model="panelCompartidos" :centered="true" :persistent="formularioVinculo.processing"
                    title="Vincular adicional compartido">
@@ -1140,6 +1178,40 @@ function importe(precio) {
 .vista-previa-intro {
     margin: 0;
     color: #446075;
+}
+
+.vista-previa-descripcion {
+    margin: 0;
+    color: #153b64;
+    line-height: 1.6;
+}
+
+.vista-previa-concepto {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+}
+
+.vista-previa-concepto > div {
+    display: grid;
+    grid-template-columns: minmax(100px, .7fr) minmax(0, 1.3fr);
+    gap: 12px;
+    padding: 11px 12px;
+    border: 1px solid #153b641c;
+    border-radius: 8px;
+    background: #fbfcfd;
+}
+
+.vista-previa-concepto dt {
+    color: #446075;
+}
+
+.vista-previa-concepto dd {
+    margin: 0;
+    color: #153b64;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
 }
 
 .vista-previa-etiquetas {
