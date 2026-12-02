@@ -11,7 +11,8 @@ Las pestañas del navegador muestran el símbolo de synaux.
    justo debajo de esas opciones, la moneda de visualización (Pesos o Dólares) y si los importes incluyen IVA. Los
    precios de las tres tarjetas y el documento de estimación se actualizan juntos; los controles muestran solo las
    opciones, sin repetir sus títulos. Al elegir un servicio, el formulario muestra su descripción breve bajo el rótulo
-   **Descripción del servicio**.
+   **Descripción del servicio** con una escala tipográfica legible. El documento usa iconos para identificar los datos
+   de contacto del cliente y del proveedor.
 3. Iniciá la estimación. En Servicios, respondé las preguntas activas. Las condicionales aparecen cuando corresponde;
    cambiar una respuesta elimina el impacto de las preguntas ocultas. Elegí obligatoriamente Particular, PyME o Empresa
    antes de continuar.

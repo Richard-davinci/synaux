@@ -386,7 +386,7 @@ activo. Las preferencias muestran solo Pesos/Dólares y Con IVA/Sin IVA; los nom
 accesibles.
 
 El documento presenta el nombre de cada servicio junto a su importe, sin repetir «Precio base» ni «Subtotal conocido»
-en cada fila. Muestra la descripción breve del catálogo bajo el servicio y cambia la cabecera «Estimado» por «Total».
+en cada fila. Muestra la descripción breve del catálogo bajo el servicio y cambia la cabecera «Estimado» por «Subtotal».
 El estado parcial se expresa como «Total» en el recuadro azul, mientras las respuestas pendientes siguen visibles. Los
 chips de estado tienen fondos tintados con borde semántico contrastado y sombra sutil. El selector público rotula la
 descripción bajo «Descripción del servicio» y también lo hace al reabrir una estimación guardada.
