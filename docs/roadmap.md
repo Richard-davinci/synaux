@@ -1,6 +1,10 @@
 # Roadmap de synaux
 
 Actualizado: 2 de diciembre de 2026.
+## Compartir enlace desde Equipo — 02/12/2026
+
+La acción de compartir del listado genera el enlace pendiente y abre directamente el selector nativo del sistema mediante Web Share API. Se quitó la tarjeta intermedia con el campo del vínculo y los botones duplicados; si el navegador no ofrece compartir, se copia el enlace y se informa el resultado. Compilación Vite correcta; revisión visual queda a cargo del usuario. Commit `08266dd`.
+
 ## Enlaces de activación de equipo — 02/12/2026
 
 Las rutas GET y POST de activación usan el token de un solo uso y ya no exigen que el navegador tenga una sesión cerrada. Esto permite abrir el enlace compartido desde el mismo navegador del administrador. Verificado que la ruta no incluye middleware `guest`, el endpoint local responde y el token indicado sigue vigente. Sintaxis PHP correcta. Commit `a83cde1`.
