@@ -93,8 +93,9 @@ suficiente.
 ### 4. Configurar conceptos y preguntas
 
 En Precios y adicionales, elegir Agregar concepto y completar nombre, identificador, descripción, unidad, modo y
-cantidad inicial si está incluido por defecto. Reutilizar concepto copia un específico independiente, sin compartir
-precios ni reglas.
+cantidad inicial si está incluido por defecto. La tabla presenta por separado identidad, estado, precio/modalidad,
+vinculaciones y acciones; oculta descripciones que repiten el nombre y muestra solo los conteos de uso mayores que cero.
+Reutilizar concepto copia un específico independiente, sin compartir precios ni reglas.
 
 En Preguntas, cada respuesta puede seleccionar cero, uno o varios conceptos con chips removibles. Hay selección única,
 múltiple, Sí/No, cantidad y texto libre. Sí/No crea dos opciones estables; no convierte preguntas anteriores. Cantidad

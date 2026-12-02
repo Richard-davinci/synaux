@@ -1,6 +1,11 @@
 # Roadmap de synaux
 
 Actualizado: 2 de diciembre de 2026.
+
+## Lectura de la tabla de adicionales — 02/12/2026
+
+Se oculta la descripción que repite el nombre del adicional, se separan visualmente precio/modalidad y uso, y los conteos muestran solo vinculaciones existentes. Las columnas tienen anchos definidos y la tabla puede desplazarse dentro de su contenedor en pantallas estrechas. Compilación Vite correcta; validación visual pendiente para el usuario. Documentación funcional actualizada. Commit `a028758`.
+
 ## Tabla de adicionales del servicio — 02/12/2026
 
 La lista de adicionales, incluido «Comparación de productos», usa la tabla y el patrón de acciones de Preguntas de este servicio. Cada fila permite vista previa y edición; el menú ofrece reutilizar, activar o desactivar y eliminar para conceptos locales, y administrar o desvincular adicionales compartidos. Las dependencias siguen protegiendo la desvinculación. Sintaxis PHP y compilación Vite correctas; validación visual pendiente. Commit `PENDIENTE`.
