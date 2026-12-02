@@ -1,6 +1,10 @@
 # Roadmap de synaux
 
 Actualizado: 2 de diciembre de 2026.
+## Enlaces de activación de equipo — 02/12/2026
+
+Las rutas GET y POST de activación usan el token de un solo uso y ya no exigen que el navegador tenga una sesión cerrada. Esto permite abrir el enlace compartido desde el mismo navegador del administrador. Verificado que la ruta no incluye middleware `guest`, el endpoint local responde y el token indicado sigue vigente. Sintaxis PHP correcta. Commit `a83cde1`.
+
 ## Confirmación de baja de equipo — 02/12/2026
 
 El botón Eliminar del listado usa SweetAlert2 con identificación de la cuenta, explicación de la baja irreversible y manejo de bloqueos del servidor. La compilación Vite pasó; las pruebas visuales quedan pendientes para el usuario. Commit `27175d2`.
