@@ -47,7 +47,10 @@ class EstimateController extends Controller
     public function restart(Request $request): RedirectResponse
     {
         abort_if($request->user()?->esCuentaInterna(), 403);
-        $request->validate(['confirmed' => 'required|accepted']);
+        $data = $request->validate([
+            'confirmed' => 'required|accepted',
+            'destino' => 'nullable|in:estimador,solicitud',
+        ]);
 
         $session = $request->session();
         $session->forget('pending_estimate');
@@ -56,7 +59,7 @@ class EstimateController extends Controller
             $session->forget('pending_request');
         }
 
-        return redirect('/estimador');
+        return redirect(($data['destino'] ?? 'estimador') === 'solicitud' ? '/solicitudes/nueva' : '/estimador');
     }
 
     // Valida las respuestas, calcula en el servidor y conserva el resultado en la sesión para continuar.

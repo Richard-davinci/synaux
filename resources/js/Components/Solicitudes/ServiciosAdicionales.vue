@@ -7,6 +7,7 @@ import RequestQuestions from './PreguntasSolicitud.vue';
 import ServicePicker from '../Catalog/ServicePicker.vue';
 import {money} from '../../support/formatters';
 import {convertirRangoEstimado} from '../../support/monedaEstimacion';
+import {confirmarAccionConfiguracion} from '../../support/confirmarEliminacion';
 
 // Se editan las mismas filas del formulario para conservar las respuestas y sus errores.
 const props = defineProps({
@@ -93,6 +94,33 @@ function removeExtra(item) {
     props.form.additional_services.splice(index, 1);
     if (expandedExtra.value === item) expandedExtra.value = null;
 }
+
+// Aplicar pliega el adicional solo si su servicio y sus respuestas obligatorias están completos.
+function applyExtra(event, item) {
+    const body = event.currentTarget.closest('.request-extra-body');
+    const invalid = body?.querySelector(':invalid');
+    if (invalid) {
+        invalid.reportValidity();
+        return;
+    }
+    expandedExtra.value = null;
+}
+
+// La alerta nombra el servicio y confirma antes de descartar también sus respuestas.
+async function confirmRemoveExtra(item) {
+    const nombre = props.extraName(item.service_id);
+    await confirmarAccionConfiguracion({
+        titulo: '¿Quitar este servicio adicional?',
+        detalle: item.service_id
+            ? `${nombre} y los datos que completaste se quitarán de esta solicitud.`
+            : 'La selección incompleta se quitará de esta solicitud.',
+        accion: 'Quitar servicio',
+        ejecutar: () => {
+            removeExtra(item);
+            return true;
+        },
+    });
+}
 </script>
 
 <template>
@@ -102,8 +130,9 @@ function removeExtra(item) {
              class="request-extra">
             <!-- El encabezado permite editar o quitar sin desplegar todos los campos de la lista. -->
             <div class="request-extra-heading">
-                <button :aria-controls="extrasId + '-' + index" :aria-expanded="expandedExtra === item" class="request-extra-toggle"
-                        type="button"
+                <button :aria-controls="extrasId + '-' + index" :aria-expanded="expandedExtra === item"
+                        :aria-label="'Ver u ocultar datos de ' + extraName(item.service_id)"
+                        class="request-extra-toggle" type="button"
                         @click="expandedExtra = expandedExtra === item ? null : item">
                     <I name="arrow"/>
                     <span>
@@ -115,22 +144,28 @@ function removeExtra(item) {
                         </strong>
                         <strong v-else>Servicio adicional {{ index + 1 }}</strong>
                         <small v-if="!item.service_id">Elegí una categoría y un servicio</small>
-                        <small v-else>
-                            {{ expandedExtra === item ? 'Ocultar datos' : 'Editar datos' }} ·
-                            <template v-if="additionalPrices[index].priced">
-                                <template v-if="additionalPrices[index].preliminar">Referencia · </template>
-                                {{ money(importeAdicional(additionalPrices[index]).min, importeAdicional(additionalPrices[index]).moneda) }}
-                                <template v-if="importeAdicional(additionalPrices[index]).max !== importeAdicional(additionalPrices[index]).min">
-                                    – {{ money(importeAdicional(additionalPrices[index]).max, importeAdicional(additionalPrices[index]).moneda) }}
-                                </template>
-                            </template>
-                            <template v-else>Pendiente de cotización</template>
-                        </small>
                     </span>
                 </button>
-                <B v-if="expandedExtra !== item" :aria-label="'Quitar servicio adicional ' + (index + 1)"
-                   class="remove-extra" variant="ghost"
-                   @click="removeExtra(item)"><I name="close"/>Quitar</B>
+                <div class="request-extra-tools">
+                    <span v-if="item.service_id && !additionalPrices[index].priced" class="request-extra-status">
+                        Pendiente de cotización
+                    </span>
+                    <span v-else-if="item.service_id" class="request-extra-price">
+                        <template v-if="additionalPrices[index].preliminar">Referencia · </template>
+                        {{ money(importeAdicional(additionalPrices[index]).min, importeAdicional(additionalPrices[index]).moneda) }}
+                        <template v-if="importeAdicional(additionalPrices[index]).max !== importeAdicional(additionalPrices[index]).min">
+                            – {{ money(importeAdicional(additionalPrices[index]).max, importeAdicional(additionalPrices[index]).moneda) }}
+                        </template>
+                    </span>
+                    <B v-if="expandedExtra !== item && item.service_id" compact variant="secondary"
+                       @click="expandedExtra = item"><I name="edit"/>Editar</B>
+                    <B v-if="expandedExtra === item" compact variant="neutro"
+                       @click="expandedExtra = null">Ocultar</B>
+                    <B :aria-label="item.service_id ? 'Quitar ' + extraName(item.service_id) : 'Quitar servicio adicional ' + (index + 1)"
+                       :title="item.service_id ? 'Quitar ' + extraName(item.service_id) : 'Quitar servicio adicional'"
+                       class="remove-extra" compact variant="danger"
+                       @click="confirmRemoveExtra(item)"><I name="trash"/>Quitar</B>
+                </div>
             </div>
             <div v-show="expandedExtra === item" :id="extrasId + '-' + index" class="request-extra-body"
                  @invalid.capture="revealExtra($event, item)">
@@ -152,14 +187,14 @@ function removeExtra(item) {
                    maxlength="2000"
                    type="textarea"/>
                 <div class="request-extra-actions">
-                    <B compact variant="neutro" @click="removeExtra(item)">Cancelar</B>
-                    <B compact @click="expandedExtra = null">Aplicar</B>
+                    <B compact variant="neutro" @click="expandedExtra = null">Volver</B>
+                    <B compact @click="applyExtra($event, item)">Aplicar</B>
                 </div>
             </div>
         </div>
         <!-- Agregar es una acción de la lista; queda separada del avance al siguiente paso. -->
         <div class="request-add-row"><B :disabled="form.additional_services.length >= Math.min(extras.length, 20)" compact
-                                        variant="secondary"
+                                        variant="primary"
                                         @click="addService"><I name="plus"/>Agregar servicio</B></div>
     </section>
 </template>
@@ -173,9 +208,21 @@ function removeExtra(item) {
 }
 
 .request-additional h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0 0 10px;
     font-size: 1.05rem;
     font-weight: 700;
+}
+
+.request-additional h3::before {
+    width: 4px;
+    height: 20px;
+    flex: 0 0 4px;
+    border-radius: 999px;
+    background: #2db3a3;
+    content: '';
 }
 
 .request-extra {
@@ -190,7 +237,7 @@ function removeExtra(item) {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 14px;
 }
 
 .request-extra-toggle {
@@ -207,6 +254,28 @@ function removeExtra(item) {
     border: 0;
     border-radius: 6px;
     cursor: pointer;
+}
+
+.request-extra-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.request-extra-status, .request-extra-price {
+    color: #446075;
+    font-size: .875rem;
+}
+
+.request-extra-status {
+    padding: 4px 9px;
+    border: 1px solid #bf8b3e55;
+    border-radius: 999px;
+    background: #fff8e9;
+    color: #805714;
+    white-space: nowrap;
 }
 
 .request-extra-toggle strong {
@@ -244,12 +313,6 @@ function removeExtra(item) {
     min-height: 88px;
 }
 
-.request-extra-heading :deep(.remove-extra) {
-    min-height: 40px;
-    padding: 8px 10px;
-    box-shadow: none;
-}
-
 .request-extra-actions {
     display: flex;
     justify-content: flex-start;
@@ -258,7 +321,7 @@ function removeExtra(item) {
     margin-top: 14px;
 }
 
-.request-extra-heading :deep(.remove-extra .icon), .request-add-row :deep(.icon) {
+.request-extra-tools :deep(.icon), .request-add-row :deep(.icon) {
     width: 18px;
     height: 18px;
     margin-right: 8px;
@@ -278,6 +341,15 @@ function removeExtra(item) {
         padding: 12px;
     }
 
+    .request-extra-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .request-extra-tools {
+        justify-content: flex-start;
+    }
 }
 
 /* Las preguntas de cada adicional quedan agrupadas con el servicio correspondiente. */

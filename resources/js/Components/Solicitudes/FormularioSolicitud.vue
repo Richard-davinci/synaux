@@ -237,7 +237,9 @@ function save(publish) {
             </template>
             <template #formulario="{activador}">
                 <v-card class="card request-card">
-                    <h2 class="request-step-title">{{ titulos[step - 1] }}</h2>
+                    <h2 :class="{'request-step-title--section': step === 1}" class="request-step-title">
+                        {{ titulos[step - 1] }}
+                    </h2>
                     <div v-if="Object.keys(form.errors).length" class="notice" role="alert">
                         <ul>
                             <li v-for="(error, field) in form.errors" :key="field">{{ error }}</li>
@@ -356,7 +358,8 @@ function save(publish) {
                         <ResumenDocumentoMovil :activador="activador" accion="Ver estimación" v-bind="resumenMovil"/>
                         <div class="form-actions acciones-economicas">
                             <div v-if="puedeReiniciar" class="accion-reinicio">
-                                <ReiniciarEstimacion :deshabilitado="form.processing || handoff.processing"/>
+                                <ReiniciarEstimacion :deshabilitado="form.processing || handoff.processing"
+                                                     destino="solicitud" etiqueta="Limpiar"/>
                             </div>
                             <template v-if="step !== 3 || authenticated">
                                 <B v-if="step > 1" :disabled="form.processing || handoff.processing" variant="secondary"
@@ -421,6 +424,21 @@ function save(publish) {
     font-size: clamp(1.25rem, 2vw, 1.5rem);
     font-weight: 700;
     line-height: 1.2;
+}
+
+.request-step-title--section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.request-step-title--section::before {
+    width: 4px;
+    height: 26px;
+    flex: 0 0 4px;
+    border-radius: 999px;
+    background: #2db3a3;
+    content: '';
 }
 
 /* Todos los campos del pedido se leen en una sola columna; las tarjetas de tipos de cliente forman su propio grupo. */

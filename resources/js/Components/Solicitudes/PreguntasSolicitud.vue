@@ -131,6 +131,18 @@ watch(visibles, lista => {
     grid-column: 1 / -1;
 }
 
+/* Reservar dos líneas en todos los rótulos mantiene alineadas las preguntas aunque sus textos midan distinto. */
+.request-question-item :deep(.synaux-field > label),
+.request-question-item :deep(.selector-si-no legend),
+.request-question-item .request-question legend {
+    min-height: 2.6em;
+    margin-bottom: 8px;
+    color: #153b64;
+    font-size: .9rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
 .request-question {
     width: 100%;
     min-width: 0;
