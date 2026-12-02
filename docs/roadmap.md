@@ -2,6 +2,12 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Elevación pareja para las tarjetas de cliente — 02/12/2026
+
+Las tres tarjetas de Particular, PyME y Empresa usan `elevation-4`; el fondo turquesa y el tilde siguen marcando la
+selección. Sin bordes. Compilación Vite correcta; revisión visual pendiente para el usuario. Documentación técnica
+actualizada. Commit de implementación `5be28e6`.
+
 ## Bordes y elevación de las tarjetas de cliente — 02/12/2026
 
 Se quitaron los bordes de las tarjetas internas de Particular, PyME y Empresa. La opción seleccionada usa `elevation-8`
