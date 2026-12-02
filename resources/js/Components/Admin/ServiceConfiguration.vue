@@ -642,7 +642,10 @@ function importe(precio) {
                 <div v-if="grupo.registros.length" class="preguntas-por-categoria">
                     <section v-for="categoria in agruparPreguntasPorCategoria(grupo.registros)" :key="categoria.titulo"
                              class="preguntas-categoria">
-                        <h3>{{ categoria.titulo }}</h3>
+                        <h3>
+                            <span>{{ categoria.titulo }}</span>
+                            <small>{{ cantidadConNombre(categoria.registros.length, 'pregunta', 'preguntas') }}</small>
+                        </h3>
                         <div class="table-scroll workspace-table">
                             <table>
                                 <thead><tr><th>Pregunta</th><th>Estado</th><th>Tipo de respuesta o concepto</th><th>Acciones</th></tr></thead>
@@ -651,8 +654,10 @@ function importe(precio) {
                                     <td>
                                         <strong>{{ question.question }}</strong>
                                         <div v-if="question.options.some(o => o.active)" class="opciones-pregunta">
-                                            <span v-for="option in question.options.filter(o => o.active)" :key="option.id">
-                                                {{ option.label }} · {{ conceptosDeOpcion(option.id).join(', ') || 'Sin concepto asociado' }}
+                                            <span v-for="option in question.options.filter(o => o.active)" :key="option.id"
+                                                  class="opcion-pregunta-chip">
+                                                <strong>{{ option.label }}</strong>
+                                                <small>{{ conceptosDeOpcion(option.id).join(', ') || 'Sin adicional asociado' }}</small>
                                             </span>
                                         </div>
                                     </td>
@@ -1604,9 +1609,63 @@ function importe(precio) {
 }
 
 .preguntas-categoria > h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     margin: 0 0 8px;
     color: #153b64;
     font-size: .9375rem;
+}
+
+.preguntas-categoria > h3 small {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f5f9fa;
+    color: #446075;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.preguntas-categoria :deep(.workspace-table td:first-child) {
+    font-weight: 400;
+    vertical-align: top;
+}
+
+.preguntas-categoria :deep(.workspace-table td:first-child > strong) {
+    color: #153b64;
+    font-weight: 700;
+}
+
+.preguntas-categoria .opciones-pregunta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+}
+
+.preguntas-categoria .opcion-pregunta-chip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 7px;
+    padding: 4px 8px;
+    border: 1px solid #1f6f7f24;
+    border-radius: 7px;
+    background: #f8fbfc;
+    font-weight: 400;
+}
+
+.preguntas-categoria .opcion-pregunta-chip > strong {
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+.preguntas-categoria .opcion-pregunta-chip > small {
+    color: #446075;
+    font-size: .75rem;
+    font-weight: 400;
 }
 
 /* Estas columnas separan identidad, precio, uso y acciones; en móvil el contenedor admite desplazamiento. */

@@ -89,24 +89,37 @@ watch(visibles, lista => {
 <style scoped>
 .request-question-sections {
     display: grid;
-    gap: 24px;
+    gap: 20px;
 }
 
 .request-question-section + .request-question-section {
-    padding-top: 20px;
+    padding-top: 18px;
     border-top: 1px solid #1f6f7f26;
 }
 
 .request-question-section-title {
-    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
     color: #153b64;
-    font-size: 1.05rem;
+    font-size: 1.125rem;
+    line-height: 1.3;
+}
+
+.request-question-section-title::before {
+    width: 4px;
+    height: 20px;
+    flex: 0 0 4px;
+    border-radius: 999px;
+    background: #2db3a3;
+    content: '';
 }
 
 .request-questions-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 16px 20px;
+    gap: 18px 24px;
 }
 
 .request-question-item {
