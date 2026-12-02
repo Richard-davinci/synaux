@@ -2,6 +2,10 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Preferencias de moneda e IVA — 02/12/2026
+
+Moneda e IVA se agrupan localmente debajo de las tarjetas de tipo de cliente, bajo **Preferencias de importes**. Los controles comparten una franja responsive y siguen actualizando las tarjetas, los adicionales y el resumen. Compilación Vite correcta; revisión visual pendiente para el usuario. Commit `5ba62a3`.
+
 ## Jerarquía visual de secciones y preguntas — 02/12/2026
 
 En público, los títulos de sección tienen un acento turquesa y más jerarquía, con separación vertical ajustada. En Administración, las secciones indican cuántas preguntas contienen; las opciones y sus adicionales se muestran en etiquetas secundarias y se reduce el peso tipográfico de la primera columna. Compilación Vite correcta; validación visual pendiente para el usuario. Commit `5e923f6`.
