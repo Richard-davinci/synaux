@@ -218,6 +218,7 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
     display: grid;
     grid-template-columns: var(--workspace-panel-width) minmax(0, 1fr);
     align-items: start;
+    background: linear-gradient(125deg, #f1f6f8 0%, #fff 48%, #f7f9fb 100%);
 }
 
 .workspace-content {
@@ -248,8 +249,11 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
 .workspace-sidebar {
     align-self: stretch;
     min-width: 0;
+    position: relative;
+    z-index: 1;
     border-inline-end: 1px solid #1f6f7f26;
     background: #f5f9fa;
+    box-shadow: 6px 0 20px #153b6410;
 }
 
 .workspace-sidebar-sticky {

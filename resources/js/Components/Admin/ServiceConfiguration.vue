@@ -1,7 +1,7 @@
 <script setup>
 import SidePanel from '../UI/SidePanel.vue';
 import {computed, ref, useId, watch} from 'vue';
-import {VListItem, VSelect, VTooltip} from 'vuetify/components';
+import {VList, VListItem, VMenu, VSelect, VTooltip} from 'vuetify/components';
 import {router, useForm, usePage} from '@inertiajs/vue3';
 import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
@@ -604,13 +604,21 @@ function importe(precio) {
                             </td>
                             <td><S :value="question.active ? 'enabled' : 'disabled'"/></td>
                             <td>{{ question.is_yes_no ? 'Sí/No' : labelFor(question.input_type) }} · {{ question.required ? 'Obligatoria' : 'Opcional' }}<span v-if="question.quantity_component_id"> · {{ componentName(question.quantity_component_id) }}</span></td>
-                            <td><div class="acciones-tabla">
+                            <td><div class="acciones-tabla acciones-preguntas">
                                 <AccionIcono :etiqueta="'Vista previa de ' + question.question" icono="eye" texto="Vista previa" @click="preguntaVistaPrevia = question"/>
-                                <AccionIcono :etiqueta="'Reutilizar pregunta ' + question.question" icono="copy" texto="Reutilizar" @click="abrirReutilizacion('preguntas')"/>
                                 <AccionIcono :etiqueta="'Editar ' + question.question" icono="edit" texto="Editar" @click="edit('preguntas', question)"/>
-                                <AccionIcono :etiqueta="'Desvincular ' + question.question" icono="unlink" texto="Desvincular" @click="operarConfiguracion('pregunta', question.id, 'desvincular', question.question)"/>
-                                <AccionIcono v-if="question.active" :etiqueta="'Desactivar ' + question.question" icono="eye-off" texto="Desactivar" @click="operarConfiguracion('pregunta', question.id, 'desactivar', question.question)"/>
-                                <AccionIcono :etiqueta="'Eliminar ' + question.question" icono="trash" texto="Eliminar" @click="operarConfiguracion('pregunta', question.id, 'eliminar', question.question)"/>
+                                <VMenu location="bottom end">
+                                    <template #activator="{props: menuProps}">
+                                        <button v-bind="menuProps" :aria-label="'Más opciones para ' + question.question"
+                                                class="pregunta-mas-acciones" type="button"><AppIcon name="more"/></button>
+                                    </template>
+                                    <VList class="menu-acciones-pregunta" density="compact" role="menu">
+                                        <VListItem role="menuitem" title="Reutilizar" @click="abrirReutilizacion('preguntas')"/>
+                                        <VListItem role="menuitem" title="Desvincular" @click="operarConfiguracion('pregunta', question.id, 'desvincular', question.question)"/>
+                                        <VListItem v-if="question.active" role="menuitem" title="Desactivar" @click="operarConfiguracion('pregunta', question.id, 'desactivar', question.question)"/>
+                                        <VListItem class="menu-accion-eliminar" role="menuitem" title="Eliminar" @click="operarConfiguracion('pregunta', question.id, 'eliminar', question.question)"/>
+                                    </VList>
+                                </VMenu>
                             </div></td>
                         </tr>
                         </tbody>
@@ -788,12 +796,26 @@ function importe(precio) {
             </section>
         </v-card>
 
-        <SidePanel :model-value="Boolean(preguntaVistaPrevia)" :centered="true" :title="preguntaVistaPrevia?.question ?? 'Vista previa de pregunta'"
+        <SidePanel :model-value="Boolean(preguntaVistaPrevia)" :centered="true" :max-width="520"
+                   :title="preguntaVistaPrevia?.question ?? 'Vista previa de pregunta'"
                    @update:model-value="preguntaVistaPrevia = null">
-            <div v-if="preguntaVistaPrevia" class="form-configuracion">
-                <p>{{ preguntaVistaPrevia.required ? 'Respuesta obligatoria' : 'Respuesta opcional' }}</p>
-                <p>{{ preguntaVistaPrevia.is_yes_no ? 'Sí/No' : labelFor(preguntaVistaPrevia.input_type) }}</p>
-                <ul v-if="preguntaVistaPrevia.options?.length"><li v-for="option in preguntaVistaPrevia.options.filter(item => item.active)" :key="option.id">{{ option.label }}</li></ul>
+            <div v-if="preguntaVistaPrevia" class="vista-previa-pregunta">
+                <p class="vista-previa-intro">Así verá esta pregunta quien complete la estimación.</p>
+                <div class="vista-previa-etiquetas">
+                    <span>{{ preguntaVistaPrevia.required ? 'Obligatoria' : 'Opcional' }}</span>
+                    <span>{{ preguntaVistaPrevia.is_yes_no ? 'Sí / No' : labelFor(preguntaVistaPrevia.input_type) }}</span>
+                </div>
+                <fieldset v-if="preguntaVistaPrevia.options?.some(option => option.active)" class="vista-previa-opciones">
+                    <legend>Opciones de respuesta</legend>
+                    <label v-for="option in preguntaVistaPrevia.options.filter(item => item.active)" :key="option.id">
+                        <input :type="preguntaVistaPrevia.input_type === 'multiple_choice' ? 'checkbox' : 'radio'" disabled>
+                        <span>{{ option.label }}</span>
+                    </label>
+                </fieldset>
+                <div v-else class="vista-previa-campo">
+                    <label>{{ preguntaVistaPrevia.question }}</label>
+                    <div>{{ preguntaVistaPrevia.input_type === 'number' ? 'Ingresá un número' : 'Escribí tu respuesta' }}</div>
+                </div>
             </div>
             <template #footer><B variant="secondary" @click="preguntaVistaPrevia = null">Cerrar</B></template>
         </SidePanel>
@@ -1052,6 +1074,137 @@ function importe(precio) {
 </template>
 
 <style scoped>
+.pregunta-mas-acciones {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #153b6433;
+    border-radius: 8px;
+    background: #fff;
+    color: #153b64;
+    cursor: pointer;
+}
+
+.acciones-preguntas {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.pregunta-mas-acciones:hover, .pregunta-mas-acciones[aria-expanded='true'] {
+    border-color: #1f6f7f;
+    background: #f1f7f8;
+}
+
+.pregunta-mas-acciones:focus-visible {
+    outline: 2px solid #1f6f7f;
+    outline-offset: 2px;
+}
+
+:global(.menu-acciones-pregunta) {
+    min-width: 180px;
+    padding: 6px;
+    border: 1px solid #153b641c;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 8px 24px #153b6426;
+}
+
+:global(.menu-acciones-pregunta .v-list-item) {
+    min-height: 40px;
+    border-radius: 6px;
+    color: #153b64;
+}
+
+:global(.menu-acciones-pregunta .v-list-item:hover), :global(.menu-acciones-pregunta .v-list-item:focus-visible) {
+    background: #f1f7f8;
+}
+
+:global(.menu-acciones-pregunta .menu-accion-eliminar) {
+    color: #a13b42;
+}
+
+.vista-previa-pregunta {
+    display: grid;
+    gap: 20px;
+    padding: 22px 24px 26px;
+}
+
+.vista-previa-intro {
+    margin: 0;
+    color: #446075;
+}
+
+.vista-previa-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.vista-previa-etiquetas span {
+    padding: 5px 10px;
+    border: 1px solid #1f6f7f2e;
+    border-radius: 999px;
+    background: #f2f8f8;
+    color: #1f6f7f;
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+.vista-previa-opciones {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.vista-previa-opciones legend {
+    margin-bottom: 8px;
+    color: #153b64;
+    font-weight: 700;
+}
+
+.vista-previa-opciones label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid #153b6420;
+    border-radius: 9px;
+    background: #fbfcfd;
+    color: #153b64;
+}
+
+.vista-previa-opciones input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #1f6f7f;
+}
+
+.vista-previa-campo {
+    display: grid;
+    gap: 7px;
+    color: #153b64;
+    font-weight: 700;
+}
+
+.vista-previa-campo div {
+    min-height: 44px;
+    padding: 11px 12px;
+    border: 1px solid #153b6433;
+    border-radius: 8px;
+    background: #fbfcfd;
+    color: #718397;
+    font-weight: 400;
+}
+
 /* Las tarjetas separan cada grupo y mantienen los márgenes de la ficha. */
 .service-configuration {
     display: grid;

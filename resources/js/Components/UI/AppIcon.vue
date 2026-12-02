@@ -33,6 +33,7 @@ defineProps({name: {type: String, default: 'arrow'}});
             <circle cx="12" cy="10" r="2.5"/>
         </g>
         <path v-else-if="name === 'menu'" d="M4 7h16M4 12h16M4 17h16"/>
+        <g v-else-if="name === 'more'"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></g>
         <!-- Los controles del editor permiten plegar o volver a mostrar el panel de vista previa. -->
         <g v-else-if="name === 'panel-hide'">
             <rect height="16" rx="2" width="18" x="3" y="4"/>
