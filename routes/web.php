@@ -57,16 +57,17 @@ Route::post('/estimador/previsualizar', \App\Http\Controllers\Estimates\Estimate
 Route::post('/estimador/calcular', [EstimateController::class, 'calculate'])->middleware('throttle:30,1');
 
 // Registro e ingreso usan sesiones y límites de intentos; la recuperación usa el broker de Laravel.
+// La activación es un enlace de un solo uso y debe abrirse incluso si quien lo recibe ya inició sesión en este navegador.
+Route::get('/activar-cuenta/{token}', [ActivacionCuentaController::class, 'edit'])
+    ->where('token', '[a-f0-9]{64}')->middleware('throttle:30,1')->name('cuenta.activar');
+Route::post('/activar-cuenta/{token}', [ActivacionCuentaController::class, 'update'])
+    ->where('token', '[a-f0-9]{64}')->middleware('throttle:10,1');
+
 Route::middleware('guest')->group(function () {
     Route::get('/ingresar', fn(Request $r, PublicPageController $c) => $c->show($r, 'ingreso'))->name('login');
     Route::get('/crear-cuenta', fn(Request $r, PublicPageController $c) => $c->show($r, 'registro'));
     Route::post('/ingresar', [AuthController::class, 'login'])->middleware('throttle:20,1');
     Route::post('/crear-cuenta', [AuthController::class, 'register'])->middleware('throttle:6,1');
-    // La activación del equipo tiene su propio enlace de un solo uso.
-    Route::get('/activar-cuenta/{token}', [ActivacionCuentaController::class, 'edit'])
-        ->where('token', '[a-f0-9]{64}')->middleware('throttle:30,1')->name('cuenta.activar');
-    Route::post('/activar-cuenta/{token}', [ActivacionCuentaController::class, 'update'])
-        ->where('token', '[a-f0-9]{64}')->middleware('throttle:10,1');
     Route::get('/recuperar-acceso', fn(Request $r, PublicPageController $c) => $c->show($r, 'recuperar'))->name('password.request');
     Route::post('/recuperar-acceso', [AuthController::class, 'forgot'])->middleware('throttle:3,1');
     Route::get('/restablecer/{token}', fn(Request $r, PublicPageController $c, string $token) => $c->show($r, 'restablecer', $token))->name('password.reset');
