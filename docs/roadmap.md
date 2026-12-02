@@ -1,6 +1,10 @@
 # Roadmap de synaux
 
 Actualizado: 2 de diciembre de 2026.
+## Selector de fecha del equipo — 02/12/2026
+
+El filtro por fecha de alta reutiliza `CampoFecha.vue`, el calendario común ya usado en presupuestos y proyectos. Se retiró el campo de fecha nativo para que formato y selector sean consistentes y el cambio futuro se centralice en un componente. Compilación Vite correcta; validación visual pendiente. Commit `cb`.
+
 ## Compartir enlace desde Equipo — 02/12/2026
 
 La acción de compartir del listado genera el enlace pendiente y abre directamente el selector nativo del sistema mediante Web Share API. Se quitó la tarjeta intermedia con el campo del vínculo y los botones duplicados; si el navegador no ofrece compartir, se copia el enlace y se informa el resultado. Compilación Vite correcta; revisión visual queda a cargo del usuario. Commit `08266dd`.
