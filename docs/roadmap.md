@@ -1,6 +1,10 @@
 # Roadmap de synaux
 
 Actualizado: 2 de diciembre de 2026.
+## Tabla de adicionales del servicio — 02/12/2026
+
+La lista de adicionales, incluido «Comparación de productos», usa la tabla y el patrón de acciones de Preguntas de este servicio. Cada fila permite vista previa y edición; el menú ofrece reutilizar, activar o desactivar y eliminar para conceptos locales, y administrar o desvincular adicionales compartidos. Las dependencias siguen protegiendo la desvinculación. Sintaxis PHP y compilación Vite correctas; validación visual pendiente. Commit `PENDIENTE`.
+
 ## Reactivar preguntas desde el menú — 02/12/2026
 
 El menú de acciones alterna Desactivar y Activar según el estado de la pregunta. El endpoint admite reactivación y conserva el alcance global o por servicio; la confirmación explica dónde volverá a estar disponible. Sintaxis PHP y compilación Vite correctas. Commit `PENDIENTE`.
