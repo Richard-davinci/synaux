@@ -2,6 +2,13 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Contraste y jerarquía del documento — 02/12/2026
+
+Cliente y Proveedor tienen encabezados turquesa con texto blanco, contenido más oscuro y sombras más visibles. La
+identificación pasa a **Estimación · Vista previa**; Detalle de servicios y cabeceras de tabla quedan en negrita. Se
+redujo el espacio del pie. Compilación Vite correcta; revisión visual pendiente para el usuario. Documentación funcional
+y técnica actualizada. Commit de implementación `d8e0d45`.
+
 ## Profundidad y bordes en estimación y presupuesto — 02/12/2026
 
 Se quitaron marcos decorativos del formulario, del indicador de pasos y de la hoja de estimación/presupuesto; las

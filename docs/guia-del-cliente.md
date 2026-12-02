@@ -57,6 +57,8 @@ preparación después de confirmarlo y vuelve al primer paso de la solicitud.
 
 Las tarjetas del formulario y el documento se separan del fondo con sombra, sin marcos repetidos. Cliente y proveedor
 se muestran como bloques destacados, y el detalle económico conserva separadores horizontales para facilitar la lectura.
+La identificación de la estimación dice **Estimación · Vista previa**; los títulos de Cliente, Proveedor y Detalle de
+servicios se muestran en mayúsculas y negrita.
 
 Al preparar un presupuesto, Gestión elige **Con IVA** o **Sin IVA** desde el primer paso. Los presupuestos nuevos
 comienzan con IVA del 21 %, cuya tasa se puede editar; la elección y la tasa se reflejan en el subtotal, el IVA y el

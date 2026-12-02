@@ -47,6 +47,8 @@ preferencias de IVA desde sus props y aplican la misma alícuota que el document
 Las vistas públicas de estimación y presupuesto usan tarjetas principales y documento con elevación, sin marcos
 decorativos. Los bloques de cliente y proveedor se realzan por superficie y sombra. El detalle del documento conserva
 separadores horizontales entre filas; los totales destacan por contraste y espaciado.
+La identificación de la estimación usa **Estimación · Vista previa**. Las cabeceras de Cliente, Proveedor y Detalle de
+servicios se mantienen en mayúsculas y negrita; el pie del documento es compacto.
 
 En las solicitudes públicas, cada rótulo de pregunta reserva dos líneas mínimas y comparte peso tipográfico. Los
 adicionales presentan por separado estado de cotización, edición y eliminación; editar, ocultar y quitar usan botones
