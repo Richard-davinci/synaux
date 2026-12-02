@@ -162,6 +162,7 @@ class CatalogConfigurationController extends Controller
                 'estimation_mode' => ['required', Rule::in(['manual', 'automatic'])], 'deliverables' => 'required|string|max:10000',
                 'excluded_items' => 'nullable|string|max:10000', 'conditions' => 'nullable|string|max:10000'],
             'preguntas' => [...$common, 'service_id' => 'nullable|integer|exists:services,id', 'question' => 'required|string|max:1000',
+                'category' => 'nullable|string|max:100',
                 'input_type' => ['required', Rule::in(['single_choice', 'multiple_choice', 'number', 'text'])], 'sort_order' => 'required|integer|min:0|max:1000', 'options_text' => 'nullable|string|max:5000',
                 'quantity_component_id' => 'nullable|integer|exists:service_components,id', 'required' => 'sometimes|boolean',
                 'is_yes_no' => 'sometimes|boolean', 'visibility_question_id' => 'nullable|integer|exists:estimator_questions,id',
@@ -174,6 +175,10 @@ class CatalogConfigurationController extends Controller
             'categorias' => [...$common, 'name' => 'required|string|max:255', 'slug' => ['required', 'alpha_dash', Rule::unique('service_categories', 'slug')->ignore($id)], 'description' => 'required|string|max:10000'],
         };
         $data = $request->validate($rules);
+        // Normaliza el nombre para que preguntas con la misma sección se agrupen bajo un único título.
+        if ($resource === 'preguntas' && array_key_exists('category', $data)) {
+            $data['category'] = trim((string)($data['category'] ?? '')) ?: null;
+        }
         // La modalidad se valida aparte porque pertenece a la versión económica, no a la definición local.
         $configuracionEconomica = $resource === 'componentes' ? $request->validate([
             'modalidad_precio' => ['sometimes', Rule::in(['tarifario', 'cotizacion'])],

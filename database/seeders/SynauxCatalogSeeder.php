@@ -73,11 +73,11 @@ class SynauxCatalogSeeder extends Seeder
         }
         if (!DB::table('estimator_questions')->where('service_id', $web)->exists()) {
             foreach ([
-                         ['¿Cuántas secciones tendrá el sitio?', ['1 a 5', '6 a 10', 'Más de 10']],
-                         ['¿Ya tenés los textos e imágenes?', ['Sí, están listos', 'Necesito ayuda']],
-                         ['¿Necesitás vender online?', ['No', 'Sí, hasta 20 productos', 'Sí, más de 20 productos']],
-                     ] as $order => [$question, $options]) {
-                $qid = DB::table('estimator_questions')->insertGetId(['service_id' => $web, 'question' => $question, 'input_type' => 'single_choice', 'sort_order' => $order, 'active' => 1]);
+                         ['¿Cuántas secciones tendrá el sitio?', ['1 a 5', '6 a 10', 'Más de 10'], 'Estructura y contenido'],
+                         ['¿Ya tenés los textos e imágenes?', ['Sí, están listos', 'Necesito ayuda'], 'Estructura y contenido'],
+                         ['¿Necesitás vender online?', ['No', 'Sí, hasta 20 productos', 'Sí, más de 20 productos'], 'Funciones del sitio'],
+                     ] as $order => [$question, $options, $category]) {
+                $qid = DB::table('estimator_questions')->insertGetId(['service_id' => $web, 'question' => $question, 'category' => $category, 'input_type' => 'single_choice', 'sort_order' => $order, 'active' => 1]);
                 foreach ($options as $position => $label) {
                     $oid = DB::table('estimator_options')->insertGetId(['question_id' => $qid, 'label' => $label, 'sort_order' => $position, 'active' => 1]);
                     $componentSlug = match ($order) {
@@ -102,7 +102,7 @@ class SynauxCatalogSeeder extends Seeder
 
             $id = DB::table('services')->where('slug', $slug)->value('id');
             if (!DB::table('estimator_questions')->where('service_id', $id)->exists()) {
-                DB::table('estimator_questions')->insert(['service_id' => $id, 'question' => '¿Qué objetivo querés lograr y qué necesitás resolver?', 'input_type' => 'text', 'sort_order' => 0, 'active' => 1]);
+                DB::table('estimator_questions')->insert(['service_id' => $id, 'question' => '¿Qué objetivo querés lograr y qué necesitás resolver?', 'category' => 'Alcance del proyecto', 'input_type' => 'text', 'sort_order' => 0, 'active' => 1]);
             }
         }
     }

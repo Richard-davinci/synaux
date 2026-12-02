@@ -181,23 +181,23 @@ class LiliTechDemoSeeder extends Seeder
     private function preguntas(int $servicio, array $conceptos): array
     {
         $configuracion = [
-            'plataforma' => ['¿Qué plataforma preferís para tu tienda?', 'single_choice', true, null, ['WooCommerce', 'Shopify', 'Necesito asesoramiento']],
-            'productos' => ['¿Cuántos productos adicionales a los 30 incluidos necesitás?', 'number', false, 'productos-adicionales', []],
-            'pasarelas' => ['¿Cuántas pasarelas de pago adicionales necesitás?', 'number', false, 'pasarela-adicional', []],
-            'tema' => ['¿Necesitás personalización avanzada del tema?', 'single_choice', true, 'tema-avanzado', ['Sí', 'No']],
-            'envios' => ['¿Necesitás integrar un sistema de envíos?', 'single_choice', true, 'integracion-envios', ['Sí', 'No']],
-            'filtros' => ['¿Necesitás filtros avanzados de productos?', 'single_choice', true, 'filtros-avanzados', ['Sí', 'No']],
-            'comparacion' => ['¿Necesitás comparación de productos?', 'single_choice', true, 'comparacion-productos', ['Sí', 'No']],
-            'favoritos' => ['¿Necesitás una lista de favoritos?', 'single_choice', true, 'lista-favoritos', ['Sí', 'No']],
-            'logotipo' => ['¿Necesitás diseño de logotipo profesional?', 'single_choice', true, 'logotipo', ['Sí', 'No']],
-            'analytics' => ['¿Necesitás integrar Google Analytics?', 'single_choice', true, 'google-analytics', ['Sí', 'No']],
-            'rondas' => ['¿Cuántas rondas adicionales a las tres incluidas necesitás?', 'number', false, 'rondas-adicionales', []],
+            'plataforma' => ['¿Qué plataforma preferís para tu tienda?', 'single_choice', true, null, ['WooCommerce', 'Shopify', 'Necesito asesoramiento'], 'Plataforma y catálogo'],
+            'productos' => ['¿Cuántos productos adicionales a los 30 incluidos necesitás?', 'number', false, 'productos-adicionales', [], 'Plataforma y catálogo'],
+            'pasarelas' => ['¿Cuántas pasarelas de pago adicionales necesitás?', 'number', false, 'pasarela-adicional', [], 'Pagos e integraciones'],
+            'tema' => ['¿Necesitás personalización avanzada del tema?', 'single_choice', true, 'tema-avanzado', ['Sí', 'No'], 'Diseño y marca'],
+            'envios' => ['¿Necesitás integrar un sistema de envíos?', 'single_choice', true, 'integracion-envios', ['Sí', 'No'], 'Pagos e integraciones'],
+            'filtros' => ['¿Necesitás filtros avanzados de productos?', 'single_choice', true, 'filtros-avanzados', ['Sí', 'No'], 'Plataforma y catálogo'],
+            'comparacion' => ['¿Necesitás comparación de productos?', 'single_choice', true, 'comparacion-productos', ['Sí', 'No'], 'Plataforma y catálogo'],
+            'favoritos' => ['¿Necesitás una lista de favoritos?', 'single_choice', true, 'lista-favoritos', ['Sí', 'No'], 'Plataforma y catálogo'],
+            'logotipo' => ['¿Necesitás diseño de logotipo profesional?', 'single_choice', true, 'logotipo', ['Sí', 'No'], 'Diseño y marca'],
+            'analytics' => ['¿Necesitás integrar Google Analytics?', 'single_choice', true, 'google-analytics', ['Sí', 'No'], 'Pagos e integraciones'],
+            'rondas' => ['¿Cuántas rondas adicionales a las tres incluidas necesitás?', 'number', false, 'rondas-adicionales', [], 'Diseño y marca'],
         ];
         $preguntas = [];
-        foreach ($configuracion as $clave => [$texto, $tipo, $obligatoria, $concepto, $opciones]) {
+        foreach ($configuracion as $clave => [$texto, $tipo, $obligatoria, $concepto, $opciones, $categoria]) {
             $id = DB::table('estimator_questions')->insertGetId([
                 'service_id' => $servicio, 'quantity_component_id' => $tipo === 'number' ? $conceptos[$concepto] : null,
-                'question' => $texto, 'input_type' => $tipo, 'sort_order' => count($preguntas) + 1,
+                'question' => $texto, 'category' => $categoria, 'input_type' => $tipo, 'sort_order' => count($preguntas) + 1,
                 'active' => true, 'required' => $obligatoria, 'is_yes_no' => $opciones === ['Sí', 'No'],
             ]);
             $ids = [];

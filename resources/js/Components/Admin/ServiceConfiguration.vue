@@ -54,6 +54,16 @@ const gruposPreguntas = computed(() => [
         registros: questions.value.filter(q => q.service_id == null && q.clave_sistema !== 'tipo_cliente')
     },
 ]);
+// Agrupa el listado administrativo por sección y deja explícitas las preguntas pendientes de clasificar.
+const agruparPreguntasPorCategoria = preguntas => {
+    const grupos = new Map();
+    for (const pregunta of preguntas) {
+        const categoria = String(pregunta.category ?? '').trim() || 'Sin sección';
+        if (!grupos.has(categoria)) grupos.set(categoria, []);
+        grupos.get(categoria).push(pregunta);
+    }
+    return [...grupos].map(([titulo, registros]) => ({titulo, registros}));
+};
 const conceptosActivos = computed(() => components.value.filter(c => c.active));
 const rules = computed(() => props.administration.rules.filter(r => components.value.some(c => c.id == r.service_component_id)));
 const options = computed(() => questions.value.flatMap(q => q.options.map(o => ({
@@ -192,7 +202,7 @@ const alcance = computed({
     },
 });
 const fields = {
-    preguntas: ['id', 'service_id', 'question', 'input_type', 'is_yes_no', 'sort_order', 'options_text', 'options', 'quantity_component_id', 'required', 'active',
+    preguntas: ['id', 'service_id', 'question', 'category', 'input_type', 'is_yes_no', 'sort_order', 'options_text', 'options', 'quantity_component_id', 'required', 'active',
         'visibility_question_id', 'visibility_operator', 'visibility_option_id'],
     componentes: ['id', 'service_id', 'name', 'slug', 'description', 'unit_code', 'is_default', 'default_quantity', 'modo_cobro', 'modalidad_precio', 'tipo_importe', 'porcentaje', 'active'],
     reglas: ['id', 'estimator_option_id', 'service_component_id', 'quantity', 'active'],
@@ -206,6 +216,7 @@ function edit(kind, row = {}, general = false) {
         id: null,
         service_id: general ? null : props.service.id,
         question: '',
+        category: '',
         input_type: 'single_choice',
         is_yes_no: false,
         sort_order: 0,
@@ -628,41 +639,47 @@ function importe(precio) {
                 <p v-if="!grupo.registros.length" class="notice">{{
                         grupo.id === 'generales' ? 'Todavía no hay preguntas generales.' : 'Todavía no hay preguntas propias de este servicio.'
                     }}</p>
-                <div v-if="grupo.registros.length" class="table-scroll workspace-table">
-                    <table>
-                        <thead><tr><th>Pregunta</th><th>Estado</th><th>Tipo de respuesta o concepto</th><th>Acciones</th></tr></thead>
-                        <tbody>
-                        <tr v-for="question in grupo.registros" :key="question.id">
-                            <td>
-                                <strong>{{ question.question }}</strong>
-                                <div v-if="question.options.some(o => o.active)" class="opciones-pregunta">
-                                    <span v-for="option in question.options.filter(o => o.active)" :key="option.id">
-                                        {{ option.label }} · {{ conceptosDeOpcion(option.id).join(', ') || 'Sin concepto asociado' }}
-                                    </span>
-                                </div>
-                            </td>
-                            <td><S :value="question.active ? 'enabled' : 'disabled'"/></td>
-                            <td>{{ question.is_yes_no ? 'Sí/No' : labelFor(question.input_type) }} · {{ question.required ? 'Obligatoria' : 'Opcional' }}<span v-if="question.quantity_component_id"> · {{ componentName(question.quantity_component_id) }}</span></td>
-                            <td><div class="acciones-tabla acciones-preguntas">
-                                <AccionIcono :etiqueta="'Vista previa de ' + question.question" icono="eye" texto="Vista previa" @click="preguntaVistaPrevia = question"/>
-                                <AccionIcono :etiqueta="'Editar ' + question.question" icono="edit" texto="Editar" @click="edit('preguntas', question)"/>
-                                <VMenu location="bottom end">
-                                    <template #activator="{props: menuProps}">
-                                        <button v-bind="menuProps" :aria-label="'Más opciones para ' + question.question"
-                                                class="pregunta-mas-acciones" type="button"><AppIcon name="more"/></button>
-                                    </template>
-                                    <VList class="menu-acciones-pregunta" density="compact" role="menu">
-                                        <VListItem role="menuitem" title="Reutilizar" @click="abrirReutilizacion('preguntas')"/>
-                                        <VListItem role="menuitem" title="Desvincular" @click="operarConfiguracion('pregunta', question.id, 'desvincular', question.question)"/>
-                                        <VListItem v-if="question.active" role="menuitem" title="Desactivar" @click="operarConfiguracion('pregunta', question.id, 'desactivar', question.question)"/>
-                                        <VListItem v-else role="menuitem" title="Activar" @click="operarConfiguracion('pregunta', question.id, 'activar', question.question)"/>
-                                        <VListItem class="menu-accion-eliminar" role="menuitem" title="Eliminar" @click="operarConfiguracion('pregunta', question.id, 'eliminar', question.question)"/>
-                                    </VList>
-                                </VMenu>
-                            </div></td>
-                        </tr>
-                        </tbody>
-                    </table>
+                <div v-if="grupo.registros.length" class="preguntas-por-categoria">
+                    <section v-for="categoria in agruparPreguntasPorCategoria(grupo.registros)" :key="categoria.titulo"
+                             class="preguntas-categoria">
+                        <h3>{{ categoria.titulo }}</h3>
+                        <div class="table-scroll workspace-table">
+                            <table>
+                                <thead><tr><th>Pregunta</th><th>Estado</th><th>Tipo de respuesta o concepto</th><th>Acciones</th></tr></thead>
+                                <tbody>
+                                <tr v-for="question in categoria.registros" :key="question.id">
+                                    <td>
+                                        <strong>{{ question.question }}</strong>
+                                        <div v-if="question.options.some(o => o.active)" class="opciones-pregunta">
+                                            <span v-for="option in question.options.filter(o => o.active)" :key="option.id">
+                                                {{ option.label }} · {{ conceptosDeOpcion(option.id).join(', ') || 'Sin concepto asociado' }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td><S :value="question.active ? 'enabled' : 'disabled'"/></td>
+                                    <td>{{ question.is_yes_no ? 'Sí/No' : labelFor(question.input_type) }} · {{ question.required ? 'Obligatoria' : 'Opcional' }}<span v-if="question.quantity_component_id"> · {{ componentName(question.quantity_component_id) }}</span></td>
+                                    <td><div class="acciones-tabla acciones-preguntas">
+                                        <AccionIcono :etiqueta="'Vista previa de ' + question.question" icono="eye" texto="Vista previa" @click="preguntaVistaPrevia = question"/>
+                                        <AccionIcono :etiqueta="'Editar ' + question.question" icono="edit" texto="Editar" @click="edit('preguntas', question)"/>
+                                        <VMenu location="bottom end">
+                                            <template #activator="{props: menuProps}">
+                                                <button v-bind="menuProps" :aria-label="'Más opciones para ' + question.question"
+                                                        class="pregunta-mas-acciones" type="button"><AppIcon name="more"/></button>
+                                            </template>
+                                            <VList class="menu-acciones-pregunta" density="compact" role="menu">
+                                                <VListItem role="menuitem" title="Reutilizar" @click="abrirReutilizacion('preguntas')"/>
+                                                <VListItem role="menuitem" title="Desvincular" @click="operarConfiguracion('pregunta', question.id, 'desvincular', question.question)"/>
+                                                <VListItem v-if="question.active" role="menuitem" title="Desactivar" @click="operarConfiguracion('pregunta', question.id, 'desactivar', question.question)"/>
+                                                <VListItem v-else role="menuitem" title="Activar" @click="operarConfiguracion('pregunta', question.id, 'activar', question.question)"/>
+                                                <VListItem class="menu-accion-eliminar" role="menuitem" title="Eliminar" @click="operarConfiguracion('pregunta', question.id, 'eliminar', question.question)"/>
+                                            </VList>
+                                        </VMenu>
+                                    </div></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
                 </div>
                 <div v-if="grupo.id === 'propias' && preguntasParaRestaurar.length" class="preguntas-desvinculadas">
                     <h3>Desvinculadas de este servicio</h3>
@@ -964,6 +981,9 @@ function importe(precio) {
                         servicios.</p>
                     <F v-model="form.question" :error="form.errors.question" label="Pregunta" maxlength="1000"
                        required/>
+                    <F v-if="!segmentosEditables.length" v-model="form.category" :error="form.errors.category"
+                       hint="Las preguntas con el mismo nombre aparecen agrupadas en el formulario público. Dejala vacía para no asignar una sección."
+                       label="Sección del formulario" maxlength="100" placeholder="Ej.: Plataforma y catálogo"/>
                     <div class="field-row">
                         <F v-model="form.input_type" :disabled="Boolean(segmentosEditables.length) || Boolean(form.is_yes_no)" :options="form.is_yes_no || !form.id ? typesWithBinary : types"
                            label="Tipo de respuesta" required
@@ -1574,6 +1594,19 @@ function importe(precio) {
 .grupo-conceptos > h3 {
     font-size: .9375rem;
     margin: 0 0 8px;
+}
+
+/* Los grupos administrativos mantienen la misma tabla y acciones, separados por la sección pública asignada. */
+.preguntas-por-categoria {
+    display: grid;
+    gap: 18px;
+    margin-top: 16px;
+}
+
+.preguntas-categoria > h3 {
+    margin: 0 0 8px;
+    color: #153b64;
+    font-size: .9375rem;
 }
 
 /* Estas columnas separan identidad, precio, uso y acciones; en móvil el contenedor admite desplazamiento. */

@@ -21,6 +21,25 @@ const visibles = computed(() => resolverVisibilidad(props.questions ?? [], answe
 const preguntasParaMostrar = computed(() => props.tipoClienteExterno
     ? visibles.value.filter(pregunta => !esSelectorTipoCliente(pregunta))
     : visibles.value);
+// Reúne preguntas con la misma sección y deja juntas, sin título adicional, las que aún no tienen categoría.
+const seccionesPreguntas = computed(() => {
+    const preguntas = preguntasParaMostrar.value;
+    const hayCategorias = preguntas.some(pregunta => String(pregunta.category ?? '').trim());
+    const secciones = new Map();
+    for (const pregunta of preguntas) {
+        const categoria = String(pregunta.category ?? '').trim();
+        const clave = categoria || '';
+        if (!secciones.has(clave)) {
+            secciones.set(clave, {
+                clave: clave || 'sin-seccion',
+                titulo: categoria || (hayCategorias ? 'Otras preguntas' : ''),
+                preguntas: [],
+            });
+        }
+        secciones.get(clave).preguntas.push(pregunta);
+    }
+    return [...secciones.values()];
+});
 // Al ocultarse una pregunta, se borra su respuesta para evitar validaciones y cargos residuales.
 watch(visibles, lista => {
     const ids = new Set(lista.map(pregunta => String(pregunta.id)));
@@ -29,40 +48,61 @@ watch(visibles, lista => {
 </script>
 
 <template>
-    <div class="request-questions-grid">
-        <div v-for="question in preguntasParaMostrar" :key="question.id" class="request-question-item"
-             :class="{'request-question-item--wide': question.input_type === 'text' || esSelectorTipoCliente(question)}">
-            <SelectorSiNo v-if="question.is_yes_no" v-model="answers[question.id]" :error="errors[prefix + question.id]"
-                          :question="question" :required="Boolean(question.required ?? true)"/>
-            <template v-else>
-                <fieldset v-if="question.input_type === 'multiple_choice'" class="request-question">
-                    <legend>{{ question.question }}{{ Boolean(question.required ?? true) ? ' *' : ' (opcional)' }}</legend>
-                    <label v-for="option in question.options" :key="option.id" class="select-row">
-                        <input v-model="answers[question.id]" :value="String(option.id)" type="checkbox">{{ option.label }}
-                    </label>
-                    <small v-if="errors[prefix + question.id]" class="error" role="alert">{{
-                            errors[prefix + question.id]
-                        }}</small>
-                </fieldset>
-                <!-- Solo el tipo del servicio principal recibe la referencia publicada; los adicionales heredan su selección. -->
-                <TarjetasTipoCliente v-else-if="esSelectorTipoCliente(question)"
-                                     v-model="answers[question.id]" :error="errors[prefix + question.id]" :pregunta="question"
-                                     v-model:moneda="monedaVista" v-model:incluye-iva="incluyeIva"
-                                     v-model:tasa-iva="tasaIva" :mostrar-iva="mostrarIva" :aplicar-iva="aplicarIva"
-                                     :referencia="referenciaPrecios"/>
-                <F v-else v-model="answers[question.id]" :error="errors[prefix + question.id]"
-                   :label="question.question"
-                   :max="question.input_type === 'number' ? 10000 : undefined"
-                   :min="question.input_type === 'number' ? (question.quantity_component_id ? 0 : 1) : undefined"
-                   :options="question.options"
-                   :placeholder="question.quantity_component_id ? '0' : undefined"
-                   :required="Boolean(question.required ?? true)" :type="question.input_type === 'single_choice' ? 'select' : question.input_type === 'number' ? 'number' : 'textarea'" maxlength="5000"/>
-            </template>
-        </div>
+    <div class="request-question-sections">
+        <section v-for="seccion in seccionesPreguntas" :key="seccion.clave" class="request-question-section">
+            <h3 v-if="seccion.titulo" class="request-question-section-title">{{ seccion.titulo }}</h3>
+            <div class="request-questions-grid">
+                <div v-for="question in seccion.preguntas" :key="question.id" class="request-question-item"
+                     :class="{'request-question-item--wide': question.input_type === 'text' || esSelectorTipoCliente(question)}">
+                    <SelectorSiNo v-if="question.is_yes_no" v-model="answers[question.id]" :error="errors[prefix + question.id]"
+                                  :question="question" :required="Boolean(question.required ?? true)"/>
+                    <template v-else>
+                        <fieldset v-if="question.input_type === 'multiple_choice'" class="request-question">
+                            <legend>{{ question.question }}{{ Boolean(question.required ?? true) ? ' *' : ' (opcional)' }}</legend>
+                            <label v-for="option in question.options" :key="option.id" class="select-row">
+                                <input v-model="answers[question.id]" :value="String(option.id)" type="checkbox">{{ option.label }}
+                            </label>
+                            <small v-if="errors[prefix + question.id]" class="error" role="alert">{{
+                                    errors[prefix + question.id]
+                                }}</small>
+                        </fieldset>
+                        <!-- Solo el tipo del servicio principal recibe la referencia publicada; los adicionales heredan su selección. -->
+                        <TarjetasTipoCliente v-else-if="esSelectorTipoCliente(question)"
+                                             v-model="answers[question.id]" :error="errors[prefix + question.id]" :pregunta="question"
+                                             v-model:moneda="monedaVista" v-model:incluye-iva="incluyeIva"
+                                             v-model:tasa-iva="tasaIva" :mostrar-iva="mostrarIva" :aplicar-iva="aplicarIva"
+                                             :referencia="referenciaPrecios"/>
+                        <F v-else v-model="answers[question.id]" :error="errors[prefix + question.id]"
+                           :label="question.question"
+                           :max="question.input_type === 'number' ? 10000 : undefined"
+                           :min="question.input_type === 'number' ? (question.quantity_component_id ? 0 : 1) : undefined"
+                           :options="question.options"
+                           :placeholder="question.quantity_component_id ? '0' : undefined"
+                           :required="Boolean(question.required ?? true)" :type="question.input_type === 'single_choice' ? 'select' : question.input_type === 'number' ? 'number' : 'textarea'" maxlength="5000"/>
+                    </template>
+                </div>
+            </div>
+        </section>
     </div>
 </template>
 
 <style scoped>
+.request-question-sections {
+    display: grid;
+    gap: 24px;
+}
+
+.request-question-section + .request-question-section {
+    padding-top: 20px;
+    border-top: 1px solid #1f6f7f26;
+}
+
+.request-question-section-title {
+    margin: 0 0 14px;
+    color: #153b64;
+    font-size: 1.05rem;
+}
+
 .request-questions-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
