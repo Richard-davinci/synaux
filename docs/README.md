@@ -14,6 +14,8 @@ expresamente.
   publicación. Incluye la acción **Nuevo servicio** y el acceso a **Destacados del Inicio** desde el catálogo.
 - [Caso demostrativo LiliTech](casos/lilitech.md): carga idempotente local de tienda online, estimación, dos versiones
   de presupuesto y proyecto inicial.
+- [Asignación de responsables del proyecto](casos/asignacion-responsables-proyecto.docx): caso de referencia para
+  definir responsables y organizar el trabajo del proyecto.
 - [Motor de estimación](motor-de-estimacion.md): arquitectura, cálculo, endpoints y snapshots.
 - La [presentación común del documento](motor-de-estimacion.md#presentación-común-del-documento) cubre los detalles de
   solicitud, estimación y presupuesto, además de las hojas del estimador y del simulador.

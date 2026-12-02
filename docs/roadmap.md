@@ -2,6 +2,10 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Ajustes de panel y acciones pendientes — 02/12/2026
+
+El panel lateral de Gestión, incluida Administración, usa 270 px; se unificó la cabecera de las tablas del panel y se quitó «Revisar etapa 2» de Configuración de referencia. Compilación Vite correcta. Verificación visual pendiente para el usuario. La lista de revisión de Gestión quedó actualizada. Commit de código `b391851`.
+
 ## Distribución y cantidad inicial de preguntas públicas — 02/12/2026
 
 Las preguntas breves usan dos columnas, los campos de texto libre ocupan todo el ancho y en móvil se apilan. Las preguntas numéricas vinculadas a un adicional muestran 0 como placeholder y permiten ese valor, que no agrega unidades al cálculo; otras preguntas numéricas conservan mínimo 1. Compilación Vite y sintaxis PHP correctas. Validación visual pendiente para el usuario. Documentación funcional actualizada. Commit `4aa0c59`.
