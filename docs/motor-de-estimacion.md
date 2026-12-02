@@ -33,7 +33,9 @@ opciones estables; sus preguntas particulares siguen validándose por separado.
 `FormularioSolicitud.vue` monta directamente `TarjetasTipoCliente.vue` para el servicio principal, antes del listado de
 preguntas dinámicas. Así el selector obligatorio no depende de ese listado. El componente dibuja las opciones activas
 como radios accesibles dentro de sus tarjetas; el formulario conserva y envía los IDs originales de
-`estimator_options`, y la clave estable determina el precio por segmento. Moneda e IVA se muestran debajo del grupo.
+`estimator_options`, y la clave estable determina el precio por segmento. Moneda e IVA se muestran debajo del grupo,
+bajo el título **Preferencias de importes**. Un margen entre ese bloque y las preguntas mantiene diferenciadas las
+preferencias globales y las secciones que dependen del servicio.
 
 `PreguntasSolicitud.vue` mantiene la pregunta de tipo de cliente al evaluar condiciones y limpiar respuestas. Si el
 formulario dibuja las tarjetas aparte, el listado omite la pregunta solo de su presentación. Las tarjetas leen las

@@ -2,6 +2,13 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Separación entre preferencias y preguntas — 02/12/2026
+
+Las preferencias de moneda e IVA conservan su título local junto a las tarjetas de tipo de cliente. Se agregó espacio
+vertical antes de las preguntas para distinguir la configuración global de importes de las secciones del servicio.
+Compilación Vite correcta; revisión visual pendiente para el usuario. Documentación técnica actualizada. Commit de
+implementación `6e6560c`.
+
 ## Preferencias de moneda e IVA — 02/12/2026
 
 Moneda e IVA se agrupan localmente debajo de las tarjetas de tipo de cliente, bajo **Preferencias de importes**. Los controles comparten una franja responsive y siguen actualizando las tarjetas, los adicionales y el resumen. Compilación Vite correcta; revisión visual pendiente para el usuario. Commit `5ba62a3`.
