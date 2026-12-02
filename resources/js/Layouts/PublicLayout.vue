@@ -32,7 +32,6 @@ provide(suspenderMenuLateral, () => {
 });
 const menuSuspendido = computed(() => editorPresupuesto.value || asistentesActivos.value > 0);
 const workspaceOpen = ref(false);
-const anchoPanel = 340;
 let accesoAlPanel;
 // Se mide el encabezado real para compensar cambios de ancho, menú móvil y barra de referencia.
 const fixedHeader = ref(null);
@@ -84,6 +83,8 @@ const {
     showAreaSwitch,
     panelCuenta
 } = useNavigationContext();
+// Administración y Gestión usan 270 px; las otras áreas conservan el ancho anterior.
+const anchoPanel = computed(() => area.value === 'gestion' ? 270 : 340);
 
 // El marco conserva las migas y el espaciado del área privada aunque se retire la columna del menú.
 const marcoPrivado = computed(() => !props.landing && hasWorkspace.value && paginaDePanel.value && !editorPresupuesto.value);
@@ -118,7 +119,8 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
                     type="button" @click="abrirPanel"><I name="menu"/>Menú del panel
             </button>
         </div>
-        <div :class="['workspace-layout', { 'workspace-privado': marcoPrivado, 'with-workspace': mostrarPanel }]">
+        <div :class="['workspace-layout', { 'workspace-privado': marcoPrivado, 'with-workspace': mostrarPanel }]"
+             :style="{ '--workspace-panel-width': anchoPanel + 'px', 'grid-template-columns': anchoPanel + 'px minmax(0, 1fr)' }">
             <aside v-if="mostrarPanel" class="workspace-sidebar">
                 <div class="workspace-panel-surface workspace-sidebar-sticky">
                     <WorkspaceNavigation :area="area" :current="currentSection" :items="nav"
@@ -135,7 +137,8 @@ watch([() => page.url, menuSuspendido], ([url, suspendido], [urlAnterior, antesS
             </v-main>
         </div>
         <!-- En pantallas privadas angostas, el mismo panel se abre desde el menú de la sección. -->
-        <v-dialog v-if="mostrarPanel" v-model="workspaceOpen" :max-width="anchoPanel" :style="{ '--navbar-height': headerHeight + 'px', '--workspace-panel-width': anchoPanel + 'px' }"
+        <v-dialog v-if="mostrarPanel" v-model="workspaceOpen" :max-width="anchoPanel"
+                  :style="{ '--navbar-height': headerHeight + 'px', '--workspace-panel-width': anchoPanel + 'px' }"
                   aria-labelledby="workspace-mobile-title"
                   class="workspace-mobile-dialog" @after-leave="restoreWorkspaceFocus">
             <div id="workspace-mobile-panel" class="synaux-app workspace-panel-surface">

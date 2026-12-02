@@ -454,7 +454,7 @@ function rango(min, max, moneda) {
     font-size: .82rem;
 }
 
-.referencias-view .referencias-tabla td, .referencias-view .referencias-tabla th {
+.referencias-view .referencias-tabla td {
     padding: 14px 10px;
     white-space: normal;
     overflow-wrap: anywhere;

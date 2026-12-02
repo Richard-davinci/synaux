@@ -77,9 +77,8 @@ function saveConfiguration() {
 
 <template>
     <section class="page shell workspace-view">
-        <T description="Consultá y publicá versiones de precios. Las preguntas y reglas se administran dentro de cada servicio del catálogo." eyebrow="Administración"
+        <T description="Consultá y publicá versiones de precios. Las preguntas y reglas se administran dentro de cada servicio del catálogo."
            title="Configuración de referencia">
-            <B v-if="data.auth?.is_admin" compact href="/admin/etapa-2" variant="secondary">Revisar etapa 2</B>
         </T>
         <div class="workspace-tariffs">
             <div class="section-head">
