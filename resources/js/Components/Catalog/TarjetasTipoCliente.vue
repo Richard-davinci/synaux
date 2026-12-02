@@ -66,7 +66,7 @@ const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
             <legend>{{ pregunta.question }} *</legend>
             <div aria-label="Tipo de cliente" class="tipo-cliente-tarjetas" role="radiogroup">
                 <label v-for="opcion in opciones" :key="opcion.id"
-                       :class="{'esta-seleccionada': String(seleccion) === String(opcion.id)}"
+                       :class="{'esta-seleccionada': String(seleccion) === String(opcion.id), 'elevation-8': String(seleccion) === String(opcion.id)}"
                        class="tipo-cliente-tarjeta">
                     <input :checked="String(seleccion) === String(opcion.id)" :name="'tipo-cliente-' + pregunta.id"
                            :value="String(opcion.id)" required type="radio"
@@ -184,7 +184,7 @@ const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
     align-items: flex-start;
     justify-content: flex-start;
     padding: 12px;
-    border: 1px solid #1f6f7f33;
+    border: 0;
     border-radius: 10px;
     color: #153b64;
     cursor: pointer;
@@ -192,12 +192,9 @@ const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
     transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease, background-color .18s ease;
 }
 
-/* Eleva la tarjeta elegida para que Particular, PyME o Empresa se distingan al recorrer los importes. */
+/* La opción activa usa la elevación de Vuetify y conserva el fondo turquesa como indicador de selección. */
 .tipo-cliente-tarjeta.esta-seleccionada {
-    border-color: #1f6f7f;
     background: #2db3a31a;
-    box-shadow: 0 4px 12px #153b6426;
-    transform: translateY(-2px);
 }
 
 .tipo-cliente-tarjeta:focus-within {
