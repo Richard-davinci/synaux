@@ -17,7 +17,7 @@ final class AccionesConfiguracionEconomicaController extends Controller
     public function pregunta(Request $request, int $service, int $question)
     {
         abort_unless($request->user()->puedeAdministrarSynaux(), 403);
-        $accion = $request->validate(['accion' => ['required', Rule::in(['desvincular', 'restaurar', 'desactivar', 'eliminar'])]])['accion'];
+        $accion = $request->validate(['accion' => ['required', Rule::in(['desvincular', 'restaurar', 'activar', 'desactivar', 'eliminar'])]])['accion'];
         $pregunta = DB::table('estimator_questions')->where('id', $question)->firstOrFail();
         abort_unless($pregunta->service_id === null || (int)$pregunta->service_id === $service, 404);
         abort_if($pregunta->clave_sistema === TipoCliente::PREGUNTA, 422, 'La pregunta del tipo de cliente es obligatoria.');
@@ -32,10 +32,12 @@ final class AccionesConfiguracionEconomicaController extends Controller
             }, 3);
             return back()->with('notice', $accion === 'restaurar' ? 'Pregunta vinculada nuevamente.' : 'Pregunta desvinculada de este servicio.');
         }
-        if ($accion === 'desactivar') {
-            $this->protegerDependencias($question, null);
-            DB::table('estimator_questions')->where('id', $question)->update(['active' => false]);
-            return back()->with('notice', 'Pregunta desactivada. Las respuestas históricas se conservaron.');
+        if (in_array($accion, ['activar', 'desactivar'], true)) {
+            if ($accion === 'desactivar') $this->protegerDependencias($question, null);
+            DB::table('estimator_questions')->where('id', $question)->update(['active' => $accion === 'activar']);
+            return back()->with('notice', $accion === 'activar'
+                ? 'Pregunta activada nuevamente.'
+                : 'Pregunta desactivada. Las respuestas históricas se conservaron.');
         }
         // La pregunta general puede eliminarse desde cualquier servicio si no conserva usos ni historial.
         abort_unless($pregunta->service_id === null || (int)$pregunta->service_id === $service, 404);

@@ -437,8 +437,11 @@ function operarConfiguracion(tipo, id, accion, nombre = '') {
             : accion === 'desactivar' ? pregunta?.service_id == null
                 ? 'La pregunta quedará inactiva para todos los servicios. Se conservarán las respuestas históricas.'
                 : 'La pregunta dejará de aplicarse a este servicio en las nuevas estimaciones. Se conservarán las respuestas históricas.'
+                : accion === 'activar' ? pregunta?.service_id == null
+                    ? 'La pregunta volverá a estar disponible en todos los servicios.'
+                    : 'La pregunta volverá a estar disponible en este servicio.'
                 : 'Solo se permite si no existen dependencias ni registros históricos.',
-        accion: accion === 'eliminar' ? 'Eliminar' : accion === 'desvincular' ? 'Desvincular' : 'Desactivar', ejecutar
+        accion: accion === 'eliminar' ? 'Eliminar' : accion === 'desvincular' ? 'Desvincular' : accion === 'activar' ? 'Activar' : 'Desactivar', ejecutar
     });
 }
 
@@ -616,6 +619,7 @@ function importe(precio) {
                                         <VListItem role="menuitem" title="Reutilizar" @click="abrirReutilizacion('preguntas')"/>
                                         <VListItem role="menuitem" title="Desvincular" @click="operarConfiguracion('pregunta', question.id, 'desvincular', question.question)"/>
                                         <VListItem v-if="question.active" role="menuitem" title="Desactivar" @click="operarConfiguracion('pregunta', question.id, 'desactivar', question.question)"/>
+                                        <VListItem v-else role="menuitem" title="Activar" @click="operarConfiguracion('pregunta', question.id, 'activar', question.question)"/>
                                         <VListItem class="menu-accion-eliminar" role="menuitem" title="Eliminar" @click="operarConfiguracion('pregunta', question.id, 'eliminar', question.question)"/>
                                     </VList>
                                 </VMenu>
