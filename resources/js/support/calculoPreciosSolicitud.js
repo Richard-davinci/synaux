@@ -38,16 +38,17 @@ export function summarizePrices(lines, currency = 'ARS') {
 
 
 // Desglosa únicamente instantáneas coherentes y mantiene la referencia agrupada si no se puede conservar el importe.
-export function requestBudgetLines({name, description, quantity, reference, breakdown}) {
+export function requestBudgetLines({name, description, service_description, quantity, reference, breakdown}) {
     const title = name || 'Servicio';
     const text = (title + (description ? '\n' + description : '')).slice(0, 2000);
-    const fallback = [{description: text, quantity, reference}];
+    const catalogDescription = String(service_description ?? '').trim();
+    const fallback = [{description: text, catalog_description: catalogDescription, quantity, reference}];
     if (!reference || !breakdown?.items?.length || breakdown.base_min == null || breakdown.base_max == null) return fallback;
 
     const currency = reference.currency;
     const currencyReference = (min, max) => ({min, max, currency});
     const base = currencyReference(Number(breakdown.base_min), Number(breakdown.base_max));
-    const lines = [{description: text, quantity, reference: base}];
+    const lines = [{description: text, catalog_description: catalogDescription, quantity, reference: base}];
     const cents = (price, count) => Math.round(Number(price) * count * 100);
     for (const item of breakdown.items) {
         const count = Number(item.quantity);

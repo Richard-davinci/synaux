@@ -78,7 +78,10 @@ function invalidSelection() {
                    tabindex="-1" type="text"
                    @invalid.prevent="invalidSelection">
         </div>
-        <p v-if="serviceDescription" class="service-picker-summary">{{ serviceDescription }}</p>
+        <div v-if="serviceDescription" class="service-picker-summary">
+            <strong>Descripción del servicio</strong>
+            <p>{{ serviceDescription }}</p>
+        </div>
     </div>
 </template>
 <style scoped>
@@ -121,11 +124,21 @@ function invalidSelection() {
 
 .service-picker-summary {
     grid-column: 1 / -1;
-    margin: 0;
     font-size: .85rem;
     line-height: 1.5;
     color: #35536b;
     overflow-wrap: anywhere;
+}
+
+.service-picker-summary strong {
+    display: block;
+    margin-bottom: 2px;
+    color: #153b64;
+    font-size: .82rem;
+}
+
+.service-picker-summary p {
+    margin: 0;
 }
 
 @media (max-width: 600px) {

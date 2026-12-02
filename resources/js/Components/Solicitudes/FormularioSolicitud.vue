@@ -230,7 +230,8 @@ function save(publish) {
                         etiqueta="Pasos para solicitar presupuesto"/>
         <AsistenteEconomico titulo="Estimación del proyecto">
             <template #documento>
-                <RequestSummary :estimacion-guardada="estimate" :extra-name="extraName" :form="form"
+                <RequestSummary :estimacion-guardada="estimate" :extra-name="extraName"
+                                :services="data.services" :form="form"
                                 v-model:moneda-vista="monedaVista" v-model:incluye-iva="incluyeIva"
                                 v-model:tasa-iva="tasaIva" :issuer="data.requestIssuer" :pricing="pricing"
                                 :selected-service="selectedService"/>
@@ -257,6 +258,7 @@ function save(publish) {
                                 <small>Servicio de tu estimación</small>
                                 <strong>{{ selectedService.name }}</strong>
                                 <p v-if="selectedService.summary || selectedService.description">
+                                    <b>Descripción del servicio</b>
                                     {{ selectedService.summary || selectedService.description }}
                                 </p>
                             </div>
@@ -505,6 +507,12 @@ function save(publish) {
     margin: 2px 0 0;
     color: #35536b;
     line-height: 1.5;
+}
+
+.request-saved-service p b {
+    display: block;
+    color: #153b64;
+    font-size: .82rem;
 }
 
 .request-answers dl {

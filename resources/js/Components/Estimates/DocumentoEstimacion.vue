@@ -16,6 +16,7 @@ const props = defineProps({
     form: {type: Object, required: true},
     pricing: {type: Object, required: true},
     selectedService: Object,
+    services: {type: Array, default: () => []},
     issuer: Object,
     simulacion: Boolean,
     desactualizado: Boolean,
@@ -46,14 +47,15 @@ function importeEnMoneda(rango, moneda) {
 }
 
 const documento = computed(() => {
-    const {form, pricing, selectedService, extraName} = props;
+    const {form, pricing, selectedService, extraName, services} = props;
+    const descripcion = service => String(service?.summary || service?.description || '').trim();
     const moneda = monedaVista.value;
     const renglones = [];
     // El documento presenta el desglose recibido; no vuelve a calcular precios, cantidades ni porcentajes.
     const vista = pricing.livePreview;
     if (vista) {
         renglones.push({
-            description: selectedService?.name ?? 'Servicio por definir',
+            description: [selectedService?.name ?? 'Servicio por definir', descripcion(selectedService)].filter(Boolean).join('\n'),
             importe: importeEnMoneda({min: vista.base?.minimo, max: vista.base?.maximo}, vista.moneda)
         });
         for (const item of vista.adicionales ?? []) {
@@ -67,6 +69,7 @@ const documento = computed(() => {
             });
         }
         for (const item of vista.servicios_adicionales ?? []) {
+            const servicio = services.find(option => option.database_id == item.service_id);
             const notas = form.additional_services.find(s => s.service_id == item.service_id)?.notes?.trim();
             const conceptos = (item.conceptos ?? []).map(c => [c.name, c.quantity + ' ' + (c.unit ?? 'unidad'),
                 c.modalidad_precio === 'cotizacion' ? 'A cotizar' : 'Precio unitario: ' + importeEnMoneda({
@@ -74,7 +77,7 @@ const documento = computed(() => {
                     max: c.max
                 }, item.moneda)].join(' · '));
             renglones.push({
-                description: [item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), notas, ...conceptos].filter(Boolean).join('\n'),
+                description: [item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), descripcion(servicio), notas, ...conceptos].filter(Boolean).join('\n'),
                 importe: importeEnMoneda({min: item.subtotal_minimo, max: item.subtotal_maximo}, item.moneda)
             });
         }
@@ -83,7 +86,7 @@ const documento = computed(() => {
     // Al retomar una estimación, el servicio principal conserva su base y adicionales históricos.
     const guardada = props.estimacionGuardada;
     if (guardada && (guardada.base_min_snapshot != null || guardada.items?.length)) {
-        const base = selectedService?.name ?? guardada.summary;
+        const base = [selectedService?.name ?? guardada.summary, descripcion(selectedService)].filter(Boolean).join('\n');
         const baseConvertida = convertirRangoEstimado(guardada.base_min_snapshot, guardada.base_max_snapshot,
             guardada.currency_snapshot, monedaVista.value, tasaCcl.value);
         const items = (guardada.items ?? []).map(item => {
@@ -99,7 +102,7 @@ const documento = computed(() => {
     } else if (selectedService) {
         const linea = referenceLine(pricing.reference, 1, null, pricing.reference?.currency ?? monedaOrigen.value);
         renglones.push({
-            description: selectedService.name,
+            description: [selectedService.name, descripcion(selectedService)].filter(Boolean).join('\n'),
             importe: linea.priced ? importeEnMoneda(linea, linea.currency)
                 : linea.hasKnownAmount ? importeEnMoneda(linea, linea.currency) : 'A cotizar',
         });
@@ -112,11 +115,12 @@ const documento = computed(() => {
         const cantidad = Number(servicio.quantity);
         const valida = Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 1000;
         const nombre = extraName(servicio.service_id);
+        const servicioCatalogo = services.find(option => option.database_id == servicio.service_id);
         // El multiplicador se conserva en el documento si el borrador ya tenía más de una unidad.
         const concepto = valida && cantidad > 1 ? nombre + ' × ' + cantidad : nombre;
         const referencia = linea?.preliminar ? ['Referencia preliminar', linea.segment].filter(Boolean).join(' · ') : '';
         renglones.push({
-            description: [concepto, referencia, servicio.notes?.trim()].filter(Boolean).join('\n'),
+            description: [concepto, descripcion(servicioCatalogo), referencia, servicio.notes?.trim()].filter(Boolean).join('\n'),
             importe: linea?.priced ? importeEnMoneda(linea, linea.currency)
                 : linea?.hasKnownAmount ? importeEnMoneda(linea, linea.currency)
                     : valida ? 'A cotizar' : 'Completá la cantidad',

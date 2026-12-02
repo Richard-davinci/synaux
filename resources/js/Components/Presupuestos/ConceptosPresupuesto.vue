@@ -19,8 +19,15 @@ const emit = defineEmits(['add-item']);
                                                                          variant="secondary"
                                                                          @click="quote.items.splice(index, 1)">Quitar</B>
         </div>
-        <F v-model="item.description" :error="quote.errors['items.' + index + '.description']" label="Servicio y entregables" maxlength="2000"
+        <div v-if="item.catalog_description" class="catalog-description">
+            <strong>Descripción del servicio (catálogo)</strong>
+            <p>{{ item.catalog_description }}</p>
+        </div>
+        <F v-model="item.description" :error="quote.errors['items.' + index + '.description']" label="Concepto y entregables" maxlength="2000"
            required type="textarea"/>
+        <F v-model="item.additional_description" :error="quote.errors['items.' + index + '.additional_description']"
+           hint="Agregá aclaraciones específicas para este concepto sin modificar la descripción del catálogo."
+           label="Alcance adicional (opcional)" maxlength="2000" type="textarea"/>
         <F v-model="item.unit_price" :error="quote.errors['items.' + index + '.unit_price']" :hint="priceHint(item.reference)" :label="'Importe del concepto · ' + quote.currency_code"
            max="100000000" min="0" required
            step="0.01" type="number"/>
@@ -48,6 +55,25 @@ const emit = defineEmits(['add-item']);
     border: 1px solid #1f6f7f33;
     border-radius: 14px;
     margin: 18px 0;
+}
+
+.catalog-description {
+    padding: 12px 14px;
+    border-left: 3px solid #2db3a3;
+    margin-bottom: 16px;
+    background: #f5f9fa;
+    color: #35536b;
+    font-size: .88rem;
+    line-height: 1.5;
+}
+
+.catalog-description strong {
+    color: #153b64;
+    font-size: .82rem;
+}
+
+.catalog-description p {
+    margin: 4px 0 0;
 }
 
 @media (max-width: 600px) {

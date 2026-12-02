@@ -30,10 +30,12 @@ watch(step, async () => {
 const direct = Boolean(props.data.directBudget);
 const configuraPago = props.data.area === 'gestion' && !props.data.preview;
 const labels = [direct ? 'Cliente' : 'Solicitud', 'Servicios', 'Condiciones'];
-const emptyItem = () => ({description: '', quantity: 1, unit_price: ''});
+const emptyItem = () => ({description: '', catalog_description: '', additional_description: '', quantity: 1, unit_price: ''});
 // Un renglón del presupuesto representa un concepto completo; al editar se integra cualquier cantidad previa al importe.
 const itemComoConcepto = item => ({
     description: item.description,
+    catalog_description: item.catalog_description ?? '',
+    additional_description: item.additional_description ?? '',
     quantity: 1,
     unit_price: item.unit_price === '' || item.unit_price == null ? ''
         : Math.round(Number(item.quantity || 1) * Number(item.unit_price) * 100) / 100,
@@ -166,14 +168,14 @@ function suggestedPrice(reference, currency) {
     return line.priced && line.unitMin === line.unitMax && line.unitMin <= 100000000 ? line.unitMin : '';
 }
 
-function newItem(description, quantity, reference) {
+function newItem(description, quantity, reference, catalogDescription = '') {
     const importe = suggestedPrice(reference, quote.currency_code);
     const unidades = Number(quantity || 1);
     const referenciaCompleta = reference && unidades !== 1 ? {
         ...reference, min: Number(reference.min) * unidades, max: Number(reference.max) * unidades,
     } : reference;
     return {
-        description, quantity: 1,
+        description, catalog_description: catalogDescription, additional_description: '', quantity: 1,
         unit_price: importe === '' ? '' : Math.round(Number(importe) * unidades * 100) / 100,
         reference: referenciaCompleta,
     };
@@ -195,11 +197,12 @@ watch(() => quote.request_id, () => {
     quote.currency_code = source.value.pricing_reference?.currency ?? additional.find(item => item.pricing_reference)?.pricing_reference.currency ?? 'ARS';
     const services = [
         {
-            name: source.value.service_name, description: source.value.description, quantity: 1,
+            name: source.value.service_name, description: source.value.description,
+            service_description: source.value.service_description, quantity: 1,
             reference: source.value.pricing_reference, breakdown: source.value.pricing_breakdown
         },
         ...additional.map(item => ({
-            name: item.name, description: item.notes, quantity: item.quantity,
+            name: item.name, description: item.notes, service_description: item.service_description, quantity: item.quantity,
             reference: item.pricing_reference, breakdown: item.pricing_breakdown,
         })),
     ];
@@ -209,7 +212,7 @@ watch(() => quote.request_id, () => {
         ...service,
         breakdown: null
     }));
-    quote.items = items.map(item => newItem(item.description, item.quantity, item.reference));
+    quote.items = items.map(item => newItem(item.description, item.quantity, item.reference, item.catalog_description));
 }, {immediate: true});
 // Un importe sugerido no se traslada automáticamente a otra moneda.
 watch(() => quote.currency_code, (currency, previous) => {

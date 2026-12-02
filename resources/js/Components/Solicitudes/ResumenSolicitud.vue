@@ -7,7 +7,8 @@ const props = defineProps({
     selectedService: Object,
     issuer: Object,
     estimacionGuardada: Object,
-    extraName: Function
+    extraName: Function,
+    services: {type: Array, default: () => []},
 });
 // El resumen recibe la misma moneda seleccionada debajo de las tarjetas de cliente del formulario.
 const monedaVista = defineModel('monedaVista', {type: String, default: ''});

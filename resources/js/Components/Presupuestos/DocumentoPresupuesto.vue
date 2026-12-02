@@ -85,15 +85,17 @@ const identificacion = computed(() => {
                         <th>Concepto y alcance</th>
                         <th v-if="!compact && mostrarCantidad">Cant.</th>
                         <th v-if="!compact && mostrarCantidad">Precio unit.</th>
-                        <th>{{ estimacion ? 'Estimado' : compact || !mostrarCantidad ? 'Importe' : 'Subtotal' }}</th>
+                        <th>{{ estimacion ? 'Total' : compact || !mostrarCantidad ? 'Importe' : 'Subtotal' }}</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr v-for="(item,index) in budget.items" :key="index">
                         <td><strong>{{ concept(item.description) }}</strong>
+                            <p v-if="item.catalog_description" class="preserve-lines"><strong>Descripción del servicio</strong><br>{{ item.catalog_description }}</p>
                             <p v-if="(!compact || example || estimacion) && scope(item.description)"
                                class="preserve-lines">
-                                {{ scope(item.description) }}</p></td>
+                                {{ scope(item.description) }}</p>
+                            <p v-if="item.additional_description" class="preserve-lines"><strong>Alcance adicional</strong><br>{{ item.additional_description }}</p></td>
                         <td v-if="!compact && mostrarCantidad">{{ item.quantity }}</td>
                         <td v-if="!compact && mostrarCantidad">{{
                                 item.unit_price === '' || item.unit_price == null ? 'A cotizar' : money(item.unit_price, budget.currency_code)
@@ -126,7 +128,7 @@ const identificacion = computed(() => {
                         <dd>{{ estimacion.iva }}</dd>
                     </div>
                     <div class="document-grand-total">
-                        <dt>{{ estimacion.totalOrientativo ? (estimacion.etiqueta || 'Total orientativo sin IVA') : estimacion.etiqueta }}
+                        <dt>{{ estimacion.etiqueta === 'Subtotal conocido' ? 'Total' : estimacion.totalOrientativo ? (estimacion.etiqueta || 'Total orientativo sin IVA') : estimacion.etiqueta }}
                             <template v-if="estimacion.moneda"> · {{ estimacion.moneda }}</template>
                         </dt>
                         <dd>{{ estimacion.totalOrientativo || estimacion.importe }}</dd>
