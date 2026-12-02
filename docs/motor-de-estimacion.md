@@ -386,9 +386,13 @@ activo. Las preferencias muestran solo Pesos/Dólares y Con IVA/Sin IVA; los nom
 accesibles.
 
 El documento presenta el nombre de cada servicio junto a su importe, sin repetir «Precio base» ni «Subtotal conocido»
-en cada fila. El estado parcial se expresa en el resumen general. Los chips de estado tienen fondos tintados con borde
-semántico contrastado y sombra sutil. El selector público oculta el mensaje de cantidad de opciones y presenta el
-resumen o descripción breve del servicio elegido, también al reabrir una estimación guardada.
+en cada fila. Muestra la descripción breve del catálogo bajo el servicio y cambia la cabecera «Estimado» por «Total».
+El estado parcial se expresa como «Total» en el recuadro azul, mientras las respuestas pendientes siguen visibles. Los
+chips de estado tienen fondos tintados con borde semántico contrastado y sombra sutil. El selector público rotula la
+descripción bajo «Descripción del servicio» y también lo hace al reabrir una estimación guardada.
+
+En los conceptos del presupuesto formal, la descripción del catálogo se conserva separada como texto base. El emisor
+puede agregar un «Alcance adicional» por concepto; ambos campos quedan guardados en la versión del presupuesto.
 
 En Gestión, `EditorPresupuesto.vue` actualiza el documento con los importes ingresados y conserva subtotal, IVA y plan
 de pago. `VistaPreviaPresupuesto.vue` usa ese resultado para el resumen móvil y mantiene la confirmación del envío o la

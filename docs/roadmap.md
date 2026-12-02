@@ -2,6 +2,14 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Descripción y alcance por servicio — 02/12/2026
+
+El formulario rotula el resumen como «Descripción del servicio». La tabla de la estimación muestra la descripción del
+catálogo bajo cada servicio, titula la columna «Total» y usa «Total» en el recuadro azul cuando hay conceptos conocidos
+pendientes. El editor formal conserva la descripción del catálogo como base y agrega «Alcance adicional» editable por
+concepto, con instantánea versionada. Compilación Vite y sintaxis PHP correctas; revisión visual pendiente para el
+usuario. Migración local aplicada. Commit de implementación `391b4bf`.
+
 ## Lectura de avisos y selección de servicio — 02/12/2026
 
 Se recuperó el borde de contraste y una sombra sutil en los estados de la estimación. El selector dejó de mostrar la
