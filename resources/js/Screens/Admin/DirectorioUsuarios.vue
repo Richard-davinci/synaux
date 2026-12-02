@@ -1,6 +1,6 @@
 <script setup>
 import {router, useForm} from '@inertiajs/vue3';
-import {computed, nextTick, ref, watch} from 'vue';
+import {computed, ref, watch} from 'vue';
 import axios from 'axios';
 import B from '../../Components/UI/AppButton.vue';
 import F from '../../Components/UI/FormField.vue';
@@ -75,7 +75,6 @@ function quitarDelEquipo(user) {
         eliminar: () => new Promise(resolve => baja.delete('/admin/usuarios/' + user.id + '/equipo', {
             preserveScroll: true,
             onSuccess: () => {
-                enlace.value = '';
                 mensajeEnlace.value = '';
                 resolve(true);
             },
@@ -85,71 +84,63 @@ function quitarDelEquipo(user) {
     });
 }
 
-// El enlace solo llega al navegador del administrador cuando elige compartirlo.
-const enlace = ref('');
 const preparandoEnlace = ref(false);
-const campoEnlace = ref(null);
-const contacto = ref('');
 const mensajeEnlace = ref('');
 const compartirNativo = typeof navigator !== 'undefined' && Boolean(navigator.share);
 
-async function prepararEnlace(user) {
-    preparandoEnlace.value = true;
-    enlace.value = '';
-    contacto.value = user.name;
-    mensajeEnlace.value = '';
-    try {
-        const {data} = await axios.post('/admin/usuarios/' + user.id + '/activacion');
-        enlace.value = data.enlace;
-        await nextTick();
-        campoEnlace.value?.focus();
-    } catch (error) {
-        mensajeEnlace.value = error.response?.status === 404
-            ? 'La cuenta ya no está pendiente de activación. Actualizá el listado.'
-            : 'No pudimos generar el enlace. Volvé a intentarlo.';
-    } finally {
-        preparandoEnlace.value = false;
-    }
-}
-
-// En HTTP local, se usa el campo de solo lectura para copiar dentro del clic del usuario.
-async function copiarEnlace(evento) {
-    const texto = enlace.value;
-    const boton = evento.currentTarget;
-    if (!texto) return;
-
+async function copiarTexto(texto) {
     if (navigator.clipboard?.writeText) {
         try {
             await navigator.clipboard.writeText(texto);
-            if (enlace.value === texto) mensajeEnlace.value = 'Enlace copiado.';
-            return;
+            return true;
         } catch {
-            // Si el navegador deniega el acceso, se intenta copiar desde la selección.
+            // El campo temporal cubre navegadores locales que no habilitan Clipboard API.
         }
     }
-
-    const campo = campoEnlace.value;
-    if (!campo || campo.value !== texto) return;
-    campo.focus();
+    const campo = document.createElement('textarea');
+    campo.value = texto;
+    campo.setAttribute('readonly', '');
+    campo.style.position = 'fixed';
+    campo.style.opacity = '0';
+    document.body.appendChild(campo);
     campo.select();
-
+    let copiado = false;
     try {
-        if (document.execCommand?.('copy')) {
-            mensajeEnlace.value = 'Enlace copiado.';
-            boton?.focus();
-            return;
-        }
+        copiado = Boolean(document.execCommand?.('copy'));
     } catch {
-        // Si se bloquean ambos métodos, la selección queda lista para copiar manualmente.
+        copiado = false;
     }
-    mensajeEnlace.value = 'El enlace quedó seleccionado. Copialo con Ctrl+C o desde el menú Copiar.';
+    campo.remove();
+    return copiado;
 }
 
-async function compartirEnlace() {
+async function prepararEnlace(user) {
+    preparandoEnlace.value = true;
+    mensajeEnlace.value = '';
     try {
-        await navigator.share({title: 'Activá tu cuenta en synaux', url: enlace.value});
+        const {data} = await axios.post('/admin/usuarios/' + user.id + '/activacion');
+        if (compartirNativo) {
+            try {
+                await navigator.share({title: 'Activá tu cuenta en synaux', url: data.enlace});
+                mensajeEnlace.value = `Enlace de activación compartido con ${user.name}.`;
+                return;
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+            }
+        }
+
+        const copiado = await copiarTexto(data.enlace);
+        mensajeEnlace.value = copiado
+            ? `Enlace de activación copiado para ${user.name}.`
+            : 'Este navegador no pudo abrir la opción de compartir ni copiar el enlace.';
     } catch (error) {
-        if (error.name !== 'AbortError') mensajeEnlace.value = 'Usá Copiar enlace para compartirlo.';
+        mensajeEnlace.value = error.response?.status === 404
+            ? 'La cuenta ya no está pendiente de activación. Actualizá el listado.'
+            : error.response
+                ? 'No pudimos generar el enlace. Volvé a intentarlo.'
+                : 'No pudimos compartir ni copiar el enlace desde este navegador.';
+    } finally {
+        preparandoEnlace.value = false;
     }
 }
 
@@ -242,20 +233,6 @@ function cambiarFilas(valor) {
             </div>
         </SidePanel>
 
-        <!-- Se puede copiar el enlace incluso si el navegador no ofrece el menú nativo de compartir. -->
-        <v-card v-if="enlace" aria-labelledby="titulo-enlace" class="card alta-equipo" tag="section">
-            <h2 id="titulo-enlace">Enlace para {{ contacto }}</h2>
-            <p class="detalle-activacion">Compartilo por privado. Se puede usar una vez y vence en 48 horas. Si generás
-                otro, el anterior queda invalidado.</p>
-            <label for="enlace-activacion">Enlace de activación</label>
-            <input id="enlace-activacion" ref="campoEnlace" :value="enlace" class="enlace-activacion" readonly
-                   type="text"/>
-            <div class="user-search-actions">
-                <B @click="copiarEnlace">Copiar enlace</B>
-                <B v-if="compartirNativo" variant="secondary" @click="compartirEnlace">Compartir enlace</B>
-                <B variant="ghost" @click="enlace = ''; mensajeEnlace = ''">Cerrar</B>
-            </div>
-        </v-card>
         <p v-if="mensajeEnlace" role="status">{{ mensajeEnlace }}</p>
 
         <form aria-label="Filtrar usuarios" class="filters workspace-filters workspace-filters-single user-search"
@@ -343,28 +320,9 @@ function cambiarFilas(valor) {
 </template>
 
 <style scoped>
-/* La ficha de equipo comparte la grilla de los formularios del panel. */
-.alta-equipo {
-    padding: 20px;
-    margin-bottom: 20px;
-}
-
-.alta-equipo h2 {
-    margin: 0 0 16px;
-}
-
 .detalle-activacion {
     margin: 0 0 14px;
     color: #446075;
-}
-
-.enlace-activacion {
-    display: block;
-    width: 100%;
-    margin: 5px 0 14px;
-    padding: 9px 12px;
-    border: 1px solid #1f6f7f55;
-    border-radius: 8px;
 }
 
 .estado-activacion {
