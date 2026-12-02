@@ -157,14 +157,18 @@ async function confirmRemoveExtra(item) {
                             – {{ money(importeAdicional(additionalPrices[index]).max, importeAdicional(additionalPrices[index]).moneda) }}
                         </template>
                     </span>
-                    <B v-if="expandedExtra !== item && item.service_id" compact variant="secondary"
-                       @click="expandedExtra = item"><I name="edit"/>Editar</B>
-                    <B v-if="expandedExtra === item" compact variant="neutro"
-                       @click="expandedExtra = null">Ocultar</B>
+                    <B v-if="expandedExtra !== item && item.service_id"
+                       :aria-label="'Editar datos de ' + extraName(item.service_id)"
+                       :title="'Editar datos de ' + extraName(item.service_id)"
+                       class="request-extra-icon" compact variant="secondary"
+                       @click="expandedExtra = item"><I name="edit"/></B>
+                    <B v-if="expandedExtra === item" aria-label="Ocultar datos del servicio adicional"
+                       class="request-extra-icon" title="Ocultar datos" compact variant="neutro"
+                       @click="expandedExtra = null"><I name="eye-off"/></B>
                     <B :aria-label="item.service_id ? 'Quitar ' + extraName(item.service_id) : 'Quitar servicio adicional ' + (index + 1)"
                        :title="item.service_id ? 'Quitar ' + extraName(item.service_id) : 'Quitar servicio adicional'"
-                       class="remove-extra" compact variant="danger"
-                       @click="confirmRemoveExtra(item)"><I name="trash"/>Quitar</B>
+                       class="request-extra-icon remove-extra" compact variant="danger"
+                       @click="confirmRemoveExtra(item)"><I name="trash"/></B>
                 </div>
             </div>
             <div v-show="expandedExtra === item" :id="extrasId + '-' + index" class="request-extra-body"
@@ -321,7 +325,20 @@ async function confirmRemoveExtra(item) {
     margin-top: 14px;
 }
 
-.request-extra-tools :deep(.icon), .request-add-row :deep(.icon) {
+.request-extra-tools :deep(.request-extra-icon) {
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+}
+
+.request-extra-tools :deep(.icon) {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex: 0 0 auto;
+}
+
+.request-add-row :deep(.icon) {
     width: 18px;
     height: 18px;
     margin-right: 8px;
