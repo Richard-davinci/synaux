@@ -27,6 +27,9 @@ const descripciones = {
 const opciones = computed(() => props.pregunta.options ?? []);
 const definido = valor => valor != null && valor !== '' && Number.isFinite(Number(valor));
 const rango = (min, max, moneda) => money(min, moneda) + (Number(min) === Number(max) ? '' : ' – ' + money(max, moneda));
+const monedaDisponible = computed(() => ['ARS', 'USD'].includes(props.referencia.currency || 'ARS')
+    && Number(props.referencia.ccl_rate) > 0);
+const mostrarPreferencias = computed(() => props.mostrarIva || monedaDisponible.value);
 const monedaEfectiva = computed(() => {
     const origen = props.referencia.currency;
     const destino = monedaVista.value || origen;
@@ -79,10 +82,15 @@ const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
             </div>
             <small v-if="error" class="error" role="alert">{{ error }}</small>
         </fieldset>
-        <!-- La moneda queda inmediatamente debajo de Particular, PyME y Empresa y modifica sus importes. -->
-        <SelectorMonedaEstimacion v-model="monedaVista" :ccl="referencia.ccl_rate"
-                                  :moneda-origen="referencia.currency || 'ARS'"/>
-        <SelectorIvaEstimacion v-if="mostrarIva" v-model="incluyeIva" v-model:tasa-iva="tasaIva"/>
+        <!-- Las preferencias se mantienen junto a las tarifas de cliente y modifican todos los importes del recorrido. -->
+        <section v-if="mostrarPreferencias" aria-label="Preferencias de importes" class="preferencias-importes">
+            <h3 class="preferencias-importes-titulo">Preferencias de importes</h3>
+            <div class="preferencias-importes-controles">
+                <SelectorMonedaEstimacion v-model="monedaVista" :ccl="referencia.ccl_rate"
+                                          :moneda-origen="referencia.currency || 'ARS'"/>
+                <SelectorIvaEstimacion v-if="mostrarIva" v-model="incluyeIva" v-model:tasa-iva="tasaIva"/>
+            </div>
+        </section>
     </div>
     <p v-if="referencia.partial" class="tarjeta-tipo-nota">Precios orientativos con conceptos pendientes de
         cotización.</p>
@@ -105,8 +113,46 @@ const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
     gap: 10px;
 }
 
-.tipo-cliente-selector :deep(.estimate-currency) {
-    justify-self: start;
+.preferencias-importes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    width: 100%;
+    min-width: 0;
+    padding: 2px 0;
+}
+
+.preferencias-importes-titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    margin: 0;
+    color: #153b64;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.preferencias-importes-titulo::before {
+    width: 3px;
+    height: 16px;
+    flex: 0 0 3px;
+    border-radius: 999px;
+    background: #2db3a3;
+    content: '';
+}
+
+.preferencias-importes-controles {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    min-width: 0;
+}
+
+.preferencias-importes-controles :deep(.estimate-vat) {
+    margin: 0;
 }
 
 .tipo-cliente-opciones {
