@@ -2,6 +2,12 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Lectura de avisos y selección de servicio — 02/12/2026
+
+Se recuperó el borde de contraste y una sombra sutil en los estados de la estimación. El selector dejó de mostrar la
+cantidad de servicios disponibles y presenta la descripción breve debajo del servicio elegido, incluidos servicios
+adicionales y estimaciones guardadas. Compilación Vite correcta; revisión visual pendiente para el usuario.
+
 ## Preferencias y detalle de la estimación — 02/12/2026
 
 Los controles de moneda muestran solo Pesos/Dólares y los de IVA Con IVA/Sin IVA. Se reforzó con el turquesa de marca

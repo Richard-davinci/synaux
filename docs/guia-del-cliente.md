@@ -10,7 +10,8 @@ Las pestañas del navegador muestran el símbolo de synaux.
 2. Revisá prestaciones incluidas, exclusiones y condiciones. En la estimación, elegí Particular, PyME o Empresa y,
    justo debajo de esas opciones, la moneda de visualización (Pesos o Dólares) y si los importes incluyen IVA. Los
    precios de las tres tarjetas y el documento de estimación se actualizan juntos; los controles muestran solo las
-   opciones, sin repetir sus títulos.
+   opciones, sin repetir sus títulos. Al elegir un servicio, el formulario muestra su descripción breve debajo del
+   selector.
 3. Iniciá la estimación. En Servicios, respondé las preguntas activas. Las condicionales aparecen cuando corresponde;
    cambiar una respuesta elimina el impacto de las preguntas ocultas. Elegí obligatoriamente Particular, PyME o Empresa
    antes de continuar.

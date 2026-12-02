@@ -386,8 +386,9 @@ activo. Las preferencias muestran solo Pesos/Dólares y Con IVA/Sin IVA; los nom
 accesibles.
 
 El documento presenta el nombre de cada servicio junto a su importe, sin repetir «Precio base» ni «Subtotal conocido»
-en cada fila. El estado parcial se expresa en el resumen general. Los chips de estado tienen fondos tintados sin borde ni
-sombra para reducir ruido visual.
+en cada fila. El estado parcial se expresa en el resumen general. Los chips de estado tienen fondos tintados con borde
+semántico contrastado y sombra sutil. El selector público oculta el mensaje de cantidad de opciones y presenta el
+resumen o descripción breve del servicio elegido, también al reabrir una estimación guardada.
 
 En Gestión, `EditorPresupuesto.vue` actualiza el documento con los importes ingresados y conserva subtotal, IVA y plan
 de pago. `VistaPreviaPresupuesto.vue` usa ese resultado para el resumen móvil y mantiene la confirmación del envío o la
