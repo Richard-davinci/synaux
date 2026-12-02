@@ -554,6 +554,21 @@ const gruposConceptos = computed(() => [
     },
     {id: 'inactivos', titulo: 'Inactivos', registros: components.value.filter(c => !c.active)},
 ].filter(grupo => grupo.registros.length));
+// Oculta descripciones que solo repiten el nombre y evita llenar la columna de uso con ceros.
+const descripcionAdicional = concepto => {
+    const normalizar = valor => String(valor ?? '').trim().replace(/\s+/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+    const descripcion = String(concepto.description ?? '').trim();
+    return descripcion && normalizar(descripcion) !== normalizar(concepto.name) ? descripcion : '';
+};
+const resumenUsoAdicional = concepto => {
+    const uso = usoDelConcepto(concepto.id);
+    const vinculaciones = [
+        uso.preguntas && cantidadConNombre(uso.preguntas, 'pregunta', 'preguntas'),
+        uso.opciones && cantidadConNombre(uso.opciones, 'opción', 'opciones'),
+        uso.reglas && cantidadConNombre(uso.reglas, 'regla', 'reglas'),
+    ].filter(Boolean);
+    return vinculaciones.length ? vinculaciones.join(' · ') : 'Sin vinculaciones';
+};
 const conceptosSinVinculo = computed(() => conceptosActivos.value.filter(concepto => concepto.component_kind !== 'shared' && !concepto.is_default
     && !activeRulesFor(concepto.id).length && !quantityQuestionsFor(concepto.id).length && !gruposDependientes(concepto.id)));
 const conceptosSinPrecioVinculados = computed(() => conceptosActivos.value.filter(concepto =>
@@ -769,13 +784,13 @@ function importe(precio) {
             <section v-for="grupo in gruposConceptos" :key="grupo.id" class="grupo-conceptos">
                 <h3>{{ grupo.titulo }}</h3>
                 <div class="table-scroll workspace-table">
-                    <table>
+                    <table class="tabla-adicionales">
                         <thead><tr><th>Adicional</th><th>Estado</th><th>Precio y modalidad</th><th>Uso y dependencias</th><th>Acciones</th></tr></thead>
                         <tbody>
                         <tr v-for="concepto in grupo.registros" :key="concepto.id">
                             <td>
                                 <strong>{{ concepto.name }}</strong>
-                                <p v-if="concepto.description" class="tabla-adicional-descripcion">{{ concepto.description }}</p>
+                                <p v-if="descripcionAdicional(concepto)" class="tabla-adicional-descripcion">{{ descripcionAdicional(concepto) }}</p>
                                 <p v-if="concepto.is_default" class="tabla-adicional-detalle">Incluido en el precio base · cantidad inicial {{ concepto.default_quantity }}</p>
                                 <p v-if="concepto.component_kind === 'shared'" class="tabla-adicional-detalle">Configuración y precio centralizados · reutilizable entre servicios.</p>
                                 <p v-if="concepto.component_kind === 'shared' && (reglasDependientes(concepto.id).length || quantityQuestionsFor(concepto.id).length || otrosVinculos(concepto.id))"
@@ -790,8 +805,8 @@ function importe(precio) {
                                 <strong>{{ concepto.modalidad_precio === 'cotizacion' ? 'A cotizar' : concepto.tipo_importe === 'porcentaje' ? referenciaPorcentual(concepto) : importe(precioConcepto(concepto.id)) }}</strong>
                                 <span class="tabla-adicional-detalle">{{ concepto.unit_code }} · {{ concepto.tipo_importe === 'porcentaje' && concepto.modalidad_precio !== 'cotizacion' ? 'Una vez por servicio' : (modosCobro.find(m => m.value === concepto.modo_cobro)?.label ?? modosCobro[0].label) }}</span>
                             </td>
-                            <td>
-                                <span>{{ cantidadConNombre(usoDelConcepto(concepto.id).preguntas, 'pregunta') }}, {{ cantidadConNombre(usoDelConcepto(concepto.id).opciones, 'opción', 'opciones') }} y {{ cantidadConNombre(usoDelConcepto(concepto.id).reglas, 'regla') }}</span>
+                            <td class="columna-uso-adicional">
+                                <span class="resumen-uso-adicional">{{ resumenUsoAdicional(concepto) }}</span>
                                 <span v-for="pregunta in quantityQuestionsFor(concepto.id)" :key="pregunta.id" class="tabla-adicional-detalle">Cantidad definida por «{{ pregunta.question }}».</span>
                             </td>
                             <td><div class="acciones-tabla acciones-preguntas">
@@ -1559,6 +1574,39 @@ function importe(precio) {
 .grupo-conceptos > h3 {
     font-size: .9375rem;
     margin: 0 0 8px;
+}
+
+/* Estas columnas separan identidad, precio, uso y acciones; en móvil el contenedor admite desplazamiento. */
+.tabla-adicionales {
+    width: 100%;
+    min-width: 1040px;
+    table-layout: fixed;
+}
+
+.tabla-adicionales th:nth-child(1), .tabla-adicionales td:nth-child(1) { width: 23%; }
+.tabla-adicionales th:nth-child(2), .tabla-adicionales td:nth-child(2) { width: 9%; }
+.tabla-adicionales th:nth-child(3), .tabla-adicionales td:nth-child(3) { width: 20%; }
+.tabla-adicionales th:nth-child(4), .tabla-adicionales td:nth-child(4) { width: 33%; }
+.tabla-adicionales th:nth-child(5), .tabla-adicionales td:nth-child(5) { width: 15%; }
+
+.tabla-adicional-descripcion, .tabla-adicional-detalle {
+    display: block;
+    margin: 5px 0 0;
+    color: #446075;
+    font-size: .875rem;
+    font-weight: 400;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.resumen-uso-adicional {
+    display: block;
+    color: #153b64;
+    line-height: 1.45;
+}
+
+.columna-uso-adicional .tabla-adicional-detalle {
+    margin-top: 7px;
 }
 
 .concept-row, .resumen-importe {
