@@ -30,9 +30,10 @@ defineProps({
     container-type: inline-size;
     background: #fff;
     color: #153b64;
-    border: 1px solid #1f6f7f33;
+    border: 0;
     border-radius: 12px;
     overflow: hidden;
+    box-shadow: var(--card-shadow-raised);
 }
 
 .document-heading {
@@ -156,10 +157,12 @@ defineProps({
     }
 
     .document-parties section {
-        border: 1px solid #1f6f7f1f;
-        border-radius: 8px;
+        border: 0;
+        border-radius: 10px;
         overflow: hidden;
         overflow-wrap: anywhere;
+        background: #f5f9fa;
+        box-shadow: 0 4px 12px #153b6418;
     }
 
     .document-parties h3 {
@@ -168,7 +171,7 @@ defineProps({
         gap: 6px;
         margin: 0;
         padding: 10px 12px;
-        border-bottom: 1px solid #1f6f7f1f;
+        background: #eaf4f4;
         font-size: .75rem;
         text-transform: uppercase;
     }

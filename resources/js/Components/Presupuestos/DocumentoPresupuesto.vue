@@ -196,10 +196,12 @@ const identificacion = computed(() => {
 </template>
 <style scoped>
 .document-items {
-    border: 1px solid #1f6f7f22;
-    border-radius: 8px;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
 }
 
+/* El encabezado y las filas usan separadores horizontales; el detalle no lleva una caja alrededor. */
 .document-items table {
     width: 100%;
     table-layout: fixed;
@@ -233,11 +235,17 @@ const identificacion = computed(() => {
     text-align: left;
     color: #446075;
     font-weight: 600;
+    border-bottom: 2px solid #1f6f7f45;
 }
 
-.document-items td, .document-items th {
+.document-items td {
     padding: 10px 8px;
     border-bottom: 1px solid #1f6f7f1f;
+    vertical-align: top;
+}
+
+.document-items th {
+    padding: 10px 8px;
     vertical-align: top;
 }
 
@@ -267,12 +275,12 @@ const identificacion = computed(() => {
     font-size: .75rem;
 }
 
+/* Los totales se distinguen con espacio y contraste, conservando solo la separación entre renglones. */
 .document-totals {
     max-width: 320px;
     margin: 24px 0 0 auto;
-    border: 1px solid #1f6f7f22;
-    border-radius: 8px;
-    overflow: hidden;
+    border: 0;
+    border-radius: 0;
     font-size: .85rem;
 }
 
@@ -283,15 +291,27 @@ const identificacion = computed(() => {
     padding: 12px;
 }
 
+.document-totals > div + div:not(.document-grand-total) {
+    border-top: 1px solid #1f6f7f20;
+}
+
 .document-totals dd {
     margin: 0;
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
 
-.document-grand-total {
+.document-totals > .document-grand-total {
     font-weight: 700;
-    border-top: 1px solid #1f6f7f22;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 10px;
+    background: #153b64;
+    color: #fff;
+}
+
+.document-grand-total dt, .document-grand-total dd {
+    color: #fff;
 }
 
 .document-grand-total dd {
@@ -307,13 +327,13 @@ const identificacion = computed(() => {
 
 .document-conditions {
     padding: 20px 24px;
-    border-top: 1px solid #1f6f7f1f;
+    margin-top: 8px;
 }
 
 .document-conditions > div {
-    border: 1px solid #1f6f7f1f;
-    border-radius: 6px;
-    background: #fff;
+    border: 0;
+    border-radius: 10px;
+    background: #f5f9fa;
     padding: 12px;
     font-size: .8rem;
 }
@@ -329,7 +349,7 @@ const identificacion = computed(() => {
 .document-footer {
     display: block;
     padding: 12px 24px;
-    border-top: 1px solid #1f6f7f1f;
+    margin-top: 8px;
     text-align: center;
     font-size: .75rem;
     overflow-wrap: anywhere;

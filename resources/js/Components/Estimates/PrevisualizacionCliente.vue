@@ -140,13 +140,14 @@ function totalConIva(min, max, currency = props.preview?.moneda) {
 </template>
 
 <style scoped>
+/* El cálculo en vivo se reconoce como un bloque por elevación, no por un marco adicional. */
 .estimate-live {
     min-width: 0;
     padding: 18px;
-    border: 1px solid #1f6f7f33;
     border-radius: 12px;
     background: #fff;
     color: #153b64;
+    box-shadow: var(--card-shadow-raised);
 }
 
 .estimate-live-heading, .estimate-live-base, .estimate-live-line, .estimate-live-extra-total, .estimate-live-total {
@@ -198,18 +199,15 @@ function totalConIva(min, max, currency = props.preview?.moneda) {
 .is-complete {
     color: #17694f;
     background: #eaf6f0;
-    border: 1px solid #b7dfcc;
 }
 
 .is-pending {
     color: #84520b;
     background: #fff5df;
-    border: 1px solid #ead4a8;
 }
 
 .estimate-live-base {
     padding: 10px 0;
-    border-block: 1px solid #1f6f7f24;
     font-size: .9rem;
 }
 
@@ -220,7 +218,6 @@ function totalConIva(min, max, currency = props.preview?.moneda) {
 
 .estimate-live-lines {
     padding-bottom: 8px;
-    border-bottom: 1px solid #1f6f7f24;
 }
 
 .estimate-live-line {
@@ -243,7 +240,6 @@ function totalConIva(min, max, currency = props.preview?.moneda) {
 .estimate-live-extra-total {
     padding-top: 9px;
     margin-top: 4px;
-    border-top: 1px solid #1f6f7f20;
     color: #446075;
     font-size: .84rem;
 }
@@ -278,7 +274,6 @@ function totalConIva(min, max, currency = props.preview?.moneda) {
 }
 
 .estimate-live-tariff {
-    border-top: 1px solid #1f6f7f20;
     padding-top: 9px;
 }
 

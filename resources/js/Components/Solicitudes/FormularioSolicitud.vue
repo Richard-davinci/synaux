@@ -406,8 +406,11 @@ function save(publish) {
     scroll-margin-top: calc(var(--navbar-height, 108px) + var(--workspace-bar-height, 0px));
 }
 
-.request-card {
+/* La superficie del formulario tiene elevación y deja que el espacio separe sus secciones. */
+.request-card.v-card {
     padding: clamp(16px, 2.2vw, 26px);
+    border: 0;
+    box-shadow: var(--card-shadow-raised);
 }
 
 /* Separa el bloque de tarifas de las secciones de preguntas del servicio. */
@@ -465,6 +468,10 @@ function save(publish) {
 
 .request-card :deep(.form-actions > .btn:first-child:not(:last-child)) {
     margin-right: auto;
+}
+
+.request-card :deep(.acciones-economicas) {
+    border-top: 0;
 }
 
 .request-card :deep(h3) {

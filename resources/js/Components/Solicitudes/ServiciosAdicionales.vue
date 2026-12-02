@@ -206,7 +206,6 @@ async function confirmRemoveExtra(item) {
 <style scoped>
 /* El adicional agrupa sus campos y su acción local; agregar ocupa una fila independiente antes de continuar. */
 .request-additional {
-    border-top: 1px solid #1f6f7f22;
     margin-top: 14px;
     padding-top: 16px;
 }
@@ -232,9 +231,10 @@ async function confirmRemoveExtra(item) {
 .request-extra {
     padding: 12px 16px;
     margin-top: 12px;
-    border: 1px solid #1f6f7f33;
+    border: 0;
     border-radius: 12px;
     background: #f5f9fa;
+    box-shadow: var(--card-shadow);
 }
 
 .request-extra-heading {
@@ -275,7 +275,6 @@ async function confirmRemoveExtra(item) {
 
 .request-extra-status {
     padding: 4px 9px;
-    border: 1px solid #bf8b3e55;
     border-radius: 999px;
     background: #fff8e9;
     color: #805714;

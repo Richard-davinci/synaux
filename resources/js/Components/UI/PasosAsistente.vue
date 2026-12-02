@@ -31,7 +31,6 @@ const pasoActual = defineModel({type: Number, required: true});
     margin: 0 0 16px;
     list-style: none;
     background: #fff;
-    border-bottom: 1px solid #1f6f7f22;
 }
 
 .pasos-asistente button {
@@ -43,11 +42,12 @@ const pasoActual = defineModel({type: Number, required: true});
     height: 100%;
     min-height: 44px;
     padding: 4px 6px;
-    border: 1px solid #1f6f7f26;
+    border: 0;
     border-radius: 8px;
     font: 700 .875rem/1.2 'Nunito', sans-serif;
     color: #153b64;
     background: #fff;
+    box-shadow: 0 3px 10px #153b6414;
     cursor: pointer;
 }
 
@@ -71,9 +71,9 @@ const pasoActual = defineModel({type: Number, required: true});
 
 /* Los pasos anteriores usan el verde azulado institucional y mantienen texto blanco. */
 .pasos-asistente button.paso-completado {
-    border-color: #1f6f7f;
     color: #fff;
     background: #1f6f7f;
+    box-shadow: 0 5px 14px #1f6f7f35;
 }
 
 .pasos-asistente button.paso-completado .paso-numero {
@@ -82,9 +82,9 @@ const pasoActual = defineModel({type: Number, required: true});
 }
 
 .pasos-asistente button.paso-pendiente {
-    border-color: #d8e3e8;
     color: #446075;
     background: #f5f9fa;
+    box-shadow: 0 2px 7px #153b640d;
 }
 
 /* El número del paso pendiente queda en azul con cifra blanca para conservar contraste. */
@@ -94,9 +94,9 @@ const pasoActual = defineModel({type: Number, required: true});
 }
 
 .pasos-asistente button[aria-current='step'] {
-    border-color: #153b64;
     background: #153b64;
     color: #fff;
+    box-shadow: 0 5px 15px #153b6438;
 }
 
 .pasos-asistente button[aria-current='step'] .paso-numero {

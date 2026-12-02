@@ -5,15 +5,15 @@
 
 <style scoped>
 .marco-documento {
-    padding: clamp(12px, 2vw, 22px);
-    border: 1px solid #d4e3e8;
-    border-radius: 16px;
-    background: #f5f9fa;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
 }
 
 /* Las clases internas conservan la escala del detalle de presupuesto dentro de cada hoja. */
 .marco-documento :deep(.budget-document) {
-    box-shadow: 0 5px 16px #153b6410;
+    box-shadow: var(--card-shadow-raised);
 }
 
 .marco-documento :deep(.document-heading) {

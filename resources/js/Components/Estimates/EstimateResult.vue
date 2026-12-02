@@ -94,6 +94,12 @@ const renglones = computed(() => renglonesEstimacionGuardada({
     font-weight: 700;
 }
 
+/* El resultado y sus resúmenes laterales se distinguen del fondo por sombra, sin bordes de tarjeta. */
+.result-grid :deep(.card.v-card) {
+    border: 0;
+    box-shadow: var(--card-shadow-raised);
+}
+
 .result-aside ul {
     padding-left: 1.25rem;
     margin-bottom: 1rem;

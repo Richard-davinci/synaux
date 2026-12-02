@@ -53,7 +53,7 @@ const importe = computed(() => {
     padding: 1.5rem;
     margin-block: 1.5rem;
     background: #f5f9fa;
-    border: 1px solid rgb(31 111 127 / 18%);
+    box-shadow: var(--card-shadow-raised);
     border-radius: .875rem;
     color: #153b64;
 }

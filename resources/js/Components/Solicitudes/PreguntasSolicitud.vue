@@ -94,7 +94,6 @@ watch(visibles, lista => {
 
 .request-question-section + .request-question-section {
     padding-top: 18px;
-    border-top: 1px solid #1f6f7f26;
 }
 
 .request-question-section-title {
@@ -147,9 +146,10 @@ watch(visibles, lista => {
     width: 100%;
     min-width: 0;
     padding: 16px;
-    border: 1px solid #1f6f7f33;
-    border-radius: 10px;
+    border: 0;
+    border-radius: 0;
     margin: 0;
+    background: #f5f9fa;
 }
 
 @media (max-width: 767px) {

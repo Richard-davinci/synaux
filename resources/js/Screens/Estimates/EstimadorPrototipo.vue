@@ -249,9 +249,10 @@ function save(toRequest) {
     min-height: 48px;
     width: 100%;
     padding: .65rem;
-    border: 1px solid rgb(31 111 127 / 25%);
+    border: 0;
     border-radius: .75rem;
     background: #fff;
+    box-shadow: 0 3px 10px #153b6414;
     color: #153b64;
     font: inherit;
     font-weight: 600;
@@ -262,6 +263,7 @@ function save(toRequest) {
 .estimator-progress button[aria-current='step'] {
     background: #153b64;
     color: #fff;
+    box-shadow: 0 5px 15px #153b6438;
 }
 
 .estimator-progress button:disabled {
@@ -272,32 +274,29 @@ function save(toRequest) {
 
 /* Los pasos previos usan el verde azulado institucional con texto blanco. */
 .estimator-progress button.step-complete {
-    border-color: #1f6f7f;
     color: #fff;
     background: #1f6f7f;
+    box-shadow: 0 5px 14px #1f6f7f35;
 }
 
 .estimator-progress button.step-complete .step-number {
-    border-color: #fff;
     color: #153b64;
     background: #fff;
 }
 
 .estimator-progress button.step-pending {
-    border-color: #d8e3e8;
     color: #446075;
     background: #f5f9fa;
+    box-shadow: 0 2px 7px #153b640d;
 }
 
 /* El número de un paso pendiente usa un círculo azul y una cifra blanca. */
 .estimator-progress button.step-pending .step-number {
-    border-color: #153b64;
     color: #fff;
     background: #153b64;
 }
 
 .estimator-progress button[aria-current='step'] .step-number {
-    border-color: #fff;
     color: #153b64;
     background: #fff;
 }
@@ -309,7 +308,17 @@ function save(toRequest) {
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    border: 1px solid currentColor;
+}
+
+/* Las superficies principales usan elevación para separarse del fondo sin enmarcarse con líneas. */
+.estimator :deep(.form-card.v-card), .estimator :deep(.reference-empty.v-card) {
+    border: 0;
+    box-shadow: var(--card-shadow-raised);
+}
+
+.estimator :deep(.question-group) {
+    padding: 0;
+    border: 0;
 }
 
 .estimator-workflow {
@@ -366,7 +375,6 @@ function save(toRequest) {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: .5rem 1rem;
     padding-block: 1rem;
-    border-bottom: 1px solid rgb(31 111 127 / 18%);
 }
 
 .estimator-review span {

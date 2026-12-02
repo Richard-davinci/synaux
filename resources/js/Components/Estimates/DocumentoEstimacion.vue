@@ -247,7 +247,6 @@ const estadosDocumento = computed(() => {
 .documento-estados {
     padding: 14px 18px;
     background: #f5f9fa;
-    border-bottom: 1px solid #1f6f7f26;
     color: #446075;
     font-size: .85rem;
 }
