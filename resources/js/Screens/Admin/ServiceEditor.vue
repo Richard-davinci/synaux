@@ -97,15 +97,12 @@ function guardar() {
         <T :description="selected ? 'Editá la ficha pública, las preguntas y los precios de este servicio.' : 'Definí el alcance del servicio y cómo se va a cotizar.'"
            :title="selected ? selected.name : 'Nuevo servicio'"/>
         <!-- La publicación permanece visible antes de las pestañas y conserva el guardado del formulario de la ficha. -->
-        <v-card aria-label="Visibilidad en el catálogo" class="card catalog-section catalog-publicacion" tag="section">
+        <div class="catalog-publicacion">
             <label class="select-row"><input v-model="service.active" :disabled="service.estimation_mode === 'automatic' && !selected" :form="idFormularioServicio"
                                              type="checkbox">Mostrar en
                 el catálogo</label>
             <p v-if="service.errors.active" role="alert">{{ service.errors.active }}</p>
-            <p>Los cambios se aplican al guardar el servicio.</p>
-            <p v-if="service.estimation_mode === 'automatic'">Completá los precios orientativos antes de publicar.
-                Guardá primero la ficha, cargá los importes y después activá la publicación.</p>
-        </v-card>
+        </div>
         <div v-if="selected" class="acciones-simulador">
             <B variant="secondary" @click="simuladorAbierto = true">Simular estimación</B>
         </div>
@@ -281,7 +278,13 @@ function guardar() {
 
 /* La misma visibilidad queda disponible en todas las pestañas, sin duplicar el control. */
 .catalog-publicacion {
+    min-height: 0;
+    padding: 12px 16px;
     margin-bottom: 24px;
+}
+
+.catalog-publicacion .select-row {
+    margin-bottom: 0;
 }
 
 .catalog-price-fields {
