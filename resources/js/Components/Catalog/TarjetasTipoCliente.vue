@@ -130,7 +130,7 @@ const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
     flex: 0 0 auto;
     margin: 0;
     color: #153b64;
-    font-size: .82rem;
+    font-size: .92rem;
     font-weight: 700;
 }
 

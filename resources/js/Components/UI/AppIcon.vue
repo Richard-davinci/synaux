@@ -27,6 +27,22 @@ defineProps({name: {type: String, default: 'arrow'}});
             <circle cx="12" cy="8" r="4"/>
             <path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>
         </g>
+        <g v-else-if="name === 'building'">
+            <path d="M4 21V5l8-2v18m0-12h8v12M2 21h20"/>
+            <path d="M7 7h2m-2 4h2m-2 4h2m7-1h2m-2 4h2"/>
+        </g>
+        <g v-else-if="name === 'id-card'">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <circle cx="8" cy="11" r="2"/>
+            <path d="M5.5 16c.6-1.4 1.4-2 2.5-2s1.9.6 2.5 2m3-5h5m-5 3h5"/>
+        </g>
+        <g v-else-if="name === 'mail'">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="m4 7 8 6 8-6"/>
+        </g>
+        <g v-else-if="name === 'phone'">
+            <path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 3a15 15 0 0 1-7-7l3-2-2-5Z"/>
+        </g>
         <!-- El marcador identifica los datos de ubicación del perfil. -->
         <g v-else-if="name === 'location'">
             <path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/>

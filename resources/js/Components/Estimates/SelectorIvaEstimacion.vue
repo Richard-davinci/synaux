@@ -50,7 +50,7 @@ const tasa = defineModel('tasaIva', {type: [String, Number], default: 21});
     border-radius: 999px;
     color: #446075;
     background: transparent;
-    font: 700 .78rem/1.2 'Nunito', sans-serif;
+    font: 700 .85rem/1.2 'Nunito', sans-serif;
     white-space: nowrap;
     cursor: pointer;
 }

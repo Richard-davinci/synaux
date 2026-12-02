@@ -40,7 +40,7 @@ const disponible = computed(() => ['ARS', 'USD'].includes(props.monedaOrigen) &&
     border-radius: 999px;
     background: transparent;
     color: #446075;
-    font: 700 .78rem/1.2 'Nunito', sans-serif;
+    font: 700 .85rem/1.2 'Nunito', sans-serif;
     white-space: nowrap;
     cursor: pointer;
 }

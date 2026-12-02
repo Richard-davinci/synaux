@@ -124,7 +124,7 @@ function invalidSelection() {
 
 .service-picker-summary {
     grid-column: 1 / -1;
-    font-size: .85rem;
+    font-size: .95rem;
     line-height: 1.5;
     color: #35536b;
     overflow-wrap: anywhere;
@@ -134,7 +134,7 @@ function invalidSelection() {
     display: block;
     margin-bottom: 2px;
     color: #153b64;
-    font-size: .82rem;
+    font-size: .92rem;
 }
 
 .service-picker-summary p {

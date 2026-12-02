@@ -506,13 +506,14 @@ function save(publish) {
 .request-saved-service p {
     margin: 2px 0 0;
     color: #35536b;
+    font-size: .95rem;
     line-height: 1.5;
 }
 
 .request-saved-service p b {
     display: block;
     color: #153b64;
-    font-size: .82rem;
+    font-size: .92rem;
 }
 
 .request-answers dl {

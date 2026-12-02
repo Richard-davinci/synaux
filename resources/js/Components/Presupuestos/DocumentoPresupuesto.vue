@@ -15,6 +15,10 @@ const props = defineProps({
     estimacion: Object,
 });
 const resumen = computed(() => resumenImportesPresupuesto(props.budget));
+const proveedor = computed(() => {
+    const nombre = String(props.issuer?.name ?? '').trim();
+    return !nombre || nombre.toLocaleLowerCase('es') === 'synaux' ? 'synaux' : nombre;
+});
 // Los documentos anteriores conservan cantidad y precio unitario solo si el concepto los necesitaba.
 const mostrarCantidad = computed(() => !props.estimacion && (props.budget.items ?? []).some(item => Number(item.quantity) !== 1));
 const scope = description => String(description ?? '').split('\n').slice(1).join('\n');
@@ -54,21 +58,23 @@ const identificacion = computed(() => {
             </details>
             <div class="document-parties">
                 <section><h3><I name="user"/>Cliente</h3>
-                    <div class="party-content"><strong>{{
+                    <div class="party-content"><div class="party-line party-primary"><I :name="client?.company ? 'building' : 'user'"/><strong>{{
                             client?.company || client?.name || (estimacion ? 'Datos por completar' : 'Cliente por definir')
-                        }}</strong>
-                        <p v-if="client?.company && client?.name">{{ client.name }}</p>
-                        <p v-if="client?.cuit">CUIT {{ client.cuit }}</p>
-                        <p v-for="field in ['email','phone','address']" :key="field">{{ client?.[field] }}</p></div>
+                        }}</strong></div>
+                        <p v-if="client?.company && client?.name" class="party-line"><I name="user"/>{{ client.name }}</p>
+                        <p v-if="client?.cuit" class="party-line"><I name="id-card"/>CUIT {{ client.cuit }}</p>
+                        <p v-if="client?.email" class="party-line"><I name="mail"/>{{ client.email }}</p>
+                        <p v-if="client?.phone" class="party-line"><I name="phone"/>{{ client.phone }}</p>
+                        <p v-if="client?.address" class="party-line"><I name="location"/>{{ client.address }}</p></div>
                 </section>
                 <section><h3><I name="folder"/>Proveedor</h3>
-                    <div class="party-content"><strong>{{ issuer?.name || 'synaux' }}</strong>
+                    <div class="party-content"><div class="party-line party-primary"><I name="building"/><strong>{{ proveedor }}</strong></div>
                         <!-- La estimación recibe la organización actual; el presupuesto conserva su emisor guardado. -->
-                        <p v-if="issuer?.cuit">CUIT {{ issuer.cuit }}</p>
-                        <p>{{ issuer?.contact }}</p>
-                        <p>{{ issuer?.email }}</p>
-                        <p v-if="issuer?.phone">{{ issuer.phone }}</p>
-                        <p v-if="issuer?.address">{{ issuer.address }}</p></div>
+                        <p v-if="issuer?.cuit" class="party-line"><I name="id-card"/>CUIT {{ issuer.cuit }}</p>
+                        <p v-if="issuer?.contact" class="party-line"><I name="user"/>{{ issuer.contact }}</p>
+                        <p v-if="issuer?.email" class="party-line"><I name="mail"/>{{ issuer.email }}</p>
+                        <p v-if="issuer?.phone" class="party-line"><I name="phone"/>{{ issuer.phone }}</p>
+                        <p v-if="issuer?.address" class="party-line"><I name="location"/>{{ issuer.address }}</p></div>
                 </section>
             </div>
             <h3 class="document-section-title"><I name="file"/>Detalle de servicios</h3>
@@ -85,7 +91,7 @@ const identificacion = computed(() => {
                         <th>Concepto y alcance</th>
                         <th v-if="!compact && mostrarCantidad">Cant.</th>
                         <th v-if="!compact && mostrarCantidad">Precio unit.</th>
-                        <th>{{ estimacion ? 'Total' : compact || !mostrarCantidad ? 'Importe' : 'Subtotal' }}</th>
+                        <th>{{ estimacion ? 'Subtotal' : compact || !mostrarCantidad ? 'Importe' : 'Subtotal' }}</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -276,6 +282,33 @@ const identificacion = computed(() => {
     margin: 4px 0 0;
     color: #446075;
     font-size: .75rem;
+}
+
+.party-content .party-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 6px 0 0;
+    color: #35536b;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.party-content .party-primary {
+    color: #153b64;
+}
+
+.party-content .party-line :deep(.icon) {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    margin-top: 2px;
+    color: #1f6f7f;
+}
+
+.party-content .party-line strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /* Los totales se distinguen con espacio y contraste, conservando solo la separación entre renglones. */
