@@ -4,6 +4,7 @@ import {computed, ref, watch} from 'vue';
 import axios from 'axios';
 import B from '../../Components/UI/AppButton.vue';
 import F from '../../Components/UI/FormField.vue';
+import CampoFecha from '../../Components/UI/CampoFecha.vue';
 import T from '../../Components/UI/PageTitle.vue';
 import SidePanel from '../../Components/UI/SidePanel.vue';
 import AccionIcono from '../../Components/UI/AccionIcono.vue';
@@ -239,7 +240,7 @@ function cambiarFilas(valor) {
               role="search" @submit.prevent="findUsers">
             <F v-model="search" :maxlength="120" label="Buscar por nombre o correo" type="search"/>
             <F v-if="esEquipo" v-model="roleFilter" :options="[{value: '', label: 'Todos'}, ...roles]" label="Rol" type="select"/>
-            <F v-if="esEquipo" v-model="dateFilter" label="Fecha de alta" type="date"/>
+            <CampoFecha v-if="esEquipo" v-model="dateFilter" label="Fecha de alta"/>
             <div class="user-search-actions">
                 <B type="submit">Buscar</B>
                 <B v-if="data.userSearch" :href="rutaSinBusqueda" variant="ghost">Limpiar búsqueda</B>
