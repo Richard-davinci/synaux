@@ -9,6 +9,8 @@ así como «Preferencias de importes» y sus controles. Cliente y proveedor mues
 teléfono y domicilio; la marca se normaliza a «synaux» en minúscula. Compilación Vite correcta; revisión visual pendiente
 para el usuario.
 
+Commit de implementación `0fa0551`.
+
 ## Descripción y alcance por servicio — 02/12/2026
 
 El formulario rotula el resumen como «Descripción del servicio». La tabla de la estimación muestra la descripción del
