@@ -1,6 +1,10 @@
 # Roadmap de synaux
 
-Actualizado: 1 de diciembre de 2026.
+Actualizado: 2 de diciembre de 2026.
+
+## Auditoría del tablero — 02/12/2026
+
+Se contrastó la instantánea de tablero del 17/11 con el checkout local `c895a8a`. Categorías, administración de usuarios y entregas versionadas avanzaron desde entonces; revisión/aprobación de entregas sigue pendiente. La ejecución actual registró 16 fallas PHP y 9 fallas frontend. README específico, CI y validación de despliegue siguen pendientes. El detalle, las prioridades y el límite entre código implementado y funcionalidad validada están en la [auditoría del tablero](auditoria-tablero-2026-12-02.md). El checkout está cinco commits por delante de `origin/main`; Trello y GitHub no fueron modificados.
 
 ## Validación del segmento y vista de seguimiento — 01/12/2026
 
