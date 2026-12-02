@@ -2,6 +2,12 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Elevación del segmento seleccionado — 02/12/2026
+
+La tarjeta activa de Particular, PyME o Empresa se eleva 2 px y suma una sombra sutil con transición breve, para hacer
+visible cuál segmento determina la referencia de precio. Compilación Vite correcta; revisión visual pendiente para el
+usuario. Documentación técnica actualizada. Commit de implementación `a6390db`.
+
 ## Separación entre preferencias y preguntas — 02/12/2026
 
 Las preferencias de moneda e IVA conservan su título local junto a las tarjetas de tipo de cliente. Se agregó espacio
