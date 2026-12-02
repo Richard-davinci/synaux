@@ -189,11 +189,15 @@ const precios = computed(() => Object.fromEntries(opciones.value.map(opcion => {
     color: #153b64;
     cursor: pointer;
     text-align: left;
+    transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease, background-color .18s ease;
 }
 
+/* Eleva la tarjeta elegida para que Particular, PyME o Empresa se distingan al recorrer los importes. */
 .tipo-cliente-tarjeta.esta-seleccionada {
     border-color: #1f6f7f;
     background: #2db3a31a;
+    box-shadow: 0 4px 12px #153b6426;
+    transform: translateY(-2px);
 }
 
 .tipo-cliente-tarjeta:focus-within {
