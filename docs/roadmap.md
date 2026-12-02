@@ -2,21 +2,25 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Distribución y cantidad inicial de preguntas públicas — 02/12/2026
+
+Las preguntas breves usan dos columnas, los campos de texto libre ocupan todo el ancho y en móvil se apilan. Las preguntas numéricas vinculadas a un adicional muestran 0 como placeholder y permiten ese valor, que no agrega unidades al cálculo; otras preguntas numéricas conservan mínimo 1. Compilación Vite y sintaxis PHP correctas. Validación visual pendiente para el usuario. Documentación funcional actualizada. Commit `4aa0c59`.
+
 ## Lectura de la tabla de adicionales — 02/12/2026
 
 Se oculta la descripción que repite el nombre del adicional, se separan visualmente precio/modalidad y uso, y los conteos muestran solo vinculaciones existentes. Las columnas tienen anchos definidos y la tabla puede desplazarse dentro de su contenedor en pantallas estrechas. Compilación Vite correcta; validación visual pendiente para el usuario. Documentación funcional actualizada. Commit `a028758`.
 
 ## Tabla de adicionales del servicio — 02/12/2026
 
-La lista de adicionales, incluido «Comparación de productos», usa la tabla y el patrón de acciones de Preguntas de este servicio. Cada fila permite vista previa y edición; el menú ofrece reutilizar, activar o desactivar y eliminar para conceptos locales, y administrar o desvincular adicionales compartidos. Las dependencias siguen protegiendo la desvinculación. Sintaxis PHP y compilación Vite correctas; validación visual pendiente. Commit `PENDIENTE`.
+La lista de adicionales, incluido «Comparación de productos», usa la tabla y el patrón de acciones de Preguntas de este servicio. Cada fila permite vista previa y edición; el menú ofrece reutilizar, activar o desactivar y eliminar para conceptos locales, y administrar o desvincular adicionales compartidos. Las dependencias siguen protegiendo la desvinculación. Sintaxis PHP y compilación Vite correctas; validación visual pendiente. Commit `c825767`.
 
 ## Reactivar preguntas desde el menú — 02/12/2026
 
-El menú de acciones alterna Desactivar y Activar según el estado de la pregunta. El endpoint admite reactivación y conserva el alcance global o por servicio; la confirmación explica dónde volverá a estar disponible. Sintaxis PHP y compilación Vite correctas. Commit `PENDIENTE`.
+El menú de acciones alterna Desactivar y Activar según el estado de la pregunta. El endpoint admite reactivación y conserva el alcance global o por servicio; la confirmación explica dónde volverá a estar disponible. Sintaxis PHP y compilación Vite correctas. Commit `843b971`.
 
 ## Acciones de preguntas y profundidad del panel — 02/12/2026
 
-La tabla de preguntas deja visibles Vista previa y Editar, y agrupa Reutilizar, Desvincular, Desactivar y Eliminar en el menú de tres puntos. La vista previa ahora muestra metadatos y opciones con tratamiento de formulario. Administración, Gestión y Mi espacio comparten un fondo degradado tenue y elevación del panel lateral. Compilación Vite correcta; revisión visual pendiente para el usuario. Commit `PENDIENTE`.
+La tabla de preguntas deja visibles Vista previa y Editar, y agrupa Reutilizar, Desvincular, Desactivar y Eliminar en el menú de tres puntos. La vista previa ahora muestra metadatos y opciones con tratamiento de formulario. Administración, Gestión y Mi espacio comparten un fondo degradado tenue y elevación del panel lateral. Compilación Vite correcta; revisión visual pendiente para el usuario. Commit `c2ee45e`.
 
 ## Selector de fecha del equipo — 02/12/2026
 

@@ -99,8 +99,9 @@ Reutilizar concepto copia un específico independiente, sin compartir precios ni
 
 En Preguntas, cada respuesta puede seleccionar cero, uno o varios conceptos con chips removibles. Hay selección única,
 múltiple, Sí/No, cantidad y texto libre. Sí/No crea dos opciones estables; no convierte preguntas anteriores. Cantidad
-puede vincular un concepto propio y admite valores mayores que cero y hasta 10000. Texto libre registra información sin
-activar reglas económicas.
+puede vincular un concepto propio y admite entre 0 y 10000; el cero indica que no se necesitan unidades adicionales.
+Las preguntas numéricas sin vínculo mantienen un mínimo de 1. Texto libre registra información sin activar reglas
+económicas.
 
 Configurar orden, obligatoriedad y estado. Una condición opcional referencia una pregunta anterior del mismo servicio o
 general y una opción estable. Las respuestas ocultas se excluyen de validación y cálculo. Se permiten
