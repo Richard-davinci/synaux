@@ -2,6 +2,10 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Jerarquía visual de secciones y preguntas — 02/12/2026
+
+En público, los títulos de sección tienen un acento turquesa y más jerarquía, con separación vertical ajustada. En Administración, las secciones indican cuántas preguntas contienen; las opciones y sus adicionales se muestran en etiquetas secundarias y se reduce el peso tipográfico de la primera columna. Compilación Vite correcta; validación visual pendiente para el usuario. Commit `5e923f6`.
+
 ## Secciones para las preguntas del servicio — 02/12/2026
 
 Se agregó `estimator_questions.category`, editable como **Sección del formulario** en Administración. Las listas administrativas y el formulario público agrupan preguntas con el mismo título, conservan su orden y muestran las no clasificadas aparte. La migración asignó categorías a las preguntas actuales de Landing y Tienda Online: alcance/revisiones e identidad visual; plataforma/catálogo, pagos/integraciones y diseño/marca. Los seeders conservan las secciones en las instalaciones nuevas. Migración aplicada a SQLite local y datos verificados; compilación Vite y sintaxis PHP correctas. Validación visual pendiente. Commit `15ccb01`.
