@@ -2,6 +2,13 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Profundidad y bordes en estimación y presupuesto — 02/12/2026
+
+Se quitaron marcos decorativos del formulario, del indicador de pasos y de la hoja de estimación/presupuesto; las
+superficies principales usan sombras suaves. Cliente y proveedor se realzan sin contornos dobles. El detalle mantiene
+solo líneas horizontales de tabla y separaciones mínimas en los importes. Compilación Vite correcta; revisión visual
+pendiente para el usuario. Documentación funcional y técnica actualizada. Commit de implementación `0658739`.
+
 ## Acciones compactas en servicios adicionales — 02/12/2026
 
 Editar, ocultar y quitar se muestran como botones de ícono para despejar la fila; cada uno mantiene su título accesible y

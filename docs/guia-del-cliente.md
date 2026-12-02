@@ -55,6 +55,9 @@ En cada servicio adicional, completá sus respuestas obligatorias antes de **Apl
 ocultar o quitar sus datos; **Quitar** pide confirmación y muestra el nombre del servicio. **Limpiar** descarta la
 preparación después de confirmarlo y vuelve al primer paso de la solicitud.
 
+Las tarjetas del formulario y el documento se separan del fondo con sombra, sin marcos repetidos. Cliente y proveedor
+se muestran como bloques destacados, y el detalle económico conserva separadores horizontales para facilitar la lectura.
+
 Al preparar un presupuesto, Gestión elige **Con IVA** o **Sin IVA** desde el primer paso. Los presupuestos nuevos
 comienzan con IVA del 21 %, cuya tasa se puede editar; la elección y la tasa se reflejan en el subtotal, el IVA y el
 total del presupuesto formal y su documento.
