@@ -1,6 +1,10 @@
 # Roadmap de synaux
 
 Actualizado: 2 de diciembre de 2026.
+## Acciones de preguntas y profundidad del panel — 02/12/2026
+
+La tabla de preguntas deja visibles Vista previa y Editar, y agrupa Reutilizar, Desvincular, Desactivar y Eliminar en el menú de tres puntos. La vista previa ahora muestra metadatos y opciones con tratamiento de formulario. Administración, Gestión y Mi espacio comparten un fondo degradado tenue y elevación del panel lateral. Compilación Vite correcta; revisión visual pendiente para el usuario. Commit `PENDIENTE`.
+
 ## Selector de fecha del equipo — 02/12/2026
 
 El filtro por fecha de alta reutiliza `CampoFecha.vue`, el calendario común ya usado en presupuestos y proyectos. Se retiró el campo de fecha nativo para que formato y selector sean consistentes y el cambio futuro se centralice en un componente. Compilación Vite correcta; validación visual pendiente. Commit `cb`.
