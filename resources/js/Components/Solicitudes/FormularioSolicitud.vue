@@ -258,12 +258,14 @@ function save(publish) {
                             <ServicePicker v-else v-model="form.service_id" :disabled="!!form.estimate_id"
                                            :error="form.errors.service_id" :services="data.services"/>
                             <!-- Se monta fuera del listado dinámico: el tipo de cliente siempre tiene que aparecer en Servicios. -->
-                            <TarjetasTipoCliente v-if="preguntaTipoCliente" v-model="form.answers[preguntaTipoCliente.id]"
-                                                 v-model:moneda="monedaVista" v-model:incluye-iva="incluyeIva"
-                                                 v-model:tasa-iva="tasaIva" :mostrar-iva="true" :disabled="!!estimate"
-                                                 :error="form.errors['answers.' + preguntaTipoCliente.id]"
-                                                 :pregunta="preguntaTipoCliente"
-                                                 :referencia="data.references?.[selectedService?.id] ?? {}"/>
+                            <div v-if="preguntaTipoCliente" class="request-main-client-type">
+                                <TarjetasTipoCliente v-model="form.answers[preguntaTipoCliente.id]"
+                                                     v-model:moneda="monedaVista" v-model:incluye-iva="incluyeIva"
+                                                     v-model:tasa-iva="tasaIva" :mostrar-iva="true" :disabled="!!estimate"
+                                                     :error="form.errors['answers.' + preguntaTipoCliente.id]"
+                                                     :pregunta="preguntaTipoCliente"
+                                                     :referencia="data.references?.[selectedService?.id] ?? {}"/>
+                            </div>
                             <!-- Mantiene todas las preguntas para evaluar condiciones y conservar la respuesta del segmento. -->
                             <RequestQuestions v-if="!estimate" v-model="form.answers" :errors="form.errors"
                                               :questions="questions" prefix="answers." tipo-cliente-externo/>
@@ -403,6 +405,11 @@ function save(publish) {
 
 .request-card {
     padding: clamp(16px, 2.2vw, 26px);
+}
+
+/* Separa el bloque de tarifas de las secciones de preguntas del servicio. */
+.request-main-client-type {
+    margin-bottom: 16px;
 }
 
 .pricing-changed {
