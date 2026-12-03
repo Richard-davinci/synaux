@@ -1,5 +1,6 @@
 <script setup>
 import {computed, ref} from 'vue';
+import {VTable} from 'vuetify/components';
 import {router, useForm, usePage} from '@inertiajs/vue3';
 import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
@@ -115,7 +116,7 @@ function operarRegla(regla, accion) {
             aplicación.</p>
         <p v-else-if="!reglas.length" class="notice">Todavía no hay reglas combinadas. Las vinculaciones simples se
             configuran en Preguntas.</p>
-        <div v-if="reglas.length" class="table-scroll workspace-table">
+        <VTable v-if="reglas.length" class="table-scroll workspace-table" density="default">
             <table>
                 <thead><tr><th>Regla</th><th>Concepto y condiciones</th><th>Estado</th><th>Acciones</th></tr></thead>
                 <tbody>
@@ -138,7 +139,7 @@ function operarRegla(regla, accion) {
                 </tr>
                 </tbody>
             </table>
-        </div>
+        </VTable>
         <SidePanel v-model="abierto" :persistent="form.processing"
                    :title="form.id ? 'Editar regla combinada' : 'Agregar regla combinada'">
             <form id="regla-combinada-form" class="regla-form" @submit.prevent="guardar">

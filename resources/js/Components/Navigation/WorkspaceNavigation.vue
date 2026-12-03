@@ -2,6 +2,7 @@
 import {computed} from 'vue';
 import {usePage} from '@inertiajs/vue3';
 import I from '../UI/AppIcon.vue';
+import {administrationGroups, workspaceIcons as icons} from '../../support/useNavigationContext';
 import {referenceHref} from '../../support/prototype';
 
 // Este panel organiza enlaces ya autorizados; mostrar un enlace no concede permisos de acceso.
@@ -31,34 +32,7 @@ const isAdminView = computed(() => props.area === 'gestion' && props.current ===
 const iconoArea = computed(() => isAdminView.value ? 'grid' : props.area === 'gestion' ? 'layout' : 'folder');
 const activeAdminSection = computed(() => page.props.section || page.url.split(/[?#]/)[0].split('/')[2] || 'servicios');
 
-const icons = {
-    Resumen: 'layout',
-    Estimaciones: 'edit',
-    Solicitudes: 'file',
-    Presupuestos: 'receipt',
-    Proyectos: 'folder',
-    Portfolio: 'palette',
-    Consultas: 'message',
-    Clientes: 'user',
-    Oportunidades: 'web',
-    'Mis propuestas': 'file',
-    Propuestas: 'file',
-    Publicaciones: 'web',
-    Invitaciones: 'user'
-};
-// Los grupos organizan el catálogo, los precios y las cuentas; el prototipo solo muestra sus secciones de referencia.
-const administration = computed(() => [
-    {title: 'Catálogo', items: [['Servicios', 'servicios', 'grid'], ['Categorías', 'categorias', 'tag']]},
-    {
-        title: 'Precios',
-        // Referencias tarifarias conserva su ruta administrativa para volver a incorporarla al menú más adelante.
-        items: [['Cotización CCL', 'tarifario', 'calculator'], ['Adicionales compartidos', 'adicionales-compartidos', 'receipt']]
-    },
-    ...(page.props.preview ? [] : [{
-        title: 'Organización',
-        items: [['Datos de la organización', 'organizacion', 'file'], ['Equipo', 'usuarios', 'user']]
-    }]),
-]);
+const administration = computed(() => administrationGroups(page.props.preview));
 const sectionFor = href => href.split('/').filter(Boolean).slice(1).join('/') || 'resumen';
 
 function isActive(href) {

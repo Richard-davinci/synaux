@@ -19,7 +19,11 @@ const featuredOptions = computed(() => props.catalog.services
     .filter(row => row.active && activeCategories.value.has(Number(row.service_category_id)))
     .sort((a, b) => a.name.localeCompare(b.name, 'es')));
 const featuredIds = computed(() => (props.catalog.featuredServiceIds ?? []).map(Number));
-const featuredNames = computed(() => featuredIds.value.map(id => props.catalog.services.find(row => Number(row.id) === id)?.name).filter(Boolean));
+const featuredNames = computed(() => [...new Set(featuredIds.value)]
+    .map(id => props.catalog.services.find(row => Number(row.id) === id)?.name).filter(Boolean));
+const featuredSummary = computed(() => featuredNames.value.length === 0
+    ? 'No hay servicios destacados'
+    : `${featuredNames.value.length} ${featuredNames.value.length === 1 ? 'servicio destacado' : 'servicios destacados'}`);
 const featuredError = computed(() => featuredForm.errors.service_ids ?? Object.values(featuredForm.errors)[0]);
 
 // El filtro acota la lista sin perder selecciones de otras categorías.
@@ -49,18 +53,15 @@ function saveFeatured() {
 
 <template>
     <section aria-labelledby="featured-overview-title" class="featured-overview">
-        <div>
-            <h2 id="featured-overview-title">Destacados del Inicio</h2>
-            <div v-if="featuredNames.length" class="featured-chips">
-                <span v-for="name in featuredNames" :key="name" class="featured-chip">{{ name }}</span>
-            </div>
-            <p v-else>Actualmente no hay servicios destacados.</p>
+        <div class="featured-summary">
+            <h2 id="featured-overview-title">Destacados en el inicio</h2>
+            <p aria-live="polite">{{ featuredSummary }}</p>
         </div>
         <!-- El contador y los límites se aplican al conjunto, incluso si cambia el filtro de la tabla. -->
         <SidePanel v-model="featuredOpen" :persistent="featuredForm.processing" max-width="520"
                    title="Servicios destacados">
             <template #activator="{ props: activatorProps }">
-                <B compact v-bind="activatorProps" variant="secondary">Elegir destacados</B>
+                <B compact v-bind="activatorProps" variant="secondary">Administrar destacados</B>
             </template>
             <form class="featured-form" @submit.prevent="saveFeatured">
                 <p>Elegí hasta {{ featuredLimit }} servicios activos. Se muestran en el Inicio en el orden de
@@ -105,37 +106,37 @@ function saveFeatured() {
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 20px;
-    padding: 16px 20px;
-    border: 1px solid #1f6f7f26;
-    border-radius: 12px;
-    background: #f5f9fa;
+    gap: 12px 24px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: var(--card-shadow);
 }
 
-.featured-overview h2 {
-    margin: 0 0 4px;
-    font-size: 1.15rem;
+.featured-summary {
+    display: grid;
+    gap: 2px;
 }
 
-.featured-overview p {
+.featured-summary h2, .featured-summary p {
     margin: 0;
     overflow-wrap: anywhere;
 }
 
-.featured-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+.featured-summary h2 {
+    color: #153b64;
+    font-size: 1rem;
+    font-weight: 700;
 }
 
-.featured-chip {
-    padding: 4px 10px;
-    border: 1px solid #1f6f7f30;
-    border-radius: 999px;
-    background: white;
-    color: #153b64;
-    font-size: .88rem;
+.featured-summary p {
+    color: #446075;
+    font-size: .875rem;
+}
+
+.featured-overview :deep(.btn) {
+    flex: 0 0 auto;
 }
 
 .featured-form {
@@ -164,7 +165,6 @@ function saveFeatured() {
     gap: 12px;
     min-height: 48px;
     padding: 8px 0;
-    border-bottom: 1px solid #1f6f7f26;
 }
 
 .featured-options label small {
@@ -190,5 +190,12 @@ function saveFeatured() {
     margin-inline-start: auto;
     color: #1f6f7f;
     font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .featured-overview {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }
 </style>

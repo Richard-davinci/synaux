@@ -3,6 +3,7 @@ import {ref, watch} from 'vue';
 import {usePage} from '@inertiajs/vue3';
 import NotificationCenter from '../Notifications/NotificationCenter.vue';
 import AppButton from '../UI/AppButton.vue';
+import WorkspaceLauncher from './WorkspaceLauncher.vue';
 import MenuCuenta from './MenuCuenta.vue';
 import navbarLogo from '../../../images/brand/synaux-horizontal-sin-slogan-color.svg';
 import {referenceHref} from '../../support/prototype';
@@ -78,6 +79,7 @@ watch(() => page.url, () => {
             </template>
             <template v-else-if="accountName">
                 <div class="header-session-actions">
+                    <WorkspaceLauncher v-if="page.props.auth && showAreaSwitch"/>
                     <NotificationCenter v-if="!page.props.preview"/>
                     <MenuCuenta :admin-view="adminView" :gestion-active="gestionActive" :nombre="accountName"
                                 :mostrar-areas="!(gestionActive || adminView)" :panel-cuenta="panelCuenta"

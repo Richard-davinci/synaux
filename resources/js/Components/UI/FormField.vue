@@ -80,7 +80,8 @@ function invalidSelection() {
     <div class="field synaux-field">
         <label v-if="!floatingLabel" :for="inputId">{{ label }}<span v-if="required" aria-hidden="true"> *</span></label>
         <template v-if="type === 'select'">
-            <VSelect ref="selectControl" :aria-required="required" :items="items" :menu-props="{maxHeight: 280, ...menuProps}"
+            <VSelect ref="selectControl" :aria-required="required" :items="items" :label="floatingLabel ? label : undefined"
+                     :menu-props="{maxHeight: 280, ...menuProps}"
                      :model-value="modelValue" :placeholder="mostrarOpcionVacia ? placeholder || 'Seleccioná una opción' : placeholder" class="synaux-field-control"
                      item-title="title"
                      item-value="value"

@@ -1,7 +1,7 @@
 <script setup>
 import SidePanel from '../UI/SidePanel.vue';
 import {computed, ref, useId, watch} from 'vue';
-import {VList, VListItem, VMenu, VSelect, VTooltip} from 'vuetify/components';
+import {VList, VListItem, VMenu, VSelect, VTable, VTooltip} from 'vuetify/components';
 import {router, useForm, usePage} from '@inertiajs/vue3';
 import B from '../UI/AppButton.vue';
 import F from '../UI/FormField.vue';
@@ -390,6 +390,26 @@ const preciosPorSegmento = computed(() => props.administration.clientSegments.ma
     ...segment,
     price: currentTariff.value?.segments?.find(price => price.service_id == props.service.id && price.estimator_option_id == segment.id),
 })));
+// El resumen reúne conceptos propios y compartidos con el precio de la tarifa vigente.
+const conceptosConPrecio = computed(() => conceptosActivos.value.map(concepto => {
+    const precio = precioConcepto(concepto.id);
+    const esPorcentaje = concepto.tipo_importe === 'porcentaje' && concepto.modalidad_precio !== 'cotizacion';
+    const tienePrecioActual = precio?.price_min != null && precio?.price_max != null;
+    const faltaPorcentaje = esPorcentaje && concepto.porcentaje == null;
+    const importeActual = concepto.modalidad_precio === 'cotizacion'
+        ? 'A cotizar'
+        : esPorcentaje
+            ? faltaPorcentaje ? 'Falta configurar porcentaje' : referenciaPorcentual(concepto)
+            : tienePrecioActual
+                ? importe(precio)
+                : 'Falta agregar precio';
+
+    return {
+        ...concepto,
+        importeActual,
+        precioPendiente: concepto.modalidad_precio !== 'cotizacion' && (faltaPorcentaje || (!esPorcentaje && !tienePrecioActual)),
+    };
+}));
 const tienePreciosVigentes = computed(() => {
     const base = currentTariff.value?.services?.find(price => price.service_id == props.service.id);
     return Boolean((base && (Number(base.price_min) > 0 || Number(base.price_max) > 0))
@@ -646,7 +666,7 @@ function importe(precio) {
                             <span>{{ categoria.titulo }}</span>
                             <small>{{ cantidadConNombre(categoria.registros.length, 'pregunta', 'preguntas') }}</small>
                         </h3>
-                        <div class="table-scroll workspace-table">
+                        <VTable class="table-scroll workspace-table" density="default">
                             <table>
                                 <thead><tr><th>Pregunta</th><th>Estado</th><th>Tipo de respuesta o concepto</th><th>Acciones</th></tr></thead>
                                 <tbody>
@@ -683,7 +703,7 @@ function importe(precio) {
                                 </tr>
                                 </tbody>
                             </table>
-                        </div>
+                        </VTable>
                     </section>
                 </div>
                 <div v-if="grupo.id === 'propias' && preguntasParaRestaurar.length" class="preguntas-desvinculadas">
@@ -730,7 +750,7 @@ function importe(precio) {
                 <p v-if="!opcionesActivas.length || !conceptosActivos.length" class="notice">Para crear una regla
                     necesitás una pregunta activa con opciones y un concepto activo.</p>
                 <p v-else-if="!rules.length" class="notice">Todavía no hay reglas de cálculo.</p>
-                <div v-if="rules.length" class="table-scroll workspace-table">
+                <VTable v-if="rules.length" class="table-scroll workspace-table" density="default">
                     <table>
                         <thead><tr><th>Regla</th><th>Estado</th><th>Unidades</th><th>Acciones</th></tr></thead>
                         <tbody>
@@ -750,7 +770,7 @@ function importe(precio) {
                         </tr>
                         </tbody>
                     </table>
-                </div>
+                </VTable>
             </v-card>
             <ReglasEconomicasCombinadas :administration="administration" :components="components" :questions="questions"
                                         :service="service"/>
@@ -759,7 +779,7 @@ function importe(precio) {
         <!-- La ficha consulta y cambia los importes de este servicio sin salir del editor. -->
         <v-card v-else-if="section === 'precios'" class="card bloque-configuracion" tag="section">
             <div class="cabecera-configuracion">
-                <div><h2>Precios vigentes</h2>
+                <div><h2>Precios de referencia</h2>
                     <p v-if="automatica && tienePreciosVigentes">Importes orientativos en {{ moneda }}.</p>
                     <p v-else-if="automatica">Cargá el importe orientativo para cada tipo de cliente.</p>
                     <p v-else>Este servicio se cotiza a medida y no publica un precio base.</p>
@@ -775,14 +795,42 @@ function importe(precio) {
                 </div>
             </div>
             <template v-if="automatica">
-                <p v-if="!coberturaCompleta" class="notice" role="status">Faltan precios base o importes de prestaciones
-                    incluidas para completar la estimación automática.</p>
-                <dl class="lista-precios">
-                    <div v-for="segment in preciosPorSegmento" :key="segment.id">
-                        <dt>{{ segment.label }} <small>· precio del servicio</small></dt>
-                        <dd>{{ importe(segment.price) }}</dd>
+                <p v-if="!coberturaCompleta" class="notice" role="status">Hay importes por completar; cada precio faltante
+                    queda señalado en su fila.</p>
+                <section class="resumen-precios" aria-labelledby="precios-base-titulo">
+                    <h3 id="precios-base-titulo">Precio base por tipo de cliente</h3>
+                    <VTable class="table-scroll workspace-table tabla-precios-resumen" density="default">
+                        <table>
+                            <thead><tr><th scope="col">Tipo de cliente</th><th scope="col">Precio base</th></tr></thead>
+                            <tbody>
+                            <tr v-for="segment in preciosPorSegmento" :key="segment.id">
+                                <td>{{ segment.label }}</td>
+                                <td class="precio-tabla-valor">{{ importe(segment.price) }}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </VTable>
+                </section>
+                <section class="resumen-precios" aria-labelledby="precios-conceptos-titulo">
+                    <div class="titulo-precios-conceptos">
+                        <h3 id="precios-conceptos-titulo">Precios de conceptos</h3>
                     </div>
-                </dl>
+                    <p v-if="!conceptosConPrecio.length" class="sin-conceptos-precio">Este servicio todavía no tiene conceptos adicionales activos.</p>
+                    <VTable v-else class="table-scroll workspace-table tabla-precios-resumen" density="default">
+                        <table>
+                            <thead><tr><th scope="col">Concepto</th><th scope="col">Precio</th></tr></thead>
+                            <tbody>
+                            <tr v-for="concepto in conceptosConPrecio" :key="concepto.id">
+                                <td>{{ concepto.name }}<small v-if="concepto.component_kind === 'shared'">Compartido</small></td>
+                                <td class="precio-tabla-valor" :class="{'importe-pendiente': concepto.precioPendiente}">
+                                    <S v-if="concepto.precioPendiente" value="pending"/>
+                                    <strong>{{ concepto.importeActual }}</strong>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </VTable>
+                </section>
                 <p v-if="cotizacion" class="precio-ccl">CCL de referencia · USD 1 = {{ money(cotizacion, 'ARS') }}</p>
             </template>
             <p v-else class="notice"><strong>A cotizar.</strong> El precio se define en un presupuesto profesional.</p>
@@ -805,7 +853,7 @@ function importe(precio) {
                 Adicionales compartidos.</p>
             <section v-for="grupo in gruposConceptos" :key="grupo.id" class="grupo-conceptos">
                 <h3>{{ grupo.titulo }}</h3>
-                <div class="table-scroll workspace-table">
+                <VTable class="table-scroll workspace-table tabla-adicionales-elevada" density="default">
                     <table class="tabla-adicionales">
                         <thead><tr><th>Adicional</th><th>Estado</th><th>Precio y modalidad</th><th>Uso y dependencias</th><th>Acciones</th></tr></thead>
                         <tbody>
@@ -851,7 +899,7 @@ function importe(precio) {
                         </tr>
                         </tbody>
                     </table>
-                </div>
+                </VTable>
             </section>
         </v-card>
 
@@ -1237,9 +1285,9 @@ function importe(precio) {
     grid-template-columns: minmax(100px, .7fr) minmax(0, 1.3fr);
     gap: 12px;
     padding: 11px 12px;
-    border: 1px solid #153b641c;
     border-radius: 8px;
-    background: #fbfcfd;
+    background: #fff;
+    box-shadow: 0 2px 8px #153b6418;
 }
 
 .vista-previa-concepto dt {
@@ -1262,9 +1310,9 @@ function importe(precio) {
 
 .vista-previa-etiquetas span {
     padding: 5px 10px;
-    border: 1px solid #1f6f7f2e;
     border-radius: 999px;
-    background: #f2f8f8;
+    background: #fff;
+    box-shadow: 0 2px 7px #153b6418;
     color: #1f6f7f;
     font-size: .875rem;
     font-weight: 700;
@@ -1291,9 +1339,9 @@ function importe(precio) {
     gap: 12px;
     min-height: 48px;
     padding: 10px 14px;
-    border: 1px solid #153b6420;
     border-radius: 9px;
-    background: #fbfcfd;
+    background: #fff;
+    box-shadow: 0 2px 8px #153b6418;
     color: #153b64;
 }
 
@@ -1314,11 +1362,11 @@ function importe(precio) {
 .vista-previa-campo div {
     min-height: 44px;
     padding: 11px 12px;
-    border: 1px solid #153b6433;
     border-radius: 8px;
-    background: #fbfcfd;
+    background: #fff;
     color: #718397;
     font-weight: 400;
+    box-shadow: 0 2px 8px #153b6418;
 }
 
 /* Las tarjetas separan cada grupo y mantienen los márgenes de la ficha. */
@@ -1343,13 +1391,13 @@ function importe(precio) {
 }
 
 .cabecera-configuracion, .acciones-configuracion, .estado-configuracion,
-.configuration-row, .resumen-importe, .lista-precios > div {
+.configuration-row, .resumen-importe {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.cabecera-configuracion, .configuration-row, .resumen-importe, .lista-precios > div {
+.cabecera-configuracion, .configuration-row, .resumen-importe {
     justify-content: space-between;
 }
 
@@ -1357,13 +1405,12 @@ function importe(precio) {
     flex-wrap: wrap;
 }
 
-.bloque-configuracion .notice, .lista-precios, .resumen-importe, .grupo-conceptos {
+.bloque-configuracion .notice, .tabla-precios-resumen, .resumen-importe, .grupo-conceptos, .resumen-precios {
     margin-top: 16px;
 }
 
 .configuration-row {
     padding: 16px 0;
-    border-bottom: 1px solid #1f6f7f22;
     overflow-wrap: anywhere;
 }
 
@@ -1407,7 +1454,6 @@ function importe(precio) {
 .preguntas-desvinculadas {
     margin-top: 20px;
     padding-top: 12px;
-    border-top: 1px solid #1f6f7f26;
 }
 
 .preguntas-desvinculadas h3 {
@@ -1419,9 +1465,9 @@ function importe(precio) {
     gap: 3px;
     margin-top: 14px;
     padding: 12px 14px;
-    border-left: 3px solid #1f6f7f;
     border-radius: 6px;
-    background: #f5f9fa;
+    background: #fff;
+    box-shadow: 0 3px 10px #153b6418;
 }
 
 .paso-calculo span, .concepto-uso {
@@ -1457,9 +1503,9 @@ function importe(precio) {
     gap: 8px;
     min-width: 0;
     padding: 12px 14px;
-    border: 1px solid #1f6f7f26;
     border-radius: 10px;
     background: #fff;
+    box-shadow: 0 3px 10px #153b6418;
 }
 
 .opcion-editor-row-heading {
@@ -1494,9 +1540,9 @@ function importe(precio) {
     gap: 10px;
     margin: 12px 0 18px;
     padding: 16px;
-    border: 1px solid #d3e3e8;
     border-radius: 10px;
-    background: #f8fbfc;
+    background: #fff;
+    box-shadow: 0 3px 10px #153b6418;
 }
 
 .condicion-visibilidad h3 {
@@ -1515,9 +1561,10 @@ function importe(precio) {
     margin: 0;
     padding: 10px 12px;
     border-radius: 8px;
-    background: #f5f9fa;
+    background: #fff;
     color: #153b64;
     font-weight: 700;
+    box-shadow: 0 2px 8px #153b6418;
 }
 
 .opcion-vinculo {
@@ -1622,10 +1669,11 @@ function importe(precio) {
     flex: 0 0 auto;
     padding: 3px 8px;
     border-radius: 999px;
-    background: #f5f9fa;
+    background: #fff;
     color: #446075;
     font-size: .75rem;
     font-weight: 600;
+    box-shadow: 0 2px 7px #153b6418;
 }
 
 .preguntas-categoria :deep(.workspace-table td:first-child) {
@@ -1651,10 +1699,10 @@ function importe(precio) {
     align-items: baseline;
     gap: 3px 7px;
     padding: 4px 8px;
-    border: 1px solid #1f6f7f24;
     border-radius: 7px;
-    background: #f8fbfc;
+    background: #fff;
     font-weight: 400;
+    box-shadow: 0 2px 7px #153b6418;
 }
 
 .preguntas-categoria .opcion-pregunta-chip > strong {
@@ -1671,7 +1719,7 @@ function importe(precio) {
 /* Estas columnas separan identidad, precio, uso y acciones; en móvil el contenedor admite desplazamiento. */
 .tabla-adicionales {
     width: 100%;
-    min-width: 1040px;
+    min-width: 900px;
     table-layout: fixed;
 }
 
@@ -1680,6 +1728,33 @@ function importe(precio) {
 .tabla-adicionales th:nth-child(3), .tabla-adicionales td:nth-child(3) { width: 20%; }
 .tabla-adicionales th:nth-child(4), .tabla-adicionales td:nth-child(4) { width: 33%; }
 .tabla-adicionales th:nth-child(5), .tabla-adicionales td:nth-child(5) { width: 15%; }
+
+.tabla-adicionales-elevada {
+    overflow: auto;
+    border: 0;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 4px 12px #153b6420;
+}
+
+.tabla-adicionales-elevada :deep(.tabla-adicionales) {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+.tabla-adicionales-elevada :deep(.tabla-adicionales th),
+.tabla-adicionales-elevada :deep(.tabla-adicionales td) {
+    border: 0;
+}
+
+.tabla-adicionales-elevada :deep(.tabla-adicionales tbody tr + tr td) {
+    border-top: 0;
+}
+
+.tabla-adicionales-elevada :deep(.tabla-adicionales tbody tr) {
+    background: #fff;
+    box-shadow: none;
+}
 
 .tabla-adicional-descripcion, .tabla-adicional-detalle {
     display: block;
@@ -1704,9 +1779,9 @@ function importe(precio) {
 .concept-row, .resumen-importe {
     padding: 14px 16px;
     margin-bottom: 8px;
-    background: #f5f9fa;
-    border: 1px solid #1f6f7f26;
+    background: #fff;
     border-radius: 10px;
+    box-shadow: 0 3px 10px #153b6418;
 }
 
 .cabecera-adicionales {
@@ -1737,29 +1812,89 @@ function importe(precio) {
     justify-content: flex-end;
 }
 
-/* La lectura de importes y el formulario de publicación comparten los espacios del editor. */
-.lista-precios {
-    border: 1px solid #1f6f7f26;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.lista-precios > div {
-    padding: 12px 16px;
-}
-
-.lista-precios > div + div, .component-price {
-    border-top: 1px solid #1f6f7f26;
-}
-
-.lista-precios dd {
-    margin: 0;
+/* Separa los precios base de los conceptos asociados y deja los faltantes a la vista. */
+.resumen-precios > h3, .titulo-precios-conceptos h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: #153b64;
+    font-size: 1rem;
     font-weight: 700;
+}
+
+.resumen-precios > h3::before, .titulo-precios-conceptos h3::before {
+    width: 3px;
+    height: 18px;
+    border-radius: 3px;
+    background: #22b8a7;
+    content: '';
+}
+
+.tabla-precios-resumen {
+    overflow: visible;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.tabla-precios-resumen :deep(table) {
+    min-width: 320px;
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+.tabla-precios-resumen :deep(thead th),
+.tabla-precios-resumen :deep(tbody td) {
+    border: 0;
+}
+
+.tabla-precios-resumen :deep(tbody td) {
+    padding: 12px 16px;
+    background: #fff;
+    box-shadow: none;
+}
+
+.tabla-precios-resumen :deep(tbody td small) {
+    display: block;
+    margin-top: 2px;
+    color: #446075;
+    font-size: .75rem;
+    font-weight: 400;
+}
+
+.sin-conceptos-precio {
+    margin: 0;
+    color: #446075;
+    font-size: .875rem;
+}
+
+.precio-tabla-valor {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    white-space: nowrap;
     text-align: right;
 }
 
-.lista-precios small {
-    color: #446075;
+.precio-tabla-valor strong {
+    color: #153b64;
+    font-weight: 700;
+}
+
+.precio-tabla-valor.importe-pendiente strong {
+    color: #9a5b00;
+}
+
+.estado-precio-pendiente {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #fff4d8;
+    color: #805000;
+    font-size: .75rem;
+    font-weight: 700;
 }
 
 /* Los formularios tienen el mismo margen del encabezado y una separación única entre campos. */
@@ -1784,9 +1919,9 @@ function importe(precio) {
     margin: 0;
     min-width: 0;
     padding: 12px 14px;
-    border: 1px solid #1f6f7f26;
     border-radius: 10px;
-    background: #f5f9fa;
+    background: #fff;
+    box-shadow: 0 3px 10px #153b6418;
 }
 
 .contexto-configuracion {
@@ -1848,12 +1983,8 @@ function importe(precio) {
 }
 
 @media (max-width: 440px) {
-    .lista-precios > div {
-        display: block;
-    }
-
-    .lista-precios dd {
-        text-align: left;
+    .tabla-precios-resumen :deep(table) {
+        min-width: 0;
     }
 }
 </style>

@@ -234,7 +234,6 @@ function guardar() {
 /* La línea inferior une las pestañas y el indicador marca la sección activa. */
 .service-tabs {
     margin-bottom: 24px;
-    border-bottom: 1px solid #1f6f7f26;
 }
 
 .service-tabs :deep(.v-tab) {

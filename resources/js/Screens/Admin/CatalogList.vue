@@ -1,6 +1,7 @@
 <script setup>
 import {computed, ref, useId, watch} from 'vue';
 import {useForm, usePage} from '@inertiajs/vue3';
+import {VList, VListItem, VMenu, VTable} from 'vuetify/components';
 import {demoNotice} from '../../support/prototype';
 import {mostrarConfirmacionEliminacion} from '../../support/confirmarEliminacion';
 import B from '../../Components/UI/AppButton.vue';
@@ -9,6 +10,7 @@ import T from '../../Components/UI/PageTitle.vue';
 import S from '../../Components/UI/StatusBadge.vue';
 import SidePanel from '../../Components/UI/SidePanel.vue';
 import AccionIcono from '../../Components/UI/AccionIcono.vue';
+import AppIcon from '../../Components/UI/AppIcon.vue';
 import SelectorFilasPorPagina from '../../Components/UI/SelectorFilasPorPagina.vue';
 import ServiciosDestacados from '../../Components/Admin/ServiciosDestacados.vue';
 import {useSubmit} from '../../support/useSubmit';
@@ -38,9 +40,10 @@ const categoryOptions = computed(() => catalog.value.categories.map(category => 
 })));
 const categoryName = id => catalog.value.categories.find(category => category.id === Number(id))?.name ?? 'Sin categoría';
 const rows = computed(() => (categoriesView.value ? catalog.value.categories : catalog.value.services).filter(row =>
-    row.name.toLocaleLowerCase('es').includes(search.value.toLocaleLowerCase('es'))
+    row.name.toLocaleLowerCase('es').includes(search.value.trim().toLocaleLowerCase('es'))
     && (!categoryFilter.value || categoriesView.value || Number(row.service_category_id) === Number(categoryFilter.value))
     && (stateFilter.value === '' || Boolean(row.active) === (stateFilter.value === 'active'))));
+const hayFiltrosAplicados = computed(() => Boolean(search.value.trim() || categoryFilter.value || stateFilter.value));
 
 // Ordena el resultado completo con los mismos valores que aparecen en cada columna.
 const comparador = new Intl.Collator('es-AR', {sensitivity: 'base', numeric: true});
@@ -52,11 +55,11 @@ const columnas = computed(() => [
     categoriesView.value
         ? {clave: 'cantidad', titulo: 'Servicios', valor: cantidadServicios}
         : {clave: 'categoria', titulo: 'Categoría', valor: row => categoryName(row.service_category_id)},
-    ...(!categoriesView.value ? [{clave: 'modalidad', titulo: 'Precio en el catálogo', valor: precioEnCatalogo}] : []),
+    ...(!categoriesView.value ? [{clave: 'modalidad', titulo: 'Tipo de precio', valor: precioEnCatalogo}] : []),
     {clave: 'estado', titulo: 'Estado', valor: row => row.active ? 'Activo' : 'Inactivo'},
     ...(!categoriesView.value ? [{
         clave: 'actualizacion',
-        titulo: 'Última actualización',
+        titulo: 'Actualizado',
         valor: row => row.updated_at,
         recientePrimero: true
     }] : []),
@@ -151,6 +154,14 @@ function confirmarEliminacion(row) {
     });
 }
 
+const eliminacionDeshabilitada = row => (categoriesView.value && cantidadServicios(row) > 0)
+    || (!categoriesView.value && row.proyectos_pendientes > 0);
+const motivoEliminacionDeshabilitada = row => categoriesView.value && cantidadServicios(row) > 0
+    ? 'No se puede eliminar mientras tenga servicios'
+    : !categoriesView.value && row.proyectos_pendientes > 0
+        ? 'No se puede eliminar mientras tenga proyectos pendientes'
+        : '';
+
 // La función devuelve el resultado al diálogo para que muestre allí cualquier relación que bloquee el borrado.
 function eliminarRegistro(recurso, id, tipo) {
     if (page.props.preview) {
@@ -208,17 +219,18 @@ function saveCategory() {
         <ServiciosDestacados
             v-if="!categoriesView && ($page.props.auth?.puede_administrar ?? $page.props.auth?.is_admin) && !$page.props.preview"
             :catalog="catalog"/>
-        <div :class="{ 'catalog-category-filters': categoriesView }" class="filters workspace-filters catalog-filters">
-            <F v-model="search" label="Buscar por nombre" type="search"/>
-            <F v-if="!categoriesView" v-model="categoryFilter" :options="[{ value: '', label: 'Todas' }, ...categoryOptions]" label="Categoría"
-               type="select"/>
-            <F v-model="stateFilter" :options="[{ value: '', label: 'Todos' }, { value: 'active', label: 'Activos' }, { value: 'inactive', label: 'Inactivos' }]" label="Estado"
-               type="select"/>
-            <B :disabled="!search && !categoryFilter && !stateFilter" compact variant="secondary" @click="clearFilters">Limpiar
-                filtros</B>
-        </div>
-        <div class="table-scroll workspace-table">
-            <table>
+        <section :class="{ 'catalog-category-surface': categoriesView }" aria-label="Listado del catálogo" class="catalog-surface">
+            <div :class="{ 'catalog-category-filters': categoriesView }" class="filters workspace-filters catalog-filters">
+                <F v-model="search" density="compact" floating-label label="Buscar por nombre" type="search"/>
+                <F v-if="!categoriesView" v-model="categoryFilter" :options="[{ value: '', label: 'Todas' }, ...categoryOptions]" density="compact" floating-label label="Categoría"
+                   type="select"/>
+                <F v-model="stateFilter" :options="[{ value: '', label: 'Todos' }, { value: 'active', label: 'Activos' }, { value: 'inactive', label: 'Inactivos' }]" density="compact" floating-label label="Estado"
+                   type="select"/>
+                <B :disabled="!hayFiltrosAplicados" compact variant="secondary" @click="clearFilters">Limpiar filtros</B>
+            </div>
+            <VTable class="table-scroll workspace-table catalog-list-table" :class="categoriesView ? 'tabla-categorias' : 'tabla-servicios'"
+                    density="default" role="region" :aria-label="categoriesView ? 'Tabla de categorías' : 'Tabla de servicios'" tabindex="0">
+                <table>
                 <thead>
                 <tr>
                     <th v-for="columna in columnas" :key="columna.clave" :aria-sort="columnaOrden === columna.clave ? (descendente ? 'descending' : 'ascending') : undefined"
@@ -235,7 +247,10 @@ function saveCategory() {
                 </thead>
                 <tbody>
                 <tr v-for="row in filasVisibles" :key="row.id">
-                    <td>{{ row.name }}</td>
+                    <td>
+                        <a v-if="!categoriesView" class="nombre-servicio-link" :href="'/admin/servicios/' + row.id + '/editar'">{{ row.name }}</a>
+                        <span v-else>{{ row.name }}</span>
+                    </td>
                     <td :class="{ 'cantidad-servicios-categoria': categoriesView }">{{
                             categoriesView ? cantidadServicios(row) : categoryName(row.service_category_id)
                         }}
@@ -250,15 +265,21 @@ function saveCategory() {
                         <div class="acciones-catalogo acciones-tabla">
                             <AccionIcono :etiqueta="'Vista previa de ' + row.name" icono="eye"
                                          texto="Vista previa" @click="vistaPrevia = row"/>
-                            <AccionIcono v-if="categoriesView" :etiqueta="'Editar categoría ' + row.name" icono="edit"
-                                         texto="Editar categoría" @click="editCategory(row)"/>
-                            <AccionIcono v-else :etiqueta="'Editar servicio ' + row.name" :href="'/admin/servicios/' + row.id + '/editar'"
-                                         icono="edit"
-                                         texto="Editar servicio"/>
-                            <AccionIcono :deshabilitada="(categoriesView && cantidadServicios(row) > 0) || (!categoriesView && row.proyectos_pendientes > 0)"
-                                 :etiqueta="'Eliminar ' + entidad + ' ' + row.name" :texto="categoriesView && cantidadServicios(row) > 0 ? 'No se puede eliminar mientras tenga servicios' : !categoriesView && row.proyectos_pendientes > 0 ? 'No se puede eliminar mientras tenga proyectos pendientes' : 'Eliminar ' + entidad"
-                                         icono="trash"
-                                         @click="confirmarEliminacion(row)"/>
+                            <B v-if="categoriesView" :aria-label="'Editar categoría ' + row.name" compact variant="secondary"
+                               @click="editCategory(row)">Editar</B>
+                            <B v-else :aria-label="'Editar servicio ' + row.name" :href="'/admin/servicios/' + row.id + '/editar'" compact
+                               variant="secondary">Editar</B>
+                            <VMenu location="bottom end">
+                                <template #activator="{props: menuProps}">
+                                    <button v-bind="menuProps" :aria-label="'Más opciones para ' + row.name"
+                                            class="catalog-more-actions" type="button"><AppIcon name="more"/></button>
+                                </template>
+                                <VList class="menu-acciones-pregunta" density="compact" role="menu">
+                                    <VListItem :disabled="eliminacionDeshabilitada(row)" :subtitle="motivoEliminacionDeshabilitada(row) || undefined"
+                                               class="catalog-menu-eliminar" role="menuitem" :title="'Eliminar ' + entidad"
+                                               @click="confirmarEliminacion(row)"/>
+                                </VList>
+                            </VMenu>
                         </div>
                     </td>
                 </tr>
@@ -266,23 +287,24 @@ function saveCategory() {
                     <td :colspan="columnas.length + 1">No hay resultados para mostrar.</td>
                 </tr>
                 </tbody>
-            </table>
-        </div>
+                </table>
+            </VTable>
 
-        <!-- Los controles recorren la lista filtrada sin salir de la pantalla. -->
-        <div class="paginacion-catalogo">
-            <p aria-live="polite">{{ rows.length ? `${inicio + 1}–${inicio + filasVisibles.length}` : '0' }} de
-                {{ rows.length }}
-                {{ categoriesView ? 'categorías' : 'servicios' }}</p>
-            <div class="paginacion-catalogo-controles">
-                <SelectorFilasPorPagina v-model="porPagina"/>
-                <nav v-if="totalPaginas > 1" aria-label="Páginas del catálogo">
-                    <B :disabled="pagina <= 1" compact variant="secondary" @click="pagina--">Anterior</B>
-                    <span>Página {{ pagina }} de {{ totalPaginas }}</span>
-                    <B :disabled="pagina >= totalPaginas" compact variant="secondary" @click="pagina++">Siguiente</B>
-                </nav>
+            <!-- La paginación comparte la superficie con los filtros y el listado. -->
+            <div class="paginacion-catalogo">
+                <p aria-live="polite">{{ rows.length ? `${inicio + 1}–${inicio + filasVisibles.length}` : '0' }} de
+                    {{ rows.length }}
+                    {{ categoriesView ? 'categorías' : 'servicios' }}</p>
+                <div class="paginacion-catalogo-controles">
+                    <SelectorFilasPorPagina v-model="porPagina"/>
+                    <nav v-if="totalPaginas > 1" aria-label="Páginas del catálogo">
+                        <B :disabled="pagina <= 1" compact variant="secondary" @click="pagina--">Anterior</B>
+                        <span>Página {{ pagina }} de {{ totalPaginas }}</span>
+                        <B :disabled="pagina >= totalPaginas" compact variant="secondary" @click="pagina++">Siguiente</B>
+                    </nav>
+                </div>
             </div>
-        </div>
+        </section>
 
         <!-- Los paneles de edición y vista previa comparten encabezado, área desplazable y pie de acciones. -->
         <SidePanel v-model="categoryDialog" :persistent="category.processing"
@@ -366,6 +388,140 @@ function saveCategory() {
 </template>
 
 <style scoped>
+/* Filtros, resultados y navegación forman un único bloque de trabajo. */
+.catalog-surface {
+    min-width: 0;
+    padding: 16px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--card-shadow);
+}
+
+.catalog-admin .catalog-surface .workspace-filters {
+    grid-template-columns: minmax(0, 2fr) minmax(170px, 1fr) minmax(150px, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 0 0 14px;
+    margin: 0 0 12px;
+    border: 0;
+    border-bottom: 1px solid #dfe9eb;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.catalog-admin .catalog-surface .workspace-filters.catalog-category-filters {
+    grid-template-columns: minmax(0, 2fr) minmax(170px, 1fr) auto;
+}
+
+.catalog-surface .workspace-filters :deep(.field) {
+    margin: 0;
+}
+
+.catalog-surface .workspace-filters > :deep(.btn) {
+    justify-self: end;
+    white-space: nowrap;
+}
+
+.catalog-admin .catalog-surface :deep(.catalog-list-table) {
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.catalog-list-table :deep(.v-table__wrapper) {
+    overflow-x: auto;
+}
+
+.catalog-list-table :deep(table) {
+    width: 100%;
+    min-width: 900px;
+    table-layout: fixed;
+}
+
+.catalog-list-table.tabla-servicios :deep(th:nth-child(1)),
+.catalog-list-table.tabla-servicios :deep(td:nth-child(1)) { width: 30%; }
+.catalog-list-table.tabla-servicios :deep(th:nth-child(2)),
+.catalog-list-table.tabla-servicios :deep(td:nth-child(2)) { width: 14%; }
+.catalog-list-table.tabla-servicios :deep(th:nth-child(3)),
+.catalog-list-table.tabla-servicios :deep(td:nth-child(3)) { width: 14%; }
+.catalog-list-table.tabla-servicios :deep(th:nth-child(4)),
+.catalog-list-table.tabla-servicios :deep(td:nth-child(4)) { width: 10%; }
+.catalog-list-table.tabla-servicios :deep(th:nth-child(5)),
+.catalog-list-table.tabla-servicios :deep(td:nth-child(5)) { width: 12%; }
+.catalog-list-table.tabla-servicios :deep(th:nth-child(6)),
+.catalog-list-table.tabla-servicios :deep(td:nth-child(6)) { width: 20%; }
+
+.catalog-list-table.tabla-categorias :deep(th:nth-child(1)),
+.catalog-list-table.tabla-categorias :deep(td:nth-child(1)) { width: 38%; }
+.catalog-list-table.tabla-categorias :deep(th:nth-child(2)),
+.catalog-list-table.tabla-categorias :deep(td:nth-child(2)) { width: 22%; }
+.catalog-list-table.tabla-categorias :deep(th:nth-child(3)),
+.catalog-list-table.tabla-categorias :deep(td:nth-child(3)) { width: 16%; }
+.catalog-list-table.tabla-categorias :deep(th:nth-child(4)),
+.catalog-list-table.tabla-categorias :deep(td:nth-child(4)) { width: 24%; }
+
+.catalog-list-table :deep(thead th:last-child .orden-catalogo) {
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.catalog-list-table :deep(tbody td) {
+    vertical-align: middle;
+}
+
+.nombre-servicio-link {
+    color: #153b64;
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.nombre-servicio-link:hover {
+    color: #1f6f7f;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.nombre-servicio-link:focus-visible {
+    border-radius: 3px;
+    outline: 2px solid #1f6f7f;
+    outline-offset: 3px;
+}
+
+.catalog-more-actions {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #d3e3e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #153b64;
+    cursor: pointer;
+}
+
+.catalog-more-actions:hover, .catalog-more-actions[aria-expanded='true'] {
+    background: #f5f9fa;
+}
+
+.catalog-more-actions:focus-visible {
+    outline: 2px solid #1f6f7f;
+    outline-offset: 2px;
+}
+
+:global(.catalog-menu-eliminar .v-list-item-title) {
+    color: #a13b42;
+    font-weight: 700;
+}
+
+.catalog-surface .paginacion-catalogo {
+    margin-top: 12px;
+}
+
 /* Los encabezados ordenables conservan el aspecto de la tabla y muestran el sentido activo. */
 .orden-catalogo {
     display: inline-flex;
@@ -394,7 +550,7 @@ function saveCategory() {
 }
 
 th[aria-sort] .orden-catalogo, th[aria-sort] .orden-catalogo span {
-    color: #153b64;
+    color: #1f6f7f;
 }
 
 .fecha-catalogo time {
@@ -467,9 +623,10 @@ th[aria-sort] .orden-catalogo, th[aria-sort] .orden-catalogo span {
 
 .cabecera-panel-catalogo, .estado-panel-catalogo {
     padding: 12px 14px;
-    border: 1px solid #1f6f7f26;
+    border: 0;
     border-radius: 10px;
-    background: #f5f9fa;
+    background: #fff;
+    box-shadow: 0 3px 10px #153b6418;
 }
 
 .cabecera-panel-catalogo {
@@ -496,6 +653,33 @@ th[aria-sort] .orden-catalogo, th[aria-sort] .orden-catalogo span {
 .estado-panel-catalogo p {
     color: #446075;
     font-size: .875rem;
+}
+
+@media (max-width: 760px) {
+    .catalog-admin .catalog-surface .workspace-filters,
+    .catalog-admin .catalog-surface .workspace-filters.catalog-category-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .catalog-surface .workspace-filters > :deep(.btn) {
+        justify-self: start;
+    }
+
+    .paginacion-catalogo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 600px) {
+    .catalog-surface {
+        padding: 12px;
+    }
+
+    .paginacion-catalogo-controles {
+        width: 100%;
+        justify-content: space-between;
+    }
 }
 
 </style>

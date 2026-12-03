@@ -9,7 +9,7 @@ export const publicNav = [
     ['Contacto', '/contacto'],
 ];
 
-const workspaceNav = {
+export const workspaceNav = {
     cliente: [
         ['Resumen', '/cliente'],
         ['Estimaciones', '/cliente/estimaciones'],
@@ -210,3 +210,31 @@ export function useNavigationContext() {
         panelCuenta
     };
 }
+
+export const workspaceIcons = {
+    Resumen: 'layout',
+    Estimaciones: 'edit',
+    Solicitudes: 'file',
+    Presupuestos: 'receipt',
+    Proyectos: 'folder',
+    Portfolio: 'palette',
+    Consultas: 'message',
+    Clientes: 'user',
+    Oportunidades: 'web',
+    'Mis propuestas': 'file',
+    Propuestas: 'file',
+    Publicaciones: 'web',
+    Invitaciones: 'user'
+};
+export const administrationGroups = preview => [
+    {title: 'Catálogo', items: [['Servicios', 'servicios', 'grid'], ['Categorías', 'categorias', 'tag']]},
+    {
+        title: 'Precios',
+        // Referencias tarifarias conserva su ruta administrativa para volver a incorporarla al menú más adelante.
+        items: [['Cotización CCL', 'tarifario', 'calculator'], ['Adicionales compartidos', 'adicionales-compartidos', 'receipt']]
+    },
+    ...(preview ? [] : [{
+        title: 'Organización',
+        items: [['Datos de la organización', 'organizacion', 'file'], ['Equipo', 'usuarios', 'user']]
+    }]),
+];
