@@ -196,3 +196,11 @@ Actualización: 29 de noviembre de 2026. El navbar utiliza todo el ancho: logoti
 de cuenta agrupadas a la derecha. Mantiene 20 px de margen lateral mínimo y respeta las áreas seguras del dispositivo.
 Conserva alturas, estilos, permisos y menú móvil. El contenido principal utiliza el contenedor fluido del layout con 16
 px de margen lateral en móvil y 24 px desde el breakpoint `md`.
+
+### Estilo de la página de inicio — 02/12/2026
+
+La portada conserva intacto el banner principal. Las secciones de presupuesto, servicios destacados, proyectos y contacto
+usan títulos con una escala común. El fondo de «Qué incluye tu presupuesto» se extiende hasta los bordes del contenido
+sin quedar recortado por el margen del contenedor. Las tarjetas de servicio, proyecto y presupuesto usan superficies
+blancas con sombra y sin bordes decorativos; se mantiene el contorno de foco para navegación con teclado. El presupuesto
+de ejemplo ya no muestra «Tu organización» como empresa ficticia.

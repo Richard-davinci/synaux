@@ -938,3 +938,10 @@ Compilación Vite correcta. Commit **1b05163**.
 **Implementado.** El número del paso actual queda azul sobre círculo blanco. El número de pasos pendientes queda blanco
 sobre círculo azul. Se aplica al asistente de solicitudes/presupuestos y al estimador.
 Compilación Vite correcta. Commit **7b22f48**.
+
+## Estilo de la página de inicio — 02/12/2026
+
+**Implementado.** El banner principal queda intacto. Se unificó la escala de los títulos de las secciones; el fondo de
+«Qué incluye tu presupuesto» ahora cubre el ancho disponible y separa el bloque con una variación suave de superficie.
+Las tarjetas de servicio, proyecto, presupuesto de ejemplo y contacto perdieron los bordes decorativos y ganaron sombra,
+conservando el indicador de foco accesible. Se quitó «Tu organización» como empresa ficticia del cliente de ejemplo.
