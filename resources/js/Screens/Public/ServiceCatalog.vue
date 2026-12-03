@@ -38,6 +38,10 @@ const cclRates = computed(() => [...new Set(Object.values(props.data.references 
 const cclReferenceLabel = computed(() => cclRates.value.length === 1
     ? `CCL aplicado: ${money(cclRates.value[0], 'ARS')} por USD`
     : 'CCL aplicado según la tarifa de cada servicio');
+// La ficha institucional usa un resumen comercial concreto; las demás tarjetas usan el resumen publicado.
+const shortDescription = service => service.id === 'sitio-institucional'
+    ? 'Sitio institucional en WordPress de hasta 7 secciones, adaptable a celulares y computadoras.'
+    : service.summary;
 // La selección por servicio se conserva al aplicar los filtros.
 const catalogSegments = ref({});
 
@@ -73,11 +77,13 @@ const clear = () => {
                     Limpiar filtros
                 </button>
             </div>
-            <div v-if="hasCclReference" aria-label="Moneda principal de los precios" class="currency-picker"
+            <div v-if="hasCclReference" aria-label="Moneda de los precios" class="currency-picker"
                  role="group">
                 <span>Mostrar precios en</span>
-                <button v-for="currency in ['ARS', 'USD']" :key="currency" :aria-pressed="displayCurrency === currency"
-                        type="button" @click="displayCurrency = currency">{{ currency }}
+                <button v-for="currency in [{code: 'ARS', label: 'Pesos'}, {code: 'USD', label: 'Dólares'}]"
+                        :key="currency.code" :aria-label="'Mostrar precios en ' + currency.label"
+                        :aria-pressed="displayCurrency === currency.code"
+                        type="button" @click="displayCurrency = currency.code">{{ currency.label }}
                 </button>
                 <span class="ccl-rate-reference">{{ cclReferenceLabel }}</span>
             </div>
@@ -85,7 +91,7 @@ const clear = () => {
         <div v-if="services.length && data.referenceKey !== 'catalogo-vacio'" class="service-grid">
             <TarjetaServicio v-for="service in services" :key="service.id" v-model="catalogSegments[service.id]"
                              :display-currency="displayCurrency" :reference="data.references?.[service.id]"
-                             :service="service"/>
+                             :service="service" :short-description="shortDescription(service)" :show-includes="false"/>
         </div>
         <Empty v-else text="Probá otra búsqueda o volvé a ver todas las propuestas."
                title="No encontramos servicios con esos filtros."><B @click="clear">Limpiar filtros</B>
@@ -118,11 +124,14 @@ const clear = () => {
 }
 
 .catalog-page .catalog-tools {
+    position: sticky;
+    top: calc(var(--navbar-height, 72px) + 10px);
+    z-index: 80;
     background: #f5f9fa;
     padding: 14px 18px;
     margin-bottom: 24px;
-    border-color: #1f6f7f22;
-    box-shadow: 0 2px 8px #153b640a;
+    border: 0;
+    box-shadow: 0 3px 12px #153b6417, 0 12px 26px #153b640c;
 }
 
 .catalog-page .catalog-tools-row {
@@ -136,7 +145,7 @@ const clear = () => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 6px;
     margin-top: 12px;
     color: #446075;
@@ -144,7 +153,7 @@ const clear = () => {
 }
 
 .currency-picker button {
-    min-width: 54px;
+    min-width: 74px;
     min-height: 32px;
     border: 1px solid #1f6f7f44;
     border-radius: 7px;
@@ -159,6 +168,40 @@ const clear = () => {
     border-color: #1f6f7f;
     background: #1f6f7f;
     color: white;
+}
+
+/* El resumen breve evita repetir las prestaciones y limita la altura del texto en cada tarjeta. */
+.catalog-page :deep(.service-description) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+/* En el catálogo las tarjetas se separan del fondo con elevación, sin marcos decorativos. */
+.catalog-page :deep(.service-card.card) {
+    border: 0;
+    box-shadow: 0 2px 6px #153b6410, 0 10px 24px #153b6412;
+    transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.catalog-page :deep(.service-card.card:focus-within) {
+    border: 0;
+    box-shadow: 0 4px 10px #153b6414, 0 14px 28px #153b6418;
+}
+
+.catalog-page :deep(.service-category),
+.catalog-page :deep(.price-summary) {
+    border: 0;
+}
+
+@media (hover: hover) {
+    .catalog-page :deep(.service-card.card:hover) {
+        border: 0;
+        box-shadow: 0 4px 10px #153b6414, 0 14px 28px #153b6418;
+        transform: translateY(-2px);
+    }
 }
 
 .ccl-rate-reference {
@@ -269,7 +312,23 @@ const clear = () => {
 
 @media (max-width: 600px) {
     .catalog-page .catalog-tools {
+        top: calc(var(--navbar-height, 64px) + 6px);
+    }
+
+    .catalog-page .catalog-tools {
         padding: 14px;
+    }
+
+    .currency-picker {
+        gap: 8px;
+    }
+
+    .ccl-rate-reference {
+        flex-basis: 100%;
+        margin: 2px 0 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
     }
 }
 </style>

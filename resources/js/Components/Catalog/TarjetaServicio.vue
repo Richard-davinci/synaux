@@ -10,6 +10,8 @@ const props = defineProps({
     reference: Object,
     displayCurrency: {type: String, default: 'ARS'},
     headingTag: {type: String, default: 'h2'},
+    showIncludes: {type: Boolean, default: true},
+    shortDescription: {type: String, default: ''},
 });
 
 // La selección se comparte con el precio y se conserva al aplicar filtros en el catálogo.
@@ -23,10 +25,10 @@ const detailHref = computed(() => {
 });
 
 // La descripción común prioriza el beneficio y deja los límites del paquete en el alcance.
-const description = computed(() => props.service.id === 'sitio-institucional'
+const description = computed(() => props.shortDescription || (props.service.id === 'sitio-institucional'
 && props.service.summary === 'Sitio institucional en WordPress de hasta 7 secciones.'
     ? 'Presentá tu organización y facilitá el contacto con tus clientes.'
-    : props.service.summary);
+    : props.service.summary));
 </script>
 
 <template>
@@ -38,7 +40,7 @@ const description = computed(() => props.service.id === 'sitio-institucional'
         </div>
         <component :is="headingTag" class="catalog-service-title">{{ service.name }}</component>
         <p class="service-description">{{ description }}</p>
-        <ul v-if="service.includes?.length" aria-label="Incluye" class="service-deliverables">
+        <ul v-if="showIncludes && service.includes?.length" aria-label="Incluye" class="service-deliverables">
             <li v-for="item in service.includes.slice(0, 3)" :key="item">
                 <AppIcon name="check"/>
                 <span>{{ item }}</span>
