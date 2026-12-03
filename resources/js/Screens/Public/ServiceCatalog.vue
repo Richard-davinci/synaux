@@ -62,8 +62,8 @@ const clear = () => {
         </header>
         <div class="catalog-tools">
             <div class="catalog-tools-row">
-                <F v-model="query" label="Buscar un servicio" placeholder="Ej. tienda online o auditoría SEO"
-                   type="search"/>
+                <F v-model="query" density="compact" label="Buscar un servicio"
+                   placeholder="Ej. tienda online o auditoría SEO" type="search" variant="outlined"/>
                 <!-- La lista buscable evita filas de chips cuando hay muchas categorías. -->
                 <div class="category-picker"><label :for="categoryInputId">Categoría</label>
                     <VAutocomplete :id="categoryInputId" v-model:search="categorySearch" :custom-filter="filterCategory"
@@ -138,6 +138,15 @@ const clear = () => {
     grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
     align-items: end;
     gap: 1rem;
+}
+
+.catalog-page .catalog-tools :deep(.v-field--variant-outlined .v-field__outline) {
+    --v-field-border-opacity: .72;
+}
+
+.catalog-page .catalog-tools :deep(.v-input--density-compact .v-field__input) {
+    min-height: 36px;
+    padding-block: 4px;
 }
 
 /* El selector cambia la moneda del importe principal usando el CCL guardado en la versión. */
@@ -247,6 +256,10 @@ const clear = () => {
     outline: none;
 }
 
+.category-picker :deep(.v-field__input) {
+    min-height: 36px;
+}
+
 .catalog-page .clear-catalog {
     min-height: 40px;
     align-self: end;
@@ -260,13 +273,17 @@ const clear = () => {
 }
 
 .catalog-page .catalog-tools :deep(input[type='search']) {
-    min-height: 40px;
-    padding: 7px 10px;
+    min-height: 36px;
+    padding: 5px 10px;
     font-size: .875rem;
 }
 
 @media (pointer: coarse) {
     .catalog-page .clear-catalog, .catalog-page .catalog-tools :deep(input[type='search']) {
+        min-height: 44px;
+    }
+
+    .catalog-page .catalog-tools :deep(.v-field__input) {
         min-height: 44px;
     }
 }

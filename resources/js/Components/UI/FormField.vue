@@ -8,6 +8,8 @@ const props = defineProps({
     modelValue: [String, Number, Boolean, Array],
     label: String,
     type: {type: String, default: 'text'},
+    variant: {type: String, default: 'outlined'},
+    density: {type: String, default: 'compact'},
     options: Array,
     mostrarOpcionVacia: {type: Boolean, default: true},
     menuProps: Object,
@@ -47,8 +49,8 @@ const items = computed(() => {
 const message = computed(() => props.error || (selectInvalid.value ? 'Seleccioná una opción.' : ''));
 const common = computed(() => ({
     id: inputId,
-    variant: 'outlined',
-    density: 'compact',
+    variant: props.variant,
+    density: props.density,
     color: 'primary',
     hideDetails: true,
     disabled: props.disabled,
