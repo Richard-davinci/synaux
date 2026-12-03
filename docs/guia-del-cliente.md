@@ -211,3 +211,5 @@ Las tarjetas del catálogo muestran solo la descripción breve, limitada visualm
 incluidas no se repiten en el listado. La tarjeta institucional describe el sitio WordPress de hasta siete secciones,
 adaptable a celulares y computadoras. Los bordes decorativos se sustituyen por elevación. La búsqueda, el filtro de
 categoría y el selector **Pesos / Dólares** quedan en una barra que permanece debajo del navbar al desplazarse.
+
+Los servicios destacados del Inicio usan el mismo resumen de cuatro líneas y tampoco repiten las prestaciones incluidas.

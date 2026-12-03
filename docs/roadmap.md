@@ -953,3 +953,6 @@ incluidas. El resumen del sitio institucional especifica WordPress, hasta siete 
 computadoras. Se quitaron los bordes decorativos de las tarjetas y sus separadores internos, conservando foco accesible
 y elevación. La búsqueda, las categorías y los controles **Pesos / Dólares** permanecen visibles bajo el navbar al
 desplazarse. Compilación Vite correcta; revisión visual pendiente.
+
+Los servicios destacados de Inicio adoptan el mismo resumen breve de hasta cuatro líneas y ocultan las prestaciones
+incluidas, manteniendo la elevación sin bordes ya aplicada a esa portada.
