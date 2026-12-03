@@ -396,6 +396,10 @@ descripción bajo «Descripción del servicio» y también lo hace al reabrir un
 En los conceptos del presupuesto formal, la descripción del catálogo se conserva separada como texto base. El emisor
 puede agregar un «Alcance adicional» por concepto; ambos campos quedan guardados en la versión del presupuesto.
 
+En el documento de estimación, las tarjetas de servicios adicionales y los bloques de Cliente/Proveedor usan fondo blanco
+y sombra; los otros paneles mantienen el fondo gris claro. El desglose de cada adicional presenta el nombre y descripción
+del servicio como encabezado y pone el precio base y los conceptos en filas de importe, dentro de la columna Subtotal.
+
 En Gestión, `EditorPresupuesto.vue` actualiza el documento con los importes ingresados y conserva subtotal, IVA y plan
 de pago. `VistaPreviaPresupuesto.vue` usa ese resultado para el resumen móvil y mantiene la confirmación del envío o la
 emisión. El guardado usa las mismas rutas de Laravel y las mismas reglas de validación, persistencia e historial.

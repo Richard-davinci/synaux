@@ -2,6 +2,13 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Contraste de superficies y desglose en Subtotal — 02/12/2026
+
+Las tarjetas de servicios adicionales y los bloques de Cliente/Proveedor quedan blancos sobre el fondo claro, con sus
+sombras para separarlos. En el documento, cada servicio adicional queda como encabezado descriptivo; el precio base y
+los conceptos pasan a filas con sus importes en la columna Subtotal. Compilación Vite y sintaxis PHP correctas; revisión
+visual pendiente para el usuario. Commit de implementación `b3dae53`.
+
 ## Jerarquía de tarjetas y totales de estimación — 02/12/2026
 
 Se reforzó la elevación de servicios adicionales y pasos pendientes; los adicionales muestran un número para distinguir
