@@ -215,3 +215,4 @@ categoría y el selector **Pesos / Dólares** quedan en una barra que permanece 
 Los servicios destacados del Inicio usan el mismo resumen de cuatro líneas y tampoco repiten las prestaciones incluidas.
 Los controles de búsqueda y categoría del catálogo usan campos outlined compactos; en pantallas táctiles conservan
 altura accesible.
+Sus labels flotan dentro del contorno outlined, en la muesca del borde.
