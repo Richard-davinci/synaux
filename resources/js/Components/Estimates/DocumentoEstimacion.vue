@@ -72,15 +72,30 @@ const documento = computed(() => {
         for (const item of vista.servicios_adicionales ?? []) {
             const servicio = services.find(option => option.database_id == item.service_id);
             const notas = form.additional_services.find(s => s.service_id == item.service_id)?.notes?.trim();
-            const conceptos = (item.conceptos ?? []).map(c => [c.name, c.quantity + ' ' + (c.unit ?? 'unidad'),
-                c.modalidad_precio === 'cotizacion' ? 'A cotizar' : 'Precio unitario: ' + importeEnMoneda({
-                    min: c.min,
-                    max: c.max
-                }, item.moneda)].join(' · '));
+            const conceptos = item.conceptos ?? [];
+            const tieneDesglose = item.base_minimo != null || item.base_maximo != null || conceptos.length > 0;
             renglones.push({
-                description: [item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), descripcion(servicio), notas, ...conceptos].filter(Boolean).join('\n'),
-                importe: importeEnMoneda({min: item.subtotal_minimo, max: item.subtotal_maximo}, item.moneda)
+                description: [item.name + (item.quantity > 1 ? ' × ' + item.quantity : ''), descripcion(servicio), notas].filter(Boolean).join('\n'),
+                importe: tieneDesglose ? '' : importeEnMoneda({min: item.subtotal_minimo, max: item.subtotal_maximo}, item.moneda)
             });
+            if (tieneDesglose) {
+                renglones.push({
+                    description: 'Precio base del servicio',
+                    importe: importeEnMoneda({min: item.base_minimo, max: item.base_maximo}, item.moneda),
+                });
+                for (const concepto of conceptos) {
+                    const cantidadConcepto = Number(concepto.quantity) || 1;
+                    const subtotalMinimo = concepto.subtotal_min ?? (concepto.min == null ? null : Number(concepto.min) * cantidadConcepto);
+                    const subtotalMaximo = concepto.subtotal_max ?? (concepto.max == null ? null : Number(concepto.max) * cantidadConcepto);
+                    const cantidadTotal = item.quantity * cantidadConcepto;
+                    renglones.push({
+                        description: [concepto.name, cantidadTotal + ' ' + (concepto.unit ?? 'unidad')].filter(Boolean).join('\n'),
+                        importe: concepto.modalidad_precio === 'cotizacion' ? 'A cotizar'
+                            : subtotalMinimo == null || subtotalMaximo == null ? 'A cotizar'
+                                : importeEnMoneda({min: subtotalMinimo * item.quantity, max: subtotalMaximo * item.quantity}, item.moneda),
+                    });
+                }
+            }
         }
         return {title: form.title.trim(), items: renglones};
     }

@@ -234,7 +234,7 @@ async function confirmRemoveExtra(item) {
     margin-top: 16px;
     border: 0;
     border-radius: 12px;
-    background: #f5f9fa;
+    background: #fff;
     box-shadow: 0 5px 14px #153b6424, 0 12px 24px #153b6410;
     transition: box-shadow .18s ease, transform .18s ease;
 }

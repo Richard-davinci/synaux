@@ -14,12 +14,15 @@
     color: #fff;
 }
 
-.budget-document .document-parties section,
 .budget-document .document-party,
 .budget-document .document-grand-total,
 .budget-document .document-conditions,
 .budget-document .document-footer {
     background-color: #f5f9fa;
+}
+
+.budget-document .document-parties section {
+    background-color: #fff;
 }
 
 .budget-document .document-items th {

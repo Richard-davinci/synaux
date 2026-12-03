@@ -86,6 +86,8 @@ final class EstimatePreviewController extends Controller
             $extraRows[] = [
                 'service_id' => $extra['service_id'], 'name' => $extra['name'], 'quantity' => $quantity,
                 'unit_minimo' => $reference['min'] ?? null, 'unit_maximo' => $reference['max'] ?? null,
+                'base_minimo' => isset($breakdown['base_min']) ? round((float)$breakdown['base_min'] * $quantity, 2) : null,
+                'base_maximo' => isset($breakdown['base_max']) ? round((float)$breakdown['base_max'] * $quantity, 2) : null,
                 'subtotal_minimo' => $knownMin, 'subtotal_maximo' => $knownMax,
                 'moneda' => $reference['currency'] ?? $breakdown['currency'] ?? $currency,
                 'conceptos' => $breakdown['items'] ?? [], 'estado' => $pending ? 'revision_profesional' : 'listo',
