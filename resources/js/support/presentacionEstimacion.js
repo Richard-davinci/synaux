@@ -13,7 +13,7 @@ export function resumenEstimacion(pricing, hayConceptos) {
     const pendientes = hayConceptos ? total.pending : 0;
     const vista = pricing.livePreview;
     return {
-        etiqueta: vista ? (vista.completa ? 'Total estimado' : 'Subtotal conocido') : pendientes && total.hasPrice
+        etiqueta: vista ? (vista.completa ? 'Total' : 'Subtotal') : pendientes && total.hasPrice
             ? (preliminar ? 'Subtotal preliminar' : 'Subtotal estimado')
             : (preliminar ? 'Importe preliminar' : 'Total estimado'),
         importe: pricing.previewLoading ? 'Actualizando…' : total.hasPrice ? importeEstimado(total, total.currency) : 'A cotizar',

@@ -126,7 +126,7 @@ async function confirmRemoveExtra(item) {
 <template>
     <section :aria-labelledby="extrasId + '-titulo'" class="request-additional">
         <h3 :id="extrasId + '-titulo'">Servicios adicionales</h3>
-        <div v-for="(item, index) in form.additional_services" :key="claveFila(item)" :class="{ 'is-expanded': expandedExtra === item }"
+        <div v-for="(item, index) in form.additional_services" :key="claveFila(item)" :class="{ 'is-expanded': expandedExtra === item, 'has-multiple': form.additional_services.length > 1 }"
              class="request-extra">
             <!-- El encabezado permite editar o quitar sin desplegar todos los campos de la lista. -->
             <div class="request-extra-heading">
@@ -134,6 +134,7 @@ async function confirmRemoveExtra(item) {
                         :aria-label="'Ver u ocultar datos de ' + extraName(item.service_id)"
                         class="request-extra-toggle" type="button"
                         @click="expandedExtra = expandedExtra === item ? null : item">
+                    <span aria-hidden="true" class="request-extra-index">{{ index + 1 }}</span>
                     <I name="arrow"/>
                     <span>
                         <!-- Solo las cantidades múltiples de borradores previos se muestran junto al servicio. -->
@@ -230,11 +231,33 @@ async function confirmRemoveExtra(item) {
 
 .request-extra {
     padding: 12px 16px;
-    margin-top: 12px;
+    margin-top: 16px;
     border: 0;
     border-radius: 12px;
     background: #f5f9fa;
-    box-shadow: var(--card-shadow);
+    box-shadow: 0 5px 14px #153b6424, 0 12px 24px #153b6410;
+    transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.request-extra.has-multiple {
+    margin-top: 18px;
+}
+
+.request-extra.is-expanded {
+    box-shadow: 0 7px 18px #153b642b, 0 16px 30px #153b6414;
+}
+
+.request-extra-index {
+    display: grid;
+    place-items: center;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #1f6f7f1c;
+    color: #153b64;
+    font-size: .78rem;
+    font-weight: 800;
 }
 
 .request-extra-heading {

@@ -118,7 +118,7 @@ function totalConIva(min, max, currency = props.preview?.moneda) {
             <div v-else class="estimate-live-no-extras">Todavía no seleccionaste adicionales.</div>
 
             <div class="estimate-live-total">
-                <span>{{ preview.completa ? 'Total estimado' : 'Subtotal conocido' }}{{ incluyeIva ? ' con IVA' : ' sin IVA' }}</span>
+                <span>{{ preview.completa ? 'Total' : 'Subtotal' }}{{ incluyeIva ? ' con IVA' : ' sin IVA' }}</span>
                 <strong>{{
                         preview.completa
                             ? totalConIva(preview.total_estimado?.minimo, preview.total_estimado?.maximo, preview.moneda)
@@ -132,8 +132,8 @@ function totalConIva(min, max, currency = props.preview?.moneda) {
                     }}.</span>
             </p>
             <p class="estimate-live-vat">{{ incluyeIva ? `IVA incluido (${tasaIva}%).` : 'Sin IVA agregado.' }} El presupuesto formal confirma la tasa aplicable.</p>
-            <p v-if="preview.version_tarifario" class="estimate-live-tariff">
-                {{ preview.version_tarifario.nombre }} · {{ monedaEfectiva }}
+            <p v-if="preview.ccl?.valor" class="estimate-live-tariff">
+                Cotización CCL aplicada · USD 1 = {{ money(preview.ccl.valor, 'ARS') }}
             </p>
         </template>
     </section>

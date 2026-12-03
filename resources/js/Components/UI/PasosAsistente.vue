@@ -82,9 +82,11 @@ const pasoActual = defineModel({type: Number, required: true});
 }
 
 .pasos-asistente button.paso-pendiente {
-    color: #446075;
-    background: #f5f9fa;
-    box-shadow: 0 2px 7px #153b640d;
+    color: #35536b;
+    background: #fff;
+    box-shadow: 0 4px 12px #153b6424, 0 10px 22px #153b6412;
+    outline: 1px solid #1f6f7f20;
+    outline-offset: -1px;
 }
 
 /* El número del paso pendiente queda en azul con cifra blanca para conservar contraste. */

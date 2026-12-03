@@ -16,11 +16,15 @@
 
 .budget-document .document-parties section,
 .budget-document .document-party,
-.budget-document .document-items th,
 .budget-document .document-grand-total,
 .budget-document .document-conditions,
 .budget-document .document-footer {
     background-color: #f5f9fa;
+}
+
+.budget-document .document-items th {
+    background-color: #1f6f7f;
+    color: #fff;
 }
 
 .budget-document .document-grand-total {

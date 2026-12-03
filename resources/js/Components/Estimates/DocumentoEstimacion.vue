@@ -3,6 +3,7 @@ import {computed} from 'vue';
 import S from '../UI/StatusBadge.vue';
 import DocumentoPresupuesto from '../Presupuestos/DocumentoPresupuesto.vue';
 import {referenceLine} from '../../support/calculoPreciosSolicitud';
+import {money} from '../../support/formatters';
 import {convertirRangoEstimado} from '../../support/monedaEstimacion';
 import {modosCobroAdicionales} from '../../support/presentacionAdicionales';
 import {
@@ -127,7 +128,7 @@ const documento = computed(() => {
         });
     });
 
-    return {title: form.title.trim(), items: renglones, currency_code: moneda};
+    return {title: form.title.trim() || selectedService?.name || 'Estimación del proyecto', items: renglones, currency_code: moneda};
 });
 
 const estimacion = computed(() => {
@@ -235,8 +236,7 @@ const estadosDocumento = computed(() => {
             </div>
         </template>
         <template #referencia-estimacion>
-            <p v-if="pricing.livePreview?.version_tarifario">{{ pricing.livePreview.version_tarifario.nombre }} ·
-                {{ monedaVista }}</p>
+            <p v-if="estimacion.ccl">Cotización CCL aplicada · USD 1 = {{ money(estimacion.ccl, 'ARS') }}</p>
         </template>
     </DocumentoPresupuesto>
 </template>

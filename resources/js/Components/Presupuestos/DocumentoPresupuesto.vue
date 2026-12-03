@@ -49,7 +49,7 @@ const identificacion = computed(() => {
         <slot v-if="estimacion" name="estado-estimacion"/>
         <div class="document-content">
             <component :is="estimacion ? 'h3' : 'h2'" class="document-title">{{
-                    budget.title || 'Tu proyecto'
+                    budget.title || (estimacion ? 'Estimación del proyecto' : 'Presupuesto')
                 }}
             </component>
             <details v-if="estimacion?.alcance" class="documento-alcance">
@@ -126,7 +126,7 @@ const identificacion = computed(() => {
             <div v-if="estimacion && budget.items?.length" aria-atomic="true" class="totales-estimacion" role="status">
                 <dl class="document-totals">
                     <div>
-                        <dt>Subtotal orientativo · {{ estimacion.moneda }}</dt>
+                        <dt>Subtotal · {{ estimacion.moneda }}</dt>
                         <dd>{{ estimacion.subtotal || 'A cotizar' }}</dd>
                     </div>
                     <div>
@@ -134,7 +134,7 @@ const identificacion = computed(() => {
                         <dd>{{ estimacion.iva }}</dd>
                     </div>
                     <div class="document-grand-total">
-                        <dt>{{ estimacion.etiqueta === 'Subtotal conocido' ? 'Total' : estimacion.totalOrientativo ? (estimacion.etiqueta || 'Total orientativo sin IVA') : estimacion.etiqueta }}
+                        <dt>Total
                             <template v-if="estimacion.moneda"> · {{ estimacion.moneda }}</template>
                         </dt>
                         <dd>{{ estimacion.totalOrientativo || estimacion.importe }}</dd>
@@ -241,9 +241,9 @@ const identificacion = computed(() => {
 
 .document-items th {
     text-align: left;
-    color: #153b64;
+    color: #fff;
     font-weight: 700;
-    background: #edf5f6;
+    background: #1f6f7f;
     border-bottom: 2px solid #1f6f7f45;
 }
 
