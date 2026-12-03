@@ -962,3 +962,6 @@ en altura; en dispositivos táctiles se conserva el área de interacción de 44 
 
 Los labels del buscador y de la categoría se integran al borde outlined y flotan en su muesca, en lugar de ubicarse
 como rótulos externos.
+
+El panel sticky de filtros usa fondo blanco con sombra. Las tarjetas muestran iconos por servicio y usan el icono de
+categoría como respaldo; el buscador y la categoría también tienen iconos. El botón de filtros dice **Limpiar**.

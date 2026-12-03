@@ -216,3 +216,6 @@ Los servicios destacados del Inicio usan el mismo resumen de cuatro líneas y ta
 Los controles de búsqueda y categoría del catálogo usan campos outlined compactos; en pantallas táctiles conservan
 altura accesible.
 Sus labels flotan dentro del contorno outlined, en la muesca del borde.
+El panel de filtros usa fondo blanco y sombra. Los servicios tienen iconografía propia cuando está definida y conservan
+el icono de categoría como alternativa; el buscador y la categoría muestran iconos. La acción de borrado se rotula
+**Limpiar**.
