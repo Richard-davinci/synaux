@@ -19,6 +19,10 @@ defineProps({
 
 // Vuetify devuelve el foco al botón que abrió el panel.
 const budgetOpen = ref(false);
+// Inicio y catálogo presentan el mismo resumen breve para el servicio institucional.
+const shortDescription = service => service.id === 'sitio-institucional'
+    ? 'Sitio institucional en WordPress de hasta 7 secciones, adaptable a celulares y computadoras.'
+    : service.summary;
 </script>
 
 <template>
@@ -87,7 +91,8 @@ const budgetOpen = ref(false);
                 </div>
                 <div class="service-grid site-home-service-grid">
                     <TarjetaServicio v-for="service in featuredServices" :key="service.id" :reference="featuredReferences[service.id]"
-                                     :service="service" heading-tag="h3"/>
+                                     :service="service" :short-description="shortDescription(service)"
+                                     :show-includes="false" heading-tag="h3"/>
                 </div>
             </div>
         </section>
@@ -220,6 +225,14 @@ h1 em {
 
 .site-home-service-grid {
     margin-top: 24px;
+}
+
+.site-home-service-grid :deep(.service-description) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    margin-bottom: 12px;
 }
 
 .site-home-project-grid {
