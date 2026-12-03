@@ -34,7 +34,7 @@ const exampleBudget = {
     <figure id="presupuesto-de-ejemplo" aria-labelledby="budget-example-caption" class="budget-example" tabindex="-1">
         <figcaption id="budget-example-caption" class="example-label">Documento de ejemplo · Importes ilustrativos
         </figcaption>
-        <BudgetDocument :budget="exampleBudget" :client="{ name: 'Cliente de ejemplo', company: 'Tu organización' }" :issuer="{ name: 'synaux' }"
+        <BudgetDocument :budget="exampleBudget" :client="{ name: 'Cliente de ejemplo' }" :issuer="{ name: 'synaux' }"
                         compact
                         example/>
     </figure>

@@ -190,7 +190,7 @@ h1 em {
 
 /* La sección mantiene la separación del resto de la portada. */
 .site-home-services {
-    border-bottom: 1px solid #1f6f7f14;
+    border: 0;
 }
 
 .site-home-section {
@@ -209,6 +209,15 @@ h1 em {
     margin: 0;
 }
 
+/* Los títulos de sección comparten la misma escala que Catálogo y Portfolio. */
+.site-home-section h2,
+.site-home-budget-copy h2,
+.site-home-contact h2 {
+    font-size: clamp(1.75rem, 3vw, 2rem);
+    letter-spacing: -.035em;
+    line-height: 1.2;
+}
+
 .site-home-service-grid {
     margin-top: 24px;
 }
@@ -224,8 +233,10 @@ h1 em {
 
 /* El acceso al ejemplo acompaña la explicación y abre el panel sin mover la página. */
 .site-home-budget {
-    border-block: 1px solid #1f6f7f14;
+    width: calc(100% + 48px);
+    margin-inline: -24px;
     background: #f5f9fa;
+    box-shadow: inset 0 12px 20px -22px #153b6440, inset 0 -12px 20px -22px #153b6440;
 }
 
 .site-home-budget-layout {
@@ -251,16 +262,49 @@ h1 em {
     align-items: center;
     gap: 12px;
     padding: 16px;
-    border: 1px solid #1f6f7f33;
+    border: 0;
     border-radius: 12px;
     background: #fff;
     color: #153b64;
     cursor: pointer;
     text-align: left;
+    box-shadow: 0 2px 6px #153b6410, 0 10px 24px #153b6412;
+    transition: box-shadow .18s ease, transform .18s ease;
 }
 
 .site-home-budget-trigger:hover {
-    border-color: #1f6f7f;
+    box-shadow: 0 4px 10px #153b6414, 0 14px 28px #153b6418;
+    transform: translateY(-1px);
+}
+
+.site-home-service-grid :deep(.service-card.card),
+.site-home-project-grid :deep(.project-card) {
+    border: 0;
+    box-shadow: 0 2px 6px #153b6410, 0 10px 24px #153b6412;
+    transition: box-shadow .18s ease, transform .18s ease;
+}
+
+.site-home-service-grid :deep(.service-card.card) {
+    border-top: 0;
+}
+
+.site-home-service-grid :deep(.service-category) {
+    border-bottom: 0;
+}
+
+.site-home-service-grid :deep(.service-card.card:focus-within),
+.site-home-project-grid :deep(.project-card:focus-visible) {
+    border: 0;
+    box-shadow: 0 4px 10px #153b6414, 0 14px 28px #153b6418;
+}
+
+@media (hover: hover) {
+    .site-home-service-grid :deep(.service-card.card:hover),
+    .site-home-project-grid :deep(.project-card:hover) {
+        border: 0;
+        box-shadow: 0 4px 10px #153b6414, 0 14px 28px #153b6418;
+        transform: translateY(-2px);
+    }
 }
 
 .site-home-budget-trigger small {
@@ -280,8 +324,10 @@ h1 em {
 /* El cierre agrupa las dos alternativas para quien todavía está definiendo el alcance. */
 .site-home-contact {
     padding: clamp(20px, 3vw, 32px);
-    border: 1px solid #1f6f7f33;
+    border: 0;
     border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 6px #153b6410, 0 10px 24px #153b6412;
 }
 
 .site-home-contact h2 {
@@ -319,6 +365,13 @@ h1 em {
 @media (max-width: 760px) {
     .site-home-hero, .site-home-budget-layout, .site-home-process {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .site-home-budget {
+        width: calc(100% + 32px);
+        margin-inline: -16px;
     }
 }
 </style>
