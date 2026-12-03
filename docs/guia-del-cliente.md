@@ -213,3 +213,5 @@ adaptable a celulares y computadoras. Los bordes decorativos se sustituyen por e
 categoría y el selector **Pesos / Dólares** quedan en una barra que permanece debajo del navbar al desplazarse.
 
 Los servicios destacados del Inicio usan el mismo resumen de cuatro líneas y tampoco repiten las prestaciones incluidas.
+Los controles de búsqueda y categoría del catálogo usan campos outlined compactos; en pantallas táctiles conservan
+altura accesible.

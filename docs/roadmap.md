@@ -956,3 +956,6 @@ desplazarse. Compilación Vite correcta; revisión visual pendiente.
 
 Los servicios destacados de Inicio adoptan el mismo resumen breve de hasta cuatro líneas y ocultan las prestaciones
 incluidas, manteniendo la elevación sin bordes ya aplicada a esa portada.
+
+Los filtros del catálogo explicitan el estilo outlined y la densidad compacta. El buscador y la categoría se alinean
+en altura; en dispositivos táctiles se conserva el área de interacción de 44 px.
