@@ -25,8 +25,8 @@ paso.
    con sus preguntas; heredan el tipo de cliente principal.
    **Aplicar** cierra el adicional desplegado y conserva sus valores; **Cancelar** quita ese servicio de la solicitud.
 5. La previsualización se actualiza consultando al servidor. Si faltan respuestas o precios muestra pendientes y, cuando
-   existe, subtotal conocido parcial. En el detalle se muestra el importe por servicio sin repetir ese rótulo; el
-   subtotal conocido se identifica en el resumen general. Cada servicio también muestra su descripción del catálogo.
+   existe, un subtotal parcial. En el detalle se muestra el importe por servicio sin repetir ese rótulo; el subtotal se
+   identifica en el resumen general. Cada servicio también muestra su descripción del catálogo.
    Un faltante no significa un adicional gratis.
 6. Continuá a Proyecto y completá título, descripción, habilidades, presupuesto orientativo y plazo deseado cuando
    corresponda.

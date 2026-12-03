@@ -387,7 +387,9 @@ accesibles.
 
 El documento presenta el nombre de cada servicio junto a su importe, sin repetir «Precio base» ni «Subtotal conocido»
 en cada fila. Muestra la descripción breve del catálogo bajo el servicio y cambia la cabecera «Estimado» por «Subtotal».
-El estado parcial se expresa como «Total» en el recuadro azul, mientras las respuestas pendientes siguen visibles. Los
+El estado parcial se expresa como «Total» en el recuadro azul, mientras las respuestas pendientes siguen visibles. El
+subtotal y el total se rotulan de forma breve, sin «orientativo» ni «estimado». La cotización CCL aplicada se muestra
+con su equivalencia en pesos cuando está disponible. Los
 chips de estado tienen fondos tintados con borde semántico contrastado y sombra sutil. El selector público rotula la
 descripción bajo «Descripción del servicio» y también lo hace al reabrir una estimación guardada.
 

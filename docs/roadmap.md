@@ -2,6 +2,14 @@
 
 Actualizado: 2 de diciembre de 2026.
 
+## Jerarquía de tarjetas y totales de estimación — 02/12/2026
+
+Se reforzó la elevación de servicios adicionales y pasos pendientes; los adicionales muestran un número para distinguir
+cada fila. La cabecera de la tabla usa el fondo turquesa de Cliente/Proveedor. El título preliminar toma el nombre del
+servicio hasta que se ingrese el nombre del proyecto. Subtotal/Total usan rótulos breves y se muestra la cotización CCL
+aplicada. Compilación Vite correcta; revisión visual pendiente para el usuario.
+Commit de implementación `c0c48fb`.
+
 ## Ajustes finales de la estimación — 02/12/2026
 
 La tabla de la estimación ahora rotula «Subtotal». Se aumentó la escala del rótulo y texto de la descripción del servicio,
