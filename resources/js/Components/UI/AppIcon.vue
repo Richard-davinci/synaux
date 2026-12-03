@@ -118,6 +118,29 @@ defineProps({name: {type: String, default: 'arrow'}});
             <rect height="18" rx="2" width="18" x="3" y="3"/>
             <path d="M3 8h18M9 8v13"/>
         </g>
+        <g v-else-if="name === 'shopping-cart'">
+            <circle cx="9" cy="20" r="1"/>
+            <circle cx="18" cy="20" r="1"/>
+            <path d="M3 4h2l2.5 11.5h11L21 8H6"/>
+        </g>
+        <g v-else-if="name === 'prototype'">
+            <rect height="6" rx="1" width="6" x="3" y="4"/>
+            <rect height="6" rx="1" width="6" x="15" y="14"/>
+            <path d="M9 7h4a2 2 0 0 1 2 2v8M13 17h2"/>
+        </g>
+        <g v-else-if="name === 'image'">
+            <rect height="16" rx="2" width="18" x="3" y="4"/>
+            <circle cx="9" cy="9" r="1.5"/>
+            <path d="m5 18 5-5 3 3 3-4 4 6"/>
+        </g>
+        <g v-else-if="name === 'search'">
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="m16 16 5 5"/>
+        </g>
+        <g v-else-if="name === 'file-text'">
+            <path d="M6 3h8l4 4v14H6z"/>
+            <path d="M14 3v5h5M9 12h6m-6 4h6"/>
+        </g>
         <!-- Los módulos de administración y gestión usan símbolos distintos para cada función. -->
         <g v-else-if="name === 'grid'">
             <rect height="7" rx="1" width="7" x="3" y="3"/>

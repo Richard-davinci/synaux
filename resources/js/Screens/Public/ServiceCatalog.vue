@@ -62,7 +62,7 @@ const clear = () => {
         </header>
         <div class="catalog-tools">
             <div class="catalog-tools-row">
-                <F v-model="query" density="compact" floating-label label="Buscar un servicio"
+                <F v-model="query" density="compact" floating-label label="Buscar un servicio" leading-icon="search"
                    placeholder="Ej. tienda online o auditoría SEO" type="search" variant="outlined"/>
                 <!-- La lista buscable evita filas de chips cuando hay muchas categorías. -->
                 <div class="category-picker">
@@ -71,10 +71,13 @@ const clear = () => {
                                    clearable color="primary" density="compact" hide-details item-title="label"
                                    item-value="value" no-data-text="No encontramos esa categoría."
                                    label="Categoría" variant="outlined"
-                                   @update:model-value="category = $event ?? 'Todos'"/>
+                                   @update:model-value="category = $event ?? 'Todos'">
+                        <template #prepend-inner><I class="catalog-filter-icon" name="tag"/></template>
+                    </VAutocomplete>
                 </div>
-                <button :disabled="!query && category === 'Todos'" class="clear-catalog" type="button" @click="clear">
-                    Limpiar filtros
+                <button :aria-label="!query && category === 'Todos' ? 'No hay filtros para limpiar' : 'Limpiar filtros'"
+                        :disabled="!query && category === 'Todos'" class="clear-catalog" type="button" @click="clear">
+                    Limpiar
                 </button>
             </div>
             <div v-if="hasCclReference" aria-label="Moneda de los precios" class="currency-picker"
@@ -94,7 +97,7 @@ const clear = () => {
                              :service="service" :short-description="shortDescription(service)" :show-includes="false"/>
         </div>
         <Empty v-else text="Probá otra búsqueda o volvé a ver todas las propuestas."
-               title="No encontramos servicios con esos filtros."><B @click="clear">Limpiar filtros</B>
+               title="No encontramos servicios con esos filtros."><B @click="clear">Limpiar</B>
         </Empty>
         <div class="notice"><I name="info"/>
             <p>Cada proyecto tiene su propio alcance. Los entregables, el precio y las condiciones se definen en una
@@ -127,7 +130,7 @@ const clear = () => {
     position: sticky;
     top: calc(var(--navbar-height, 72px) + 10px);
     z-index: 80;
-    background: #f5f9fa;
+    background: #fff;
     padding: 14px 18px;
     margin-bottom: 24px;
     border: 0;
@@ -252,6 +255,12 @@ const clear = () => {
 
 .category-picker :deep(.v-field__input) {
     min-height: 36px;
+}
+
+.catalog-filter-icon {
+    width: 18px;
+    height: 18px;
+    color: #526b80;
 }
 
 .catalog-page .clear-catalog {

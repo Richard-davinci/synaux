@@ -3,7 +3,7 @@ import {computed} from 'vue';
 import AppButton from '../UI/AppButton.vue';
 import AppIcon from '../UI/AppIcon.vue';
 import CatalogServicePrice from './CatalogServicePrice.vue';
-import {categoryIcons} from '../../Screens/Public/serviceCategoryIcons';
+import {categoryIcons, serviceIcons} from '../../Screens/Public/serviceCategoryIcons';
 
 const props = defineProps({
     service: {type: Object, required: true},
@@ -35,7 +35,8 @@ const description = computed(() => props.shortDescription || (props.service.id =
     <!-- Inicio y catálogo usan el mismo orden de categoría, alcance, precio y acción. -->
     <v-card class="card service-card" tag="article">
         <div class="service-category">
-            <AppIcon :name="categoryIcons[service.category] ?? 'folder'" class="catalog-service-icon"/>
+            <AppIcon :name="serviceIcons[service.id] ?? categoryIcons[service.category] ?? 'folder'"
+                     class="catalog-service-icon"/>
             <p class="eyebrow">{{ service.category }}</p>
         </div>
         <component :is="headingTag" class="catalog-service-title">{{ service.name }}</component>

@@ -11,6 +11,7 @@ const props = defineProps({
     variant: {type: String, default: 'outlined'},
     density: {type: String, default: 'compact'},
     floatingLabel: {type: Boolean, default: false},
+    leadingIcon: {type: String, default: ''},
     options: Array,
     mostrarOpcionVacia: {type: Boolean, default: true},
     menuProps: Object,
@@ -99,6 +100,7 @@ function invalidSelection() {
                     :model-value="modelValue" :placeholder="placeholder" :readonly="readonly" :required="required" :step="step"
                     :type="type === 'password' ? (passwordVisible ? 'text' : 'password') : type" class="synaux-field-control" v-bind="common" @blur="emit('blur', $event)"
                     @update:model-value="update">
+            <template v-if="leadingIcon" #prepend-inner><I :name="leadingIcon" class="field-leading-icon"/></template>
             <template v-if="type === 'password'" #append-inner>
                 <button :aria-controls="inputId" :aria-label="passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'" :aria-pressed="passwordVisible"
                         :disabled="disabled"
@@ -174,6 +176,12 @@ function invalidSelection() {
 .synaux-field .synaux-field-control :deep(.v-field__append-inner) {
     align-items: center;
     padding-block: 0;
+}
+
+.field-leading-icon {
+    width: 18px;
+    height: 18px;
+    color: #526b80;
 }
 
 .password-toggle {
