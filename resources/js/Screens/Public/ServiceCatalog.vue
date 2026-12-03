@@ -62,15 +62,15 @@ const clear = () => {
         </header>
         <div class="catalog-tools">
             <div class="catalog-tools-row">
-                <F v-model="query" density="compact" label="Buscar un servicio"
+                <F v-model="query" density="compact" floating-label label="Buscar un servicio"
                    placeholder="Ej. tienda online o auditoría SEO" type="search" variant="outlined"/>
                 <!-- La lista buscable evita filas de chips cuando hay muchas categorías. -->
-                <div class="category-picker"><label :for="categoryInputId">Categoría</label>
+                <div class="category-picker">
                     <VAutocomplete :id="categoryInputId" v-model:search="categorySearch" :custom-filter="filterCategory"
                                    :items="categories" :menu-props="{ maxHeight: 260 }" :model-value="category" aria-label="Categoría"
                                    clearable color="primary" density="compact" hide-details item-title="label"
                                    item-value="value" no-data-text="No encontramos esa categoría."
-                                   variant="outlined"
+                                   label="Categoría" variant="outlined"
                                    @update:model-value="category = $event ?? 'Todos'"/>
                 </div>
                 <button :disabled="!query && category === 'Todos'" class="clear-catalog" type="button" @click="clear">
@@ -233,12 +233,6 @@ const clear = () => {
     display: grid;
     gap: 5px;
     min-width: 0;
-}
-
-.category-picker > label {
-    font-size: .8rem;
-    font-weight: 600;
-    color: #153b64;
 }
 
 .category-picker :deep(.v-field) {

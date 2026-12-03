@@ -10,6 +10,7 @@ const props = defineProps({
     type: {type: String, default: 'text'},
     variant: {type: String, default: 'outlined'},
     density: {type: String, default: 'compact'},
+    floatingLabel: {type: Boolean, default: false},
     options: Array,
     mostrarOpcionVacia: {type: Boolean, default: true},
     menuProps: Object,
@@ -76,7 +77,7 @@ function invalidSelection() {
 
 <template>
     <div class="field synaux-field">
-        <label :for="inputId">{{ label }}<span v-if="required" aria-hidden="true"> *</span></label>
+        <label v-if="!floatingLabel" :for="inputId">{{ label }}<span v-if="required" aria-hidden="true"> *</span></label>
         <template v-if="type === 'select'">
             <VSelect ref="selectControl" :aria-required="required" :items="items" :menu-props="{maxHeight: 280, ...menuProps}"
                      :model-value="modelValue" :placeholder="mostrarOpcionVacia ? placeholder || 'Seleccioná una opción' : placeholder" class="synaux-field-control"
@@ -92,7 +93,7 @@ function invalidSelection() {
                    :minlength="minlength" :model-value="modelValue" :placeholder="placeholder" :required="required"
                    :rows="alturaAjustable ? 4 : 3" class="synaux-field-control" v-bind="common"
                    @update:model-value="update"/>
-        <VTextField v-else :autocomplete="autocomplete" :inputmode="inputmode" :max="max"
+        <VTextField v-else :autocomplete="autocomplete" :inputmode="inputmode" :label="floatingLabel ? label : undefined" :max="max"
                     :maxlength="maxlength" :min="min"
                     :minlength="minlength"
                     :model-value="modelValue" :placeholder="placeholder" :readonly="readonly" :required="required" :step="step"
