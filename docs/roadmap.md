@@ -945,3 +945,11 @@ Compilación Vite correcta. Commit **7b22f48**.
 «Qué incluye tu presupuesto» ahora cubre el ancho disponible y separa el bloque con una variación suave de superficie.
 Las tarjetas de servicio, proyecto, presupuesto de ejemplo y contacto perdieron los bordes decorativos y ganaron sombra,
 conservando el indicador de foco accesible. Se quitó «Tu organización» como empresa ficticia del cliente de ejemplo.
+
+## Catálogo público — 02/12/2026
+
+**Implementado.** Las tarjetas muestran la descripción breve, hasta cuatro líneas, sin repetir la lista de prestaciones
+incluidas. El resumen del sitio institucional especifica WordPress, hasta siete secciones y adaptación a celulares y
+computadoras. Se quitaron los bordes decorativos de las tarjetas y sus separadores internos, conservando foco accesible
+y elevación. La búsqueda, las categorías y los controles **Pesos / Dólares** permanecen visibles bajo el navbar al
+desplazarse. Compilación Vite correcta; revisión visual pendiente.

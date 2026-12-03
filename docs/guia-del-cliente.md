@@ -204,3 +204,10 @@ usan títulos con una escala común. El fondo de «Qué incluye tu presupuesto»
 sin quedar recortado por el margen del contenedor. Las tarjetas de servicio, proyecto y presupuesto usan superficies
 blancas con sombra y sin bordes decorativos; se mantiene el contorno de foco para navegación con teclado. El presupuesto
 de ejemplo ya no muestra «Tu organización» como empresa ficticia.
+
+### Catálogo público — 02/12/2026
+
+Las tarjetas del catálogo muestran solo la descripción breve, limitada visualmente a cuatro líneas; las prestaciones
+incluidas no se repiten en el listado. La tarjeta institucional describe el sitio WordPress de hasta siete secciones,
+adaptable a celulares y computadoras. Los bordes decorativos se sustituyen por elevación. La búsqueda, el filtro de
+categoría y el selector **Pesos / Dólares** quedan en una barra que permanece debajo del navbar al desplazarse.
