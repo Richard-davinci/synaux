@@ -1,6 +1,6 @@
 # Documentación de synaux
 
-Actualizado: 2 de diciembre de 2026.
+Actualizado: 3 de diciembre de 2026.
 
 El [roadmap](roadmap.md) registra las etapas implementadas, las migraciones y los pendientes funcionales, incluida la comunicación privada y pública de proyectos de la etapa 8.4. La [auditoría del tablero al 02/12/2026](auditoria-tablero-2026-12-02.md) reconcilia las tarjetas 8–23 con el código, las pruebas y la documentación vigentes.
 
@@ -11,7 +11,7 @@ expresamente.
 
 - [Revisión de Administración](Revisión/revisión de administración.md): ajustes acordados y validación visual pendiente.
 - [Carga de servicios](guia-carga-de-servicios.md): pasos de Administración, precios, preguntas, adicionales y
-  publicación. Incluye la acción **Nuevo servicio** y el acceso a **Destacados del Inicio** desde el catálogo.
+  publicación. Incluye la acción **Nuevo servicio** y el resumen compacto **Destacados en el inicio** desde el catálogo.
 - [Caso demostrativo LiliTech](casos/lilitech.md): carga idempotente local de tienda online, estimación, dos versiones
   de presupuesto y proyecto inicial.
 - [Asignación de responsables del proyecto](casos/asignacion-responsables-proyecto.docx): caso de referencia para

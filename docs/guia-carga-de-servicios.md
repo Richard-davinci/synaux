@@ -1,6 +1,6 @@
 # Guía para cargar y configurar servicios
 
-**Actualizado:** 2 de diciembre de 2026
+**Actualizado:** 3 de diciembre de 2026
 
 **Alcance:** procedimiento de Administración y comportamiento real del catálogo y el estimador en synaux.
 
@@ -57,7 +57,8 @@ sus datos.
 
 ### 2. Crear la ficha del servicio
 
-El encabezado de **Catálogo de servicios** ofrece la acción **Nuevo servicio**. Debajo, **Destacados del Inicio** permite elegir los servicios que aparecen en la página de inicio.
+El encabezado de **Catálogo de servicios** ofrece la acción **Nuevo servicio**. Debajo, **Destacados en el inicio**
+resume cuántos servicios están destacados y ofrece **Administrar destacados** para elegir los que aparecen en la página de inicio.
 
 En **Administración → Servicios → Nuevo servicio**, completar:
 
@@ -343,3 +344,16 @@ Desde **Estimación**, una regla simple o combinada puede desactivarse. Eliminar
 servicio no tiene estimaciones ni solicitudes históricas; una regla simple es el vínculo respuesta–concepto, de modo que
 su baja segura también la desvincula. Las reglas combinadas retiran sus condiciones en la misma transacción. Las
 respuestas y snapshots históricos se conservan.
+
+### Catálogo administrativo y precios de referencia — implementado el 03/12/2026
+
+En **Administración → Servicios y Categorías**, el buscador, los filtros compactos con labels flotantes (incluidos
+selectores `VSelect`), la tabla (`VTable`) y la paginación se agrupan en una única superficie blanca con sombra suave,
+sin marcos decorativos. El nombre de cada servicio enlaza directo a su edición; las columnas sintetizan **Tipo de
+precio** y **Actualizado**, y la baja se agrupa en un menú de acciones contextuales que informa cuándo está bloqueada
+por servicios o proyectos pendientes.
+
+En el editor del servicio, las tablas de preguntas, adicionales, reglas simples y reglas combinadas usan `VTable` sobre
+superficies blancas elevadas. La pestaña **Precios y adicionales** muestra **Precios de referencia** en dos tablas
+separadas: **Precio base por tipo de cliente** y **Precios de conceptos**, destacando en cada fila los importes o
+porcentajes pendientes de carga.

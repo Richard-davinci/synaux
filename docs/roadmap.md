@@ -1,6 +1,6 @@
 # Roadmap de synaux
 
-Actualizado: 2 de diciembre de 2026.
+Actualizado: 3 de diciembre de 2026.
 
 ## Contraste de superficies y desglose en Subtotal — 02/12/2026
 
@@ -965,3 +965,20 @@ como rótulos externos.
 
 El panel sticky de filtros usa fondo blanco con sombra. Las tarjetas muestran iconos por servicio y usan el icono de
 categoría como respaldo; el buscador y la categoría también tienen iconos. El botón de filtros dice **Limpiar**.
+
+## Lanzador de módulos y refinamiento del catálogo administrativo — 03/12/2026
+
+**Implementado.** Se incorporó el menú rápido **Mis aplicaciones** (`WorkspaceLauncher.vue`) en la cabecera
+(`SiteHeader.vue`) para cuentas autenticadas con cambio de área entre Gestión y Administración, reutilizando las
+definiciones de navegación compartidas desde `useNavigationContext.js` junto con `WorkspaceNavigation.vue`.
+
+En el catálogo administrativo (`CatalogList.vue`, `ServiciosDestacados.vue`, `FormField.vue`, `management.css`), los
+filtros compactos con labels flotantes en `VSelect`, la tabla `VTable` y la paginación pasan a una superficie blanca
+elevada única sin bordes decorativos. El nombre del servicio abre directamente el editor, el bloque superior compacta
+**Destacados en el inicio** con **Administrar destacados**, y la eliminación pasa a un menú contextual que muestra el
+motivo de bloqueo cuando existen servicios o proyectos pendientes. En el editor del servicio (`ServiceConfiguration.vue`,
+`ReglasEconomicasCombinadas.vue`, `ServiceEditor.vue`), las tablas migran a `VTable` sobre superficies blancas elevadas
+y **Precios de referencia** divide el resumen en **Precio base por tipo de cliente** y **Precios de conceptos**,
+marcando importes faltantes por fila. Compilación Vite (`npm run build`) correcta; `php artisan test` ejecutado con 213
+pruebas en verde y 18 fallos preexistentes ajenos a este bloque (`ServiceCatalog.php` / `SynauxFlowTest`); revisión
+visual pendiente. Commit de implementación `66dcb0a`.

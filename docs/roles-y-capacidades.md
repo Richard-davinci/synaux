@@ -1,6 +1,6 @@
 # Roles y capacidades en synaux
 
-**Actualizado:** 1 de diciembre de 2026
+**Actualizado:** 3 de diciembre de 2026
 
 **Alcance:** permisos que existen hoy para la organización principal de synaux. Esta referencia describe el
 comportamiento real de las rutas y validaciones, no permisos futuros.
@@ -25,7 +25,10 @@ trabaja con su propio perfil. El cliente consulta sus propios registros.
 En las páginas públicas, las cuentas con acceso a áreas de trabajo entran desde el menú de la cuenta. Dentro de Gestión
 y Administración, el navbar reemplaza los enlaces públicos por accesos directos a las áreas habilitadas y marca la
 actual. El panel lateral contiene solo las secciones del área abierta; el menú de la cuenta conserva las acciones
-personales. Estos enlaces no modifican los permisos comprobados por las rutas.
+personales. Para cuentas autenticadas con cambio de área habilitado (administradores), la cabecera agrega además el
+lanzador rápido **Mis aplicaciones** (`WorkspaceLauncher.vue`), que agrupa los accesos a módulos de Gestión y
+Administración con conteos por sección e indicador de ruta activa. Estos enlaces no modifican los permisos comprobados
+por las rutas.
 
 ## Matriz de permisos
 
